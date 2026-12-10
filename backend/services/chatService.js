@@ -230,7 +230,6 @@ Be clear, educational, and concise.`
     const chatUser = await User.findById(userId)
     if (chatUser) {
       chatUser.recordActivity()
-      chatUser.usageStats.chatCount = (chatUser.usageStats.chatCount || 0) + 1
       await chatUser.save()
     }
 

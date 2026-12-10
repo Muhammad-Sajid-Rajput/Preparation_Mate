@@ -70,6 +70,8 @@ router.patch('/users/:id', async (req, res, next) => {
         quizCount:   0,
         resumeCount: 0,
         pdfCount:    0,
+        interviewCount: 0,
+        plannerCount:   0,
       }
     }
     const user = await User.findByIdAndUpdate(

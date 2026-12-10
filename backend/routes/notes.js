@@ -26,14 +26,15 @@ router.get('/:id', async (req, res, next) => {
 })
 
 // POST /api/notes/upload
-router.post('/upload', quotaGuard('pdf'), validateUpload('pdf'), async (req, res, next) => {
+router.post('/upload', validateUpload('pdf'), quotaGuard('pdf'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
     
-    // Increment quota usage stats & streak using centralized model method
-    req.user.recordActivity()
-    req.user.usageStats.pdfCount = (req.user.usageStats.pdfCount || 0) + 1
-    await req.user.save()
+    // Quota was reserved by quotaGuard; only the streak is updated here.
+    // Reload so saving does not overwrite the reserved counters.
+    const User = require('../models/User')
+    const freshUser = await User.findById(req.user._id)
+    if (freshUser) { freshUser.recordActivity(); await freshUser.save() }
 
     const title = req.body.title || req.file.originalname.replace(/\.[^/.]+$/, "")
     const subject = req.body.subject || ""

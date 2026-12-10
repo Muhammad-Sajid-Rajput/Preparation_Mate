@@ -85,7 +85,6 @@ ${text.substring(0, 10000)}`
   const user = await User.findById(userId)
   if (user) {
     user.recordActivity()
-    user.usageStats.resumeCount = (user.usageStats.resumeCount || 0) + 1
     await user.save()
   }
 

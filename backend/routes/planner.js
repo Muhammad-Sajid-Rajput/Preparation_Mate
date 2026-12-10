@@ -2,6 +2,7 @@ const express        = require('express')
 const { verifyToken } = require('../middleware/auth')
 const { aiRoutes }    = require('../middleware/rateLimiter')
 const plannerService  = require('../services/plannerService')
+const quotaGuard      = require('../middleware/quotaGuard')
 const router         = express.Router()
 
 router.use(verifyToken)
@@ -40,7 +41,7 @@ router.get('/plan', async (req, res, next) => {
 })
 
 // POST /api/planner/plan
-router.post('/plan', aiRoutes, async (req, res, next) => {
+router.post('/plan', aiRoutes, quotaGuard('planner'), async (req, res, next) => {
   try {
     const {
       examName, examDate, dailyTargetHours,
@@ -70,7 +71,7 @@ router.post('/plan', aiRoutes, async (req, res, next) => {
 })
 
 // POST /api/planner/recalculate
-router.post('/recalculate', aiRoutes, async (req, res, next) => {
+router.post('/recalculate', aiRoutes, quotaGuard('planner'), async (req, res, next) => {
   try {
     const result = await plannerService.recalculatePlan(req.user._id)
     res.json({ success: true, data: result })

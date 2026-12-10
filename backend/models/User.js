@@ -17,20 +17,21 @@ const userSchema = new mongoose.Schema({
     quizCount:    { type: Number, default: 0 },
     resumeCount:  { type: Number, default: 0 },
     pdfCount:     { type: Number, default: 0 },
+    interviewCount: { type: Number, default: 0 },
+    plannerCount:   { type: Number, default: 0 },
   },
   refreshTokenHash: String,
 }, { timestamps: true })
 
 userSchema.methods.recordActivity = function() {
   const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
-  // Update daily usage stats if new day
+  // Quota days are UTC days, matching quotaGuard.
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   const statsDate = this.usageStats?.date ? new Date(this.usageStats.date) : null
   const isToday = statsDate &&
-    statsDate.getFullYear() === today.getFullYear() &&
-    statsDate.getMonth() === today.getMonth() &&
-    statsDate.getDate() === today.getDate()
+    statsDate.getUTCFullYear() === today.getUTCFullYear() &&
+    statsDate.getUTCMonth() === today.getUTCMonth() &&
+    statsDate.getUTCDate() === today.getUTCDate()
 
   if (!isToday) {
     this.usageStats = {
@@ -39,6 +40,8 @@ userSchema.methods.recordActivity = function() {
       quizCount: 0,
       resumeCount: 0,
       pdfCount: 0,
+      interviewCount: 0,
+      plannerCount: 0,
     }
   }
 
@@ -47,7 +50,7 @@ userSchema.methods.recordActivity = function() {
     this.studyStreak = 1
   } else {
     const lastActive = new Date(this.lastActiveDate)
-    const lastActiveDay = new Date(lastActive.getFullYear(), lastActive.getMonth(), lastActive.getDate())
+    const lastActiveDay = new Date(Date.UTC(lastActive.getUTCFullYear(), lastActive.getUTCMonth(), lastActive.getUTCDate()))
     const diffTime = today.getTime() - lastActiveDay.getTime()
     const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24))
 

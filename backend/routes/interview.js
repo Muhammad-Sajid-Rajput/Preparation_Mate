@@ -2,12 +2,13 @@ const express = require('express')
 const InterviewSession = require('../models/InterviewSession')
 const interviewService = require('../services/interviewService')
 const { verifyToken } = require('../middleware/auth')
+const quotaGuard = require('../middleware/quotaGuard')
 const router = express.Router()
 
 router.use(verifyToken)
 
 // POST /api/career/interview/setup
-router.post('/setup', async (req, res, next) => {
+router.post('/setup', quotaGuard('interview'), async (req, res, next) => {
   try {
     const session = await interviewService.setupInterview(req.user._id, req.body)
     res.status(201).json({ success: true, data: session })
@@ -15,7 +16,7 @@ router.post('/setup', async (req, res, next) => {
 })
 
 // POST /api/career/interview/evaluate
-router.post('/evaluate', async (req, res, next) => {
+router.post('/evaluate', quotaGuard('interview'), async (req, res, next) => {
   try {
     const { sessionId, questionId, answerText } = req.body
     if (!sessionId || !questionId || !answerText) {

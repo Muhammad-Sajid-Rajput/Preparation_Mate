@@ -289,7 +289,6 @@ exports.submitQuiz = async (userId, quizId, answers) => {
   const user = await QuizResult.db.model('User').findById(userId)
   if (user) {
     user.recordActivity()
-    user.usageStats.quizCount = (user.usageStats.quizCount || 0) + 1
     await user.save()
   }
 

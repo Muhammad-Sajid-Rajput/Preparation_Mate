@@ -8,7 +8,7 @@ const router = express.Router()
 router.use(verifyToken)
 
 // POST /api/career/resume/analyze
-router.post('/analyze', quotaGuard('resume'), validateUpload('resume'), async (req, res, next) => {
+router.post('/analyze', validateUpload('resume'), quotaGuard('resume'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
     const { role, jobDescription } = req.body
