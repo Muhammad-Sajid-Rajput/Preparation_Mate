@@ -53,18 +53,18 @@ const NoteDetail = () => {
       await notesApi.deleteNote(id);
       toast.success('Note deleted successfully');
       navigate(ROUTES.NOTES);
-    } catch (err) {
+    } catch {
       toast.error('Could not delete note. Please try again.');
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const truncateText = (str, n = 3) => {
-    if (!str) return '';
-    const words = str.split(' ');
-    return words.slice(0, n).join(' ') + (words.length > n ? '...' : '');
-  };
+  const summaryParagraphs =
+    typeof note?.summary === 'string'
+      ? note.summary.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+      : [];
+  const topics = Array.isArray(note?.extractedTopics) ? note.extractedTopics : [];
 
   if (loading) {
     return (
@@ -220,36 +220,23 @@ const NoteDetail = () => {
               </span>
               <span className="text-xs font-bold text-primary uppercase tracking-wider">AI Summary</span>
             </div>
-            <div className="space-y-4">
-              {/* Takeaways / Summary Paragraph */}
-              <div className="text-sm text-on-primary-fixed-variant leading-relaxed space-y-2 font-medium">
-                {note.summary?.takeaways && note.summary.takeaways.length > 0 ? (
-                  note.summary.takeaways.map((takeaway, i) => (
-                    <p key={i}>{takeaway}</p>
-                  ))
-                ) : (
-                  <p className="text-primary-fixed-dim italic text-xs">No summary takeaways available.</p>
-                )}
-              </div>
-
-              {/* Highlights Bullet List */}
-              {note.summary?.highlights && note.summary.highlights.length > 0 && (
-                <div className="pt-3 border-t border-primary-fixed-dim/50">
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
-                    Key Highlights
-                  </h4>
-                  <ul className="list-disc pl-5 space-y-1.5 text-on-primary-fixed-variant text-[13px] font-medium">
-                    {note.summary.highlights.map((highlight, i) => (
-                      <li key={i}>{highlight}</li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="text-sm text-on-primary-fixed-variant leading-relaxed space-y-2 font-medium">
+              {summaryParagraphs.length > 0 ? (
+                summaryParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)
+              ) : (
+                <p className="text-primary-fixed-dim italic text-xs">
+                  {note.processingStatus === 'pending'
+                    ? 'Summary is still being generated.'
+                    : note.processingStatus === 'failed'
+                      ? 'Summary could not be generated for this note.'
+                      : 'No summary available for this note.'}
+                </p>
               )}
             </div>
           </Card>
 
-          {/* EXTRACTED TOPICS / FLASHCARDS CARD */}
-          {note.summary?.flashcards && note.summary.flashcards.length > 0 && (
+          {/* EXTRACTED TOPICS CARD */}
+          {topics.length > 0 && (
             <Card className="text-left !p-5">
               <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center justify-between select-none">
                 <div className="flex items-center gap-2">
@@ -259,11 +246,11 @@ const NoteDetail = () => {
                   <span className="text-xs font-bold text-primary uppercase tracking-wider">Extracted Topics</span>
                 </div>
                 <Badge variant="brand">
-                  {note.summary.flashcards.length} TOPICS
+                  {topics.length} TOPICS
                 </Badge>
               </div>
               <div className="flex flex-wrap gap-2">
-                {note.summary.flashcards.map((flashcard, i) => (
+                {topics.map((topic, i) => (
                   <button
                     key={i}
                     onClick={() =>
@@ -271,10 +258,10 @@ const NoteDetail = () => {
                         state: { noteId: note.id, noteTitle: note.title }
                       })
                     }
-                    title={flashcard.question}
+                    title={topic}
                     className="px-3 py-1.5 bg-primary-fixed/40 hover:bg-primary-fixed text-on-primary-fixed-variant rounded-full text-xs border border-primary-fixed-dim/40 hover:border-primary/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 select-none font-semibold shadow-sm"
                   >
-                    {truncateText(flashcard.question, 3)}
+                    {topic}
                   </button>
                 ))}
               </div>
@@ -349,7 +336,7 @@ const NoteDetail = () => {
             <div className="flex flex-col text-left">
               <span className="text-[10px] text-primary uppercase font-bold tracking-wider">Format</span>
               <span className="text-on-primary-fixed-variant text-xs uppercase font-semibold">
-                {note.fileType || 'PDF'}
+                PDF
               </span>
             </div>
           </div>

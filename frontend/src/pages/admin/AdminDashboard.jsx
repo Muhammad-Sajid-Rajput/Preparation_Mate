@@ -3,7 +3,6 @@ import toast, { Toaster } from 'react-hot-toast';
 import { Shield } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
 import Skeleton from '../../components/ui/Skeleton';
-import ErrorBanner from '../../components/ui/ErrorBanner';
 import {
   getMetrics,
   getApiUsage,
@@ -39,8 +38,6 @@ const AdminDashboard = () => {
   });
 
   const [activeUserMenu, setActiveUserMenu] = useState(null); // stores user id for dropdown
-  const [showGlobalAction, setShowGlobalAction] = useState(false);
-  const [announcementText, setAnnouncementText] = useState('');
 
   // Debounced search
   const debouncedSearch = useDebounce(userSearch, 300);
@@ -51,7 +48,7 @@ const AdminDashboard = () => {
       setLoading((p) => ({ ...p, metrics: true }));
       const data = await getMetrics();
       setMetrics(data);
-    } catch (err) {
+    } catch {
       // Fail silently
     } finally {
       setLoading((p) => ({ ...p, metrics: false }));
@@ -63,7 +60,7 @@ const AdminDashboard = () => {
       setLoading((p) => ({ ...p, usage: true }));
       const data = await getApiUsage(usageDays);
       setApiUsage(data);
-    } catch (err) {
+    } catch {
       // Fail silently
     } finally {
       setLoading((p) => ({ ...p, usage: false }));
@@ -76,7 +73,7 @@ const AdminDashboard = () => {
       const data = await getErrorLogs(errorPage);
       setErrors(data.logs || []);
       setErrorsTotal(data.total || 0);
-    } catch (err) {
+    } catch {
       // Fail silently
     } finally {
       setLoading((p) => ({ ...p, errors: false }));
@@ -89,7 +86,7 @@ const AdminDashboard = () => {
       const data = await getAdminUsers(userPage, debouncedSearch);
       setUsers(data.users || []);
       setUsersTotal(data.total || 0);
-    } catch (err) {
+    } catch {
       // Fail silently
     } finally {
       setLoading((p) => ({ ...p, users: false }));
@@ -137,14 +134,6 @@ const AdminDashboard = () => {
     } finally {
       setActiveUserMenu(null);
     }
-  };
-
-  const handleGlobalActionSubmit = (e) => {
-    e.preventDefault();
-    if (!announcementText.trim()) return;
-    toast.success(`Global Announcement Dispatched: "${announcementText}"`);
-    setAnnouncementText('');
-    setShowGlobalAction(false);
   };
 
   const handleDownloadLogs = () => {
@@ -242,8 +231,8 @@ const AdminDashboard = () => {
                 trend="none"
               />
               <StatCard
-                title="Churn"
-                value={metrics?.churnRate !== undefined ? `${metrics.churnRate}%` : '2.4%'}
+                title="Study Plans"
+                value={metrics?.totalPlans !== undefined ? metrics.totalPlans.toLocaleString() : '--'}
                 trend="none"
               />
             </>
@@ -684,72 +673,6 @@ const AdminDashboard = () => {
         </div>
       </Card>
 
-      {/* Broadcast Announcement Modal */}
-      <button
-        onClick={() => setShowGlobalAction(true)}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:scale-115 active:scale-90 transition-all z-30 group hover:shadow-primary/30"
-      >
-        <span className="material-symbols-outlined text-[28px]">add</span>
-        <span className="absolute right-full mr-4 bg-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-md border border-primary-fixed-dim">
-          New Global Announcement
-        </span>
-      </button>
-
-      {showGlobalAction && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-primary-fixed/95 border border-primary-fixed-dim w-full max-w-md p-6 space-y-4 rounded-xl shadow-[0_20px_50px_rgba(91,106,248,0.15)] animate-fade-up">
-            <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/60 select-none">
-              <h3 className="text-xs font-bold text-primary uppercase tracking-wider">New Announcement</h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowGlobalAction(false);
-                  setAnnouncementText('');
-                }}
-                className="material-symbols-outlined text-primary hover:text-primary-dark w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30 flex items-center justify-center"
-              >
-                close
-              </button>
-            </div>
-
-            <form onSubmit={handleGlobalActionSubmit} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold tracking-wider text-primary block uppercase text-left select-none">
-                  Broadcast Message
-                </label>
-                <textarea
-                  placeholder="Enter system banner text to broadcast..."
-                  value={announcementText}
-                  onChange={(e) => setAnnouncementText(e.target.value)}
-                  className="w-full min-h-[80px] p-3 border border-primary-fixed-dim bg-white/70 rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none"
-                  required
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-primary-fixed-dim/40 select-none">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setShowGlobalAction(false);
-                    setAnnouncementText('');
-                  }}
-                  className="h-9 px-4 text-xs font-semibold"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  className="h-9 px-5 text-xs shadow-md shadow-primary/10"
-                >
-                  Broadcast Announce
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

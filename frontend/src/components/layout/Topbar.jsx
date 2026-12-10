@@ -72,10 +72,6 @@ const Topbar = ({ onToggleMobileMenu }) => {
               <span className="text-[10px] font-semibold uppercase tracking-widest bg-red-500 text-white px-2 py-0.5 rounded-full">
                 Admin mode
               </span>
-              <span className="flex items-center gap-1.5 text-[11px] text-green-600 font-medium">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                System healthy
-              </span>
             </div>
           )}
         </div>
@@ -89,7 +85,6 @@ const Topbar = ({ onToggleMobileMenu }) => {
           className="relative text-[#5B6775] hover:text-primary transition-all hover:scale-105 active:scale-95 duration-200 flex items-center justify-center"
         >
           <span className="material-symbols-outlined !text-[20px]">notifications</span>
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-error rounded-full border border-white" />
         </Link>
 
         {/* Divider */}

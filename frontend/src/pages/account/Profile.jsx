@@ -36,10 +36,14 @@ const Profile = () => {
         const avg = quizzes.length
           ? Math.round(quizzes.reduce((s, q) => s + q.score, 0) / quizzes.length)
           : 0;
+        const best = quizzes.length
+          ? Math.max(...quizzes.map((q) => q.score || 0))
+          : 0;
         setStats({
           notesCount: notes.length,
           quizCount: quizzes.length,
           avgScore: avg,
+          bestScore: best,
           streak: user?.studyStreak ?? 0,
         });
       })
@@ -125,7 +129,7 @@ const Profile = () => {
               <span className="hidden sm:inline w-1 h-1 rounded-full bg-primary-fixed-dim/40"></span>
               <span className="flex items-center gap-1 text-primary-fixed-dim">
                 <span className="material-symbols-outlined !text-sm">calendar_today</span>
-                Joined {user?.createdAt ? formatDate(user.createdAt) : 'March 2025'}
+                {user?.createdAt ? `Joined ${formatDate(user.createdAt)}` : 'Joined date unavailable'}
               </span>
             </div>
           </div>
@@ -207,7 +211,7 @@ const Profile = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer">
+            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.quizCount > 0 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-2 shadow-sm">
                 <span
                   className="material-symbols-outlined text-yellow-600 text-[24px]"
@@ -217,10 +221,12 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">First Quiz</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">Completed</span>
+              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+                {statsLoading ? 'Checking...' : stats?.quizCount > 0 ? 'Completed' : 'Not yet completed'}
+              </span>
             </div>
 
-            <div className="flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer">
+            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${(user?.studyStreak || 0) > 0 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-2 shadow-sm">
                 <span
                   className="material-symbols-outlined text-orange-600 text-[24px]"
@@ -230,10 +236,12 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">Daily Habit</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">{user?.studyStreak || 0} Day Streak</span>
+              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+                {(user?.studyStreak || 0) > 0 ? `${user.studyStreak} Day Streak` : 'No streak yet'}
+              </span>
             </div>
 
-            <div className="flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer">
+            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.bestScore >= 90 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2 shadow-sm">
                 <span
                   className="material-symbols-outlined text-blue-600 text-[24px]"
@@ -243,33 +251,17 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">High Scorer</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">Score 90%+</span>
+              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+                {statsLoading
+                  ? 'Checking...'
+                  : stats?.bestScore >= 90
+                    ? `Best score ${stats.bestScore}%`
+                    : 'Score 90%+ to unlock'}
+              </span>
             </div>
           </div>
         </Card>
       </div>
-
-      {/* RECENT ACTIVITY */}
-      <Card className="!p-5">
-        <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/40 mb-4 select-none">
-          <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Recent Activity</h2>
-          <span className="material-symbols-outlined text-primary text-base">history</span>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-start gap-4 p-2.5 rounded-lg hover:bg-primary-fixed/30 transition-colors group">
-            <div className="mt-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-primary-fixed-dim/45 shrink-0"></div>
-            <div className="flex-1 text-left">
-              <p className="text-xs font-bold text-on-primary-fixed-variant">
-                Dashboard status active
-              </p>
-              <p className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
-                Logged in successfully • Just now
-              </p>
-            </div>
-          </div>
-        </div>
-      </Card>
 
       {/* EDIT PROFILE MODAL */}
       {editing && (

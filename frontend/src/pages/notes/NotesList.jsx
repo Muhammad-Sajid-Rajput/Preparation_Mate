@@ -1,15 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FileText } from 'lucide-react';
 import * as notesApi from '../../api/notesApi';
-import { handleApiError } from '../../utils/handleApiError';
 import { formatRelativeTime } from '../../utils/formatDate';
 import { useDebounce } from '../../hooks/useDebounce';
 import { ROUTES } from '../../constants/routes';
 import UploadModal from './UploadModal';
 import EmptyState from '../../components/ui/EmptyState';
-import ErrorBanner from '../../components/ui/ErrorBanner';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { NoteCardSkeleton } from '../../components/ui/Skeleton';
 import PageHeader from '../../components/layout/PageHeader';
@@ -19,9 +17,7 @@ const NotesList = () => {
   const { notes: sharedNotes, setNotes, fetchNotes, notesLoading } = useOutletContext();
   const notes = sharedNotes || [];
   const loading = sharedNotes === null || notesLoading;
-  const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState('All notes');
   const [sortBy, setSortBy] = useState('Latest');
   const [showUpload, setShowUpload] = useState(false);
 
@@ -49,7 +45,7 @@ const NotesList = () => {
     try {
       await notesApi.deleteNote(backupNote.id);
       toast.success('Note deleted');
-    } catch (err) {
+    } catch {
       // Rollback on failure
       setNotes((prev) => [...prev, backupNote]);
       toast.error('Could not delete note. Please try again.');
@@ -59,27 +55,11 @@ const NotesList = () => {
     }
   };
 
-  // Helper to format file size
-  const formatSize = (bytes) => {
-    if (!bytes) return '';
-    if (typeof bytes === 'string') return bytes;
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-  };
-
-  // Client-side filtering and sorting
-  let filteredNotes = notes.filter((note) =>
+  // Client-side search and sorting. All notes are PDFs, so there is no
+  // file type filter; sorting uses fields the backend actually returns.
+  const filteredNotes = notes.filter((note) =>
     (note.title || '').toLowerCase().includes(debouncedSearch.toLowerCase())
   );
-
-  if (filterType === 'PDFs') {
-    filteredNotes = filteredNotes.filter(
-      (note) => (note.fileType || '').toLowerCase() === 'pdf'
-    );
-  } else if (filterType === 'Text') {
-    filteredNotes = filteredNotes.filter(
-      (note) => (note.fileType || '').toLowerCase() !== 'pdf'
-    );
-  }
 
   if (sortBy === 'Latest') {
     filteredNotes.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -87,8 +67,8 @@ const NotesList = () => {
     filteredNotes.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
   } else if (sortBy === 'Name A-Z') {
     filteredNotes.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
-  } else if (sortBy === 'Size') {
-    filteredNotes.sort((a, b) => (b.fileSize || 0) - (a.fileSize || 0));
+  } else if (sortBy === 'Most pages') {
+    filteredNotes.sort((a, b) => (b.pageCount || 0) - (a.pageCount || 0));
   }
 
   // State rendering
@@ -99,14 +79,6 @@ const NotesList = () => {
           {Array.from({ length: 6 }).map((_, idx) => (
             <NoteCardSkeleton key={idx} />
           ))}
-        </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="mt-4">
-          <ErrorBanner message={error.message} onRetry={fetchNotes} />
         </div>
       );
     }
@@ -136,8 +108,9 @@ const NotesList = () => {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[14px] mt-2 pt-2 overflow-y-auto max-h-[calc(100vh-280px)] pb-4 pr-2">
         {filteredNotes.map((note) => {
-          const isPdf = (note.fileType || '').toLowerCase() === 'pdf';
-          const topicsCount = note.summary?.takeaways?.length || 0;
+          const topicsCount = Array.isArray(note.extractedTopics)
+            ? note.extractedTopics.length
+            : 0;
 
           return (
             <div
@@ -148,11 +121,9 @@ const NotesList = () => {
               {/* Card Body */}
               <div className="p-4 flex items-start gap-3 cursor-pointer" onClick={() => navigate(`/app/notes/${note.id}`)}>
                 {/* Icon wrapper */}
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                  isPdf ? 'bg-[#F40F02]/10 text-[#F40F02]' : 'bg-primary/10 text-primary'
-                }`}>
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[#F40F02]/10 text-[#F40F02]">
                   <span className="material-symbols-outlined font-fill-1 text-[20px]">
-                    {isPdf ? 'picture_as_pdf' : 'description'}
+                    picture_as_pdf
                   </span>
                 </div>
 
@@ -165,8 +136,8 @@ const NotesList = () => {
                     Uploaded {formatRelativeTime(note.createdAt)}
                   </span>
                   <span className="text-[#5B6775] text-[11px] font-medium mt-0.5">
-                    {note.pageCount ? `${note.pageCount} pages` : 'Text Document'}
-                    {note.fileSize ? ` · ${formatSize(note.fileSize)}` : ''}
+                    {note.pageCount ? `${note.pageCount} pages` : 'PDF document'}
+                    {topicsCount > 0 ? ` · ${topicsCount} topics` : ''}
                   </span>
                 </div>
 
@@ -231,7 +202,7 @@ const NotesList = () => {
       />
 
       {/* Toolbar */}
-      {!loading && !error && notes.length > 0 && (
+      {!loading && notes.length > 0 && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full animate-fade-up">
           <div className="relative w-full sm:w-[300px]">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-primary-fixed-variant/60">
@@ -245,6 +216,17 @@ const NotesList = () => {
               type="text"
             />
           </div>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort notes"
+            className="h-[36px] px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-body focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary focus:bg-white transition-all duration-200"
+          >
+            <option value="Latest">Latest first</option>
+            <option value="Oldest">Oldest first</option>
+            <option value="Name A-Z">Name A-Z</option>
+            <option value="Most pages">Most pages</option>
+          </select>
         </div>
       )}
 

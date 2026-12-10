@@ -6,12 +6,12 @@ const Landing = () => {
     {
       icon: 'upload_file',
       title: 'Upload Notes',
-      desc: 'Upload PDFs, DOCX files, or images. Our AI parses and structures notes instantly.',
+      desc: 'Upload PDF notes. Our AI reads the document and prepares it for study.',
     },
     {
       icon: 'auto_awesome',
       title: 'AI Summaries',
-      desc: 'Get auto-generated flashcards, high-yield summaries, and key takeaways.',
+      desc: 'Get an AI summary of each note with the key topics extracted for you.',
     },
     {
       icon: 'quiz',
@@ -179,13 +179,6 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* SOCIAL PROOF BAR */}
-      <section className="bg-primary-fixed/20 border-y border-[#D6E6F3] py-4 px-6 text-center select-none">
-        <p className="text-[11px] font-bold text-[#5B6775] uppercase tracking-wider">
-          Trusted by students at · MUET Jamshoro · NUST · FAST-NUCES · NED University
-        </p>
-      </section>
-
       {/* FEATURES GRID */}
       <section id="features" className="py-24 px-6 md:px-12 bg-white relative scroll-mt-topbar_height">
         <div className="max-w-5xl mx-auto">
@@ -273,8 +266,6 @@ const Landing = () => {
             <a href="#features" className="hover:text-white transition-colors">Features</a>
             <a href="#how-it-works" className="hover:text-white transition-colors">How it works</a>
             <Link to="/login" className="hover:text-white transition-colors">Log in</Link>
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
           </nav>
           <span className="text-xs font-semibold text-white/50 shrink-0 text-center md:text-right">
             &copy; {new Date().getFullYear()} Preparation Mate. All rights reserved.
