@@ -5,6 +5,7 @@ const api = axios.create({
   baseURL:  APP_CONFIG.apiBaseUrl,
   timeout:  APP_CONFIG.apiTimeout,
   headers:  { 'Content-Type': 'application/json' },
+  withCredentials: true, // send the httpOnly refresh cookie
 })
 
 api.interceptors.request.use((config) => {
@@ -35,6 +36,8 @@ const mapMongoIds = (obj) => {
   return obj
 }
 
+let refreshPromise = null
+
 api.interceptors.response.use(
   (response) => {
     // Auto-unwrap the standard { success, data } envelope.
@@ -48,11 +51,30 @@ api.interceptors.response.use(
     }
     return response
   },
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('pm_token')
-      localStorage.removeItem('pm_user')
-      window.location.href = '/login'
+  async (error) => {
+    const original = error.config
+    const isAuthCall = original?.url?.includes('/auth/')
+    if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
+      original._retried = true
+      try {
+        if (!refreshPromise) {
+          refreshPromise = api.post('/auth/refresh')
+            .then((res) => {
+              const token = res.data?.accessToken
+              if (!token) throw new Error('No access token in refresh response')
+              localStorage.setItem('pm_token', JSON.stringify(token))
+              return token
+            })
+            .finally(() => { refreshPromise = null })
+        }
+        const token = await refreshPromise
+        original.headers = { ...original.headers, Authorization: `Bearer ${token}` }
+        return api(original)
+      } catch {
+        localStorage.removeItem('pm_token')
+        localStorage.removeItem('pm_user')
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   }
