@@ -11,6 +11,9 @@ const interviewSessionSchema = new mongoose.Schema({
     category:    { type: String, enum: ['Technical','Behavioral','Situational'] },
     difficulty:  String,
     reviewed:    { type: Boolean, default: false },
+    userAnswer:  String,
+    feedback:    String,
+    score:       Number,
   }],
 }, { timestamps: true })
 

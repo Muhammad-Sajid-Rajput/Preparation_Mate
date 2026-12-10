@@ -11,5 +11,7 @@ const quizResultSchema = new mongoose.Schema({
 })
 
 quizResultSchema.index({ userId: 1, completedAt: -1 })
+// One graded attempt per quiz: resubmission after seeing answers must not inflate mastery.
+quizResultSchema.index({ userId: 1, quizId: 1 }, { unique: true })
 
 module.exports = mongoose.model('QuizResult', quizResultSchema)

@@ -75,14 +75,19 @@ Array<{
     qas: formattedQas
   })
 
-  // Format to match frontend expected fields
-  const sessionObject = session.toObject()
-  sessionObject.qas = sessionObject.qas.map(qa => ({
-    ...qa,
-    id: qa._id.toString()
-  }))
+  return exports.formatSession(session)
+}
 
-  return sessionObject
+// Model answers are only revealed for questions already evaluated.
+exports.formatSession = (session) => {
+  const obj = session.toObject ? session.toObject() : { ...session }
+  obj.id = obj._id.toString()
+  obj.qas = (obj.qas || []).map(qa => {
+    const { modelAnswer, ...rest } = qa
+    return { ...rest, id: qa._id.toString(), ...(qa.reviewed ? { modelAnswer } : {}) }
+  })
+  obj.reviewedCount = obj.qas.filter(q => q.reviewed).length
+  return obj
 }
 
 exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
@@ -136,8 +141,10 @@ Return ONLY a valid JSON object matching this structure:
     )
   }
 
-  // Update question status to reviewed
   qa.reviewed = true
+  qa.userAnswer = answerText.slice(0, 8000)
+  qa.feedback = feedback.slice(0, 5000)
+  qa.score = Math.min(10, Math.max(1, Math.round(score)))
   await session.save()
 
   return {

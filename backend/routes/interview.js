@@ -41,19 +41,7 @@ router.get('/history', async (req, res, next) => {
   try {
     const sessions = await InterviewSession.find({ userId: req.user._id }).sort({ createdAt: -1 })
     
-    // Format to match frontend structure (ensure id key is string-ified)
-    const formatted = sessions.map(s => {
-      const obj = s.toObject()
-      obj.id = obj._id.toString()
-      obj.qas = obj.qas.map(q => ({
-        ...q,
-        id: q._id.toString()
-      }))
-      // Progress calculation helper
-      const reviewedCount = obj.qas.filter(q => q.reviewed).length
-      obj.reviewedCount = reviewedCount
-      return obj
-    })
+    const formatted = sessions.map(s => interviewService.formatSession(s))
 
     res.json({ success: true, data: formatted })
   } catch (err) { next(err) }

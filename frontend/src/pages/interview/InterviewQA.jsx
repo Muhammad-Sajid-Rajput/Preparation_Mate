@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { setupInterview } from '../../api/careerApi';
+import { setupInterview, evaluateAnswer } from '../../api/careerApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { formatDate } from '../../utils/formatDate';
 import { ROUTES } from '../../constants/routes';
@@ -24,7 +24,13 @@ const InterviewQA = () => {
     }
   }, [session, navigate]);
 
-  const [reviewed, setReviewed] = useState({});
+  const [reviewed, setReviewed] = useState(() =>
+    Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id, true])));
+  const [answers, setAnswers] = useState({});
+  const [evaluations, setEvaluations] = useState(() =>
+    Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id,
+      { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer }])));
+  const [evaluating, setEvaluating] = useState({});
   const [expanded, setExpanded] = useState({});
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -35,12 +41,19 @@ const InterviewQA = () => {
   const reviewedCount = Object.values(reviewed).filter(Boolean).length;
   const progressPercent = qas.length > 0 ? Math.round((reviewedCount / qas.length) * 100) : 0;
 
-  const toggleReviewed = (questionId) => {
-    setReviewed((prev) => {
-      const nextVal = !prev[questionId];
-      toast.success(nextVal ? 'Marked as reviewed' : 'Marked as unreviewed');
-      return { ...prev, [questionId]: nextVal };
-    });
+  const handleEvaluate = async (qa) => {
+    const answerText = (answers[qa.id] || '').trim();
+    if (!answerText) { toast.error('Write your answer first.'); return; }
+    setEvaluating((prev) => ({ ...prev, [qa.id]: true }));
+    try {
+      const result = await evaluateAnswer({ sessionId: session.id, questionId: qa.id, answerText });
+      setEvaluations((prev) => ({ ...prev, [qa.id]: result }));
+      setReviewed((prev) => ({ ...prev, [qa.id]: true }));
+    } catch (err) {
+      toast.error(handleApiError(err).message || 'Evaluation failed. Please try again.');
+    } finally {
+      setEvaluating((prev) => ({ ...prev, [qa.id]: false }));
+    }
   };
 
   const toggleExpanded = (questionId) => {
@@ -144,10 +157,6 @@ const InterviewQA = () => {
                     </span>
                   )}
                   <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleReviewed(qa.id);
-                    }}
                     className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                       isReviewed
                         ? 'border-primary bg-primary text-white shadow-sm'
@@ -177,12 +186,47 @@ const InterviewQA = () => {
                     {qa.question}
                   </p>
                   <hr className="border-t border-primary-fixed-dim/40 mb-4" />
-                  <span className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2 select-none">
-                    MODEL ANSWER
-                  </span>
-                  <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap">
-                    {qa.modelAnswer}
-                  </p>
+                  {evaluations[qa.id] ? (
+                    <>
+                      {evaluations[qa.id].score != null && (
+                        <p className="text-xs font-bold text-primary mb-2">Score: {evaluations[qa.id].score} / 10</p>
+                      )}
+                      {evaluations[qa.id].feedback && (
+                        <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap mb-4">
+                          {evaluations[qa.id].feedback}
+                        </p>
+                      )}
+                      <span className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2 select-none">
+                        MODEL ANSWER
+                      </span>
+                      <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap">
+                        {evaluations[qa.id].modelAnswer}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <label className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>
+                        YOUR ANSWER
+                      </label>
+                      <textarea
+                        id={`answer-${qa.id}`}
+                        value={answers[qa.id] || ''}
+                        onChange={(e) => setAnswers((prev) => ({ ...prev, [qa.id]: e.target.value }))}
+                        rows={4}
+                        maxLength={8000}
+                        className="w-full text-xs font-semibold text-on-primary-fixed-variant bg-white/80 border border-primary-fixed-dim/60 rounded-lg p-3 mb-3"
+                        placeholder="Type your answer, then get AI feedback and see the model answer."
+                      />
+                      <Button
+                        variant="primary"
+                        onClick={() => handleEvaluate(qa)}
+                        disabled={!!evaluating[qa.id]}
+                        className="h-9 px-4 text-xs font-semibold"
+                      >
+                        {evaluating[qa.id] ? 'Evaluating...' : 'Evaluate my answer'}
+                      </Button>
+                    </>
+                  )}
                 </div>
               )}
             </article>
