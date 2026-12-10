@@ -227,11 +227,7 @@ Be clear, educational, and concise.`
 
     // Increment user's usage counts & streak using centralized model method
     const User = require('../models/User')
-    const chatUser = await User.findById(userId)
-    if (chatUser) {
-      chatUser.recordActivity()
-      await chatUser.save()
-    }
+    await User.recordActivityFor(userId).catch(() => {})
 
     const ApiUsageLog = require('../models/ApiUsageLog')
     await ApiUsageLog.create({

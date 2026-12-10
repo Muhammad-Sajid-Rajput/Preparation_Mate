@@ -8,7 +8,19 @@ const router = express.Router()
 router.use(verifyToken)
 
 // POST /api/career/interview/setup
-router.post('/setup', quotaGuard('interview'), async (req, res, next) => {
+const validateSetup = (req, res, next) => {
+  if (typeof req.body?.role !== 'string' || !req.body.role.trim())
+    return res.status(400).json({ success: false, error: 'Role is required' })
+  next()
+}
+const validateEvaluate = (req, res, next) => {
+  const { sessionId, questionId, answerText } = req.body || {}
+  if (typeof sessionId !== 'string' || typeof questionId !== 'string' || typeof answerText !== 'string' || !answerText.trim())
+    return res.status(400).json({ success: false, error: 'SessionId, questionId and answerText are required' })
+  next()
+}
+
+router.post('/setup', validateSetup, quotaGuard('interview'), async (req, res, next) => {
   try {
     const session = await interviewService.setupInterview(req.user._id, req.body)
     res.status(201).json({ success: true, data: session })
@@ -16,12 +28,9 @@ router.post('/setup', quotaGuard('interview'), async (req, res, next) => {
 })
 
 // POST /api/career/interview/evaluate
-router.post('/evaluate', quotaGuard('interview'), async (req, res, next) => {
+router.post('/evaluate', validateEvaluate, quotaGuard('interview'), async (req, res, next) => {
   try {
     const { sessionId, questionId, answerText } = req.body
-    if (!sessionId || !questionId || !answerText) {
-      return res.status(400).json({ success: false, error: 'SessionId, questionId and answerText are required' })
-    }
     const result = await interviewService.evaluateAnswer(req.user._id, sessionId, questionId, answerText)
     res.json({ success: true, data: result })
   } catch (err) { next(err) }

@@ -10,11 +10,16 @@ const router = express.Router()
 router.use(verifyToken)
 
 // POST /api/career/resume/analyze
-router.post('/analyze', validateUpload('resume'), quotaGuard('resume'), async (req, res, next) => {
+const validateAnalyze = (req, res, next) => {
+  if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
+  if (typeof req.body?.role !== 'string' || !req.body.role.trim())
+    return res.status(400).json({ success: false, error: 'Target role is required' })
+  next()
+}
+
+router.post('/analyze', validateUpload('resume'), validateAnalyze, quotaGuard('resume'), async (req, res, next) => {
   try {
-    if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
     const { role, jobDescription } = req.body
-    if (!role) return res.status(400).json({ success: false, error: 'Target role is required' })
 
     const result = await resumeService.analyzeResume(
       req.user._id,

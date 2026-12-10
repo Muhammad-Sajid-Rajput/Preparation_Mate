@@ -277,11 +277,7 @@ exports.submitQuiz = async (userId, quizId, answers) => {
   await Promise.all(masteryPromises)
 
   // Increment user's usage counts & streak using centralized model method
-  const user = await QuizResult.db.model('User').findById(userId)
-  if (user) {
-    user.recordActivity()
-    await user.save()
-  }
+  await QuizResult.db.model('User').recordActivityFor(userId).catch(() => {})
 
   return result
 }

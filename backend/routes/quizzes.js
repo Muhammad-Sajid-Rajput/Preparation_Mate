@@ -46,7 +46,13 @@ router.get('/history', async (req, res, next) => {
 })
 
 // POST /api/quizzes/generate
-router.post('/generate', quotaGuard('quiz'), async (req, res, next) => {
+const validateGenerate = (req, res, next) => {
+  if (typeof req.body?.noteId !== 'string' || !req.body.noteId)
+    return res.status(400).json({ success: false, error: 'A note must be selected to generate a quiz.' })
+  next()
+}
+
+router.post('/generate', validateGenerate, quotaGuard('quiz'), async (req, res, next) => {
   try {
     const { noteId, count, difficulty, topics, quizType } = req.body
 

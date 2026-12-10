@@ -34,12 +34,16 @@ router.delete('/sessions/:id', async (req, res, next) => {
 })
 
 // POST /api/chat/message
-router.post('/message', quotaGuard('chat'), async (req, res, next) => {
+const validateMessage = (req, res, next) => {
+  const { sessionId, text } = req.body || {}
+  if (typeof sessionId !== 'string' || typeof text !== 'string' || !text.trim())
+    return res.status(400).json({ success: false, error: 'SessionId and text are required' })
+  next()
+}
+
+router.post('/message', validateMessage, quotaGuard('chat'), async (req, res, next) => {
   try {
     const { sessionId, text, noteId } = req.body
-    if (!sessionId || !text) {
-      return res.status(400).json({ success: false, error: 'SessionId and text are required' })
-    }
 
     await chatService.streamMessage(
       res,

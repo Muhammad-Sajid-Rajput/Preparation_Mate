@@ -88,12 +88,7 @@ ${text.substring(0, 10000)}`
   reviewObj.createdAt = review.createdAt
 
   // Increment user's resume count limit & streak using centralized model method
-  const User = ResumeReview.db.model('User')
-  const user = await User.findById(userId)
-  if (user) {
-    user.recordActivity()
-    await user.save()
-  }
+  await ResumeReview.db.model('User').recordActivityFor(userId).catch(() => {})
 
   return reviewObj
 }

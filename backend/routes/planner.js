@@ -41,20 +41,21 @@ router.get('/plan', async (req, res, next) => {
 })
 
 // POST /api/planner/plan
-router.post('/plan', aiRoutes, quotaGuard('planner'), async (req, res, next) => {
+const validatePlan = (req, res, next) => {
+  const { examName, examDate, dailyTargetHours } = req.body || {}
+  if (typeof examName !== 'string' || !examName.trim() || !examDate || !(parseFloat(dailyTargetHours) > 0)
+      || Number.isNaN(new Date(examDate).getTime()))
+    return res.status(400).json({ success: false, error: 'examName, examDate, and dailyTargetHours are required' })
+  next()
+}
+
+router.post('/plan', aiRoutes, validatePlan, quotaGuard('planner'), async (req, res, next) => {
   try {
     const {
       examName, examDate, dailyTargetHours,
       weekdayHours, weekendHours,
       topics, sourceNotes,
     } = req.body
-
-    if (!examName || !examDate || !dailyTargetHours) {
-      return res.status(400).json({
-        success: false,
-        error: 'examName, examDate, and dailyTargetHours are required'
-      })
-    }
 
     const plan = await plannerService.createPlan({
       userId: req.user._id,

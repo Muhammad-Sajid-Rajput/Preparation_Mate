@@ -324,18 +324,8 @@ exports.getPlan = async (userId) => {
     })
   }
 
-  // Auto-recalculate if critical and autoRecalc enabled
-  if (healthStatus === 'critical' && plan.autoRecalc && overdueTasks.length > 0) {
-    try {
-      await exports.recalculatePlan(userId)
-      // Refresh tasks after recalc
-      const newTasks = await Task.find({ planId: plan._id })
-        .sort({ dateAssigned: 1 })
-      return buildPlanResponse(plan, newTasks, today, todayStr, progressPct, 0, 'on_track', daysUntilExam, true, currentReadiness, potentialIncrease)
-    } catch {
-      // Auto-recalc failed silently — return current state
-    }
-  }
+  // No AI work in a GET: meta.recalcNeeded tells the client to offer the
+  // explicit, quota-counted POST /planner/recalculate instead.
 
   return buildPlanResponse(
     plan, tasks, today, todayStr,

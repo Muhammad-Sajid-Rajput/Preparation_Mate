@@ -28,24 +28,7 @@ userSchema.methods.recordActivity = function() {
   const now = new Date()
   // Quota days are UTC days, matching quotaGuard.
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
-  const statsDate = this.usageStats?.date ? new Date(this.usageStats.date) : null
-  const isToday = statsDate &&
-    statsDate.getUTCFullYear() === today.getUTCFullYear() &&
-    statsDate.getUTCMonth() === today.getUTCMonth() &&
-    statsDate.getUTCDate() === today.getUTCDate()
-
-  if (!isToday) {
-    this.usageStats = {
-      date: now,
-      chatCount: 0,
-      quizCount: 0,
-      resumeCount: 0,
-      pdfCount: 0,
-      interviewCount: 0,
-      plannerCount: 0,
-    }
-  }
-
+  // Quota counters are owned by quotaGuard; never reset them here.
   // Update study streak
   if (!this.lastActiveDate || !this.studyStreak) {
     this.studyStreak = 1
@@ -63,6 +46,17 @@ userSchema.methods.recordActivity = function() {
   }
 
   this.lastActiveDate = now
+}
+
+// Targeted streak update: $set only streak fields so a stale document can
+// never overwrite quota counters reserved atomically by quotaGuard.
+userSchema.statics.recordActivityFor = async function (userId) {
+  const user = await this.findById(userId).select('studyStreak lastActiveDate')
+  if (!user) return null
+  user.recordActivity()
+  return this.findByIdAndUpdate(userId,
+    { $set: { studyStreak: user.studyStreak, lastActiveDate: user.lastActiveDate } },
+    { new: true })
 }
 
 userSchema.index({ 'usageStats.date': 1 })
