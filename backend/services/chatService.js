@@ -14,10 +14,9 @@ exports.createSession = async (userId, noteId) => {
   let noteTitle = null
   if (noteId) {
     const note = await Note.findOne({ _id: noteId, userId })
-    if (note) {
-      title = `Q&A: ${note.title}`
-      noteTitle = note.title
-    }
+    if (!note) throw Object.assign(new Error('Note not found'), { statusCode: 404 })
+    title = `Q&A: ${note.title}`
+    noteTitle = note.title
   }
 
   const session = await ChatSession.create({
@@ -31,6 +30,13 @@ exports.createSession = async (userId, noteId) => {
 }
 
 exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
+  // Ownership checks before streaming starts, so callers get a real 404.
+  const ownedSession = await ChatSession.findOne({ _id: sessionId, userId })
+  if (!ownedSession) throw Object.assign(new Error('Session not found'), { statusCode: 404 })
+  if (noteId) {
+    const ownedNote = await Note.findOne({ _id: noteId, userId }).select('_id')
+    if (!ownedNote) throw Object.assign(new Error('Note not found'), { statusCode: 404 })
+  }
 
   // SSE headers
   res.setHeader('Content-Type', 'text/event-stream')
@@ -51,7 +57,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
     // ── 1. Get context note info ──────────────────────────
     let contextNote = null
     if (noteId) {
-      contextNote = await Note.findById(noteId).select('title extractedTopics summary')
+      contextNote = await Note.findOne({ _id: noteId, userId }).select('title extractedTopics summary')
     }
 
     // ── 2. Embed the user query ───────────────────────────
@@ -121,7 +127,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
     // ── 5. Get session history ────────────────────────────
     const ChatSession = require('../models/ChatSession')
-    const session = await ChatSession.findById(sessionId)
+    const session = await ChatSession.findOne({ _id: sessionId, userId })
     const history = (session?.messages ?? [])
       .slice(-8)
       .map(m => ({ role: m.role, content: m.content }))
@@ -204,7 +210,7 @@ Be clear, educational, and concise.`
       : session?.title
 
     // ── 11. Persist to session ────────────────────────────
-    await ChatSession.findByIdAndUpdate(sessionId, {
+    await ChatSession.findOneAndUpdate({ _id: sessionId, userId }, {
       $push: {
         messages: {
           $each: [

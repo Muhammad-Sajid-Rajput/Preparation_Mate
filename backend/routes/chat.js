@@ -27,7 +27,8 @@ router.post('/sessions', async (req, res, next) => {
 // DELETE /api/chat/sessions/:id
 router.delete('/sessions/:id', async (req, res, next) => {
   try {
-    await chatService.deleteSession(req.user._id, req.params.id)
+    const deleted = await chatService.deleteSession(req.user._id, req.params.id)
+    if (!deleted.deletedCount) return res.status(404).json({ success: false, error: 'Session not found' })
     res.json({ success: true, message: 'Session deleted' })
   } catch (err) { next(err) }
 })

@@ -71,7 +71,7 @@ router.post('/submit/:id', async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Answers are required' })
     }
 
-    const quiz = await Quiz.findById(req.params.id)
+    const quiz = await Quiz.findOne({ _id: req.params.id, userId: req.user._id })
     if (!quiz) {
       return res.status(404).json({ success: false, error: 'Quiz not found' })
     }

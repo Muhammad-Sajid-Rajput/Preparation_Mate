@@ -214,8 +214,8 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
 
 
 exports.submitQuiz = async (userId, quizId, answers) => {
-  const quiz = await Quiz.findById(quizId)
-  if (!quiz) throw new Error('Quiz not found')
+  const quiz = await Quiz.findOne({ _id: quizId, userId })
+  if (!quiz) throw Object.assign(new Error('Quiz not found'), { statusCode: 404 })
 
   // Map incoming answers object/array into a clean array of numbers
   const answersArray = quiz.questions.map((q, idx) => {
