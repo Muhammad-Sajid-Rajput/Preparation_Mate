@@ -30,4 +30,12 @@ const forgotPasswordLimiter = rateLimit({
   legacyHeaders:   false,
 })
 
-module.exports = { standard, aiRoutes, authLimiter, forgotPasswordLimiter }
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max:      10,
+  message:  { success: false, error: 'Too many verification attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders:   false,
+})
+
+module.exports = { standard, aiRoutes, authLimiter, forgotPasswordLimiter, otpLimiter }

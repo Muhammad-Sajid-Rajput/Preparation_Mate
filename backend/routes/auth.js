@@ -5,12 +5,13 @@ const crypto   = require('crypto')
 const User     = require('../models/User')
 const PasswordResetToken = require('../models/PasswordResetToken')
 const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail } = require('../utils/emailSender')
-const { authLimiter, forgotPasswordLimiter } = require('../middleware/rateLimiter')
+const { authLimiter, forgotPasswordLimiter, otpLimiter } = require('../middleware/rateLimiter')
 const router   = express.Router()
 
 // Inline input validators
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const isValidEmail = (e) => EMAIL_REGEX.test((e || '').trim())
+const normalizeEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : null)
+const isValidEmail = (e) => { const n = normalizeEmail(e); return !!n && n.length <= 254 && EMAIL_REGEX.test(n) }
 const isValidPassword = (p) => {
   if (typeof p !== 'string') return false
   if (p.length < 8) return false
@@ -24,7 +25,7 @@ const isValidName = (n) => typeof n === 'string' && n.trim().length >= 2 && n.tr
 
 // Helper to retrieve and validate reset token status
 const getValidResetToken = async (token) => {
-  if (!token) {
+  if (typeof token !== 'string' || !token || token.length > 512) {
     return { valid: false, errorType: 'invalid', error: 'Invalid password reset link.' }
   }
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
@@ -58,16 +59,12 @@ const COOKIE_OPTS = {
 }
 
 // POST /api/auth/check-email
-router.post('/check-email', async (req, res, next) => {
+router.post('/check-email', otpLimiter, async (req, res, next) => {
   try {
-    const { email } = req.body
+    const email = normalizeEmail(req.body?.email)
     if (!isValidEmail(email))
       return res.status(400).json({ success: false, error: 'Invalid email address' })
-      
-    const exists = await User.findOne({ email })
-    if (exists)
-      return res.status(409).json({ success: false, error: 'An account with this email already exists' })
-      
+    // Do not reveal whether an account exists; registration handles duplicates.
     res.json({ success: true })
   } catch (err) { next(err) }
 })
@@ -75,8 +72,9 @@ router.post('/check-email', async (req, res, next) => {
 // POST /api/auth/register
 router.post('/register', authLimiter, async (req, res, next) => {
   try {
-    const { name, email, password, goal } = req.body
-    if (!name || !email || !password)
+    const { name, password, goal } = req.body || {}
+    const email = normalizeEmail(req.body?.email)
+    if (typeof name !== 'string' || !email || typeof password !== 'string')
       return res.status(400).json({ success: false, error: 'All fields required' })
     if (!isValidName(name))
       return res.status(400).json({ success: false, error: 'Name must be between 2 and 100 characters' })
@@ -87,15 +85,15 @@ router.post('/register', authLimiter, async (req, res, next) => {
 
     const exists = await User.findOne({ email })
     if (exists)
-      return res.status(409).json({ success: false, error: 'Email already registered' })
+      return res.status(409).json({ success: false, error: 'Unable to register with these details. Try logging in or resetting your password.' })
 
     const passwordHash = await bcrypt.hash(password, 12)
     const otp          = crypto.randomInt(100000, 999999).toString()
     const otpHash      = await bcrypt.hash(otp, 10)
 
     const user = await User.create({
-      name, email, passwordHash, goalPreference: goal || 'exam',
-      otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      name: name.trim(), email, passwordHash, goalPreference: ['exam','interview','both'].includes(goal) ? goal : 'exam',
+      otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), otpAttempts: 0,
     })
 
     await sendOTPEmail(email, otp, 'verify').catch(() => {})
@@ -107,30 +105,32 @@ router.post('/register', authLimiter, async (req, res, next) => {
 // POST /api/auth/resend-otp
 router.post('/resend-otp', authLimiter, async (req, res, next) => {
   try {
-    const { email } = req.body
-    if (!email || !isValidEmail(email))
+    const email = normalizeEmail(req.body?.email)
+    if (!isValidEmail(email))
       return res.status(400).json({ success: false, error: 'Valid email required' })
 
     const user = await User.findOne({ email })
-    // Always return 200 to avoid user enumeration
-    if (!user || user.isVerified) {
-      return res.json({ success: true, data: { message: 'If applicable, a new code has been sent.' } })
-    }
+    const generic = { success: true, data: { message: 'If applicable, a new code has been sent.' } }
+    if (!user || user.isVerified) return res.json(generic)
 
     const otp     = crypto.randomInt(100000, 999999).toString()
     user.otpHash      = await bcrypt.hash(otp, 10)
     user.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000)
+    user.otpAttempts  = 0
     await user.save()
 
     await sendOTPEmail(email, otp, 'verify').catch(() => {})
-    res.json({ success: true, data: { message: 'A new verification code has been sent.' } })
+    res.json(generic)
   } catch (err) { next(err) }
 })
 
 // POST /api/auth/verify-email
-router.post('/verify-email', async (req, res, next) => {
+router.post('/verify-email', otpLimiter, async (req, res, next) => {
   try {
-    const { email, otp } = req.body
+    const email = normalizeEmail(req.body?.email)
+    const otp = req.body?.otp
+    if (!isValidEmail(email) || typeof otp !== 'string' || !/^\d{6}$/.test(otp))
+      return res.status(400).json({ success: false, error: 'Invalid request' })
     const user = await User.findOne({ email })
     if (!user || !user.otpHash)
       return res.status(400).json({ success: false, error: 'Invalid request' })
@@ -138,13 +138,23 @@ router.post('/verify-email', async (req, res, next) => {
     if (user.otpExpiresAt < new Date())
       return res.status(400).json({ success: false, error: 'OTP expired' })
 
+    if ((user.otpAttempts || 0) >= 5) {
+      user.otpHash = undefined; user.otpExpiresAt = undefined; user.otpAttempts = 0
+      await user.save()
+      return res.status(400).json({ success: false, error: 'Too many incorrect codes. Request a new code.' })
+    }
     const valid = await bcrypt.compare(otp, user.otpHash)
-    if (!valid)
+    if (!valid) {
+      user.otpAttempts = (user.otpAttempts || 0) + 1
+      if (user.otpAttempts >= 5) { user.otpHash = undefined; user.otpExpiresAt = undefined }
+      await user.save()
       return res.status(400).json({ success: false, error: 'Invalid OTP' })
+    }
 
     user.isVerified  = true
     user.otpHash     = undefined
     user.otpExpiresAt = undefined
+    user.otpAttempts = 0
     await user.save()
 
     res.json({ success: true, data: { message: 'Email verified successfully. Please log in.' } })
@@ -154,14 +164,17 @@ router.post('/verify-email', async (req, res, next) => {
 // POST /api/auth/login
 router.post('/login', authLimiter, async (req, res, next) => {
   try {
-    const { email, password } = req.body
-    if (!email || !password)
+    const email = normalizeEmail(req.body?.email)
+    const password = req.body?.password
+    if (!email || typeof password !== 'string' || !password)
       return res.status(400).json({ success: false, error: 'Email and password required' })
     if (!isValidEmail(email))
       return res.status(400).json({ success: false, error: 'Invalid email address' })
     const user = await User.findOne({ email })
-    if (!user)
+    if (!user) {
+      await bcrypt.compare(password, '$2b$12$' + 'A'.repeat(53)).catch(() => false)
       return res.status(401).json({ success: false, error: 'Invalid credentials' })
+    }
 
     const valid = await bcrypt.compare(password, user.passwordHash)
     if (!valid)
@@ -179,6 +192,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     delete userPayload.passwordHash
     delete userPayload.refreshTokenHash
     delete userPayload.otpHash
+    delete userPayload.otpAttempts
     res.json({ success: true, data: {
       accessToken: signAccess(user._id, user.role),
       user: userPayload,
@@ -230,13 +244,13 @@ router.post('/logout', async (req, res, next) => {
 // POST /api/auth/forgot-password
 router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) => {
   try {
-    const { email } = req.body
-    if (!email || !isValidEmail(email)) {
+    const email = normalizeEmail(req.body?.email)
+    if (!isValidEmail(email)) {
       // Return 200 even for invalid email format to match generic behavior, or 400. Let's return generic success for security.
       return res.json({ success: true, data: { message: 'If an account exists for this email, a password reset link has been sent.' } })
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() })
+    const user = await User.findOne({ email })
     if (user) {
       // Generate a cryptographically secure random token
       const rawToken = crypto.randomBytes(32).toString('hex')
@@ -273,8 +287,8 @@ router.get('/validate-reset-token', async (req, res, next) => {
 // POST /api/auth/reset-password
 router.post('/reset-password', async (req, res, next) => {
   try {
-    const { token, newPassword } = req.body
-    if (!isValidPassword(newPassword)) {
+    const { token, newPassword } = req.body || {}
+    if (typeof token !== 'string' || !isValidPassword(newPassword)) {
       return res.status(400).json({ success: false, error: 'Password does not meet complexity requirements.' })
     }
 

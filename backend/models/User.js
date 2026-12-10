@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   isVerified:       { type: Boolean, default: false },
   otpHash:              String,
   otpExpiresAt:         Date,
+  otpAttempts:          { type: Number, default: 0 },
   goalPreference:   { type: String, enum: ['exam', 'interview', 'both'], default: 'exam' },
   studyStreak:      { type: Number, default: 0 },
   lastActiveDate:   Date,
