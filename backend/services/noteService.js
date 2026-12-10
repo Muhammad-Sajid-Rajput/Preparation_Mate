@@ -50,10 +50,10 @@ async function processNoteInBackground(note, text) {
     }
 
     // B. AI Summary and Topics
-    let summary = 'Standard AI study summary placeholder.'
-    let topics = ['General Study']
+    let summary
+    let topics
 
-    try {
+    {
       const summaryPrompt = `Analyze the following text from a study document. Provide a comprehensive summary of key takeaways and topics:\n\n${text.substring(0, 8000)}`
       const { text: summaryRaw } = await generateWithFallback(summaryPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
       summary = summaryRaw
@@ -67,11 +67,10 @@ async function processNoteInBackground(note, text) {
       } catch (e) {
         topics = topicsText.split(',').map(t => t.trim()).filter(Boolean)
       }
-    } catch (err) {
-      console.error('Note AI processing failed, using offline fallback:', err.message)
-      const commonTopics = ['Algorithms', 'Data Structures', 'React Components', 'Systems Design', 'Machine Learning']
-      topics = commonTopics.filter(t => text.toLowerCase().includes(t.toLowerCase()))
-      if (topics.length === 0) topics = ['General Study', 'Overview']
+    }
+
+    if (!summary || !Array.isArray(topics) || topics.length === 0) {
+      throw new Error('AI note processing returned an invalid result')
     }
 
     // C. Update note details

@@ -35,20 +35,17 @@ Array<{
     qas = JSON.parse(responseText)
   } catch (err) {
     console.error('Interview setup AI failed:', err.message)
+    throw Object.assign(
+      new Error('AI interview setup is unavailable right now. Please try again.'),
+      { statusCode: 502 }
+    )
   }
 
-  // Fallback / Mock Questions
-  if (!qas || qas.length === 0) {
-    const categories = ['Technical', 'Behavioral', 'Situational']
-    const difficulties = ['Easy', 'Medium', 'Hard']
-    for (let i = 0; i < count; i++) {
-      qas.push({
-        question: `Question ${i + 1}: Describe your experience with ${role} and how you manage ${specialization || 'day-to-day duties'}.`,
-        modelAnswer: `Model Answer ${i + 1}: Standard response showing problem solving, system knowledge, and adaptability suited for ${experienceLevel} level.`,
-        category: categories[i % categories.length],
-        difficulty: difficulties[i % difficulties.length]
-      })
-    }
+  if (!Array.isArray(qas) || qas.length === 0) {
+    throw Object.assign(
+      new Error('AI interview setup returned no questions. Please try again.'),
+      { statusCode: 502 }
+    )
   }
 
   // Ensure each QA has a clean ObjectId
@@ -78,13 +75,13 @@ Array<{
 
 exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
   const session = await InterviewSession.findOne({ _id: sessionId, userId })
-  if (!session) throw new Error('Interview session not found')
+  if (!session) throw Object.assign(new Error('Interview session not found'), { statusCode: 404 })
 
   const qa = session.qas.id(questionId)
-  if (!qa) throw new Error('Question not found')
+  if (!qa) throw Object.assign(new Error('Question not found'), { statusCode: 404 })
 
-  let feedback = 'Standard offline review feedback.'
-  let score = 7
+  let feedback
+  let score
 
   try {
     const prompt = `Evaluate the candidate's answer for this interview question.
@@ -114,6 +111,17 @@ Return ONLY a valid JSON object matching this structure:
     score = parsed.score
   } catch (err) {
     console.error('Answer evaluation failed:', err.message)
+    throw Object.assign(
+      new Error('AI answer evaluation is unavailable right now. Please try again.'),
+      { statusCode: 502 }
+    )
+  }
+
+  if (typeof score !== 'number' || !feedback) {
+    throw Object.assign(
+      new Error('AI answer evaluation returned an invalid result. Please try again.'),
+      { statusCode: 502 }
+    )
   }
 
   // Update question status to reviewed

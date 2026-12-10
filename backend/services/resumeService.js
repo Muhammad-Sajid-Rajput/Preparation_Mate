@@ -47,42 +47,17 @@ ${text.substring(0, 10000)}`
     analysis = JSON.parse(responseText)
   } catch (err) {
     console.error('Resume ATS analysis failed:', err.message)
+    throw Object.assign(
+      new Error('AI resume analysis is unavailable right now. Please try again.'),
+      { statusCode: 502 }
+    )
   }
 
-  // Fallback / Mock ATS Review
-  if (!analysis) {
-    analysis = {
-      atsScore: 72,
-      keywordMatch: 65,
-      format: 'Good',
-      length: 'Optimal',
-      strengths: [
-        'Solid foundation in software design practices.',
-        'Good demonstration of framework usage in projects.',
-        'Readable, clean formatting structure.'
-      ],
-      weaknesses: [
-        'Lacks metrics-driven outcome bullet points.',
-        'Underrepresented keywords related to cloud architectures.',
-        'Summary section is slightly generic.'
-      ],
-      missingKeywords: [
-        { keyword: 'Kubernetes', priority: 'high' },
-        { keyword: 'CI/CD Pipelines', priority: 'high' },
-        { keyword: 'TypeScript', priority: 'medium' },
-        { keyword: 'Jest Unit Testing', priority: 'medium' }
-      ],
-      recommendations: [
-        {
-          before: 'Responsible for writing features in React client dashboard app.',
-          after: 'Engineered 12 React dashboard features, reducing client loading latency by 18%.'
-        },
-        {
-          before: 'Managed backend APIs and databases for software team.',
-          after: 'Maintained 5 high-throughput Node.js Express APIs serving 10k daily active users.'
-        }
-      ]
-    }
+  if (!analysis || typeof analysis.atsScore !== 'number') {
+    throw Object.assign(
+      new Error('AI resume analysis returned an invalid result. Please try again.'),
+      { statusCode: 502 }
+    )
   }
 
   const review = await ResumeReview.create({
