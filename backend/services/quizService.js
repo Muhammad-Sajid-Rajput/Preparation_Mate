@@ -150,7 +150,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   )
 
   const { generateWithFallback } = require('../config/gemini')
-  const { text: raw, modelUsed } = await generateWithFallback(prompt)
+  const { text: raw } = await generateWithFallback(prompt, { userId, endpoint: '/quizzes/generate', feature: 'quiz' })
 
   // Robust JSON parse — strip any accidental markdown fences
   let questions
@@ -199,15 +199,6 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     questions,
     questionCount: questions.length,
   })
-
-  // Log usage
-  const ApiUsageLog = require('../models/ApiUsageLog')
-  await ApiUsageLog.create({
-    provider: 'gemini', model: modelUsed,
-    endpoint: '/quizzes/generate', userId,
-    status: 'success',
-    durationMs: 0,
-  }).catch(() => {})
 
   return quiz
 }

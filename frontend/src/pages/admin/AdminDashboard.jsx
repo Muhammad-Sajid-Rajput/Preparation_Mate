@@ -367,14 +367,14 @@ const AdminDashboard = () => {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-1">
-                    Estimated Cost
+                    Estimated Cost (recorded tokens)
                   </span>
                   <span
                     className={`text-2xl font-bold font-data-mono ${
                       isCostHigh ? 'text-amber-600' : 'text-on-primary-fixed-variant'
                     }`}
                   >
-                    {apiUsage?.estimatedCost || '--'}
+                    {apiUsage?.estimatedCost || 'Not configured'}
                   </span>
                 </div>
               </div>
@@ -383,7 +383,7 @@ const AdminDashboard = () => {
                 <div className="flex items-center justify-between text-xs font-semibold select-none">
                   <span className="font-bold text-primary">Daily Budget Usage</span>
                   <span className="text-on-primary-fixed-variant font-bold">
-                    {budgetUsedPct}% of {apiUsage?.dailyBudget || '$10'}
+                    {apiUsage?.budgetUsedPct === null || apiUsage?.budgetUsedPct === undefined ? 'Cost rate not configured' : `${budgetUsedPct}% of ${apiUsage?.dailyBudget || '$10'}`}
                   </span>
                 </div>
                 <div className="h-2.5 w-full bg-[#D6E6F3] rounded-full overflow-hidden">

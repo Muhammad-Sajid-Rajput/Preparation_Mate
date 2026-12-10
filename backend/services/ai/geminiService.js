@@ -98,12 +98,14 @@ const generateWithFallback = async (prompt, opts = {}) => {
         const text = result.response.text();
 
         // Log successful usage
+        const tokensUsed = result.response.usageMetadata?.totalTokenCount ?? null;
         await ApiUsageLog.create({
           provider: 'gemini',
           model: modelName,
           endpoint,
           feature: feature || getFeatureFromEndpoint(endpoint),
           userId,
+          tokensUsed,
           durationMs,
           status: 'success',
         }).catch(() => {});
@@ -112,6 +114,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
           text,
           modelUsed: modelName,
           attempts: totalAttempts,
+          tokensUsed,
         };
       } catch (err) {
         lastError = err;
@@ -141,12 +144,14 @@ const generateWithFallback = async (prompt, opts = {}) => {
     const text = groqResponse.choices[0].message.content;
 
     // Log successful fallback usage
+    const tokensUsed = groqResponse.usage?.total_tokens ?? null;
     await ApiUsageLog.create({
       provider: 'groq',
       model: GROQ_MODEL,
       endpoint,
       feature: feature || getFeatureFromEndpoint(endpoint),
       userId,
+      tokensUsed,
       durationMs,
       status: 'success',
     }).catch(() => {});
@@ -155,6 +160,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
       text,
       modelUsed: GROQ_MODEL,
       attempts: totalAttempts + 1,
+      tokensUsed,
     };
   } catch (groqErr) {
     console.error(`[geminiService] Groq fallback failed:`, groqErr.message);

@@ -1,4 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai')
+const ApiUsageLog = require('../models/ApiUsageLog')
 
 const GEMINI_KEYS = [
   process.env.GEMINI_API_KEY_1,
@@ -39,7 +40,8 @@ const isQuotaError = (err) =>
  * Returns { text, modelUsed, keyUsed }
  */
 const generateWithFallback = async (prompt, opts = {}) => {
-  const { forceQuality = false, modelOverride = null } = opts
+  const { forceQuality = false, modelOverride = null, userId = null, endpoint = '/ai/generate', feature = null } = opts
+  const start = Date.now()
   const modelChain = modelOverride
     ? [modelOverride, PRO, FLASH]
     : (forceQuality ? [PRO, FLASH] : [FLASH, PRO])
@@ -53,10 +55,17 @@ const generateWithFallback = async (prompt, opts = {}) => {
         const client = new GoogleGenerativeAI(apiKey)
         const model  = client.getGenerativeModel({ model: modelName })
         const result = await model.generateContent(prompt)
+        const tokensUsed = result.response.usageMetadata?.totalTokenCount ?? null
+        await ApiUsageLog.create({
+          provider: 'gemini', model: modelName, endpoint,
+          feature: feature || 'unknown', userId, tokensUsed,
+          durationMs: Date.now() - start, status: 'success',
+        }).catch(() => {})
         return {
           text:      result.response.text(),
           modelUsed: modelName,
           keyIndex:  geminiKeyIndex,
+          tokensUsed,
         }
       } catch (err) {
         errors.push(`${modelName} key${attempt+1}: ${err.message}`)
@@ -85,10 +94,17 @@ const generateWithFallback = async (prompt, opts = {}) => {
       [{ role: 'user', content: prompt }],
       { maxTokens: 4096, isFallback: true }
     );
+    const tokensUsed = groqResponse.usage?.total_tokens ?? null
+    await ApiUsageLog.create({
+      provider: 'groq', model: GROQ_MODEL, endpoint,
+      feature: feature || 'unknown', userId, tokensUsed,
+      durationMs: Date.now() - start, status: 'success',
+    }).catch(() => {})
     return {
       text:      groqResponse.choices[0].message.content,
       modelUsed: GROQ_MODEL,
       keyIndex:  0,
+      tokensUsed,
     }
   } catch (groqErr) {
     errors.push(`Groq fallback: ${groqErr.message}`);
