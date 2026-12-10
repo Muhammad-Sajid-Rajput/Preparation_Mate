@@ -1,6 +1,7 @@
 const express = require('express')
 const Note = require('../models/Note')
 const noteService = require('../services/noteService')
+const { withSignedFileUrl } = require('../services/storage/cloudinaryService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
 const { validateUpload } = require('../middleware/uploadValidation')
@@ -12,7 +13,7 @@ router.use(verifyToken)
 router.get('/', async (req, res, next) => {
   try {
     const notes = await Note.find({ userId: req.user._id }).select('-extractedText').sort({ createdAt: -1 })
-    res.json({ success: true, data: notes })
+    res.json({ success: true, data: notes.map(withSignedFileUrl) })
   } catch (err) { next(err) }
 })
 
@@ -21,7 +22,7 @@ router.get('/:id', async (req, res, next) => {
   try {
     const note = await Note.findOne({ _id: req.params.id, userId: req.user._id })
     if (!note) return res.status(404).json({ success: false, error: 'Note not found' })
-    res.json({ success: true, data: note })
+    res.json({ success: true, data: withSignedFileUrl(note) })
   } catch (err) { next(err) }
 })
 
@@ -40,7 +41,7 @@ router.post('/upload', validateUpload('pdf'), quotaGuard('pdf'), async (req, res
     const subject = req.body.subject || ""
     const note = await noteService.createNote(req.user._id, title, req.file.buffer, req.file.originalname, subject)
 
-    res.status(201).json({ success: true, data: note })
+    res.status(201).json({ success: true, data: withSignedFileUrl(note) })
   } catch (err) { next(err) }
 })
 

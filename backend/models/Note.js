@@ -5,6 +5,8 @@ const noteSchema = new mongoose.Schema({
   title:           { type: String, required: true, maxlength: 200 },
   fileUrl:          { type: String, required: true },
   publicId:         { type: String, required: true },
+  resourceType:     { type: String, enum: ['image','raw'], default: 'image' },
+  deliveryType:     { type: String, enum: ['public','authenticated'], default: 'public' },
   subject:          { type: String, default: '' },
   pageCount:       { type: Number, required: true },
   extractedText:   String,

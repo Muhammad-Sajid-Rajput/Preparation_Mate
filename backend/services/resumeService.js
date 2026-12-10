@@ -4,10 +4,7 @@ const fileUploader = require('./storage/cloudinaryService')
 const { generateWithFallback } = require('./ai/geminiService')
 
 exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDescription) => {
-  // 1. Upload to Cloudinary
-  const { url, publicId } = await fileUploader.uploadFile(fileBuffer, 'resumes', fileName)
-
-  // 2. Extract text from PDF
+  // 1. Extract text first, so failures never leave an uploaded orphan.
   const { text } = await pdfParser.extractText(fileBuffer)
 
   let analysis = null
@@ -60,10 +57,16 @@ ${text.substring(0, 10000)}`
     )
   }
 
-  const review = await ResumeReview.create({
+  // Upload only after analysis succeeds (private, authenticated delivery).
+  const uploaded = await fileUploader.uploadFile(fileBuffer, 'resumes', fileName)
+  let review
+  try {
+    review = await ResumeReview.create({
     userId,
-    fileUrl: url,
-    publicId,
+    fileUrl: uploaded.url,
+    publicId: uploaded.publicId,
+    resourceType: uploaded.resourceType,
+    deliveryType: uploaded.deliveryType,
     targetRole,
     atsScore: analysis.atsScore,
     keywordMatch: analysis.keywordMatch,
@@ -72,7 +75,11 @@ ${text.substring(0, 10000)}`
     missingKeywords: analysis.missingKeywords,
     recommendations: analysis.recommendations,
     reviewVersion: 1
-  })
+    })
+  } catch (err) {
+    await fileUploader.deleteFile(uploaded.publicId, uploaded.resourceType, uploaded.deliveryType).catch(() => {})
+    throw err
+  }
 
   // Format to match frontend expected fields
   const reviewObj = review.toObject()

@@ -7,23 +7,31 @@ const { embedTexts } = require('./ai/embeddingService')
 const fileUploader = require('./storage/cloudinaryService')
 
 exports.createNote = async (userId, title, fileBuffer, filename, subject = '') => {
-  // 1. Upload to Cloudinary
-  const { url, publicId } = await fileUploader.uploadFile(fileBuffer, 'notes', filename || `${title}.pdf`)
-
-  // 2. Extract text
+  // 1. Extract text first, so a parse failure never leaves an uploaded orphan.
   const { text, pageCount } = await pdfParser.extractText(fileBuffer)
 
-  // 3. Create note in pending state
-  const note = await Note.create({
-    userId,
-    title,
-    fileUrl: url,
-    publicId,
-    subject: subject || '',
-    pageCount,
-    extractedText: text,
-    processingStatus: 'pending'
-  })
+  // 2. Upload to Cloudinary (private, authenticated delivery)
+  const uploaded = await fileUploader.uploadFile(fileBuffer, 'notes', filename || `${title}.pdf`)
+
+  // 3. Create note in pending state; clean up the upload if this fails.
+  let note
+  try {
+    note = await Note.create({
+      userId,
+      title,
+      fileUrl: uploaded.url,
+      publicId: uploaded.publicId,
+      resourceType: uploaded.resourceType,
+      deliveryType: uploaded.deliveryType,
+      subject: subject || '',
+      pageCount,
+      extractedText: text,
+      processingStatus: 'pending'
+    })
+  } catch (err) {
+    await fileUploader.deleteFile(uploaded.publicId, uploaded.resourceType, uploaded.deliveryType).catch(() => {})
+    throw err
+  }
 
   // 4. Process background tasks
   processNoteInBackground(note, text).catch(err => {
@@ -92,7 +100,7 @@ exports.deleteNote = async (noteId, userId) => {
 
   // Delete from Cloudinary
   if (note.publicId) {
-    await fileUploader.deleteFile(note.publicId)
+    await fileUploader.deleteFile(note.publicId, note.resourceType, note.deliveryType)
   }
 
   // Delete chunk database records
