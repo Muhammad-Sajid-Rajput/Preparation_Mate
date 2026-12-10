@@ -3,7 +3,11 @@ const InterviewSession = require('../models/InterviewSession')
 const { generateWithFallback } = require('./ai/geminiService')
 
 exports.setupInterview = async (userId, data) => {
-  const { role, experienceLevel, specialization, count = 10 } = data
+  const role = typeof data?.role === 'string' ? data.role.trim().slice(0, 200) : ''
+  const experienceLevel = typeof data?.experienceLevel === 'string' ? data.experienceLevel.slice(0, 50) : 'entry'
+  const specialization = typeof data?.specialization === 'string' ? data.specialization.slice(0, 200) : 'General'
+  const count = Math.min(20, Math.max(1, parseInt(data?.count) || 10))
+  if (!role) throw Object.assign(new Error('Role is required'), { statusCode: 400 })
 
   let qas = []
 
@@ -48,9 +52,17 @@ Array<{
     )
   }
 
-  // Ensure each QA has a clean ObjectId
-  const formattedQas = qas.map((qa) => ({
-    ...qa,
+  const validQas = qas.filter((qa) =>
+    typeof qa?.question === 'string' && qa.question.trim()
+    && typeof qa?.modelAnswer === 'string' && qa.modelAnswer.trim()).slice(0, count)
+  if (validQas.length === 0) {
+    throw Object.assign(new Error('AI interview setup returned no valid questions. Please try again.'), { statusCode: 502 })
+  }
+  const formattedQas = validQas.map((qa) => ({
+    question: qa.question.slice(0, 2000),
+    modelAnswer: qa.modelAnswer.slice(0, 5000),
+    category: ['Technical', 'Behavioral', 'Situational'].includes(qa.category) ? qa.category : 'Technical',
+    difficulty: ['Easy', 'Medium', 'Hard'].includes(qa.difficulty) ? qa.difficulty : 'Medium',
     _id: new mongoose.Types.ObjectId(),
     reviewed: false
   }))
@@ -117,7 +129,7 @@ Return ONLY a valid JSON object matching this structure:
     )
   }
 
-  if (typeof score !== 'number' || !feedback) {
+  if (typeof score !== 'number' || !Number.isFinite(score) || typeof feedback !== 'string' || !feedback.trim()) {
     throw Object.assign(
       new Error('AI answer evaluation returned an invalid result. Please try again.'),
       { statusCode: 502 }
@@ -130,8 +142,8 @@ Return ONLY a valid JSON object matching this structure:
 
   return {
     questionId,
-    feedback,
-    score,
+    feedback: feedback.slice(0, 5000),
+    score: Math.min(10, Math.max(1, Math.round(score))),
     modelAnswer: qa.modelAnswer
   }
 }

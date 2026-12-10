@@ -36,7 +36,7 @@ router.delete('/sessions/:id', async (req, res, next) => {
 // POST /api/chat/message
 const validateMessage = (req, res, next) => {
   const { sessionId, text } = req.body || {}
-  if (typeof sessionId !== 'string' || typeof text !== 'string' || !text.trim())
+  if (typeof sessionId !== 'string' || typeof text !== 'string' || !text.trim() || text.length > 4000)
     return res.status(400).json({ success: false, error: 'SessionId and text are required' })
   next()
 }

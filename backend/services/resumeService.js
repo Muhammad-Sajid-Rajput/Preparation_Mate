@@ -4,6 +4,9 @@ const fileUploader = require('./storage/cloudinaryService')
 const { generateWithFallback } = require('./ai/geminiService')
 
 exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDescription) => {
+  targetRole = typeof targetRole === 'string' ? targetRole.trim().slice(0, 200) : ''
+  jobDescription = typeof jobDescription === 'string' ? jobDescription.slice(0, 10000) : ''
+  if (!targetRole) throw Object.assign(new Error('Target role is required'), { statusCode: 400 })
   // 1. Extract text first, so failures never leave an uploaded orphan.
   const { text } = await pdfParser.extractText(fileBuffer)
 
@@ -50,6 +53,21 @@ ${text.substring(0, 10000)}`
     )
   }
 
+  const clampScore = (v) => Math.min(100, Math.max(0, Math.round(v)))
+  const strArray = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 10).map((s) => s.slice(0, 500)) : [])
+  if (analysis && typeof analysis.atsScore === 'number' && Number.isFinite(analysis.atsScore)) {
+    analysis.atsScore = clampScore(analysis.atsScore)
+    analysis.keywordMatch = typeof analysis.keywordMatch === 'number' && Number.isFinite(analysis.keywordMatch)
+      ? clampScore(analysis.keywordMatch) : null
+    analysis.strengths = strArray(analysis.strengths)
+    analysis.weaknesses = strArray(analysis.weaknesses)
+    analysis.missingKeywords = (Array.isArray(analysis.missingKeywords) ? analysis.missingKeywords : [])
+      .filter((k) => typeof k?.keyword === 'string').slice(0, 20)
+      .map((k) => ({ keyword: k.keyword.slice(0, 100), priority: k.priority === 'high' ? 'high' : 'medium' }))
+    analysis.recommendations = (Array.isArray(analysis.recommendations) ? analysis.recommendations : [])
+      .filter((r) => typeof r?.before === 'string' && typeof r?.after === 'string').slice(0, 10)
+      .map((r) => ({ before: r.before.slice(0, 1000), after: r.after.slice(0, 1000) }))
+  }
   if (!analysis || typeof analysis.atsScore !== 'number') {
     throw Object.assign(
       new Error('AI resume analysis returned an invalid result. Please try again.'),

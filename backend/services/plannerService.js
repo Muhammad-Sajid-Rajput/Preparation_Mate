@@ -28,6 +28,25 @@ const parseAITasks = (raw) => {
   return JSON.parse(jsonStr);
 };
 
+const TASK_TYPES = ['read', 'quiz', 'review', 'manual']
+const validateAITasks = (taskData) => {
+  if (!Array.isArray(taskData)) return []
+  return taskData.filter((t) =>
+    typeof t?.title === 'string' && t.title.trim()
+    && !Number.isNaN(new Date(t.date).getTime())
+  ).slice(0, 500).map((t) => ({
+    ...t,
+    title: t.title.slice(0, 300),
+    type: TASK_TYPES.includes(t.type) ? t.type : 'manual',
+    topic: typeof t.topic === 'string' ? t.topic.slice(0, 200) : '',
+    estimatedMins: Math.min(480, Math.max(5, parseInt(t.estimatedMins) || 30)),
+    priority: ['high', 'medium', 'low'].includes(t.priority) ? t.priority : 'medium',
+    goal: typeof t.goal === 'string' ? t.goal.slice(0, 500) : '',
+    whyThisMatters: typeof t.whyThisMatters === 'string' ? t.whyThisMatters.slice(0, 1000) : '',
+    expectedImpact: typeof t.expectedImpact === 'string' ? t.expectedImpact.slice(0, 500) : '',
+  }))
+}
+
 const getDaysUntilExam = (examDate) =>
   Math.ceil((new Date(examDate) - new Date()) / (1000 * 60 * 60 * 24))
 
@@ -93,7 +112,11 @@ exports.createPlan = async ({
 }) => {
 
 
-  const daysAvailable = Math.max(1, getDaysUntilExam(examDate))
+  examName = typeof examName === 'string' ? examName.trim().slice(0, 200) : ''
+  dailyTargetHours = Math.min(16, Math.max(0.5, parseFloat(dailyTargetHours) || 2))
+  topics = (Array.isArray(topics) ? topics : []).slice(0, 50)
+  sourceNotes = (Array.isArray(sourceNotes) ? sourceNotes : []).slice(0, 20)
+  const daysAvailable = Math.min(365, Math.max(1, getDaysUntilExam(examDate)))
   const today = new Date()
   today.setHours(0,0,0,0)
 
@@ -181,7 +204,12 @@ Rules:
     )
   }
 
-  // Delete existing plan and its tasks only after AI generation succeeds
+  taskData = validateAITasks(taskData)
+  if (taskData.length === 0) {
+    throw Object.assign(new Error('AI returned no valid tasks. Your existing plan was kept.'), { statusCode: 502 })
+  }
+
+  // Delete existing plan and its tasks only after AI output is validated
   const existing = await StudyPlan.findOne({ userId })
   if (existing) {
     await Task.deleteMany({ planId: existing._id })
@@ -529,6 +557,11 @@ Rules:
       new Error(`Recalculation failed. Details: ${err.message}`),
       { statusCode: 500 }
     )
+  }
+
+  newTaskData = validateAITasks(newTaskData)
+  if (newTaskData.length === 0) {
+    throw Object.assign(new Error('AI returned no valid tasks. Your existing schedule was kept.'), { statusCode: 502 })
   }
 
   // Delete old incomplete future tasks

@@ -15,7 +15,7 @@ const validateSetup = (req, res, next) => {
 }
 const validateEvaluate = (req, res, next) => {
   const { sessionId, questionId, answerText } = req.body || {}
-  if (typeof sessionId !== 'string' || typeof questionId !== 'string' || typeof answerText !== 'string' || !answerText.trim())
+  if (typeof sessionId !== 'string' || typeof questionId !== 'string' || typeof answerText !== 'string' || !answerText.trim() || answerText.length > 8000)
     return res.status(400).json({ success: false, error: 'SessionId, questionId and answerText are required' })
   next()
 }

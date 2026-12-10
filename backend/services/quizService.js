@@ -141,13 +141,13 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     ? normalizedDifficulty
     : 'medium'
 
-  const prompt = buildQuizPrompt(
-    context,
-    parseInt(count) || 10,
-    finalDifficulty,
-    topics || [],
-    normalizedType
-  )
+  const safeCount = Math.min(30, Math.max(1, parseInt(count) || 10))
+  const safeTopics = (Array.isArray(topics) ? topics : [])
+    .filter((t) => typeof t === 'string' && t.trim()).slice(0, 10)
+    .map((t) => t.trim().slice(0, 100))
+  const safeType = ['multiple_choice', 'true_false', 'mixed'].includes(normalizedType)
+    ? normalizedType : 'multiple_choice'
+  const prompt = buildQuizPrompt(context, safeCount, finalDifficulty, safeTopics, safeType)
 
   const { generateWithFallback } = require('./ai/geminiService')
   const { text: raw } = await generateWithFallback(prompt, { userId, endpoint: '/quizzes/generate', feature: 'quiz' })
@@ -169,21 +169,27 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     )
   }
 
-  // Validate each question matches the requested type
-  questions = questions.map((q, i) => {
-    const isValid = q.text && Array.isArray(q.options) && q.options.length >= 2
+  // Validate AI output strictly; never store a guessed correct answer.
+  questions = questions.slice(0, safeCount).map((q, i) => {
+    const options = Array.isArray(q?.options)
+      ? q.options.filter((o) => typeof o === 'string' && o.trim()).map((o) => o.slice(0, 500))
+      : []
+    const correctIndex = Number(q?.correctIndex)
+    const isValid = typeof q?.text === 'string' && q.text.trim()
+      && options.length >= 2 && options.length <= 6
+      && Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < options.length
     if (!isValid) {
       throw Object.assign(
         new Error(`Question ${i+1} has invalid structure.`),
-        { statusCode: 500 }
+        { statusCode: 502 }
       )
     }
     return {
-      text:         q.text,
-      options:      q.options,
-      correctIndex: parseInt(q.correctIndex) || 0,
-      topic:        q.topic || note.extractedTopics?.[0] || 'General',
-      explanation:  q.explanation || '',
+      text:         q.text.slice(0, 2000),
+      options,
+      correctIndex,
+      topic:        (typeof q.topic === 'string' && q.topic.trim() ? q.topic : note.extractedTopics?.[0] || 'General').slice(0, 100),
+      explanation:  typeof q.explanation === 'string' ? q.explanation.slice(0, 2000) : '',
     }
   })
 
@@ -193,9 +199,9 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     noteId: note._id,
     noteTitle: note.title,
     title: `${note.title} — Quiz`,
-    quizType: normalizedType,
+    quizType: safeType,
     difficulty: finalDifficulty,
-    targetTopics: topics || [],
+    targetTopics: safeTopics,
     questions,
     questionCount: questions.length,
   })

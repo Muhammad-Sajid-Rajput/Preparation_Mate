@@ -9,6 +9,12 @@ const fileUploader = require('./storage/cloudinaryService')
 exports.createNote = async (userId, title, fileBuffer, filename, subject = '') => {
   // 1. Extract text first, so a parse failure never leaves an uploaded orphan.
   const { text, pageCount } = await pdfParser.extractText(fileBuffer)
+  if (!text || text.length > 500000) {
+    throw Object.assign(
+      new Error('This document is too large to process. Please upload a smaller file.'),
+      { statusCode: 400 }
+    )
+  }
 
   // 2. Upload to Cloudinary (private, authenticated delivery)
   const uploaded = await fileUploader.uploadFile(fileBuffer, 'notes', filename || `${title}.pdf`)
