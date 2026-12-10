@@ -296,7 +296,8 @@ exports.submitQuiz = async (userId, quizId, answers) => {
   return result
 }
 
-exports.formatQuiz = (quiz) => {
+// Taking payload: never include correct answers or explanations.
+exports.formatQuizForTaking = (quiz) => {
   if (!quiz) return null;
   const quizObj = quiz.toObject ? quiz.toObject() : quiz;
   const id = quizObj._id ? quizObj._id.toString() : quizObj.id;
@@ -312,9 +313,7 @@ exports.formatQuiz = (quiz) => {
       _id: q._id || qId,
       questionText: q.text || '',
       options: opts,
-      correctAnswer: q.correctIndex !== undefined ? String(q.correctIndex) : '',
-      topic: q.topic || '',
-      explanation: q.explanation || ''
+      topic: q.topic || ''
     };
   });
 
@@ -328,6 +327,9 @@ exports.formatQuiz = (quiz) => {
     questions: formattedQuestions
   };
 };
+
+// Backwards-compatible alias; also answer-free.
+exports.formatQuiz = exports.formatQuizForTaking;
 
 exports.formatQuizResult = (result, quiz) => {
   if (!result || !quiz) return null;

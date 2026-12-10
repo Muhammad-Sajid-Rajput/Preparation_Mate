@@ -46,11 +46,6 @@ const QuizTaking = () => {
         text: opt.text || ''
       };
     }),
-    correctAnswer: rawQuestion.correctAnswer !== undefined && rawQuestion.correctAnswer !== null
-      ? String(rawQuestion.correctAnswer)
-      : rawQuestion.correctIndex !== undefined
-      ? String(rawQuestion.correctIndex)
-      : ''
   } : null;
 
   const totalQuestions = questions.length;
@@ -158,27 +153,13 @@ const QuizTaking = () => {
               <div className={`px-5 pb-5 flex flex-col gap-2 ${shakeActive ? 'shake' : ''}`}>
                 {(currentQuestion.options ?? []).map((option, idx) => {
                   const userSelected = answers[currentQuestion.id] === option.id;
-                  const isCorrect = currentQuestion.correctAnswer === option.id;
                   const letter = String.fromCharCode(65 + idx);
 
                   let optionClass = 'bg-[#F7FAFC] border-[#A6C5D7] hover:bg-[#E8F0F6] hover:border-[#A6C5D7]';
                   let letterClass = 'bg-[#E8F0F6] text-[#5B6775]';
                   let textClass = 'text-[#000926] font-normal';
 
-                  if (currentAnswered) {
-                    if (isCorrect) {
-                      optionClass = 'bg-[rgba(22,163,74,0.08)] border-[#16A34A]';
-                      letterClass = 'bg-[#16A34A] text-white';
-                      textClass = 'text-[#166534] font-medium';
-                    } else if (userSelected) {
-                      optionClass = 'bg-[rgba(186,26,26,0.06)] border-[#BA1A1A]';
-                      letterClass = 'bg-[#BA1A1A] text-white';
-                      textClass = 'text-[#991B1B] font-medium';
-                    } else {
-                      optionClass = 'bg-[#F7FAFC] border-[#A6C5D7] opacity-50 cursor-default';
-                      letterClass = 'bg-[#E8F0F6] text-[#5B6775]';
-                    }
-                  } else if (userSelected) {
+                  if (userSelected) {
                     optionClass = 'bg-[#D6E6F3] border-[#0F52BA]';
                     letterClass = 'bg-[#0F52BA] text-white';
                   }
@@ -187,9 +168,9 @@ const QuizTaking = () => {
                     <button
                       key={option.id}
                       onClick={() => handleSelectOption(currentQuestion.id, option.id)}
-                      disabled={currentAnswered || submitting}
+                      disabled={submitting}
                       className={`w-full text-left flex items-center gap-3 p-2 px-3 border-[1.5px] rounded-[10px] transition-all duration-150 select-none ${
-                        currentAnswered ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer'
+                        'active:scale-[0.99] cursor-pointer'
                       } ${optionClass}`}
                     >
                       <div

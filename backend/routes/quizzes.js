@@ -58,7 +58,7 @@ router.post('/generate', quotaGuard('quiz'), async (req, res, next) => {
       topics:     topics || [],
       type:       quizType || 'multiple_choice',
     })
-    const formattedQuiz = quizService.formatQuiz(quiz)
+    const formattedQuiz = quizService.formatQuizForTaking(quiz)
     res.status(201).json({ success: true, data: formattedQuiz })
   } catch (err) { next(err) }
 })
