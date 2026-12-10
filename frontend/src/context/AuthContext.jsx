@@ -31,6 +31,7 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(async (email, password) => {
     try {
       const { accessToken, user } = await authApi.login(email, password)
+      if (!accessToken || !user) throw new Error('Login response was incomplete. Please try again.')
       setToken(accessToken)
       setUser(user)
       return { success: true }
@@ -52,18 +53,20 @@ export const AuthProvider = ({ children }) => {
   const verifyEmail = useCallback(async (email, otp) => {
     try {
       const res = await authApi.verifyEmail(email, otp)
-      // Axios interceptor already unwraps the { success, data } envelope,
-      // so res is the payload directly: { accessToken, user }
-      setToken(res.accessToken)
-      setUser(res.user)
-      return { success: true }
+      // Backend returns only a message; no token is issued on verification.
+      // Only store a session if the payload actually contains one.
+      if (res?.accessToken && res?.user) {
+        setToken(res.accessToken)
+        setUser(res.user)
+      }
+      return { success: true, message: res?.message }
     } catch (err) {
       return { success: false, ...handleApiError(err) }
     }
   }, [])
 
   const logout = useCallback(async () => {
-    try { await authApi.logout() } catch {}  // clear server-side refresh token cookie
+    try { await authApi.logout() } catch { /* server session already gone */ }  // clear server-side refresh token cookie
     removeToken()
     removeUser()
     window.location.href = '/login'

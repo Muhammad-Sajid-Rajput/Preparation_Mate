@@ -16,7 +16,8 @@ export const useLocalStorage = (key, initialValue) => {
         ? value(storedValue)
         : value
       setStoredValue(valueToStore)
-      localStorage.setItem(key, JSON.stringify(valueToStore))
+      if (valueToStore === undefined) localStorage.removeItem(key)
+      else localStorage.setItem(key, JSON.stringify(valueToStore))
     } catch (error) {
       console.error(`useLocalStorage error for key "${key}":`, error)
     }

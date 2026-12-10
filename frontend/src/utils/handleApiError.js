@@ -1,7 +1,7 @@
 export const handleApiError = (error) => {
   if (error.response) {
     return {
-      message: error.response.data?.message
+      message: error.response.data?.error || error.response.data?.message
                || 'Something went wrong. Please try again.',
       status:  error.response.status,
       field:   error.response.data?.field   || null,

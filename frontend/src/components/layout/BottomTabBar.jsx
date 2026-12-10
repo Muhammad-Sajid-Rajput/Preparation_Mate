@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 
 const BottomTabBar = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const toggleDrawer = () => setDrawerOpen(!drawerOpen);
   const closeDrawer = () => setDrawerOpen(false);
@@ -104,9 +106,9 @@ const BottomTabBar = () => {
 
             {/* Logout button */}
             <button
-              onClick={() => {
-                navigate('/');
+              onClick={async () => {
                 closeDrawer();
+                await logout();
               }}
               className="w-full py-4 text-error font-medium flex items-center justify-center gap-2 hover:bg-error-container/20 rounded-xl transition-colors"
             >

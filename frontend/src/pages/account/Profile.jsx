@@ -13,6 +13,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import ErrorBanner from '../../components/ui/ErrorBanner';
 
 const Profile = () => {
   const { user, setUser, refreshUser } = useAuth();
