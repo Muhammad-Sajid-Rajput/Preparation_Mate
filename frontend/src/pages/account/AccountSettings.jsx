@@ -27,6 +27,7 @@ const AccountSettings = () => {
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -90,7 +91,7 @@ const AccountSettings = () => {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     try {
-      await deleteMe();
+      await deleteMe(deletePassword);
       logout(); // clear AuthContext
       navigate(ROUTES.LOGIN);
       toast.success('Account deleted.');
@@ -280,9 +281,18 @@ const AccountSettings = () => {
                 This action is permanent and cannot be undone. All study progress will be lost.
               </p>
             </div>
+            <input
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Enter your password to confirm"
+              aria-label="Password confirmation for account deletion"
+              className="px-3 py-2 text-xs border border-red-300 rounded-lg bg-white"
+            />
             <Button
               variant="danger"
               size="sm"
+              disabled={!deletePassword}
               onClick={() => setShowDeleteConfirm(true)}
               className="px-4 text-xs font-bold border border-red-600/20"
             >

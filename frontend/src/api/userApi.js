@@ -8,8 +8,8 @@ export const updateMe = async (data) => {
   const res = await api.patch('/users/me', data)
   return res.data
 }
-export const deleteMe = async () => {
-  const res = await api.delete('/users/me')
+export const deleteMe = async (password) => {
+  const res = await api.delete('/users/me', { data: { password } })
   return res.data
 }
 export const updatePassword = async (data) => {

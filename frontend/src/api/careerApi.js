@@ -20,6 +20,11 @@ export const analyzeResume = async (formData, onProgress) => {
   return res.data
 }
 
+export const deleteResumeReview = async (id) => {
+  const res = await api.delete(`/career/resume/${id}`)
+  return res.data
+}
+
 export const getInterviewHistory = async () => {
   const res = await api.get('/career/interview/history')
   return res.data

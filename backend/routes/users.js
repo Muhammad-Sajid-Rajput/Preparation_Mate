@@ -2,6 +2,7 @@ const express  = require('express')
 const bcrypt   = require('bcrypt')
 const { verifyToken } = require('../middleware/auth')
 const User     = require('../models/User')
+const { deleteAccountCascade } = require('../services/accountService')
 const router   = express.Router()
 
 router.use(verifyToken)
@@ -47,7 +48,14 @@ router.patch('/me/password', async (req, res, next) => {
 // DELETE /api/users/me
 router.delete('/me', async (req, res, next) => {
   try {
-    await User.findByIdAndDelete(req.user._id)
+    const { password } = req.body || {}
+    if (typeof password !== 'string' || !password)
+      return res.status(400).json({ success: false, error: 'Password confirmation is required to delete your account' })
+    const user = await User.findById(req.user._id)
+    const valid = user && await bcrypt.compare(password, user.passwordHash)
+    if (!valid)
+      return res.status(400).json({ success: false, error: 'Password is incorrect' })
+    await deleteAccountCascade(req.user._id)
     res.clearCookie('refreshToken')
     res.json({ success: true, data: { message: 'Account deleted.' } })
   } catch (err) { next(err) }

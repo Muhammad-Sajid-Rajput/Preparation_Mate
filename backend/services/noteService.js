@@ -103,8 +103,16 @@ exports.deleteNote = async (noteId, userId) => {
     await fileUploader.deleteFile(note.publicId, note.resourceType, note.deliveryType)
   }
 
-  // Delete chunk database records
+  // Delete chunk database records and detach references from other records
   await NoteChunk.deleteMany({ noteId })
+  const ChatSession = require('../models/ChatSession')
+  const Quiz = require('../models/Quiz')
+  const Task = require('../models/Task')
+  await Promise.all([
+    ChatSession.updateMany({ noteId, userId }, { $set: { noteId: null, noteTitle: null } }),
+    Quiz.updateMany({ noteId, userId }, { $set: { noteId: null } }),
+    Task.updateMany({ sourceNoteId: noteId, userId }, { $set: { sourceNoteId: null } }),
+  ])
 
   // Delete note
   await Note.deleteOne({ _id: noteId })
