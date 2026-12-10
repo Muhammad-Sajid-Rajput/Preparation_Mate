@@ -1,4 +1,5 @@
 const { generateWithFallback } = require('./ai/geminiService')
+const { PLANNER_MODEL } = require('../config/ai')
 const StudyPlan  = require('../models/StudyPlan')
 const Task       = require('../models/Task')
 const Note       = require('../models/Note')
@@ -166,7 +167,7 @@ Rules:
   try {
     const { text: raw, modelUsed } = await generateWithFallback(
       prompt, {
-        modelOverride: process.env.GEMINI_PLANNER_MODEL || 'gemini-3.5-flash',
+        modelOverride: PLANNER_MODEL,
         userId,
         endpoint: '/planner/create',
         feature: 'planner'
@@ -526,7 +527,7 @@ Rules:
   try {
     const { text: raw } = await generateWithFallback(
       prompt, {
-        modelOverride: process.env.GEMINI_PLANNER_MODEL || 'gemini-3.5-flash',
+        modelOverride: PLANNER_MODEL,
         userId,
         endpoint: '/planner/recalculate',
         feature: 'planner'

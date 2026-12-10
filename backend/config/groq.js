@@ -1,22 +1,11 @@
 const Groq = require('groq-sdk')
 
-const GROQ_KEYS = [
-  process.env.GROQ_API_KEY_1,
-  process.env.GROQ_API_KEY_2,
-  process.env.GROQ_API_KEY_3,
-].filter(Boolean)
-
-let groqKeyIndex = 0
-
-const getNextGroqKey = () => {
-  if (GROQ_KEYS.length === 0) return null
-  const key = GROQ_KEYS[groqKeyIndex]
-  groqKeyIndex = (groqKeyIndex + 1) % GROQ_KEYS.length
-  return key
-}
-
-const MAIN_MODEL     = process.env.GROQ_MAIN_MODEL     || 'openai/gpt-oss-120b'
-const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'meta-llama/Llama-3.3-70B-Instruct'
+const {
+  GROQ_KEYS,
+  GROQ_MAIN_MODEL: MAIN_MODEL,
+  GROQ_FALLBACK_MODEL: FALLBACK_MODEL,
+  getNextGroqKey,
+} = require('./ai')
 const MODEL = MAIN_MODEL
 
 const isGroqQuotaError = (err) =>

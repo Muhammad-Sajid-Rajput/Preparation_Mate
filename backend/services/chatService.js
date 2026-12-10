@@ -50,7 +50,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   let sources = []
 
   try {
-    const { embedText } = require('../config/gemini')
+    const { embedText } = require('./ai/embeddingService')
     const NoteChunk = require('../models/NoteChunk')
     const Note = require('../models/Note')
 
@@ -61,7 +61,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
     }
 
     // ── 2. Embed the user query ───────────────────────────
-    const queryVector = await embedText(message)
+    const queryVector = await embedText(message, { userId, endpoint: '/chat/message', feature: 'chat' })
 
     // ── 3. Vector search in Atlas ─────────────────────────
     const matchFilter = noteId
@@ -235,7 +235,7 @@ Be clear, educational, and concise.`
 
     const ApiUsageLog = require('../models/ApiUsageLog')
     await ApiUsageLog.create({
-      provider: 'groq', model: process.env.GROQ_MODEL,
+      provider: 'groq', model: require('../config/ai').GROQ_MAIN_MODEL,
       endpoint: '/chat/message', userId,
       durationMs: Date.now() - start, status: 'success',
     }).catch(() => { })

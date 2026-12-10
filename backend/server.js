@@ -1,4 +1,11 @@
 require('dotenv').config()
+const { validateEnv } = require('./config/env')
+try {
+  validateEnv()
+} catch (err) {
+  console.error(err.message)
+  process.exit(1)
+}
 const app = require('./app')
 const connectDB = require('./config/db')
 const cron = require('node-cron')

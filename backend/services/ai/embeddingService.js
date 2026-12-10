@@ -1,8 +1,6 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const ApiUsageLog = require('../../models/ApiUsageLog');
-const { getNextKey } = require('./geminiService');
-
-const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-2';
+const { getNextGeminiKey: getNextKey, EMBED_MODEL } = require('../../config/ai');
 
 const isRateLimitError = (err) =>
   err.status === 429 ||

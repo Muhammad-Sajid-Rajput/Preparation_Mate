@@ -149,7 +149,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     normalizedType
   )
 
-  const { generateWithFallback } = require('../config/gemini')
+  const { generateWithFallback } = require('./ai/geminiService')
   const { text: raw } = await generateWithFallback(prompt, { userId, endpoint: '/quizzes/generate', feature: 'quiz' })
 
   // Robust JSON parse — strip any accidental markdown fences

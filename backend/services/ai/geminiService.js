@@ -1,25 +1,13 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const ApiUsageLog = require('../../models/ApiUsageLog');
 
-const apiKeys = [
-  process.env.GEMINI_API_KEY_1,
-  process.env.GEMINI_API_KEY_2,
-  process.env.GEMINI_API_KEY_3,
-].filter(Boolean);
-
-if (apiKeys.length === 0) {
-  throw new Error('No Gemini API keys configured in .env');
-}
-
-let keyIndex = 0;
-const getNextKey = () => {
-  const key = apiKeys[keyIndex];
-  keyIndex = (keyIndex + 1) % apiKeys.length;
-  return key;
-};
-
-const FLASH_MODEL = process.env.GEMINI_FLASH_MODEL || 'gemini-2.5-flash';
-const PRO_MODEL   = process.env.GEMINI_PRO_MODEL   || 'gemini-3-flash-preview';
+const {
+  GEMINI_KEYS: apiKeys,
+  FLASH_MODEL,
+  PRO_MODEL,
+  GROQ_MAIN_MODEL,
+  getNextGeminiKey: getNextKey,
+} = require('../../config/ai');
 
 const isRateLimitError = (err) =>
   err.status === 429 ||
@@ -263,7 +251,7 @@ const generateStream = async (prompt, opts = {}) => {
     // Log successful fallback usage
     await ApiUsageLog.create({
       provider: 'groq',
-      model: process.env.GROQ_MAIN_MODEL || 'openai/gpt-oss-120b',
+      model: GROQ_MAIN_MODEL,
       endpoint,
       feature: feature || getFeatureFromEndpoint(endpoint),
       userId,
