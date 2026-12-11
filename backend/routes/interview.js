@@ -8,10 +8,17 @@ const router = express.Router()
 router.use(verifyToken)
 
 // POST /api/career/interview/setup
+// Runs before quotaGuard: invalid role/level/count must 400 without
+// reserving quota or calling the AI. Normalizes experienceLevel to the
+// lowercase backend contract (frontend may send 'Entry'/'Mid'/'Senior').
 const validateSetup = (req, res, next) => {
-  if (typeof req.body?.role !== 'string' || !req.body.role.trim())
-    return res.status(400).json({ success: false, error: 'Role is required' })
-  next()
+  try {
+    const normalized = interviewService.validateSetupInput(req.body || {})
+    req.body = { ...req.body, ...normalized }
+    next()
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ success: false, error: err.message })
+  }
 }
 const validateEvaluate = (req, res, next) => {
   const { sessionId, questionId, answerText } = req.body || {}

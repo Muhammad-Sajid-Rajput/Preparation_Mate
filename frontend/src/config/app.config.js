@@ -20,7 +20,7 @@ export const APP_CONFIG = {
   acceptedFileTypes: ['application/pdf'],
   quizQuestionCounts: [5, 10, 15],
   difficultyLevels: ['Easy', 'Medium', 'Hard'],
-  experienceLevels: ['Entry', 'Mid', 'Senior'],
+  experienceLevels: ['entry', 'mid', 'senior'],
   streakDays: 7,
   apiTimeout: 30000,
 }

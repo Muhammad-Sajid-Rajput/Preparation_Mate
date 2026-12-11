@@ -2,12 +2,56 @@ const mongoose = require('mongoose')
 const InterviewSession = require('../models/InterviewSession')
 const { generateWithFallback } = require('./ai/geminiService')
 
-exports.setupInterview = async (userId, data) => {
+// Backend contract (InterviewSession enum): lowercase values only.
+// The frontend historically sent 'Entry'/'Mid'/'Senior', which burned
+// quota and an AI call before Mongoose rejected the session with a 400.
+// Normalize and whitelist here, before any quota reservation or AI call
+// (the route runs this same check ahead of quotaGuard).
+exports.EXPERIENCE_LEVELS = ['entry', 'mid', 'senior']
+
+exports.normalizeExperienceLevel = (value) => {
+  if (value === undefined || value === null || value === '') return 'entry'
+  if (typeof value !== 'string') return null
+  const normalized = value.trim().toLowerCase()
+  return exports.EXPERIENCE_LEVELS.includes(normalized) ? normalized : null
+}
+
+// Validates and normalizes setup input. Throws a 400 with a clear
+// message for invalid role/level/specialization/count so callers can
+// reject before reserving quota or calling the AI.
+exports.validateSetupInput = (data) => {
   const role = typeof data?.role === 'string' ? data.role.trim().slice(0, 200) : ''
-  const experienceLevel = typeof data?.experienceLevel === 'string' ? data.experienceLevel.slice(0, 50) : 'entry'
-  const specialization = typeof data?.specialization === 'string' ? data.specialization.slice(0, 200) : 'General'
-  const count = Math.min(20, Math.max(1, parseInt(data?.count) || 10))
   if (!role) throw Object.assign(new Error('Role is required'), { statusCode: 400 })
+
+  const experienceLevel = exports.normalizeExperienceLevel(data?.experienceLevel)
+  if (!experienceLevel) {
+    throw Object.assign(
+      new Error(`Experience level must be one of: ${exports.EXPERIENCE_LEVELS.join(', ')}`),
+      { statusCode: 400 }
+    )
+  }
+
+  if (data?.specialization !== undefined && data?.specialization !== null
+      && typeof data.specialization !== 'string') {
+    throw Object.assign(new Error('Specialization must be a string'), { statusCode: 400 })
+  }
+  const specialization = typeof data?.specialization === 'string'
+    ? data.specialization.trim().slice(0, 200) : 'General'
+
+  let count = 10
+  if (data?.count !== undefined && data?.count !== null && data?.count !== '') {
+    const parsed = Number(data.count)
+    if (!Number.isFinite(parsed)) {
+      throw Object.assign(new Error('Question count must be a number'), { statusCode: 400 })
+    }
+    count = Math.min(20, Math.max(1, Math.trunc(parsed)))
+  }
+
+  return { role, experienceLevel, specialization: specialization || 'General', count }
+}
+
+exports.setupInterview = async (userId, data) => {
+  const { role, experienceLevel, specialization, count } = exports.validateSetupInput(data)
 
   let qas = []
 
@@ -70,7 +114,7 @@ Array<{
   const session = await InterviewSession.create({
     userId,
     role,
-    experienceLevel: experienceLevel || 'entry',
+    experienceLevel,
     specialization: specialization || 'General',
     qas: formattedQas
   })

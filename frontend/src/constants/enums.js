@@ -4,10 +4,18 @@ export const DIFFICULTY = {
   HARD:   'Hard',
 }
 
+// Values match the backend InterviewSession enum exactly (lowercase).
+// Use EXPERIENCE_LEVEL_LABEL for display text.
 export const EXPERIENCE_LEVEL = {
-  ENTRY:  'Entry',
-  MID:    'Mid',
-  SENIOR: 'Senior',
+  ENTRY:  'entry',
+  MID:    'mid',
+  SENIOR: 'senior',
+}
+
+export const EXPERIENCE_LEVEL_LABEL = {
+  entry:  'Entry',
+  mid:    'Mid',
+  senior: 'Senior',
 }
 
 export const MASTERY_LEVEL = {

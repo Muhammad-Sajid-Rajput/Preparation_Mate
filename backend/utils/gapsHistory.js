@@ -1,0 +1,75 @@
+// Builds per-topic performance history from quiz results.
+//
+// Uses the topicScores stored on each QuizResult at submission time
+// ({ topic, correct, total }). The previous implementation recomputed
+// correctness from populated quiz questions, but the populate projection
+// ('questions.topic') stripped correctIndex, so every answer compared
+// unequal and history was always 0%.
+//
+// Results without stored topicScores (legacy rows) fall back to the
+// populated questions, which must then include correctIndex.
+const buildTopicHistory = (quizResults) => {
+  // topicName -> { dateString -> { correct, total } }
+  const topicPerformanceMap = {}
+  // topicName -> Set of quizId
+  const topicQuizzesMap = {}
+  // topicName -> noteId
+  const topicNoteMap = {}
+
+  const record = (topic, dateStr, correct, total, quizId, noteIdStr) => {
+    if (!topic || !(total > 0)) return
+    if (noteIdStr && !topicNoteMap[topic]) topicNoteMap[topic] = noteIdStr
+    if (!topicQuizzesMap[topic]) topicQuizzesMap[topic] = new Set()
+    if (quizId) topicQuizzesMap[topic].add(quizId)
+    if (!topicPerformanceMap[topic]) topicPerformanceMap[topic] = {}
+    if (!topicPerformanceMap[topic][dateStr]) {
+      topicPerformanceMap[topic][dateStr] = { correct: 0, total: 0 }
+    }
+    topicPerformanceMap[topic][dateStr].correct += correct
+    topicPerformanceMap[topic][dateStr].total += total
+  }
+
+  ;(quizResults || []).forEach((r) => {
+    if (!r || !r.completedAt) return
+    const quiz = r.quizId && typeof r.quizId === 'object' ? r.quizId : null
+    const quizId = quiz?._id ? quiz._id.toString() : null
+    const noteIdStr = quiz?.noteId ? quiz.noteId.toString() : null
+    const dateStr = new Date(r.completedAt).toISOString().split('T')[0]
+
+    const stored = Array.isArray(r.topicScores)
+      ? r.topicScores.filter((ts) => ts && ts.topic && Number(ts.total) > 0)
+      : []
+
+    if (stored.length > 0) {
+      stored.forEach((ts) => {
+        const total = Number(ts.total)
+        const correct = Math.min(total, Math.max(0, Number(ts.correct) || 0))
+        record(ts.topic, dateStr, correct, total, quizId, noteIdStr)
+      })
+      return
+    }
+
+    // Legacy fallback: recompute from answers. Requires the populate
+    // projection to include questions.correctIndex.
+    if (!quiz || !Array.isArray(quiz.questions)) return
+    quiz.questions.forEach((q, idx) => {
+      // Matches the topic name quizService stores in topicScores/mastery.
+      const topic = q.topic || 'General Core'
+      const isCorrect = Array.isArray(r.answers) && r.answers[idx] === q.correctIndex
+      record(topic, dateStr, isCorrect ? 1 : 0, 1, quizId, noteIdStr)
+    })
+  })
+
+  return { topicPerformanceMap, topicQuizzesMap, topicNoteMap }
+}
+
+// topicPerformanceMap entry -> sorted [{ date, score }] percentage points.
+const historyPoints = (performanceByDate) =>
+  Object.entries(performanceByDate || {})
+    .map(([date, stats]) => ({
+      date,
+      score: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+
+module.exports = { buildTopicHistory, historyPoints }

@@ -3,6 +3,7 @@ const TopicMastery = require('../models/TopicMastery')
 const QuizResult = require('../models/QuizResult')
 const Note = require('../models/Note')
 const { verifyToken } = require('../middleware/auth')
+const { buildTopicHistory, historyPoints } = require('../utils/gapsHistory')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -24,52 +25,14 @@ router.get('/report', async (req, res, next) => {
 
     // 3. Fetch user's quiz history to extract trend, quizCount, and history data points
     const quizResults = await QuizResult.find({ userId })
-      .populate({ path: 'quizId', select: 'title noteId questions.topic' })
+      .populate({ path: 'quizId', select: 'title noteId questions.topic questions.correctIndex' })
       .sort({ completedAt: 1 }) // oldest first to build linear timeline
 
-    // Build timeline data points per topic
-    // Map: topicName -> { dateString -> { correct, total } }
-    const topicPerformanceMap = {}
-    
-    // Map: topicName -> Set of quizId
-    const topicQuizzesMap = {}
-
-    // Map: topicName -> noteId
-    const topicNoteMap = {}
-
-    quizResults.forEach(r => {
-      if (!r.quizId) return
-      const noteIdStr = r.quizId.noteId ? r.quizId.noteId.toString() : null
-      const dateStr = r.completedAt.toISOString().split('T')[0]
-
-      r.quizId.questions.forEach((q, idx) => {
-        const tName = q.topic || 'General'
-        if (noteIdStr && !topicNoteMap[tName]) {
-          topicNoteMap[tName] = noteIdStr
-        }
-
-        // Track quiz count
-        if (!topicQuizzesMap[tName]) {
-          topicQuizzesMap[tName] = new Set()
-        }
-        topicQuizzesMap[tName].add(r.quizId._id.toString())
-
-        // Track correctness
-        const userAnswer = r.answers[idx]
-        const isCorrect = userAnswer === q.correctIndex
-
-        if (!topicPerformanceMap[tName]) {
-          topicPerformanceMap[tName] = {}
-        }
-        if (!topicPerformanceMap[tName][dateStr]) {
-          topicPerformanceMap[tName][dateStr] = { correct: 0, total: 0 }
-        }
-        topicPerformanceMap[tName][dateStr].total++
-        if (isCorrect) {
-          topicPerformanceMap[tName][dateStr].correct++
-        }
-      })
-    })
+    // Build timeline data points per topic from stored topicScores
+    // (see utils/gapsHistory: recomputing from a topic-only projection
+    // stripped correctIndex and made every history point 0%).
+    const { topicPerformanceMap, topicQuizzesMap, topicNoteMap } =
+      buildTopicHistory(quizResults)
 
     // Compile topics list
     const topics = masteries.map(m => {
@@ -77,11 +40,7 @@ router.get('/report', async (req, res, next) => {
       const mastery = m.masteryScore || 0
 
       // Get history points
-      const performanceByDate = topicPerformanceMap[name] || {}
-      const history = Object.entries(performanceByDate).map(([date, stats]) => ({
-        date,
-        score: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
-      })).sort((a, b) => a.date.localeCompare(b.date))
+      const history = historyPoints(topicPerformanceMap[name])
 
       // Determine trend
       let trend = 'stable'

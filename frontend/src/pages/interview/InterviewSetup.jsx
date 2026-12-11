@@ -3,12 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import { setupInterview } from '../../api/careerApi';
 import { handleApiError } from '../../utils/handleApiError';
-import { EXPERIENCE_LEVEL } from '../../constants/enums';
+import { EXPERIENCE_LEVEL, EXPERIENCE_LEVEL_LABEL } from '../../constants/enums';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 
 const InterviewSetup = () => {
@@ -91,7 +90,7 @@ const InterviewSetup = () => {
                 Generating {count} interview questions...
               </p>
               <p className="text-xs text-primary-fixed-dim font-bold mt-1.5">
-                Tailored for {role} · {level} level
+                Tailored for {role} · {EXPERIENCE_LEVEL_LABEL[level] || level} level
               </p>
             </div>
             {/* Progress dots animation */}
@@ -170,7 +169,7 @@ const InterviewSetup = () => {
                         : 'border border-primary-fixed-dim bg-primary-fixed/20 text-on-primary-fixed-variant hover:bg-primary-fixed/40 hover:-translate-y-0.5'
                     }`}
                   >
-                    {lvl}
+                    {EXPERIENCE_LEVEL_LABEL[lvl] || lvl}
                   </button>
                 ))}
               </div>
