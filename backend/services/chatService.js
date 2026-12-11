@@ -63,65 +63,46 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
     // ── 2. Embed the user query ───────────────────────────
     const queryVector = await embedText(message, { userId, endpoint: '/chat/message', feature: 'chat' })
 
-    // ── 3. Vector search in Atlas ─────────────────────────
-    const matchFilter = noteId
-      ? {
-        userId: { $eq: userId.toString() },
-        noteId: { $eq: noteId.toString() }
-      }
-      : { userId: { $eq: userId.toString() } }
+    // ── 3. Retrieve relevant chunks (Atlas, manual fallback, thresholded) ──
+    const { retrieveRelevantChunks } = require('./rag/retrievalService')
+    let chunks = await retrieveRelevantChunks(userId, noteId || null, queryVector, { limit: 5 })
 
-    let chunks = []
-    try {
-      chunks = await NoteChunk.aggregate([
-        {
-          $vectorSearch: {
-            index: 'vector_index',
-            path: 'embedding',
-            queryVector,
-            numCandidates: 100,
-            limit: 5,
-            filter: matchFilter,
-          },
-        },
-        {
-          $lookup: {
-            from: 'notes',
-            localField: 'noteId',
-            foreignField: '_id',
-            as: 'note',
-          },
-        },
-        { $unwind: { path: '$note', preserveNullAndEmptyArrays: true } },
-        {
-          $project: {
-            text: 1,
-            chunkIndex: 1,
-            noteId: 1,
-            noteTitle: '$note.title',
-            score: { $meta: 'vectorSearchScore' },
-          },
-        },
-      ])
-    } catch (vectorErr) {
-      // Atlas Vector Search not configured — fall back to summary
-      console.error('Vector search failed, using note summary fallback:', vectorErr.message)
-      if (contextNote?.summary) {
-        chunks = [{
-          text: contextNote.summary,
-          noteTitle: contextNote.title,
-          noteId: noteId,
-          chunkIndex: 0,
-        }]
-      }
+    // Resolve note titles for citations
+    const noteIds = [...new Set(chunks.map(c => c.noteId?.toString()).filter(Boolean))]
+    const titleById = {}
+    if (noteIds.length > 0) {
+      const notes = await Note.find({ _id: { $in: noteIds }, userId }).select('title').lean()
+      notes.forEach(n => { titleById[n._id.toString()] = n.title })
+    }
+    chunks = chunks.map(c => ({ ...c, noteTitle: titleById[c.noteId?.toString()] }))
+
+    // Summary fallback only when a specific note was selected and no chunk
+    // cleared the relevance threshold. Labelled as a summary, not a section.
+    if (chunks.length === 0 && contextNote?.summary) {
+      chunks = [{
+        text: contextNote.summary,
+        noteTitle: contextNote.title,
+        noteId: noteId,
+        chunkIndex: null,
+        isSummary: true,
+      }]
     }
 
-    // ── 4. Build sources list ─────────────────────────────
-    sources = chunks.map(c => ({
-      title: c.noteTitle || 'Your notes',
-      page: c.chunkIndex + 1,
-      noteId: c.noteId?.toString(),
-    }))
+    // ── 4. Build sources list: honest section numbers, deduplicated ──
+    const seenSources = new Set()
+    sources = []
+    for (const c of chunks) {
+      const section = typeof c.chunkIndex === 'number' ? c.chunkIndex + 1 : null
+      const key = `${c.noteId?.toString()}|${section}|${c.isSummary ? 'summary' : ''}`
+      if (seenSources.has(key)) continue
+      seenSources.add(key)
+      sources.push({
+        title: c.noteTitle || 'Your notes',
+        section,
+        isSummary: !!c.isSummary,
+        noteId: c.noteId?.toString(),
+      })
+    }
 
     const retrievedContext = chunks.map(c => c.text).join('\n\n---\n\n')
 

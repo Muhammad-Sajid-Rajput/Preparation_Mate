@@ -8,7 +8,7 @@ const chatSessionSchema = new mongoose.Schema({
   messages: [{
     role:      { type: String, enum: ['user','assistant'] },
     content:   String,
-    sources:   [{ title: String, page: Number, noteId: String }],
+    sources:   [{ title: String, section: Number, isSummary: Boolean, page: Number, noteId: String }],
     createdAt: { type: Date, default: Date.now },
   }],
   lastUpdated: { type: Date, default: Date.now },

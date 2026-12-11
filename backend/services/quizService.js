@@ -113,9 +113,25 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     )
   }
 
-  // Use summary + topics for context (extractedText may be cleared)
+  // Ground questions in actual document excerpts sampled across the note,
+  // with the summary and topics as supporting context.
+  let excerptText = ''
+  try {
+    const NoteChunk = require('../models/NoteChunk')
+    const totalChunks = await NoteChunk.countDocuments({ noteId: note._id, userId })
+    if (totalChunks > 0) {
+      const wanted = [...new Set([0, Math.floor(totalChunks / 4), Math.floor(totalChunks / 2),
+        Math.floor((3 * totalChunks) / 4), totalChunks - 1])]
+      const sampled = await NoteChunk.find({ noteId: note._id, userId, chunkIndex: { $in: wanted } })
+        .select('text chunkIndex').sort({ chunkIndex: 1 }).lean()
+      excerptText = sampled.map((c) => c.text).join('\n\n---\n\n').slice(0, 10000)
+    }
+  } catch (err) {
+    console.error('Quiz excerpt sampling failed, using summary only:', err.message)
+  }
   const context = [
-    note.summary,
+    excerptText ? 'Document excerpts:\n' + excerptText : '',
+    note.summary ? 'Summary:\n' + note.summary : '',
     note.extractedTopics?.length > 0
       ? 'Key topics covered: ' + note.extractedTopics.join(', ')
       : '',

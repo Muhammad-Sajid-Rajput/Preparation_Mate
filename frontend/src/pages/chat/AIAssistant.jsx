@@ -751,7 +751,7 @@ const AIAssistant = () => {
                                   link
                                 </span>
                                 <span className="truncate max-w-[120px]">
-                                  {src.title} · p.{src.page}
+                                  {src.title}{src.isSummary ? ' · summary' : src.section ? ` · section ${src.section}` : ''}
                                 </span>
                               </div>
                             ))}
