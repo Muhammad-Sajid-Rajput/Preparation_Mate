@@ -11,7 +11,7 @@ const GROQ_KEYS = [
   process.env.GROQ_API_KEY_3,
 ].filter(Boolean)
 
-const FLASH_MODEL = process.env.GEMINI_FLASH_MODEL || 'gemini-2.5-flash'
+const FLASH_MODEL = process.env.GEMINI_FLASH_MODEL || 'gemini-3.5-flash-lite'
 const PRO_MODEL = process.env.GEMINI_PRO_MODEL || 'gemini-3-flash-preview'
 const PLANNER_MODEL = process.env.GEMINI_PLANNER_MODEL || FLASH_MODEL
 const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-2'
