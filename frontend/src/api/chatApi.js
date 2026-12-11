@@ -6,6 +6,10 @@ export const getSessions = async (noteId = null) => {
   const res = await api.get(url)
   return res.data
 }
+export const getSession = async (id) => {
+  const res = await api.get(`/chat/sessions/${id}`)
+  return res.data
+}
 export const createSession = async (noteId = null) => {
   const res = await api.post('/chat/sessions', { noteId })
   return res.data

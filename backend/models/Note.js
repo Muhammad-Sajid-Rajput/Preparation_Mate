@@ -17,5 +17,7 @@ const noteSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 noteSchema.index({ userId: 1, createdAt: -1 })
+// Stale-pending sweeper scan.
+noteSchema.index({ processingStatus: 1, updatedAt: 1 })
 
 module.exports = mongoose.model('Note', noteSchema)

@@ -141,6 +141,16 @@ exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
   const qa = session.qas.id(questionId)
   if (!qa) throw Object.assign(new Error('Question not found'), { statusCode: 404, refundQuota: true })
 
+  // One evaluation per question. After evaluation the model answer is
+  // revealed, so re-evaluating would let the candidate resubmit it for
+  // a perfect score. Reject before any AI call (quota refunded).
+  if (qa.reviewed || (qa.score !== undefined && qa.score !== null)) {
+    throw Object.assign(
+      new Error('This question has already been evaluated.'),
+      { statusCode: 409, refundQuota: true }
+    )
+  }
+
   let feedback
   let score
 
@@ -185,11 +195,29 @@ Return ONLY a valid JSON object matching this structure:
     )
   }
 
-  qa.reviewed = true
-  qa.userAnswer = answerText.slice(0, 8000)
-  qa.feedback = feedback.slice(0, 5000)
-  qa.score = Math.min(10, Math.max(1, Math.round(score)))
-  await session.save()
+  // Claim the question atomically: two concurrent evaluations both pass
+  // the check above, but only the first conditional update lands; the
+  // loser gets a 409 instead of overwriting the committed score.
+  const claimed = await InterviewSession.findOneAndUpdate(
+    {
+      _id: sessionId,
+      userId,
+      qas: { $elemMatch: { _id: questionId, reviewed: { $ne: true } } },
+    },
+    { $set: {
+      'qas.$.reviewed': true,
+      'qas.$.userAnswer': answerText.slice(0, 8000),
+      'qas.$.feedback': feedback.slice(0, 5000),
+      'qas.$.score': Math.min(10, Math.max(1, Math.round(score))),
+    } },
+    { new: true }
+  )
+  if (!claimed) {
+    throw Object.assign(
+      new Error('This question has already been evaluated.'),
+      { statusCode: 409 }
+    )
+  }
 
   return {
     questionId,

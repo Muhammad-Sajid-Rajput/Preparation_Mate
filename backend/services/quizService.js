@@ -3,6 +3,65 @@ const QuizResult = require('../models/QuizResult')
 const Note = require('../models/Note')
 const TopicMastery = require('../models/TopicMastery')
 
+// Validate one AI-generated question as a unit. Options are never
+// filtered or reordered on their own: dropping an empty option would
+// shift every later index and silently corrupt correctIndex, grading
+// students against the wrong answer key. Any defect rejects the whole
+// question set (502) so the user retries instead of taking a bad quiz.
+exports.validateQuestion = (q, i, fallbackTopic) => {
+  const invalid = () => Object.assign(
+    new Error(`Question ${i + 1} has invalid structure.`),
+    { statusCode: 502 }
+  )
+  if (typeof q?.text !== 'string' || !q.text.trim()) throw invalid()
+  if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) throw invalid()
+  if (q.options.some((o) => typeof o !== 'string' || !o.trim())) throw invalid()
+  const options = q.options.map((o) => o.trim().slice(0, 500))
+  if (new Set(options).size !== options.length) throw invalid()
+  if (typeof q.correctIndex !== 'number' || !Number.isInteger(q.correctIndex)
+      || q.correctIndex < 0 || q.correctIndex >= options.length) throw invalid()
+  return {
+    text: q.text.slice(0, 2000),
+    options,
+    correctIndex: q.correctIndex,
+    topic: (typeof q.topic === 'string' && q.topic.trim() ? q.topic : fallbackTopic || 'General').slice(0, 100),
+    explanation: typeof q.explanation === 'string' ? q.explanation.slice(0, 2000) : '',
+  }
+}
+
+// Atomic mastery increment. One pipeline update adds this attempt and
+// recomputes score/weakFlag from the new totals, so concurrent submits
+// cannot lose each other's increments the way read-modify-write did.
+// Concurrent upserts of a brand-new topic can still collide on the
+// unique index; that duplicate-key is retried once, when the row exists.
+exports.recordTopicMastery = async (userId, ts) => {
+  const update = [
+    { $set: {
+      userId,
+      topic: ts.topic,
+      attempts: { $add: [{ $ifNull: ['$attempts', 0] }, ts.total] },
+      correct: { $add: [{ $ifNull: ['$correct', 0] }, ts.correct] },
+      lastUpdated: new Date(),
+    } },
+    { $set: {
+      masteryScore: { $cond: [
+        { $gt: ['$attempts', 0] },
+        { $round: [{ $multiply: [{ $divide: ['$correct', '$attempts'] }, 100] }, 0] },
+        0,
+      ] },
+    } },
+    { $set: { weakFlag: { $lt: ['$masteryScore', 60] } } },
+  ]
+  try {
+    return await TopicMastery.findOneAndUpdate(
+      { userId, topic: ts.topic }, update, { upsert: true, new: true })
+  } catch (err) {
+    if (err?.code !== 11000) throw err
+    return TopicMastery.findOneAndUpdate(
+      { userId, topic: ts.topic }, update, { upsert: true, new: true })
+  }
+}
+
 const buildQuizPrompt = (context, count, difficulty, topics, quizType) => {
   const topicFilter = topics?.length > 0
     ? `Focus ONLY on these specific topics: ${topics.join(', ')}.`
@@ -186,28 +245,8 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   }
 
   // Validate AI output strictly; never store a guessed correct answer.
-  questions = questions.slice(0, safeCount).map((q, i) => {
-    const options = Array.isArray(q?.options)
-      ? q.options.filter((o) => typeof o === 'string' && o.trim()).map((o) => o.slice(0, 500))
-      : []
-    const correctIndex = Number(q?.correctIndex)
-    const isValid = typeof q?.text === 'string' && q.text.trim()
-      && options.length >= 2 && options.length <= 6
-      && Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < options.length
-    if (!isValid) {
-      throw Object.assign(
-        new Error(`Question ${i+1} has invalid structure.`),
-        { statusCode: 502 }
-      )
-    }
-    return {
-      text:         q.text.slice(0, 2000),
-      options,
-      correctIndex,
-      topic:        (typeof q.topic === 'string' && q.topic.trim() ? q.topic : note.extractedTopics?.[0] || 'General').slice(0, 100),
-      explanation:  typeof q.explanation === 'string' ? q.explanation.slice(0, 2000) : '',
-    }
-  })
+  questions = questions.slice(0, safeCount)
+    .map((q, i) => exports.validateQuestion(q, i, note.extractedTopics?.[0]))
 
   const Quiz = require('../models/Quiz')
   const quiz = await Quiz.create({
@@ -271,34 +310,31 @@ exports.submitQuiz = async (userId, quizId, answers) => {
     total: stats.total
   }))
 
-  const result = await QuizResult.create({
-    userId,
-    quizId,
-    answers: answersArray,
-    score,
-    topicScores
-  })
-
-  // Update TopicMastery
-  const masteryPromises = topicScores.map(async (ts) => {
-    let mastery = await TopicMastery.findOne({ userId, topic: ts.topic })
-    if (!mastery) {
-      mastery = new TopicMastery({
-        userId,
-        topic: ts.topic,
-        attempts: 0,
-        correct: 0
-      })
+  let result
+  try {
+    result = await QuizResult.create({
+      userId,
+      quizId,
+      answers: answersArray,
+      score,
+      topicScores
+    })
+  } catch (err) {
+    // Concurrent double-submit: the unique index caught the second one.
+    if (err?.code === 11000) {
+      throw Object.assign(new Error('This quiz has already been submitted.'), { statusCode: 409 })
     }
-    mastery.attempts += ts.total
-    mastery.correct += ts.correct
-    mastery.masteryScore = Math.round((mastery.correct / mastery.attempts) * 100)
-    mastery.weakFlag = mastery.masteryScore < 60
-    mastery.lastUpdated = new Date()
-    return mastery.save()
-  })
+    throw err
+  }
 
-  await Promise.all(masteryPromises)
+  // Update TopicMastery atomically. The result is already committed, so
+  // a mastery failure must not surface as a submit error (a retry would
+  // only 409); log it instead of losing the student's result response.
+  await Promise.all(topicScores.map((ts) =>
+    exports.recordTopicMastery(userId, ts).catch((err) => {
+      console.error(`TopicMastery update failed for topic "${ts.topic}":`, err.message)
+    })
+  ))
 
   // Increment user's usage counts & streak using centralized model method
   await QuizResult.db.model('User').recordActivityFor(userId).catch(() => {})

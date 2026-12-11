@@ -7,12 +7,18 @@ const chatSessionSchema = new mongoose.Schema({
   noteTitle: { type: String },
   messages: [{
     role:      { type: String, enum: ['user','assistant'] },
-    content:   String,
+    content:   { type: String, maxlength: 20000 },
     sources:   [{ title: String, section: Number, isSummary: Boolean, page: Number, noteId: String }],
     createdAt: { type: Date, default: Date.now },
   }],
   lastUpdated: { type: Date, default: Date.now },
 }, { timestamps: true })
+
+// Service trims on every append; this guards direct document writes.
+chatSessionSchema.path('messages').validate(
+  (messages) => !messages || messages.length <= 200,
+  'Chat session message limit reached'
+)
 
 chatSessionSchema.index({ userId: 1, lastUpdated: -1 })
 

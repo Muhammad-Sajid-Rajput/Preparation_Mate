@@ -16,6 +16,19 @@ router.get('/sessions', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
+// GET /api/chat/sessions/:id (full history for one session; the list
+// endpoint returns metadata and previews only)
+router.get('/sessions/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, error: 'Session not found' })
+    }
+    const session = await chatService.getSession(req.user._id, req.params.id)
+    if (!session) return res.status(404).json({ success: false, error: 'Session not found' })
+    res.json({ success: true, data: session })
+  } catch (err) { next(err) }
+})
+
 // POST /api/chat/sessions
 router.post('/sessions', async (req, res, next) => {
   try {

@@ -6,6 +6,40 @@ const { generateWithFallback } = require('./ai/geminiService')
 const { embedTexts } = require('./ai/embeddingService')
 const fileUploader = require('./storage/cloudinaryService')
 
+// A note still pending this long after its last update is stuck: the
+// process that owned it died (restart/deploy) or hung. The sweeper marks
+// such notes failed instead of leaving them pending forever. It does not
+// requeue: reprocessing would spend AI quota the user did not reserve.
+const STALE_PENDING_MS = 30 * 60 * 1000
+exports.STALE_PENDING_MS = STALE_PENDING_MS
+
+const stalePendingFilter = (now = new Date()) => ({
+  processingStatus: 'pending',
+  updatedAt: { $lt: new Date(now.getTime() - STALE_PENDING_MS) },
+})
+exports.stalePendingFilter = stalePendingFilter
+
+// Mark stale pending notes failed and delete any chunks they managed to
+// write, so orphan chunks from a dead pipeline are never retrieved.
+// Each note is claimed with a conditional update, so a note that finished
+// (or was deleted) between the scan and the claim is left alone.
+exports.sweepStalePendingNotes = async (now = new Date()) => {
+  const stale = await Note.find(stalePendingFilter(now)).select('_id').limit(100).lean()
+  let swept = 0
+  for (const { _id } of stale) {
+    const claimed = await Note.findOneAndUpdate(
+      { _id, ...stalePendingFilter(now) },
+      { $set: { processingStatus: 'failed' } },
+      { new: true }
+    )
+    if (!claimed) continue
+    await NoteChunk.deleteMany({ noteId: _id })
+    swept++
+  }
+  if (swept > 0) console.log(`[notes] Sweeper marked ${swept} stale pending note(s) failed`)
+  return swept
+}
+
 exports.createNote = async (userId, title, fileBuffer, filename, subject = '') => {
   // 1. Extract text first, so a parse failure never leaves an uploaded orphan.
   const { text, pageCount } = await pdfParser.extractText(fileBuffer)
@@ -70,11 +104,26 @@ function sampleAcrossDocument(text, budget) {
 }
 
 async function processNoteInBackground(note, text) {
+  // The note may be deleted (or swept to failed) while AI work is in
+  // flight. Every write below is conditional on the note still existing,
+  // still belonging to the user, and still being pending, so a deleted
+  // note is never resurrected and its chunks never survive it.
+  const stillPending = () => Note.exists({
+    _id: note._id, userId: note.userId, processingStatus: 'pending',
+  })
+  const cleanupChunks = () => NoteChunk.deleteMany({ noteId: note._id }).catch(() => {})
+
   try {
+    if (!(await stillPending())) return { aborted: true }
+
     // A. Chunks and embeddings
     const chunks = chunkText(text)
     if (chunks.length > 0) {
       const embeddings = await embedTexts(chunks, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
+      if (!(await stillPending())) {
+        await cleanupChunks()
+        return { aborted: true }
+      }
       const chunkDocs = chunks.map((chunkText, index) => ({
         noteId: note._id,
         userId: note.userId,
@@ -86,41 +135,53 @@ async function processNoteInBackground(note, text) {
     }
 
     // B. AI Summary and Topics
-    let summary
+    const summaryPrompt = `Analyze the following text from a study document. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document:\n\n${sampleAcrossDocument(text, 12000)}`
+    const { text: summary } = await generateWithFallback(summaryPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
+
+    const topicsPrompt = `Analyze the following text and extract 3 to 6 major topics/concepts discussed. Return ONLY a JSON array of strings containing the topics:\n\n${sampleAcrossDocument(text, 6000)}`
+    const { text: topicsRaw } = await generateWithFallback(topicsPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
     let topics
-
-    {
-      const summaryPrompt = `Analyze the following text from a study document. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document:\n\n${sampleAcrossDocument(text, 12000)}`
-      const { text: summaryRaw } = await generateWithFallback(summaryPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
-      summary = summaryRaw
-
-      const topicsPrompt = `Analyze the following text and extract 3 to 6 major topics/concepts discussed. Return ONLY a JSON array of strings containing the topics:\n\n${sampleAcrossDocument(text, 6000)}`
-      const { text: topicsRaw } = await generateWithFallback(topicsPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
-      const topicsText = topicsRaw
-      try {
-        const cleanedText = topicsText.replace(/```json/g, '').replace(/```/g, '').trim()
-        topics = JSON.parse(cleanedText)
-      } catch (e) {
-        topics = topicsText.split(',').map(t => t.trim()).filter(Boolean)
-      }
+    try {
+      const cleanedText = topicsRaw.replace(/```json/g, '').replace(/```/g, '').trim()
+      topics = JSON.parse(cleanedText)
+    } catch (e) {
+      topics = topicsRaw.split(',').map(t => t.trim()).filter(Boolean)
     }
 
     if (!summary || !Array.isArray(topics) || topics.length === 0) {
       throw new Error('AI note processing returned an invalid result')
     }
 
-    // C. Update note details
-    note.summary = summary
-    note.extractedTopics = topics
-    note.chunkCount = chunks.length
-    note.processingStatus = 'ready'
-    await note.save()
+    // C. Mark ready, but only if the note is still there and pending.
+    // A plain note.save() here would resurrect a note deleted mid-flight.
+    const updated = await Note.findOneAndUpdate(
+      { _id: note._id, userId: note.userId, processingStatus: 'pending' },
+      { $set: {
+        summary,
+        extractedTopics: topics,
+        chunkCount: chunks.length,
+        processingStatus: 'ready',
+      } },
+      { new: true }
+    )
+    if (!updated) {
+      await cleanupChunks()
+      return { aborted: true }
+    }
+    return { ready: true }
   } catch (err) {
-    note.processingStatus = 'failed'
-    await note.save()
-    throw err;
+    // Failed notes keep no chunks: partial embeddings must not stay
+    // retrievable. The status flip is conditional for the same reason
+    // as the ready flip above (no resurrection after delete).
+    await cleanupChunks()
+    await Note.findOneAndUpdate(
+      { _id: note._id, userId: note.userId, processingStatus: 'pending' },
+      { $set: { processingStatus: 'failed' } }
+    ).catch(() => {})
+    throw err
   }
 }
+exports.processNoteInBackground = processNoteInBackground
 
 exports.deleteNote = async (noteId, userId) => {
   const note = await Note.findOne({ _id: noteId, userId })

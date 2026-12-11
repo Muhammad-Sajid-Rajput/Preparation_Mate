@@ -1,13 +1,82 @@
+const mongoose = require('mongoose')
 const ChatSession = require('../models/ChatSession')
 const Note = require('../models/Note')
 
+// A session document must stay far below MongoDB's 16MB limit: keep at
+// most the newest MAX_MESSAGES messages, and cap each stored message.
+// User text is already capped at 4000 chars by the route; assistant
+// replies get a generous but finite cap here.
+const MAX_MESSAGES = 200
+const MAX_MESSAGE_CHARS = 20000
+exports.MAX_MESSAGES = MAX_MESSAGES
+exports.MAX_MESSAGE_CHARS = MAX_MESSAGE_CHARS
+
+// List view: metadata and a short preview only, never full histories.
+// Fetch one session (getSession) for its messages.
 exports.getSessions = async (userId, noteId) => {
-  const query = { userId }
+  const query = { userId: new mongoose.Types.ObjectId(userId.toString()) }
   if (noteId !== undefined) {
-    query.noteId = noteId === 'null' || noteId === 'none' || !noteId ? null : noteId
+    if (noteId === 'null' || noteId === 'none' || !noteId) {
+      query.noteId = null
+    } else if (mongoose.Types.ObjectId.isValid(noteId.toString())) {
+      query.noteId = new mongoose.Types.ObjectId(noteId.toString())
+    } else {
+      return []
+    }
   }
-  return ChatSession.find(query).sort({ lastUpdated: -1 }).limit(100)
+  const sessions = await ChatSession.aggregate([
+    { $match: query },
+    { $sort: { lastUpdated: -1 } },
+    { $limit: 100 },
+    { $project: {
+      title: 1,
+      noteId: 1,
+      noteTitle: 1,
+      lastUpdated: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      messageCount: { $size: { $ifNull: ['$messages', []] } },
+      lastMessagePreview: {
+        $substrCP: [
+          { $ifNull: [{ $arrayElemAt: ['$messages.content', -1] }, ''] },
+          0, 120,
+        ],
+      },
+    } },
+  ])
+  return sessions.map((s) => ({ ...s, id: s._id.toString() }))
 }
+
+exports.getSession = async (userId, sessionId) => {
+  const session = await ChatSession.findOne({ _id: sessionId, userId }).lean()
+  if (!session) return null
+  // Legacy sessions may hold more than the cap; return the newest slice.
+  return {
+    ...session,
+    id: session._id.toString(),
+    messages: (session.messages || []).slice(-MAX_MESSAGES),
+  }
+}
+
+// Persist update for one exchange: append both messages, trim to the
+// newest MAX_MESSAGES, cap stored lengths.
+exports.buildMessagePushUpdate = (message, fullText, sources, title) => ({
+  $push: {
+    messages: {
+      $each: [
+        { role: 'user', content: String(message).slice(0, MAX_MESSAGE_CHARS), createdAt: new Date() },
+        {
+          role: 'assistant',
+          content: String(fullText || '').slice(0, MAX_MESSAGE_CHARS),
+          sources,
+          createdAt: new Date(),
+        },
+      ],
+      $slice: -MAX_MESSAGES,
+    },
+  },
+  $set: { lastUpdated: new Date(), title },
+})
 
 exports.createSession = async (userId, noteId) => {
   let title = 'New Conversation'
@@ -57,7 +126,8 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
     // ── 1. Get context note info ──────────────────────────
     let contextNote = null
     if (noteId) {
-      contextNote = await Note.findOne({ _id: noteId, userId }).select('title extractedTopics summary')
+      contextNote = await Note.findOne({ _id: noteId, userId })
+        .select('title extractedTopics summary processingStatus')
     }
 
     // ── 2. Embed the user query ───────────────────────────
@@ -78,7 +148,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
     // Summary fallback only when a specific note was selected and no chunk
     // cleared the relevance threshold. Labelled as a summary, not a section.
-    if (chunks.length === 0 && contextNote?.summary) {
+    if (chunks.length === 0 && contextNote?.summary && contextNote.processingStatus === 'ready') {
       chunks = [{
         text: contextNote.summary,
         noteTitle: contextNote.title,
@@ -190,21 +260,11 @@ Be clear, educational, and concise.`
       ? message.slice(0, 60)
       : session?.title
 
-    // ── 11. Persist to session ────────────────────────────
-    await ChatSession.findOneAndUpdate({ _id: sessionId, userId }, {
-      $push: {
-        messages: {
-          $each: [
-            { role: 'user', content: message, createdAt: new Date() },
-            {
-              role: 'assistant', content: fullText,
-              sources, createdAt: new Date()
-            },
-          ],
-        },
-      },
-      $set: { lastUpdated: new Date(), title: sessionTitle },
-    })
+    // ── 11. Persist to session (capped, oldest trimmed) ──
+    await ChatSession.findOneAndUpdate(
+      { _id: sessionId, userId },
+      exports.buildMessagePushUpdate(message, fullText, sources, sessionTitle)
+    )
 
     // Increment user's usage counts & streak using centralized model method
     const User = require('../models/User')

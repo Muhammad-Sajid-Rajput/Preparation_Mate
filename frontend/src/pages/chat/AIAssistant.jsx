@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Bot } from 'lucide-react';
-import { getSessions, createSession, deleteSession, sendMessage } from '../../api/chatApi';
+import { getSessions, getSession, createSession, deleteSession, sendMessage } from '../../api/chatApi';
 import * as notesApi from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
@@ -205,30 +205,38 @@ const AIAssistant = () => {
     }
   }, [topic]);
 
+  // The session list carries metadata and previews only; full history
+  // is fetched per session when one is opened.
+  const loadSessionMessages = useCallback(async (session) => {
+    if (!session) { setMessages([]); return; }
+    if (session.messages?.length) {
+      setMessages(normalizeMessages(session.messages));
+      return;
+    }
+    try {
+      const detail = await getSession(session.id);
+      setMessages(normalizeMessages(detail?.messages));
+    } catch {
+      setMessages([]);
+    }
+  }, []);
+
   // Fetch sessions on mount
   const fetchSessions = useCallback(async (noteId = null) => {
     try {
       setSessionsLoading(true);
       setError(null);
       const data = await getSessions(noteId);
-      const normalizedData = (data || []).map((s) => ({
-        ...s,
-        messages: normalizeMessages(s.messages),
-      }));
+      const normalizedData = data || [];
       setSessions(normalizedData);
       if (normalizedData.length > 0) {
         const targetSessionId = clickedSessionIdRef.current;
         const matchingSession = targetSessionId
           ? normalizedData.find((s) => s.id === targetSessionId)
           : null;
-
-        if (matchingSession) {
-          setActiveSession(matchingSession);
-          setMessages(matchingSession.messages || []);
-        } else {
-          setActiveSession(normalizedData[0]);
-          setMessages(normalizedData[0].messages || []);
-        }
+        const target = matchingSession || normalizedData[0];
+        setActiveSession(target);
+        await loadSessionMessages(target);
       } else {
         setActiveSession(null);
         setMessages([]);
@@ -239,7 +247,7 @@ const AIAssistant = () => {
       setSessionsLoading(false);
       clickedSessionIdRef.current = null;
     }
-  }, []);
+  }, [loadSessionMessages]);
 
   useEffect(() => {
     fetchSessions(contextNote?.id || null);
@@ -269,7 +277,7 @@ const AIAssistant = () => {
     if (isStreaming) return;
     clickedSessionIdRef.current = session.id;
     setActiveSession(session);
-    setMessages(session.messages || []);
+    loadSessionMessages(session);
     setErrorMessage(null);
     if (session.noteId) {
       setContextNote({ id: session.noteId, title: session.noteTitle || 'Linked Note' });
@@ -302,7 +310,7 @@ const AIAssistant = () => {
       if (activeSession?.id === sessionId) {
         if (updatedSessions.length > 0) {
           setActiveSession(updatedSessions[0]);
-          setMessages(updatedSessions[0].messages || []);
+          loadSessionMessages(updatedSessions[0]);
           if (updatedSessions[0].noteId) {
             setContextNote({ id: updatedSessions[0].noteId, title: updatedSessions[0].noteTitle || 'Linked Note' });
           } else {
@@ -444,12 +452,8 @@ const AIAssistant = () => {
       // Refresh sessions history in background to store new messages
       getSessions(contextNote?.id || null).then((data) => {
         if (data) {
-          const normalizedData = data.map((s) => ({
-            ...s,
-            messages: normalizeMessages(s.messages),
-          }));
-          setSessions(normalizedData);
-          const currentSessionUpdated = normalizedData.find((s) => s.id === sessionId);
+          setSessions(data);
+          const currentSessionUpdated = data.find((s) => s.id === sessionId);
           if (currentSessionUpdated) {
             setActiveSession(currentSessionUpdated);
           }
@@ -519,7 +523,7 @@ const AIAssistant = () => {
               </div>
             ) : (
               sessions.map((conv) => {
-                const lastMsgText = conv.messages?.[conv.messages.length - 1]?.text || 'No messages yet';
+                const lastMsgText = conv.lastMessagePreview || 'No messages yet';
                 const isActive = activeSession?.id === conv.id;
                 return (
                   <div

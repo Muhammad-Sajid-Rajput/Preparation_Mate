@@ -12,6 +12,7 @@ const connectDB = require('./config/db')
 const cron = require('node-cron')
 const resetQuotas = require('./jobs/resetQuotas')
 const checkStreaks = require('./jobs/checkStreaks')
+const { sweepStalePendingNotes } = require('./services/noteService')
 
 const PORT = process.env.PORT || 5000
 
@@ -27,12 +28,22 @@ connectDB().then(() => {
     cron.schedule('0 23 * * *', checkStreaks, { timezone: 'UTC' }),
   ]
 
+  // Notes left pending by a previous process (restart mid-processing)
+  // are marked failed on startup and every 10 minutes after, instead of
+  // staying pending forever.
+  const runNoteSweeper = () => sweepStalePendingNotes()
+    .catch(err => console.error('[notes] Sweeper failed:', err.message))
+  runNoteSweeper()
+  const noteSweeper = setInterval(runNoteSweeper, 10 * 60 * 1000)
+  noteSweeper.unref()
+
   let shuttingDown = false
   const shutdown = (signal) => {
     if (shuttingDown) return
     shuttingDown = true
     console.log(`${signal} received, shutting down`)
     jobs.forEach(job => job.stop())
+    clearInterval(noteSweeper)
     server.close(async () => {
       await mongoose.connection.close().catch(() => {})
       process.exit(0)

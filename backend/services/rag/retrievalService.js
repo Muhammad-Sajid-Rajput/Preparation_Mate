@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const NoteChunk = require('../../models/NoteChunk');
+const Note = require('../../models/Note');
 const { cosineSimilarity } = require('./vectorService');
 
 // Atlas $vectorSearch with cosine similarity reports score as (1 + cosine) / 2,
@@ -18,8 +19,26 @@ const MAX_MANUAL_SCAN = 2000;
 exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {}) => {
   const { limit = 5 } = opts;
   const userObjectId = new mongoose.Types.ObjectId(userId.toString());
-  const filter = { userId: { $eq: userObjectId } };
-  if (noteId) filter.noteId = { $eq: new mongoose.Types.ObjectId(noteId.toString()) };
+
+  // Ready notes only. Chunks are written before the summary step, so a
+  // pending or failed note can hold chunks; retrieving them would ground
+  // answers in a document the user was told failed, or deleted content
+  // whose cleanup has not landed yet.
+  let readyNoteIds;
+  if (noteId) {
+    const ready = await Note.exists({
+      _id: noteId, userId: userObjectId, processingStatus: 'ready',
+    });
+    if (!ready) return [];
+    readyNoteIds = [new mongoose.Types.ObjectId(noteId.toString())];
+  } else {
+    const readyNotes = await Note.find({ userId: userObjectId, processingStatus: 'ready' })
+      .select('_id').lean();
+    if (readyNotes.length === 0) return [];
+    readyNoteIds = readyNotes.map((n) => n._id);
+  }
+
+  const filter = { userId: { $eq: userObjectId }, noteId: { $in: readyNoteIds } };
 
   let chunks = [];
   try {
@@ -50,8 +69,7 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
   }
 
   if (!chunks || chunks.length === 0) {
-    const query = { userId: userObjectId };
-    if (noteId) query.noteId = new mongoose.Types.ObjectId(noteId.toString());
+    const query = { userId: userObjectId, noteId: { $in: readyNoteIds } };
     const allChunks = await NoteChunk.find(query)
       .select('text chunkIndex noteId embedding')
       .limit(MAX_MANUAL_SCAN)
