@@ -5,6 +5,7 @@ const morgan       = require('morgan')
 const cookieParser = require('cookie-parser')
 const mongoose     = require('mongoose')
 const errorHandler = require('./middleware/errorHandler')
+const { redactSensitiveUrl } = require('./utils/credentials')
 const { parseTrustProxy } = require('./config/env')
 
 const authRoutes      = require('./routes/auth')
@@ -32,6 +33,8 @@ app.use(cors({
   origin:      process.env.CLIENT_URL,
   credentials: true,
 }))
+// Never write reset tokens or other secrets from query strings to logs.
+morgan.token('url', (req) => redactSensitiveUrl(req.originalUrl || req.url))
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
 app.use(express.json({ limit: '10mb' }))
 app.use(cookieParser())

@@ -47,7 +47,7 @@ router.get('/users', async (req, res, next) => {
       : {}
     const [users, total] = await Promise.all([
       User.find(query)
-        .select('-passwordHash -refreshTokenHash -prevRefreshTokenHash -otpHash')
+        .select('-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpAttempts')
         .skip((page - 1) * limit)
         .limit(limit)
         .sort({ createdAt: -1 }),
@@ -60,24 +60,38 @@ router.get('/users', async (req, res, next) => {
 // PATCH /api/admin/users/:id
 router.patch('/users/:id', async (req, res, next) => {
   try {
-    const { role, resetQuota } = req.body
+    const body = req.body || {}
     const update = {}
-    if (role) update.role = role
-    if (resetQuota) {
-      update.usageStats = {
-        date:        new Date(),
-        chatCount:   0,
-        quizCount:   0,
-        resumeCount: 0,
-        pdfCount:    0,
-        interviewCount: 0,
-        plannerCount:   0,
+    if ('role' in body) {
+      if (!['user', 'admin'].includes(body.role))
+        return res.status(400).json({ success: false, error: 'Invalid role' })
+      update.role = body.role
+    }
+    if ('resetQuota' in body) {
+      if (typeof body.resetQuota !== 'boolean')
+        return res.status(400).json({ success: false, error: 'resetQuota must be a boolean' })
+      if (body.resetQuota) {
+        update.usageStats = {
+          date:        new Date(),
+          chatCount:   0,
+          quizCount:   0,
+          resumeCount: 0,
+          pdfCount:    0,
+          interviewCount: 0,
+          plannerCount:   0,
+        }
       }
     }
+    if (Object.keys(update).length === 0)
+      return res.status(400).json({ success: false, error: 'No valid fields to update' })
     const user = await User.findByIdAndUpdate(
-      req.params.id, update,
-      { new: true, select: '-passwordHash -refreshTokenHash -otpHash' }
+      req.params.id,
+      { $set: update },
+      { new: true, runValidators: true,
+        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpAttempts' }
     )
+    if (!user)
+      return res.status(404).json({ success: false, error: 'User not found' })
     res.json({ success: true, data: user })
   } catch (err) { next(err) }
 })

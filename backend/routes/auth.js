@@ -5,7 +5,11 @@ const crypto   = require('crypto')
 const User     = require('../models/User')
 const PasswordResetToken = require('../models/PasswordResetToken')
 const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail } = require('../utils/emailSender')
-const { authLimiter, forgotPasswordLimiter, otpLimiter } = require('../middleware/rateLimiter')
+const { authLimiter, forgotPasswordLimiter, otpLimiter, resetTokenLimiter } = require('../middleware/rateLimiter')
+const {
+  isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
+  digestToken, tokenMatchesDigest, classifyRefreshToken,
+} = require('../utils/credentials')
 const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
 const router   = express.Router()
 
@@ -13,15 +17,6 @@ const router   = express.Router()
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const normalizeEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : null)
 const isValidEmail = (e) => { const n = normalizeEmail(e); return !!n && n.length <= 254 && EMAIL_REGEX.test(n) }
-const isValidPassword = (p) => {
-  if (typeof p !== 'string') return false
-  if (p.length < 8) return false
-  if (!/[A-Z]/.test(p)) return false
-  if (!/[a-z]/.test(p)) return false
-  if (!/[0-9]/.test(p)) return false
-  if (!/[^A-Za-z0-9]/.test(p)) return false
-  return true
-}
 const isValidName = (n) => typeof n === 'string' && n.trim().length >= 2 && n.trim().length <= 100
 
 // Helper to retrieve and validate reset token status
@@ -76,13 +71,13 @@ router.post('/register', authLimiter, async (req, res, next) => {
     if (!isValidEmail(email))
       return res.status(400).json({ success: false, error: 'Invalid email address' })
     if (!isValidPassword(password))
-      return res.status(400).json({ success: false, error: 'Password must be at least 8 characters' })
+      return res.status(400).json({ success: false, error: PASSWORD_POLICY_ERROR })
 
     const exists = await User.findOne({ email })
     if (exists)
       return res.status(409).json({ success: false, error: 'Unable to register with these details. Try logging in or resetting your password.' })
 
-    const passwordHash = await bcrypt.hash(password, 12)
+    const passwordHash = await hashPassword(password)
     const otp          = crypto.randomInt(100000, 999999).toString()
     const otpHash      = await bcrypt.hash(otp, 10)
 
@@ -126,31 +121,53 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
     const otp = req.body?.otp
     if (!isValidEmail(email) || typeof otp !== 'string' || !/^\d{6}$/.test(otp))
       return res.status(400).json({ success: false, error: 'Invalid request' })
-    const user = await User.findOne({ email })
-    if (!user || !user.otpHash)
+
+    // Claim one attempt atomically before comparing, so parallel guesses
+    // cannot exceed the cap or lose increments.
+    const user = await User.findOneAndUpdate(
+      { email, otpHash: { $type: 'string' },
+        $or: [{ otpAttempts: { $lt: 5 } }, { otpAttempts: { $exists: false } }] },
+      { $inc: { otpAttempts: 1 } },
+      { new: true }
+    )
+    if (!user) {
+      const existing = await User.findOne({ email })
+      if (existing?.otpHash && (existing.otpAttempts || 0) >= 5) {
+        await User.findOneAndUpdate(
+          { _id: existing._id, otpHash: existing.otpHash },
+          { $unset: { otpHash: '', otpExpiresAt: '' }, $set: { otpAttempts: 0 } }
+        )
+        return res.status(400).json({ success: false, error: 'Too many incorrect codes. Request a new code.' })
+      }
       return res.status(400).json({ success: false, error: 'Invalid request' })
-
-    if (user.otpExpiresAt < new Date())
-      return res.status(400).json({ success: false, error: 'OTP expired' })
-
-    if ((user.otpAttempts || 0) >= 5) {
-      user.otpHash = undefined; user.otpExpiresAt = undefined; user.otpAttempts = 0
-      await user.save()
-      return res.status(400).json({ success: false, error: 'Too many incorrect codes. Request a new code.' })
     }
+
+    if (!user.otpExpiresAt || user.otpExpiresAt < new Date()) {
+      await User.findOneAndUpdate(
+        { _id: user._id, otpHash: user.otpHash },
+        { $unset: { otpHash: '', otpExpiresAt: '' }, $set: { otpAttempts: 0 } }
+      )
+      return res.status(400).json({ success: false, error: 'OTP expired' })
+    }
+
     const valid = await bcrypt.compare(otp, user.otpHash)
     if (!valid) {
-      user.otpAttempts = (user.otpAttempts || 0) + 1
-      if (user.otpAttempts >= 5) { user.otpHash = undefined; user.otpExpiresAt = undefined }
-      await user.save()
+      if ((user.otpAttempts || 0) >= 5) {
+        await User.findOneAndUpdate(
+          { _id: user._id, otpHash: user.otpHash },
+          { $unset: { otpHash: '', otpExpiresAt: '' }, $set: { otpAttempts: 0 } }
+        )
+      }
       return res.status(400).json({ success: false, error: 'Invalid OTP' })
     }
 
-    user.isVerified  = true
-    user.otpHash     = undefined
-    user.otpExpiresAt = undefined
-    user.otpAttempts = 0
-    await user.save()
+    // Only clear the OTP that was actually verified; a resend racing this
+    // request must not be wiped.
+    await User.findOneAndUpdate(
+      { _id: user._id, otpHash: user.otpHash },
+      { $set: { isVerified: true, otpAttempts: 0 },
+        $unset: { otpHash: '', otpExpiresAt: '' } }
+    )
 
     res.json({ success: true, data: { message: 'Email verified successfully. Please log in.' } })
   } catch (err) { next(err) }
@@ -167,11 +184,11 @@ router.post('/login', authLimiter, async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Invalid email address' })
     const user = await User.findOne({ email })
     if (!user) {
-      await bcrypt.compare(password, '$2b$12$' + 'A'.repeat(53)).catch(() => false)
+      await verifyPassword(password, '$2b$12$' + 'A'.repeat(53))
       return res.status(401).json({ success: false, error: 'Invalid credentials' })
     }
 
-    const valid = await bcrypt.compare(password, user.passwordHash)
+    const valid = await verifyPassword(password, user.passwordHash)
     if (!valid)
       return res.status(401).json({ success: false, error: 'Invalid credentials' })
 
@@ -180,7 +197,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
 
     const refreshToken    = signRefresh(user._id, user.tokenVersion ?? 0)
     user.prevRefreshTokenHash = undefined
-    user.refreshTokenHash = await bcrypt.hash(refreshToken, 10)
+    user.refreshTokenHash = digestToken(refreshToken)
     await user.save()
 
     res.cookie('refreshToken', refreshToken, refreshCookieOptions())
@@ -202,7 +219,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
 router.post('/refresh', async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
-    if (!token)
+    if (typeof token !== 'string' || !token)
       return res.status(401).json({ success: false, error: 'No refresh token' })
 
     let decoded
@@ -212,30 +229,49 @@ router.post('/refresh', async (req, res, next) => {
       res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Session expired' })
     }
-    const user    = await User.findById(decoded._id)
+    const user = await User.findById(decoded._id)
     if (!user?.refreshTokenHash)
       return res.status(401).json({ success: false, error: 'Session expired' })
 
     if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0))
       return res.status(401).json({ success: false, error: 'Session expired' })
 
-    const valid = await bcrypt.compare(token, user.refreshTokenHash)
-    if (!valid) {
-      // Reuse of a rotated-out refresh token: revoke the whole session family.
-      if (user.prevRefreshTokenHash && await bcrypt.compare(token, user.prevRefreshTokenHash)) {
-        user.refreshTokenHash = undefined
-        user.prevRefreshTokenHash = undefined
-        user.tokenVersion = (user.tokenVersion ?? 0) + 1
-        await user.save()
-        res.clearCookie('refreshToken', clearRefreshCookieOptions())
-      }
+    // Stored values are SHA-256 digests. Legacy bcrypt hashes never match,
+    // so pre-migration sessions end here and the user logs in again.
+    const classification = classifyRefreshToken(
+      token, user.refreshTokenHash, user.prevRefreshTokenHash)
+    if (classification === 'reuse') {
+      // Reuse of a rotated-out refresh token: revoke the session family.
+      await User.findOneAndUpdate(
+        { _id: user._id, prevRefreshTokenHash: user.prevRefreshTokenHash },
+        { $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' },
+          $inc: { tokenVersion: 1 } }
+      )
+      res.clearCookie('refreshToken', clearRefreshCookieOptions())
+      return res.status(401).json({ success: false, error: 'Invalid session' })
+    }
+    if (classification !== 'current') {
+      res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Invalid session' })
     }
 
     const newRefreshToken = signRefresh(user._id, user.tokenVersion ?? 0)
-    user.prevRefreshTokenHash = user.refreshTokenHash
-    user.refreshTokenHash = await bcrypt.hash(newRefreshToken, 10)
-    await user.save()
+    // Claim the rotation atomically: only the request that still sees the
+    // presented digest as current may rotate it.
+    const rotated = await User.findOneAndUpdate(
+      { _id: user._id, refreshTokenHash: user.refreshTokenHash,
+        tokenVersion: user.tokenVersion ?? 0 },
+      { $set: {
+          prevRefreshTokenHash: user.refreshTokenHash,
+          refreshTokenHash: digestToken(newRefreshToken),
+        } },
+      { new: true }
+    )
+    if (!rotated) {
+      // A parallel refresh rotated first; this token is now rotated out.
+      res.clearCookie('refreshToken', clearRefreshCookieOptions())
+      return res.status(401).json({ success: false, error: 'Invalid session' })
+    }
     res.cookie('refreshToken', newRefreshToken, refreshCookieOptions())
 
     res.json({ success: true, data: {
@@ -252,7 +288,7 @@ router.post('/logout', async (req, res, next) => {
       try {
         const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
         const user = decoded && await User.findById(decoded._id)
-        if (user?.refreshTokenHash && await bcrypt.compare(token, user.refreshTokenHash)) {
+        if (user?.refreshTokenHash && tokenMatchesDigest(token, user.refreshTokenHash)) {
           await User.findByIdAndUpdate(decoded._id, {
             $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' }
           })
@@ -277,7 +313,7 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) =>
     if (user) {
       // Generate a cryptographically secure random token
       const rawToken = crypto.randomBytes(32).toString('hex')
-      // Store a SHA-256 hash — so the raw token never touches the DB
+      // Store a SHA-256 hash so the raw token never touches the DB
       const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex')
       
       await PasswordResetToken.create({
@@ -294,25 +330,30 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) =>
   } catch (err) { next(err) }
 })
 
-// GET /api/auth/validate-reset-token
-router.get('/validate-reset-token', async (req, res, next) => {
+// POST /api/auth/validate-reset-token (token in body, never in the URL)
+// GET is kept for already-delivered links; access logs redact the token.
+const validateResetTokenHandler = async (req, res, next) => {
   try {
-    const { token } = req.query
+    const token = req.body?.token ?? req.query?.token
     const check = await getValidResetToken(token)
     if (!check.valid) {
       return res.status(400).json({ success: false, errorType: check.errorType, error: check.error })
     }
-
     res.json({ success: true, message: 'Token is valid' })
   } catch (err) { next(err) }
-})
+}
+router.post('/validate-reset-token', resetTokenLimiter, validateResetTokenHandler)
+router.get('/validate-reset-token', resetTokenLimiter, validateResetTokenHandler)
 
 // POST /api/auth/reset-password
-router.post('/reset-password', async (req, res, next) => {
+router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
   try {
     const { token, newPassword } = req.body || {}
-    if (typeof token !== 'string' || !isValidPassword(newPassword)) {
-      return res.status(400).json({ success: false, error: 'Password does not meet complexity requirements.' })
+    if (typeof token !== 'string' || !token) {
+      return res.status(400).json({ success: false, errorType: 'invalid', error: 'Invalid password reset link.' })
+    }
+    if (!isValidPassword(newPassword)) {
+      return res.status(400).json({ success: false, error: PASSWORD_POLICY_ERROR })
     }
 
     const check = await getValidResetToken(token)
@@ -326,25 +367,30 @@ router.post('/reset-password', async (req, res, next) => {
       return res.status(404).json({ success: false, error: 'User not found.' })
     }
 
-    // 1. Update password securely
-    user.passwordHash = await bcrypt.hash(newPassword, 12)
-    // 4. Revoke refresh tokens / 5. Invalidate active sessions
+    // Claim the token atomically so parallel submissions cannot both
+    // reset the password; exactly one wins.
+    const claimed = await PasswordResetToken.findOneAndUpdate(
+      { _id: resetToken._id, used_at: null, expires_at: { $gt: new Date() } },
+      { $set: { used_at: new Date() } },
+      { new: true }
+    )
+    if (!claimed) {
+      return res.status(400).json({ success: false, errorType: 'used', error: 'This password reset link has already been used.' })
+    }
+
+    user.passwordHash = await hashPassword(newPassword)
+    // Revoke refresh tokens and invalidate active sessions.
     user.refreshTokenHash = undefined
     user.prevRefreshTokenHash = undefined
     user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
 
-    // 2. Mark token as used
-    resetToken.used_at = new Date()
-    await resetToken.save()
-
-    // 3. Invalidate all other active reset tokens for that user
+    // Invalidate all other active reset tokens for that user.
     await PasswordResetToken.updateMany(
       { user_id: user._id, used_at: null },
       { $set: { used_at: new Date() } }
     )
 
-    // 6. Force reauthentication: Send confirmation email
     await sendPasswordChangedEmail(user.email).catch(() => {})
 
     res.clearCookie('refreshToken', clearRefreshCookieOptions())

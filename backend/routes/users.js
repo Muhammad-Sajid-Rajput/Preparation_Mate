@@ -1,6 +1,9 @@
 const express  = require('express')
-const bcrypt   = require('bcrypt')
 const { verifyToken } = require('../middleware/auth')
+const { passwordChangeLimiter } = require('../middleware/rateLimiter')
+const {
+  isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
+} = require('../utils/credentials')
 const User     = require('../models/User')
 const { deleteAccountCascade } = require('../services/accountService')
 const { clearRefreshCookieOptions } = require('../config/cookies')
@@ -16,31 +19,57 @@ router.get('/me', (req, res) => {
   delete u.prevRefreshTokenHash
   delete u.tokenVersion
   delete u.otpHash
+  delete u.otpAttempts
   res.json({ success: true, data: u })
 })
 
 // PATCH /api/users/me
 router.patch('/me', async (req, res, next) => {
   try {
-    const { name, goalPreference } = req.body
+    const body = req.body || {}
+    const update = {}
+    if ('name' in body) {
+      if (typeof body.name !== 'string' ||
+          body.name.trim().length < 2 || body.name.trim().length > 100)
+        return res.status(400).json({ success: false, error: 'Name must be between 2 and 100 characters' })
+      update.name = body.name.trim()
+    }
+    if ('goalPreference' in body) {
+      if (!['exam', 'interview', 'both'].includes(body.goalPreference))
+        return res.status(400).json({ success: false, error: 'Invalid goal preference' })
+      update.goalPreference = body.goalPreference
+    }
+    if (Object.keys(update).length === 0)
+      return res.status(400).json({ success: false, error: 'No valid fields to update' })
     const updated = await User.findByIdAndUpdate(
       req.user._id,
-      { name, goalPreference },
-      { new: true, select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash' }
+      { $set: update },
+      { new: true, runValidators: true,
+        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpAttempts' }
     )
+    if (!updated)
+      return res.status(404).json({ success: false, error: 'User not found' })
     res.json({ success: true, data: updated })
   } catch (err) { next(err) }
 })
 
 // PATCH /api/users/me/password
-router.patch('/me/password', async (req, res, next) => {
+router.patch('/me/password', passwordChangeLimiter, async (req, res, next) => {
   try {
-    const { currentPassword, newPassword } = req.body
+    const { currentPassword, newPassword } = req.body || {}
+    if (typeof currentPassword !== 'string' || !currentPassword)
+      return res.status(400).json({ success: false, error: 'Current password is required' })
+    if (!isValidPassword(newPassword))
+      return res.status(400).json({ success: false, error: PASSWORD_POLICY_ERROR })
+    if (newPassword === currentPassword)
+      return res.status(400).json({ success: false, error: 'New password must be different from the current password' })
     const user = await User.findById(req.user._id)
-    const valid = await bcrypt.compare(currentPassword, user.passwordHash)
+    if (!user)
+      return res.status(404).json({ success: false, error: 'User not found' })
+    const valid = await verifyPassword(currentPassword, user.passwordHash)
     if (!valid)
       return res.status(400).json({ success: false, error: 'Current password is incorrect' })
-    user.passwordHash    = await bcrypt.hash(newPassword, 12)
+    user.passwordHash    = await hashPassword(newPassword)
     user.refreshTokenHash = undefined
     user.prevRefreshTokenHash = undefined
     user.tokenVersion = (user.tokenVersion ?? 0) + 1
@@ -57,7 +86,7 @@ router.delete('/me', async (req, res, next) => {
     if (typeof password !== 'string' || !password)
       return res.status(400).json({ success: false, error: 'Password confirmation is required to delete your account' })
     const user = await User.findById(req.user._id)
-    const valid = user && await bcrypt.compare(password, user.passwordHash)
+    const valid = user && await verifyPassword(password, user.passwordHash)
     if (!valid)
       return res.status(400).json({ success: false, error: 'Password is incorrect' })
     await deleteAccountCascade(req.user._id)

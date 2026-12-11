@@ -38,4 +38,27 @@ const otpLimiter = rateLimit({
   legacyHeaders:   false,
 })
 
-module.exports = { standard, aiRoutes, authLimiter, forgotPasswordLimiter, otpLimiter }
+// Password change requires the current password; limit guessing with a
+// stolen access token. Keyed per account when authenticated.
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max:      5,
+  message:  { success: false, error: 'Too many password change attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders:   false,
+  keyGenerator: (req) => (req.user?._id ? `user:${req.user._id}` : `ip:${req.ip}`),
+})
+
+// Reset-token validation and consumption.
+const resetTokenLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max:      10,
+  message:  { success: false, error: 'Too many password reset attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders:   false,
+})
+
+module.exports = {
+  standard, aiRoutes, authLimiter, forgotPasswordLimiter, otpLimiter,
+  passwordChangeLimiter, resetTokenLimiter,
+}

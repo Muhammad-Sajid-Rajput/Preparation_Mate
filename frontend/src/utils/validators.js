@@ -10,6 +10,7 @@ export const validateEmail = (email) => {
 export const validatePassword = (password) => {
   if (!password) return 'Password is required'
   if (password.length < 8) return 'Must be at least 8 characters'
+  if (new TextEncoder().encode(password).length > 72) return 'Must be at most 72 bytes'
   if (!/[A-Z]/.test(password)) return 'Must contain at least one uppercase letter'
   if (!/[a-z]/.test(password)) return 'Must contain at least one lowercase letter'
   if (!/\d/.test(password)) return 'Must contain at least one number'

@@ -28,7 +28,7 @@ export const forgotPassword = async (email) => {
   return res.data
 }
 export const validateResetToken = async (token) => {
-  const res = await api.get(`/auth/validate-reset-token?token=${encodeURIComponent(token)}`)
+  const res = await api.post('/auth/validate-reset-token', { token })
   return res.data
 }
 export const resetPassword = async (token, newPassword) => {
