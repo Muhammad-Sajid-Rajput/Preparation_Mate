@@ -14,6 +14,11 @@ const validateEnv = (env = process.env) => {
   if (!env.GROQ_API_KEY_1 && !env.GROQ_API_KEY_2 && !env.GROQ_API_KEY_3) {
     missing.push('GROQ_API_KEY_1 (or _2/_3)')
   }
+  for (const name of ['JWT_ACCESS_EXPIRES', 'JWT_REFRESH_EXPIRES']) {
+    if (env[name] && !/^\d+(s|m|h|d)$/.test(env[name])) {
+      missing.push(`${name} (must look like 15m or 7d)`)
+    }
+  }
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}. See backend/.env.example.`)
   }

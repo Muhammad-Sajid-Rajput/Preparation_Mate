@@ -10,9 +10,11 @@ const verifyToken = async (req, res, next) => {
     const token = header.split(' ')[1]
     const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET)
 
-    const user = await User.findById(decoded._id).select('-passwordHash -refreshTokenHash')
+    const user = await User.findById(decoded._id).select('-passwordHash -refreshTokenHash -prevRefreshTokenHash')
     if (!user)
       return res.status(401).json({ success: false, error: 'User not found' })
+    if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0))
+      return res.status(401).json({ success: false, error: 'Session expired' })
 
     req.user = user
     next()

@@ -22,6 +22,8 @@ const userSchema = new mongoose.Schema({
     plannerCount:   { type: Number, default: 0 },
   },
   refreshTokenHash: String,
+  prevRefreshTokenHash: String,
+  tokenVersion: { type: Number, default: 0 },
 }, { timestamps: true })
 
 userSchema.methods.recordActivity = function() {

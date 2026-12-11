@@ -14,22 +14,42 @@ export const deleteSession = async (id) => {
   const res = await api.delete(`/chat/sessions/${id}`)
   return res.data
 }
-export const sendMessage = async (sessionId, text, noteId) => {
-  // Returns a Response with ReadableStream for SSE
-  let token = ''
+const readToken = () => {
   try {
     const raw = localStorage.getItem('pm_token')
-    token = raw ? JSON.parse(raw) : ''
-  } catch (err) {
-    token = localStorage.getItem('pm_token') || ''
+    return raw ? JSON.parse(raw) : ''
+  } catch {
+    return localStorage.getItem('pm_token') || ''
   }
+}
 
-  return fetch(`${APP_CONFIG.apiBaseUrl}/chat/message`, {
-    method: 'POST',
-    headers: {
-      'Content-Type':  'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify({ sessionId, text, noteId }),
-  })
+const postMessage = (sessionId, text, noteId, token) => fetch(`${APP_CONFIG.apiBaseUrl}/chat/message`, {
+  method: 'POST',
+  credentials: 'include',
+  headers: {
+    'Content-Type':  'application/json',
+    'Authorization': `Bearer ${token}`,
+  },
+  body: JSON.stringify({ sessionId, text, noteId }),
+})
+
+export const sendMessage = async (sessionId, text, noteId) => {
+  // Returns a Response with ReadableStream for SSE.
+  // On 401, refresh once (rotating the refresh cookie) and retry.
+  let response = await postMessage(sessionId, text, noteId, readToken())
+  if (response.status === 401) {
+    try {
+      const res = await api.post('/auth/refresh')
+      const token = res.data?.accessToken
+      if (token) {
+        localStorage.setItem('pm_token', JSON.stringify(token))
+        response = await postMessage(sessionId, text, noteId, token)
+      }
+    } catch {
+      localStorage.removeItem('pm_token')
+      localStorage.removeItem('pm_user')
+      window.location.href = '/login'
+    }
+  }
+  return response
 }

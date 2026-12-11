@@ -12,6 +12,8 @@ router.get('/me', (req, res) => {
   const u = req.user.toObject()
   delete u.passwordHash
   delete u.refreshTokenHash
+  delete u.prevRefreshTokenHash
+  delete u.tokenVersion
   delete u.otpHash
   res.json({ success: true, data: u })
 })
@@ -23,7 +25,7 @@ router.patch('/me', async (req, res, next) => {
     const updated = await User.findByIdAndUpdate(
       req.user._id,
       { name, goalPreference },
-      { new: true, select: '-passwordHash -refreshTokenHash -otpHash' }
+      { new: true, select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash' }
     )
     res.json({ success: true, data: updated })
   } catch (err) { next(err) }
@@ -39,6 +41,8 @@ router.patch('/me/password', async (req, res, next) => {
       return res.status(400).json({ success: false, error: 'Current password is incorrect' })
     user.passwordHash    = await bcrypt.hash(newPassword, 12)
     user.refreshTokenHash = undefined
+    user.prevRefreshTokenHash = undefined
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
     res.clearCookie('refreshToken')
     res.json({ success: true, data: { message: 'Password updated. Please log in again.' } })

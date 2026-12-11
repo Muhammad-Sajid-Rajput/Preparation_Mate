@@ -43,13 +43,13 @@ const getValidResetToken = async (token) => {
   return { valid: true, resetToken }
 }
 
-const signAccess  = (id, role) =>
-  jwt.sign({ _id: id, role }, process.env.JWT_ACCESS_SECRET,
-    { expiresIn: process.env.JWT_ACCESS_EXPIRES })
+const signAccess  = (id, role, tokenVersion = 0) =>
+  jwt.sign({ _id: id, role, tv: tokenVersion }, process.env.JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_ACCESS_EXPIRES || '15m' })
 
-const signRefresh = (id) =>
-  jwt.sign({ _id: id }, process.env.JWT_REFRESH_SECRET,
-    { expiresIn: process.env.JWT_REFRESH_EXPIRES })
+const signRefresh = (id, tokenVersion = 0) =>
+  jwt.sign({ _id: id, tv: tokenVersion, jti: crypto.randomUUID() }, process.env.JWT_REFRESH_SECRET,
+    { expiresIn: process.env.JWT_REFRESH_EXPIRES || '7d' })
 
 const COOKIE_OPTS = {
   httpOnly: true,
@@ -183,7 +183,8 @@ router.post('/login', authLimiter, async (req, res, next) => {
     if (!user.isVerified)
       return res.status(403).json({ success: false, error: 'Please verify your email before logging in.' })
 
-    const refreshToken    = signRefresh(user._id)
+    const refreshToken    = signRefresh(user._id, user.tokenVersion ?? 0)
+    user.prevRefreshTokenHash = undefined
     user.refreshTokenHash = await bcrypt.hash(refreshToken, 10)
     await user.save()
 
@@ -191,10 +192,12 @@ router.post('/login', authLimiter, async (req, res, next) => {
     const userPayload = user.toObject()
     delete userPayload.passwordHash
     delete userPayload.refreshTokenHash
+    delete userPayload.prevRefreshTokenHash
+    delete userPayload.tokenVersion
     delete userPayload.otpHash
     delete userPayload.otpAttempts
     res.json({ success: true, data: {
-      accessToken: signAccess(user._id, user.role),
+      accessToken: signAccess(user._id, user.role, user.tokenVersion ?? 0),
       user: userPayload,
     }})
   } catch (err) { next(err) }
@@ -212,12 +215,30 @@ router.post('/refresh', async (req, res, next) => {
     if (!user?.refreshTokenHash)
       return res.status(401).json({ success: false, error: 'Session expired' })
 
+    if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0))
+      return res.status(401).json({ success: false, error: 'Session expired' })
+
     const valid = await bcrypt.compare(token, user.refreshTokenHash)
-    if (!valid)
+    if (!valid) {
+      // Reuse of a rotated-out refresh token: revoke the whole session family.
+      if (user.prevRefreshTokenHash && await bcrypt.compare(token, user.prevRefreshTokenHash)) {
+        user.refreshTokenHash = undefined
+        user.prevRefreshTokenHash = undefined
+        user.tokenVersion = (user.tokenVersion ?? 0) + 1
+        await user.save()
+        res.clearCookie('refreshToken')
+      }
       return res.status(401).json({ success: false, error: 'Invalid session' })
+    }
+
+    const newRefreshToken = signRefresh(user._id, user.tokenVersion ?? 0)
+    user.prevRefreshTokenHash = user.refreshTokenHash
+    user.refreshTokenHash = await bcrypt.hash(newRefreshToken, 10)
+    await user.save()
+    res.cookie('refreshToken', newRefreshToken, COOKIE_OPTS)
 
     res.json({ success: true, data: {
-      accessToken: signAccess(user._id, user.role),
+      accessToken: signAccess(user._id, user.role, user.tokenVersion ?? 0),
     }})
   } catch (err) { next(err) }
 })
@@ -229,9 +250,10 @@ router.post('/logout', async (req, res, next) => {
     if (token) {
       try {
         const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
-        if (decoded) {
+        const user = decoded && await User.findById(decoded._id)
+        if (user?.refreshTokenHash && await bcrypt.compare(token, user.refreshTokenHash)) {
           await User.findByIdAndUpdate(decoded._id, {
-            $unset: { refreshTokenHash: '' }
+            $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' }
           })
         }
       } catch (err) {}
@@ -307,6 +329,8 @@ router.post('/reset-password', async (req, res, next) => {
     user.passwordHash = await bcrypt.hash(newPassword, 12)
     // 4. Revoke refresh tokens / 5. Invalidate active sessions
     user.refreshTokenHash = undefined
+    user.prevRefreshTokenHash = undefined
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
 
     // 2. Mark token as used
