@@ -5,6 +5,7 @@ const QuizResult = require('../models/QuizResult')
 const quizService = require('../services/quizService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
+const { aiRoutes, quizSubmitLimiter } = require('../middleware/rateLimiter')
 const { parsePagination } = require('../utils/pagination')
 const router = express.Router()
 
@@ -56,7 +57,7 @@ const validateGenerate = (req, res, next) => {
   next()
 }
 
-router.post('/generate', validateGenerate, quotaGuard('quiz'), async (req, res, next) => {
+router.post('/generate', aiRoutes, validateGenerate, quotaGuard('quiz'), async (req, res, next) => {
   try {
     const { noteId, count, difficulty, topics, quizType } = req.body
 
@@ -77,7 +78,7 @@ router.post('/generate', validateGenerate, quotaGuard('quiz'), async (req, res, 
 })
 
 // POST /api/quizzes/submit/:id
-router.post('/submit/:id', async (req, res, next) => {
+router.post('/submit/:id', quizSubmitLimiter, async (req, res, next) => {
   try {
     const { answers } = req.body
     if (!answers) {

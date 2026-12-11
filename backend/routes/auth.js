@@ -5,7 +5,7 @@ const crypto   = require('crypto')
 const User     = require('../models/User')
 const PasswordResetToken = require('../models/PasswordResetToken')
 const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail } = require('../utils/emailSender')
-const { authLimiter, forgotPasswordLimiter, otpLimiter, resetTokenLimiter } = require('../middleware/rateLimiter')
+const { authLimiter, forgotPasswordLimiter, otpLimiter, resetTokenLimiter, refreshLimiter, logoutLimiter } = require('../middleware/rateLimiter')
 const {
   isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
   digestToken, tokenMatchesDigest, classifyRefreshToken,
@@ -216,7 +216,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/refresh
-router.post('/refresh', async (req, res, next) => {
+router.post('/refresh', refreshLimiter, async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
     if (typeof token !== 'string' || !token)
@@ -281,7 +281,7 @@ router.post('/refresh', async (req, res, next) => {
 })
 
 // POST /api/auth/logout
-router.post('/logout', async (req, res, next) => {
+router.post('/logout', logoutLimiter, async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
     if (token) {

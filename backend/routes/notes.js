@@ -4,7 +4,8 @@ const noteService = require('../services/noteService')
 const { withSignedFileUrl } = require('../services/storage/cloudinaryService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
-const { validateUpload } = require('../middleware/uploadValidation')
+const { validateUpload, rejectOversizeUpload } = require('../middleware/uploadValidation')
+const { uploadLimiter } = require('../middleware/rateLimiter')
 const { parsePagination } = require('../utils/pagination')
 const router = express.Router()
 
@@ -29,16 +30,24 @@ router.get('/:id', async (req, res, next) => {
 })
 
 // POST /api/notes/upload
-const validateNoteUpload = (req, res, next) => {
-  if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
+const validateNoteUpload = async (req, res, next) => {
+  const reject = async (error) => {
+    await quotaGuard.refund(req)
+    return res.status(400).json({ success: false, error })
+  }
+  if (!req.file) return reject('No file uploaded')
   const { title, subject } = req.body || {}
   if ((title !== undefined && (typeof title !== 'string' || title.length > 200))
       || (subject !== undefined && (typeof subject !== 'string' || subject.length > 200)))
-    return res.status(400).json({ success: false, error: 'Title and subject must be text of at most 200 characters' })
+    return reject('Title and subject must be text of at most 200 characters')
   next()
 }
 
-router.post('/upload', validateUpload('pdf'), validateNoteUpload, quotaGuard('pdf'), async (req, res, next) => {
+// Rate limit, declared-size check, and quota all run before multer
+// buffers the file, so an over-quota or oversize upload costs no
+// memory. Anything rejected after the reservation refunds it exactly
+// once (validateUpload, validateNoteUpload, refundIfEarly below).
+router.post('/upload', uploadLimiter, rejectOversizeUpload('pdf'), quotaGuard('pdf'), validateUpload('pdf'), validateNoteUpload, async (req, res, next) => {
   try {
     
     // Quota was reserved by quotaGuard; only the streak is updated here.

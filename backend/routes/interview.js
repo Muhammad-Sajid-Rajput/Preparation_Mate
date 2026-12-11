@@ -4,6 +4,7 @@ const InterviewSession = require('../models/InterviewSession')
 const interviewService = require('../services/interviewService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
+const { aiRoutes } = require('../middleware/rateLimiter')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -30,7 +31,7 @@ const validateEvaluate = (req, res, next) => {
   next()
 }
 
-router.post('/setup', validateSetup, quotaGuard('interview'), async (req, res, next) => {
+router.post('/setup', aiRoutes, validateSetup, quotaGuard('interview'), async (req, res, next) => {
   try {
     const session = await interviewService.setupInterview(req.user._id, req.body)
     res.status(201).json({ success: true, data: session })
@@ -41,7 +42,7 @@ router.post('/setup', validateSetup, quotaGuard('interview'), async (req, res, n
 })
 
 // POST /api/career/interview/evaluate
-router.post('/evaluate', validateEvaluate, quotaGuard('interview'), async (req, res, next) => {
+router.post('/evaluate', aiRoutes, validateEvaluate, quotaGuard('interview'), async (req, res, next) => {
   try {
     const { sessionId, questionId, answerText } = req.body
     const result = await interviewService.evaluateAnswer(req.user._id, sessionId, questionId, answerText)

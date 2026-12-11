@@ -4,20 +4,27 @@ const ResumeReview = require('../models/ResumeReview')
 const fileUploader = require('../services/storage/cloudinaryService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
-const { validateUpload } = require('../middleware/uploadValidation')
+const { validateUpload, rejectOversizeUpload } = require('../middleware/uploadValidation')
+const { uploadLimiter } = require('../middleware/rateLimiter')
 const router = express.Router()
 
 router.use(verifyToken)
 
 // POST /api/career/resume/analyze
-const validateAnalyze = (req, res, next) => {
-  if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
-  if (typeof req.body?.role !== 'string' || !req.body.role.trim())
-    return res.status(400).json({ success: false, error: 'Target role is required' })
+const validateAnalyze = async (req, res, next) => {
+  const reject = async (error) => {
+    await quotaGuard.refund(req)
+    return res.status(400).json({ success: false, error })
+  }
+  if (!req.file) return reject('No file uploaded')
+  if (typeof req.body?.role !== 'string' || !req.body.role.trim() || req.body.role.length > 200)
+    return reject('Target role is required')
   next()
 }
 
-router.post('/analyze', validateUpload('resume'), validateAnalyze, quotaGuard('resume'), async (req, res, next) => {
+// Same ordering as note upload: limiter, size precheck, and quota
+// before multer buffers anything; post-reservation rejections refund.
+router.post('/analyze', uploadLimiter, rejectOversizeUpload('resume'), quotaGuard('resume'), validateUpload('resume'), validateAnalyze, async (req, res, next) => {
   try {
     const { role, jobDescription } = req.body
 

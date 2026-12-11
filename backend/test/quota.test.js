@@ -188,13 +188,17 @@ test('limits are unchanged and a bogus env limit cannot disable them', () => {
 test('routes validate before reserving and refund early failures', () => {
   const routesDir = path.join(__dirname, '..', 'routes')
   const read = (name) => fs.readFileSync(path.join(routesDir, name), 'utf8')
-  // Input validity middleware runs ahead of quotaGuard on every AI route.
-  assert.match(read('quizzes.js'), /router\.post\('\/generate', validateGenerate, quotaGuard\('quiz'\)/)
-  assert.match(read('chat.js'), /router\.post\('\/message', validateMessage, quotaGuard\('chat'\)/)
-  assert.match(read('notes.js'), /validateNoteUpload, quotaGuard\('pdf'\)/)
-  assert.match(read('resume.js'), /validateAnalyze, quotaGuard\('resume'\)/)
-  assert.match(read('interview.js'), /validateSetup, quotaGuard\('interview'\)/)
-  assert.match(read('interview.js'), /validateEvaluate, quotaGuard\('interview'\)/)
+  // Rate limiter and input validity run ahead of quotaGuard on AI routes.
+  assert.match(read('quizzes.js'), /router\.post\('\/generate', aiRoutes, validateGenerate, quotaGuard\('quiz'\)/)
+  assert.match(read('chat.js'), /router\.post\('\/message', chatLimiter, validateMessage, quotaGuard\('chat'\)/)
+  // Uploads reserve quota before multer buffers the file; field
+  // validation after multer refunds the unit when it rejects.
+  assert.match(read('notes.js'), /uploadLimiter, rejectOversizeUpload\('pdf'\), quotaGuard\('pdf'\), validateUpload\('pdf'\), validateNoteUpload/)
+  assert.match(read('resume.js'), /uploadLimiter, rejectOversizeUpload\('resume'\), quotaGuard\('resume'\), validateUpload\('resume'\), validateAnalyze/)
+  assert.ok(read('notes.js').includes('quotaGuard.refund(req)'), 'notes refund')
+  assert.ok(read('resume.js').includes('quotaGuard.refund(req)'), 'resume refund')
+  assert.match(read('interview.js'), /router\.post\('\/setup', aiRoutes, validateSetup, quotaGuard\('interview'\)/)
+  assert.match(read('interview.js'), /router\.post\('\/evaluate', aiRoutes, validateEvaluate, quotaGuard\('interview'\)/)
   assert.match(read('planner.js'), /validatePlan, quotaGuard\('planner'\)/)
   assert.match(read('planner.js'), /requireRecalculablePlan, quotaGuard\('planner'\)/)
   // Every quota route refunds pre-AI failures instead of burning the unit.

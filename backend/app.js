@@ -7,6 +7,7 @@ const mongoose     = require('mongoose')
 const errorHandler = require('./middleware/errorHandler')
 const { redactSensitiveUrl } = require('./utils/credentials')
 const { parseTrustProxy } = require('./config/env')
+const { standard } = require('./middleware/rateLimiter')
 
 const authRoutes      = require('./routes/auth')
 const userRoutes      = require('./routes/users')
@@ -36,9 +37,13 @@ app.use(cors({
 // Never write reset tokens or other secrets from query strings to logs.
 morgan.token('url', (req) => redactSensitiveUrl(req.originalUrl || req.url))
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
-app.use(express.json({ limit: '10mb' }))
+// Largest legitimate JSON body is an 8000-character interview answer or
+// a 50-topic planner payload, both far under 100kb. File uploads are
+// multipart and bounded separately by multer, never by this limit.
+app.use(express.json({ limit: '100kb' }))
 app.use(cookieParser())
 
+app.use('/api', standard)
 app.use('/api/auth',      authRoutes)
 app.use('/api/users',     userRoutes)
 app.use('/api/notes',     notesRoutes)

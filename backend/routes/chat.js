@@ -3,6 +3,7 @@ const mongoose = require('mongoose')
 const chatService = require('../services/chatService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
+const { chatLimiter } = require('../middleware/rateLimiter')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -57,7 +58,7 @@ const validateMessage = (req, res, next) => {
   next()
 }
 
-router.post('/message', validateMessage, quotaGuard('chat'), async (req, res, next) => {
+router.post('/message', chatLimiter, validateMessage, quotaGuard('chat'), async (req, res, next) => {
   try {
     const { sessionId, text, noteId } = req.body
 

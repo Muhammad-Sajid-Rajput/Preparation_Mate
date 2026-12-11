@@ -8,7 +8,11 @@ exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDesc
   jobDescription = typeof jobDescription === 'string' ? jobDescription.slice(0, 10000) : ''
   if (!targetRole) throw Object.assign(new Error('Target role is required'), { statusCode: 400, refundQuota: true })
   // 1. Extract text first, so failures never leave an uploaded orphan.
-  const { text } = await pdfParser.extractText(fileBuffer)
+  // A resume is a few pages; cap parse work and extracted text well
+  // below the note limits. The prompt only uses the first 10000 chars.
+  const { text } = await pdfParser.extractText(fileBuffer, {
+    maxBytes: 5 * 1024 * 1024, maxPages: 20, maxTextChars: 50000, timeoutMs: 10000,
+  })
 
   let analysis = null
 

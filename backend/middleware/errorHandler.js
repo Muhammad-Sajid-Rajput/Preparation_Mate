@@ -22,6 +22,8 @@ const errorHandler = async (err, req, res, next) => {
   else if (err.code === 11000) { status = 409; message = 'Already exists' }
   else if (err.name === 'TokenExpiredError' || err.name === 'JsonWebTokenError') {
     status = 401; message = 'Session expired'
+  } else if (err.type === 'entity.too.large') {
+    status = 413; message = 'Request body too large'
   } else if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
     status = 400; message = 'Invalid JSON body'
   }
