@@ -8,7 +8,98 @@ const ApiUsageLog  = require('../models/ApiUsageLog')
 
 // ─── HELPERS ────────────────────────────────────────────
 
-const getTodayStr = () => new Date().toISOString().split('T')[0]
+const getTodayStr = (now = new Date()) => now.toISOString().split('T')[0]
+
+// Calendar-date (UTC) view of a stored examDate. A plan is expired only
+// when its exam date is before today; the exam day itself stays active.
+const dateStrOf = (value) => {
+  const d = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().split('T')[0]
+}
+
+const isExamDatePast = (examDate, now = new Date()) => {
+  const examStr = dateStrOf(examDate)
+  return examStr !== null && examStr < getTodayStr(now)
+}
+
+const isPlanExpired = (plan, now = new Date()) =>
+  Boolean(plan) && isExamDatePast(plan.examDate, now)
+
+const isExamToday = (examDate, now = new Date()) =>
+  dateStrOf(examDate) === getTodayStr(now)
+
+// Whole calendar days from today to the exam, clamped at 0 so an expired
+// plan can never surface a negative "days left".
+const getDaysUntilExam = (examDate, now = new Date()) => {
+  const examStr = dateStrOf(examDate)
+  if (!examStr) return 0
+  const diff = Math.round(
+    (Date.parse(`${examStr}T00:00:00.000Z`) - Date.parse(`${getTodayStr(now)}T00:00:00.000Z`)) / 86400000
+  )
+  return Math.max(0, diff)
+}
+
+const httpError = (message, statusCode) =>
+  Object.assign(new Error(message), { statusCode })
+
+// Validates and normalizes create/edit input. Runs before quota and AI in
+// the route, and again in createPlan so no caller can skip it.
+const validatePlanInput = ({
+  examName, examDate, dailyTargetHours, weekdayHours, weekendHours, topics, sourceNotes,
+} = {}) => {
+  if (typeof examName !== 'string' || !examName.trim())
+    throw httpError('examName is required', 400)
+  const examStr = dateStrOf(examDate)
+  if (!examDate || !examStr)
+    throw httpError('A valid examDate is required', 400)
+  if (isExamDatePast(examDate))
+    throw httpError('Exam date must not be in the past. Choose today or a future date.', 400)
+  const daily = parseFloat(dailyTargetHours)
+  if (!Number.isFinite(daily) || daily <= 0)
+    throw httpError('dailyTargetHours must be a positive number', 400)
+  const clampHours = (v) => {
+    const n = parseFloat(v)
+    return Number.isFinite(n) && n > 0 ? Math.min(16, Math.max(0.5, n)) : null
+  }
+  return {
+    // StudyPlan.examName maxlength is 100; slice to match instead of
+    // letting creation fail after the old plan has been deleted.
+    examName: examName.trim().slice(0, 100),
+    examDate: new Date(`${examStr}T00:00:00.000Z`),
+    examDateStr: examStr,
+    dailyTargetHours: clampHours(daily),
+    weekdayHours: clampHours(weekdayHours),
+    weekendHours: clampHours(weekendHours),
+    topics: (Array.isArray(topics) ? topics : []).slice(0, 50)
+      .filter((t) => t && typeof t.topic === 'string' && t.topic.trim())
+      .map((t) => ({
+        topic: t.topic.trim().slice(0, 200),
+        priority: ['high', 'medium', 'low'].includes(String(t.priority).toLowerCase())
+          ? String(t.priority).toLowerCase() : 'medium',
+        hours: Math.min(100, Math.max(0.5, parseFloat(t.hours) || 1)),
+        source: typeof t.source === 'string' ? t.source.slice(0, 200) : 'manual',
+      })),
+    sourceNotes: (Array.isArray(sourceNotes) ? sourceNotes : [])
+      .filter((id) => typeof id === 'string' && id.trim()).slice(0, 20),
+  }
+}
+
+const PRIORITY_RANK = { high: 0, medium: 1, low: 2 }
+const sortTasksByPriority = (tasks) => [...tasks].sort((a, b) =>
+  (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1)
+  || String(a.type).localeCompare(String(b.type))
+  || String(a.title).localeCompare(String(b.title)))
+
+// Readiness with no tasks is defined (completion factor 0), never NaN.
+const computeReadiness = ({ completedTasks, totalTasks, avgMastery, daysLeft, totalDays }) => {
+  const completionFactor = totalTasks > 0 ? completedTasks / totalTasks : 0
+  const masteryFactor = (Number.isFinite(avgMastery) ? avgMastery : 50) / 100
+  const timeFactor = 1 - (Math.max(0, daysLeft) / Math.max(1, totalDays)) * 0.3
+  const readiness = Math.round(
+    (completionFactor * 0.5 + masteryFactor * 0.4 + timeFactor * 0.1) * 100
+  )
+  return Math.min(100, Math.max(0, readiness))
+}
 
 const parseAITasks = (raw) => {
   if (!raw) throw new Error('Empty response from AI.');
@@ -29,26 +120,51 @@ const parseAITasks = (raw) => {
 };
 
 const TASK_TYPES = ['read', 'quiz', 'review', 'manual']
-const validateAITasks = (taskData) => {
+
+// Only the metadata shape the Task model understands survives; anything
+// else the AI invents is dropped before it can reach the database.
+const sanitizeTaskMetadata = (metadata) => {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return {}
+  const clean = {}
+  if (typeof metadata.suggestedPages === 'string')
+    clean.suggestedPages = metadata.suggestedPages.slice(0, 100)
+  const questionCount = parseInt(metadata.questionCount)
+  if (Number.isFinite(questionCount))
+    clean.questionCount = Math.min(100, Math.max(1, questionCount))
+  if (typeof metadata.difficulty === 'string')
+    clean.difficulty = metadata.difficulty.slice(0, 50)
+  return clean
+}
+
+// Keeps only well-formed tasks dated inside [fromStr, toStr] (inclusive,
+// YYYY-MM-DD) and drops exact date+title duplicates.
+const validateAITasks = (taskData, { fromStr = null, toStr = null } = {}) => {
   if (!Array.isArray(taskData)) return []
-  return taskData.filter((t) =>
-    typeof t?.title === 'string' && t.title.trim()
-    && !Number.isNaN(new Date(t.date).getTime())
-  ).slice(0, 500).map((t) => ({
-    ...t,
-    title: t.title.slice(0, 300),
+  const seen = new Set()
+  return taskData.filter((t) => {
+    if (typeof t?.title !== 'string' || !t.title.trim()) return false
+    const dateStr = dateStrOf(t.date)
+    if (!dateStr) return false
+    if (fromStr && dateStr < fromStr) return false
+    if (toStr && dateStr > toStr) return false
+    const key = `${dateStr}|${t.title.trim().toLowerCase()}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  }).slice(0, 500).map((t) => ({
+    date: dateStrOf(t.date),
+    title: t.title.trim().slice(0, 300),
     type: TASK_TYPES.includes(t.type) ? t.type : 'manual',
     topic: typeof t.topic === 'string' ? t.topic.slice(0, 200) : '',
     estimatedMins: Math.min(480, Math.max(5, parseInt(t.estimatedMins) || 30)),
     priority: ['high', 'medium', 'low'].includes(t.priority) ? t.priority : 'medium',
+    sourceNoteTitle: typeof t.sourceNoteTitle === 'string' ? t.sourceNoteTitle.slice(0, 300) : null,
+    metadata: sanitizeTaskMetadata(t.metadata),
     goal: typeof t.goal === 'string' ? t.goal.slice(0, 500) : '',
     whyThisMatters: typeof t.whyThisMatters === 'string' ? t.whyThisMatters.slice(0, 1000) : '',
     expectedImpact: typeof t.expectedImpact === 'string' ? t.expectedImpact.slice(0, 500) : '',
   }))
 }
-
-const getDaysUntilExam = (examDate) =>
-  Math.ceil((new Date(examDate) - new Date()) / (1000 * 60 * 60 * 24))
 
 const getAvailableHoursForDate = (plan, dateStr) => {
   const day = new Date(dateStr).getDay() // 0=Sun, 6=Sat
@@ -106,19 +222,22 @@ exports.getSuggestedTopics = async (userId) => {
 
 // ─── CREATE PLAN ────────────────────────────────────────
 
-exports.createPlan = async ({
-  userId, examName, examDate, dailyTargetHours,
-  weekdayHours, weekendHours, topics, sourceNotes,
-}) => {
-
-
-  examName = typeof examName === 'string' ? examName.trim().slice(0, 200) : ''
-  dailyTargetHours = Math.min(16, Math.max(0.5, parseFloat(dailyTargetHours) || 2))
-  topics = (Array.isArray(topics) ? topics : []).slice(0, 50)
-  sourceNotes = (Array.isArray(sourceNotes) ? sourceNotes : []).slice(0, 20)
+exports.createPlan = async (input) => {
+  const { userId } = input
+  // All input validation happens before the AI call and long before the
+  // existing plan is touched, so a bad request cannot destroy it.
+  const {
+    examName, examDate, examDateStr, dailyTargetHours,
+    weekdayHours, weekendHours, topics, sourceNotes,
+  } = validatePlanInput(input)
   const daysAvailable = Math.min(365, Math.max(1, getDaysUntilExam(examDate)))
   const today = new Date()
   today.setHours(0,0,0,0)
+  const todayStr = getTodayStr()
+  // Exam today: tasks can only go on today. Otherwise start tomorrow.
+  const startStr = examDateStr === todayStr
+    ? todayStr
+    : getTodayStr(new Date(Date.now() + 86400000))
 
   // Fetch note details for task generation
   const noteIds = (sourceNotes || []).filter(Boolean)
@@ -177,7 +296,7 @@ Return ONLY a valid JSON array:
 ]
 
 Rules:
-- Start from tomorrow
+- Start from ${startStr}, never schedule after the exam date ${examDateStr}
 - Respect daily hour limit (estimatedMins per day total)
 - High priority topics get more tasks
 - Alternate read → quiz → review for each topic
@@ -204,51 +323,66 @@ Rules:
     )
   }
 
-  taskData = validateAITasks(taskData)
+  // AI dates must land inside the plan window; metadata is sanitized.
+  taskData = validateAITasks(taskData, { fromStr: startStr, toStr: examDateStr })
   if (taskData.length === 0) {
     throw Object.assign(new Error('AI returned no valid tasks. Your existing plan was kept.'), { statusCode: 502 })
   }
 
-  // Delete existing plan and its tasks only after AI output is validated
+  // Match note IDs to tasks
+  const noteMap = {}
+  notes.forEach(n => { noteMap[n.title] = n._id })
+
+  const planFields = {
+    userId, examName,
+    examDate,
+    dailyTargetHours,
+    weekdayHours: weekdayHours || null,
+    weekendHours: weekendHours || null,
+    status: 'active',
+    healthStatus: 'on_track',
+    recoveryMode: false,
+    readinessScore: 0,
+  }
+  const taskDocs = taskData.map(t => ({
+    userId,
+    title:           t.title,
+    type:            t.type,
+    topic:           t.topic,
+    dateAssigned:    new Date(`${t.date}T00:00:00.000Z`),
+    estimatedMins:   t.estimatedMins,
+    priority:        t.priority,
+    completed:       false,
+    sourceNoteTitle: t.sourceNoteTitle,
+    sourceNoteId:    t.sourceNoteTitle ? noteMap[t.sourceNoteTitle] || null : null,
+    metadata:        t.metadata,
+    goal:            t.goal,
+    whyThisMatters:  t.whyThisMatters,
+    expectedImpact:  t.expectedImpact,
+  }))
+
+  // Validate the exact documents that will be written (examName length,
+  // task enums, dates) while the existing plan is still intact. Only
+  // after every check passes is the old plan replaced.
+  try {
+    await new StudyPlan(planFields).validate()
+    for (const doc of taskDocs) await new Task(doc).validate()
+  } catch (err) {
+    throw Object.assign(
+      new Error(`Generated plan failed validation. Your existing plan was kept. Details: ${err.message}`),
+      { statusCode: 502 }
+    )
+  }
+
   const existing = await StudyPlan.findOne({ userId })
   if (existing) {
     await Task.deleteMany({ planId: existing._id })
     await StudyPlan.findByIdAndDelete(existing._id)
   }
 
-  const plan = await StudyPlan.create({
-    userId, examName,
-    examDate: new Date(examDate),
-    dailyTargetHours,
-    weekdayHours: weekdayHours || null,
-    weekendHours: weekendHours || null,
-    status: 'active',
-    healthStatus: 'on_track',
-  })
+  const plan = await StudyPlan.create(planFields)
 
-  // Match note IDs to tasks
-  const noteMap = {}
-  notes.forEach(n => { noteMap[n.title] = n._id })
-
-  const taskDocs = taskData.map(t => ({
-    planId:          plan._id,
-    userId,
-    title:           t.title,
-    type:            t.type || 'manual',
-    topic:           t.topic || '',
-    dateAssigned:    new Date(t.date),
-    estimatedMins:   t.estimatedMins || 30,
-    priority:        t.priority || 'medium',
-    completed:       false,
-    sourceNoteTitle: t.sourceNoteTitle || null,
-    sourceNoteId:    t.sourceNoteTitle ? noteMap[t.sourceNoteTitle] || null : null,
-    metadata:        t.metadata || {},
-    goal:            t.goal || '',
-    whyThisMatters:  t.whyThisMatters || '',
-    expectedImpact:  t.expectedImpact || '',
-  }))
-
-  await Task.insertMany(taskDocs)
+  await Task.insertMany(taskDocs.map(doc => ({ ...doc, planId: plan._id })))
 
   const allTasks = await Task.find({ planId: plan._id })
     .sort({ dateAssigned: 1 })
@@ -260,7 +394,12 @@ Rules:
     date: t.dateAssigned,
   }))
 
-  return { ...plan.toObject(), tasks: formattedTasks }
+  return {
+    ...plan.toObject(),
+    expired: false,
+    examToday: isExamToday(plan.examDate),
+    tasks: formattedTasks,
+  }
 }
 
 // ─── GET PLAN WITH HEALTH ────────────────────────────────
@@ -293,6 +432,17 @@ exports.getPlan = async (userId) => {
 
   const daysUntilExam = getDaysUntilExam(plan.examDate)
 
+  // Expired plans are read-only history: frozen readiness, no health or
+  // recovery recomputation, no DB writes, days clamped to 0.
+  if (isPlanExpired(plan)) {
+    return buildPlanResponse(
+      plan, tasks, today, todayStr,
+      progressPct, overdueTasks.length, plan.healthStatus,
+      0, false, plan.readinessScore || 0, 0,
+      { expired: true, recoveryMode: false }
+    )
+  }
+
   // 1. Determine Health Status
   let healthStatus = 'on_track'
   if (overduePct >= 0.20) healthStatus = 'critical'
@@ -312,29 +462,22 @@ exports.getPlan = async (userId) => {
   const avgMastery = mastery.length > 0
     ? mastery.reduce((s, t) => s + t.masteryScore, 0) / mastery.length
     : 50
-  const masteryFactor = avgMastery / 100
-
   const daysLeft     = Math.max(0, daysUntilExam)
   const totalDays    = Math.max(1, daysUntilExam +
     Math.ceil((new Date() - new Date(plan.createdAt)) / 86400000))
-  const timeFactor   = 1 - (daysLeft / totalDays) * 0.3
-  const completionFactor = completedTasks / totalTasks
-
-  const readiness = Math.round(
-    (completionFactor * 0.5 + masteryFactor * 0.4 + timeFactor * 0.1) * 100
-  )
-  const currentReadiness = Math.min(100, Math.max(0, readiness))
+  const currentReadiness = computeReadiness({
+    completedTasks, totalTasks, avgMastery, daysLeft, totalDays,
+  })
 
   // 4. Compute Potential Increase if today's tasks are completed
   const todayTasks = tasks.filter(
     t => t.dateAssigned.toISOString().split('T')[0] === todayStr
   )
   const todayIncompleteCount = todayTasks.filter(t => !t.completed).length
-  const hypotheticalCompleted = completedTasks + todayIncompleteCount
-  const hypotheticalCompletionFactor = hypotheticalCompleted / totalTasks
-  const hypotheticalReadiness = Math.round(
-    (hypotheticalCompletionFactor * 0.5 + masteryFactor * 0.4 + timeFactor * 0.1) * 100
-  )
+  const hypotheticalReadiness = computeReadiness({
+    completedTasks: completedTasks + todayIncompleteCount,
+    totalTasks, avgMastery, daysLeft, totalDays,
+  })
   const potentialIncrease = Math.max(0, hypotheticalReadiness - currentReadiness)
 
   // Update health status, recoveryMode, readinessScore in DB if changed
@@ -358,7 +501,8 @@ exports.getPlan = async (userId) => {
   return buildPlanResponse(
     plan, tasks, today, todayStr,
     progressPct, overdueTasks.length, healthStatus,
-    daysUntilExam, false, currentReadiness, potentialIncrease
+    daysUntilExam, false, currentReadiness, potentialIncrease,
+    { expired: false, recoveryMode }
   )
 }
 
@@ -366,7 +510,8 @@ const buildPlanResponse = (
   plan, tasks, today, todayStr,
   progressPct, overdueCount, healthStatus,
   daysUntilExam, wasAutoRecalculated,
-  readinessScore = 0, potentialIncrease = 0
+  readinessScore = 0, potentialIncrease = 0,
+  { expired = false, recoveryMode = false } = {}
 ) => {
   const totalTasks     = tasks.length
   const completedTasks = tasks.filter(t => t.completed).length
@@ -390,26 +535,46 @@ const buildPlanResponse = (
     date: t.dateAssigned,
   }))
 
+  const examToday = !expired && isExamToday(plan.examDate)
+  const frozenReadiness = expired
+    ? (plan.readinessScore || 0)
+    : (Number.isFinite(readinessScore) ? readinessScore : (plan.readinessScore || 0))
   return {
     ...plan.toObject(),
+    // Derived status: an expired plan reports 'expired' without a DB
+    // migration or a write on every GET.
+    status: expired ? 'expired' : plan.status,
+    expired,
+    examToday,
     tasks: formattedTasks,
-    readinessScore: readinessScore || plan.readinessScore || 0,
-    recoveryMode: plan.recoveryMode || false,
+    readinessScore: frozenReadiness,
+    recoveryMode: expired ? false : recoveryMode,
+    summary: expired ? {
+      ended: true,
+      targetDate: plan.examDate,
+      completedTasks,
+      totalTasks,
+      progressPct,
+      readinessScore: frozenReadiness,
+    } : null,
     meta: {
       totalTasks,
       completedTasks,
       overdueTasks:   overdueCount,
       progressPct,
-      daysUntilExam,
+      daysUntilExam:  Math.max(0, daysUntilExam),
+      daysLeft:       Math.max(0, daysUntilExam),
+      expired,
+      examToday,
       healthStatus,
-      recalcNeeded:   healthStatus === 'critical',
+      recalcNeeded:   !expired && healthStatus === 'critical',
       wasAutoRecalculated,
-      todayTasks:     todayTasks.length,
-      todayEstimatedMins,
-      tomorrowTasks:  tomorrowTasks.length,
-      readinessScore: readinessScore || plan.readinessScore || 0,
-      potentialIncrease,
-      recoveryMode: plan.recoveryMode || false,
+      todayTasks:     expired ? 0 : todayTasks.length,
+      todayEstimatedMins: expired ? 0 : todayEstimatedMins,
+      tomorrowTasks:  expired ? 0 : tomorrowTasks.length,
+      readinessScore: frozenReadiness,
+      potentialIncrease: expired ? 0 : potentialIncrease,
+      recoveryMode: expired ? false : recoveryMode,
     }
   }
 }
@@ -420,14 +585,39 @@ exports.getTodaysMission = async (userId) => {
   const plan = await StudyPlan.findOne({ userId, status: 'active' })
   if (!plan) return null
 
+  if (isPlanExpired(plan)) {
+    const allTasks = await Task.find({ planId: plan._id })
+    return {
+      examName:   plan.examName,
+      examDate:   plan.examDate,
+      expired:    true,
+      examToday:  false,
+      daysLeft:   0,
+      tasks:      [],
+      totalMins:  0,
+      completedCount: 0,
+      totalCount:     0,
+      allDone:        false,
+      summary: {
+        ended: true,
+        targetDate: plan.examDate,
+        completedTasks: allTasks.filter(t => t.completed).length,
+        totalTasks: allTasks.length,
+        readinessScore: plan.readinessScore || 0,
+      },
+    }
+  }
+
   const todayStr = new Date().toISOString().split('T')[0]
-  const tasks = await Task.find({
+  const found = await Task.find({
     planId: plan._id,
     dateAssigned: {
       $gte: new Date(todayStr + 'T00:00:00.000Z'),
       $lt:  new Date(todayStr + 'T23:59:59.999Z'),
     },
-  }).sort({ priority: -1, type: 1 })
+  })
+  // High priority first; a Mongo sort on the string would be alphabetical.
+  const tasks = sortTasksByPriority(found)
 
   const totalMins    = tasks.reduce((s, t) => s + (t.estimatedMins || 30), 0)
   const completedNow = tasks.filter(t => t.completed).length
@@ -441,7 +631,9 @@ exports.getTodaysMission = async (userId) => {
   return {
     examName:   plan.examName,
     examDate:   plan.examDate,
-    daysLeft:   getDaysUntilExam(plan.examDate),
+    expired:    false,
+    examToday:  isExamToday(plan.examDate),
+    daysLeft:   Math.max(0, getDaysUntilExam(plan.examDate)),
     tasks:      formattedTasks,
     totalMins,
     completedCount: completedNow,
@@ -452,26 +644,39 @@ exports.getTodaysMission = async (userId) => {
 
 // ─── RECALCULATE PLAN ────────────────────────────────────
 
-exports.recalculatePlan = async (userId) => {
+// Pre-quota guard: the route runs this before quotaGuard so clicking
+// Recalculate on an ended plan cannot burn planner quota for a 400.
+exports.assertRecalculable = async (userId) => {
   const plan = await StudyPlan.findOne({ userId, status: 'active' })
-  if (!plan) throw Object.assign(
-    new Error('No active plan.'), { statusCode: 404 }
-  )
+  if (!plan) throw httpError('No active plan.', 404)
+  if (isPlanExpired(plan))
+    throw httpError('This plan has ended. Create a new plan to keep studying.', 400)
+  if (isExamToday(plan.examDate))
+    throw httpError('Your exam is today. There are no days left to reschedule into.', 400)
+  return plan
+}
+
+exports.recalculatePlan = async (userId) => {
+  const plan = await exports.assertRecalculable(userId)
 
   const today = new Date()
   today.setHours(0,0,0,0)
   const daysLeft = getDaysUntilExam(plan.examDate)
 
-  if (daysLeft <= 0) throw Object.assign(
-    new Error('Exam has passed.'), { statusCode: 400 }
-  )
-
+  // Every incomplete task is rescheduled, overdue ones included. The old
+  // query only took today onwards, so overdue tasks stayed overdue and
+  // health stayed critical no matter how often the user recalculated.
   const incompleteTasks = await Task.find({
     planId: plan._id, completed: false,
-    dateAssigned: { $gte: today },
   })
 
   if (incompleteTasks.length === 0) {
+    await StudyPlan.findByIdAndUpdate(plan._id, {
+      healthStatus: 'on_track',
+      recoveryMode: false,
+      recalcNeeded: false,
+      lastHealthCheck: new Date(),
+    })
     return { message: 'All tasks are complete.', isTight: false }
   }
 
@@ -485,18 +690,23 @@ exports.recalculatePlan = async (userId) => {
   const totalMinsAvailable = daysLeft * plan.dailyTargetHours * 60
   const isTight = totalMinsNeeded > totalMinsAvailable
 
-  const taskSummary = [
-    ...new Map(
-      incompleteTasks.map(t => [t.topic || t.title, t])
-    ).values()
-  ].map(t => ({
+  // One line per incomplete task, overdue first, so nothing is silently
+  // dropped by topic deduplication.
+  const taskSummary = sortTasksByPriority(incompleteTasks)
+    .sort((a, b) => (dateStrOf(a.dateAssigned) < getTodayStr() ? 0 : 1)
+      - (dateStrOf(b.dateAssigned) < getTodayStr() ? 0 : 1))
+    .slice(0, 200).map(t => ({
+    title:    t.title,
     topic:    t.topic || t.title,
     type:     t.type,
     mins:     t.estimatedMins || 30,
     priority: weakNames.includes(t.topic) ? 'high' : t.priority,
+    overdue:  dateStrOf(t.dateAssigned) < getTodayStr(),
   }))
 
   const tomorrow = new Date(today.getTime() + 86400000)
+  const tomorrowStr = getTodayStr(tomorrow)
+  const examDateStr = dateStrOf(plan.examDate)
 
   const prompt = `
 You are a study planner. Reschedule incomplete study tasks.
@@ -513,10 +723,10 @@ ${plan.recoveryMode ? 'CRITICAL: Recovery Mode is active because the student has
 
 WEAK TOPICS (prioritize): ${weakNames.join(', ') || 'none'}
 
-TASKS TO RESCHEDULE:
-${taskSummary.map(t => `- ${t.topic} (${t.type}, ${t.mins}min, ${t.priority})`).join('\n')}
+TASKS TO RESCHEDULE (overdue tasks must be moved into the remaining days, not dropped):
+${taskSummary.map(t => `- ${t.title} [${t.topic}] (${t.type}, ${t.mins}min, ${t.priority}${t.overdue ? ', overdue' : ''})`).join('\n')}
 
-Return ONLY a JSON array starting from ${tomorrow.toISOString().split('T')[0]}:
+Return ONLY a JSON array starting from ${tomorrowStr}:
 [
   {
     "date": "YYYY-MM-DD",
@@ -532,7 +742,7 @@ Return ONLY a JSON array starting from ${tomorrow.toISOString().split('T')[0]}:
 ]
 
 Rules:
-- Never schedule on or before today
+- Never schedule on or before today, and never after the exam date ${examDateStr}
 - Max ${plan.dailyTargetHours}h per day total
 - Last 2 days: review only
 - If tight or in recovery mode: drop low priority, focus on high and weak topics
@@ -559,15 +769,16 @@ Rules:
     )
   }
 
-  newTaskData = validateAITasks(newTaskData)
+  newTaskData = validateAITasks(newTaskData, { fromStr: tomorrowStr, toStr: examDateStr })
   if (newTaskData.length === 0) {
     throw Object.assign(new Error('AI returned no valid tasks. Your existing schedule was kept.'), { statusCode: 502 })
   }
 
-  // Delete old incomplete future tasks
+  // Delete every old incomplete task (overdue, today, and future) now
+  // that its replacement schedule is validated. Deleting only future
+  // tasks used to duplicate today's tasks and strand the overdue ones.
   await Task.deleteMany({
     planId: plan._id, completed: false,
-    dateAssigned: { $gt: today },
   })
 
   // Fetch note IDs to link source notes for rescheduled tasks
@@ -589,22 +800,24 @@ Rules:
       planId:        plan._id,
       userId,
       title:         t.title,
-      type:          t.type || 'manual',
-      topic:         t.topic || '',
-      dateAssigned:  new Date(t.date),
-      estimatedMins: t.estimatedMins || 30,
-      priority:      t.priority || 'medium',
+      type:          t.type,
+      topic:         t.topic,
+      dateAssigned:  new Date(`${t.date}T00:00:00.000Z`),
+      estimatedMins: t.estimatedMins,
+      priority:      t.priority,
       completed:     false,
       sourceNoteId:    noteRef.id,
-      sourceNoteTitle: noteRef.title,
-      goal:            t.goal || '',
-      whyThisMatters:  t.whyThisMatters || '',
-      expectedImpact:  t.expectedImpact || '',
+      sourceNoteTitle: t.sourceNoteTitle || noteRef.title,
+      metadata:        t.metadata,
+      goal:            t.goal,
+      whyThisMatters:  t.whyThisMatters,
+      expectedImpact:  t.expectedImpact,
     };
   }))
 
   await StudyPlan.findByIdAndUpdate(plan._id, {
     healthStatus: 'on_track',
+    recoveryMode: false,
     recalcNeeded: false,
     lastHealthCheck: new Date(),
   })
@@ -623,6 +836,16 @@ Rules:
 // ─── UPDATE TASK ─────────────────────────────────────────
 
 exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, confidenceAfter = null) => {
+  if (typeof completed !== 'boolean')
+    throw httpError('completed must be a boolean', 400)
+
+  // Ended plans are read-only: reject before any update or streak credit.
+  const currentTask = await Task.findOne({ _id: taskId, userId })
+  if (!currentTask) throw httpError('Task not found.', 404)
+  const plan = await StudyPlan.findOne({ _id: currentTask.planId, userId })
+  if (isPlanExpired(plan))
+    throw httpError('This plan has ended. Its tasks can no longer be changed.', 400)
+
   const updateFields = { completed, completedAt: completed ? new Date() : null };
 
   if (confidenceBefore !== null && confidenceBefore !== undefined) {
@@ -630,7 +853,6 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
   }
   if (confidenceAfter !== null && confidenceAfter !== undefined) {
     updateFields.confidenceAfter = Number(confidenceAfter);
-    const currentTask = await Task.findOne({ _id: taskId, userId });
     const beforeVal = (confidenceBefore !== null && confidenceBefore !== undefined)
       ? Number(confidenceBefore)
       : (currentTask?.confidenceBefore || 3);
@@ -680,33 +902,35 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
 exports.getReadinessScore = async (userId) => {
   const plan = await StudyPlan.findOne({ userId, status: 'active' })
   if (!plan) return 0
+  // Frozen at whatever it was when the plan ended.
+  if (isPlanExpired(plan)) return plan.readinessScore || 0
 
   const tasks = await Task.find({ planId: plan._id })
   const mastery = await TopicMastery.find({ userId })
-
-  const totalTasks = tasks.length || 1
-  const completedTasks = tasks.filter(t => t.completed).length
-
-  const completionFactor = completedTasks / totalTasks
 
   const avgMastery = mastery.length > 0
     ? mastery.reduce((s, t) => s + t.masteryScore, 0) / mastery.length
     : 50
 
-  const masteryFactor = avgMastery / 100
-
-  const daysLeft     = Math.max(0, getDaysUntilExam(plan.examDate))
-  const totalDays    = Math.max(1, getDaysUntilExam(plan.examDate) +
-    Math.ceil((new Date() - new Date(plan.createdAt)) / 86400000))
-  const timeFactor   = 1 - (daysLeft / totalDays) * 0.3
-
-  const readiness = Math.round(
-    (completionFactor * 0.5 + masteryFactor * 0.4 + timeFactor * 0.1) * 100
-  )
-
-  const score = Math.min(100, Math.max(0, readiness))
+  const score = computeReadiness({
+    completedTasks: tasks.filter(t => t.completed).length,
+    totalTasks: tasks.length,
+    avgMastery,
+    daysLeft: Math.max(0, getDaysUntilExam(plan.examDate)),
+    totalDays: Math.max(1, getDaysUntilExam(plan.examDate) +
+      Math.ceil((new Date() - new Date(plan.createdAt)) / 86400000)),
+  })
 
   await StudyPlan.findByIdAndUpdate(plan._id, { readinessScore: score })
 
   return score
+}
+
+exports.validatePlanInput = validatePlanInput
+
+// Exported for unit tests.
+exports._test = {
+  dateStrOf, isExamDatePast, isPlanExpired, isExamToday, getDaysUntilExam,
+  validatePlanInput, validateAITasks, sanitizeTaskMetadata,
+  sortTasksByPriority, computeReadiness,
 }

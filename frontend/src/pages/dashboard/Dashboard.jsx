@@ -188,6 +188,8 @@ const Dashboard = () => {
   const filledDots = Math.min(streak, 7);
 
   const daysLeft = plan?.examDate ? Math.max(0, Math.ceil((new Date(plan.examDate) - new Date()) / (1000 * 60 * 60 * 24))) : 0;
+  const planExpired = Boolean(plan) && (plan.expired || plan.meta?.expired || plan.status === 'expired');
+  const planDaysLabel = planExpired ? 'Plan ended' : plan?.examToday ? 'Exam today' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`;
 
   return (
     <div className="space-y-6">
@@ -306,8 +308,8 @@ const Dashboard = () => {
               <span className="font-data-mono text-[22px] font-extrabold tabular-nums tracking-tight text-on-primary-fixed leading-none">
                 {readinessScore !== '--' ? `${readinessScore}%` : '--'}
               </span>
-              <span className="text-[10px] text-on-primary-fixed-variant/60 font-semibold mt-1 truncate" title={`${plan.examName} · ${daysLeft} days`}>
-                {plan.examName} · {daysLeft} days
+              <span className="text-[10px] text-on-primary-fixed-variant/60 font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
+                {plan.examName} · {planDaysLabel}
               </span>
             </div>
           </div>

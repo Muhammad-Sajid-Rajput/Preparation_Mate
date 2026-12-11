@@ -43,8 +43,12 @@ const ActivePlan = () => {
       setPlan(planData);
       
       if (isInitial && planData && planData.examDate) {
-        // Center calendar on exam date month if it's in the future
+        // Center calendar on the exam date month. For an ended plan also
+        // open on the target date so the past schedule is what shows.
         setCurrentMonthDate(new Date(planData.examDate));
+        if (planData.expired || planData.meta?.expired || planData.status === 'expired') {
+          setSelectedDate(String(planData.examDate).split('T')[0]);
+        }
       }
 
       if (planData?.meta?.wasAutoRecalculated) {
@@ -70,7 +74,13 @@ const ActivePlan = () => {
     fetchPlan(true);
   }, [fetchPlan]);
 
+  const isExpiredPlan = (p) => Boolean(p) && (
+    p.expired || p.meta?.expired || p.status === 'expired'
+    || (p.examDate && String(p.examDate).split('T')[0] < new Date().toISOString().split('T')[0])
+  );
+
   const handleToggleTask = async (task) => {
+    if (isExpiredPlan(plan)) return;
     if (!task.completed) {
       setConfidenceTask(task);
       setConfidenceBefore(task.confidenceBefore || 3);
@@ -120,6 +130,7 @@ const ActivePlan = () => {
   };
 
   const handleRecalculate = async () => {
+    if (isExpiredPlan(plan)) return;
     setRecalculating(true);
     try {
       const result = await plannerApi.recalculatePlan();
@@ -226,7 +237,7 @@ const ActivePlan = () => {
   const examDateStr = plan.examDate ? formatDateString(plan.examDate) : '';
   const daysLeft = plan.examDate ? Math.max(0, daysFromNow(plan.examDate)) : 0;
 
-  const meta = plan.meta || {
+  const rawMeta = plan.meta || {
     totalTasks: tasksList.length,
     completedTasks: tasksList.filter(t => t.completed).length,
     overdueTasks: tasksList.filter(t => !t.completed && t.dateAssigned && new Date(t.dateAssigned) < new Date() && formatDateString(t.dateAssigned) !== todayStr).length,
@@ -236,6 +247,11 @@ const ActivePlan = () => {
     recalcNeeded: false,
     wasAutoRecalculated: false
   };
+  // Never render a negative countdown, whatever the API sent.
+  const meta = { ...rawMeta, daysUntilExam: Math.max(0, rawMeta.daysUntilExam ?? daysLeft) };
+  const expired = isExpiredPlan(plan);
+  const examToday = !expired && examDateStr === todayStr;
+  const summary = plan.summary || null;
 
   const getDayStatus = (dateStr) => {
     const dayTasks = tasksList.filter(
@@ -304,7 +320,9 @@ const ActivePlan = () => {
           <div className="flex-1">
             <div className="flex items-center gap-3">
               <h2 className="text-[16px] font-bold text-on-primary-fixed">{plan.examName}</h2>
-              <span className="text-on-primary-fixed-variant text-[13px] font-bold">{meta.daysUntilExam} days left</span>
+              <span className="text-on-primary-fixed-variant text-[13px] font-bold">
+                {expired ? 'Plan ended' : examToday ? 'Exam today' : `${meta.daysUntilExam} ${meta.daysUntilExam === 1 ? 'day' : 'days'} left`}
+              </span>
             </div>
             {plan.examDate && (
               <p className="text-tiny text-on-primary-fixed-variant/70 mt-0.5">
@@ -327,18 +345,30 @@ const ActivePlan = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                onClick={handleRecalculate}
-                disabled={recalculating}
-                className="px-3 h-btn_height_default text-on-primary-fixed-variant border border-primary-fixed-dim bg-white/50 hover:bg-white rounded-lg font-bold text-[13px] hover:shadow-sm transition-all duration-200 disabled:opacity-70"
-              >
-                {recalculating ? 'Recalculating...' : 'Recalculate'}
-              </button>
-              <Link to={ROUTES.PLANNER_CREATE}>
-                <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
-                  Edit Parameters
-                </button>
-              </Link>
+              {expired ? (
+                <Link to={ROUTES.PLANNER_CREATE}>
+                  <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
+                    Create New Plan
+                  </button>
+                </Link>
+              ) : (
+                <>
+                  {!examToday && (
+                    <button
+                      onClick={handleRecalculate}
+                      disabled={recalculating}
+                      className="px-3 h-btn_height_default text-on-primary-fixed-variant border border-primary-fixed-dim bg-white/50 hover:bg-white rounded-lg font-bold text-[13px] hover:shadow-sm transition-all duration-200 disabled:opacity-70"
+                    >
+                      {recalculating ? 'Recalculating...' : 'Recalculate'}
+                    </button>
+                  )}
+                  <Link to={ROUTES.PLANNER_CREATE}>
+                    <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
+                      Edit Parameters
+                    </button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -361,14 +391,34 @@ const ActivePlan = () => {
           </div>
           <div className="mt-2">
             <span style={{ fontSize: 12, color: '#5B6775', fontWeight: 600 }}>
-              {meta.completedTasks} of {meta.totalTasks} tasks complete · {meta.daysUntilExam} days to exam
+              {meta.completedTasks} of {meta.totalTasks} tasks complete · {expired ? `Plan ended ${formatDate(plan.examDate)}` : examToday ? 'Exam today' : `${meta.daysUntilExam} ${meta.daysUntilExam === 1 ? 'day' : 'days'} to exam`}
             </span>
           </div>
         </div>
       </div>
 
+      {/* EXPIRED SUMMARY (read-only past plan) */}
+      {expired && (
+        <div className="bg-white/70 border border-primary-fixed-dim/40 border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
+          <div className="flex-1">
+            <span className="text-[13px] font-bold text-on-primary-fixed flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[18px] align-middle">event_available</span>
+              Plan ended
+            </span>
+            <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1">
+              Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with readiness frozen at {summary?.readinessScore ?? readinessScore}%. This plan is read-only now.
+            </p>
+          </div>
+          <Link to={ROUTES.PLANNER_CREATE} className="shrink-0">
+            <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
+              Create New Plan
+            </button>
+          </Link>
+        </div>
+      )}
+
       {/* HEALTH BANNER (AUTO-SHOWS) */}
-      {plan.recoveryMode && (
+      {!expired && plan.recoveryMode && (
         <div style={{
           background: 'linear-gradient(135deg, #F3E8FF 0%, #FAF5FF 100%)',
           border: '1px solid #C084FC',
@@ -404,7 +454,7 @@ const ActivePlan = () => {
         </div>
       )}
 
-      {!plan.recoveryMode && meta.healthStatus === 'falling_behind' && (
+      {!expired && !plan.recoveryMode && meta.healthStatus === 'falling_behind' && (
         <div style={{
           background: '#FEF3C7',
           border: '1px solid #F59E0B',
@@ -435,7 +485,7 @@ const ActivePlan = () => {
         </div>
       )}
 
-      {!plan.recoveryMode && meta.healthStatus === 'critical' && (
+      {!expired && !plan.recoveryMode && meta.healthStatus === 'critical' && (
         <div style={{
           background: '#FEE2E2',
           border: '1px solid #EF4444',
@@ -594,7 +644,7 @@ const ActivePlan = () => {
         <div className="md:col-span-8 w-full flex flex-col gap-4">
           
           {/* Mission Widget (at the top if today is selected) */}
-          {selectedDate === todayStr && (
+          {!expired && selectedDate === todayStr && (
             <TodaysMission 
               compact={false} 
               planTasks={tasksList} 
@@ -623,10 +673,14 @@ const ActivePlan = () => {
                     }`}
                   >
                     <div className="flex items-center gap-3 truncate flex-grow">
-                      {/* Checkbox */}
+                      {/* Checkbox (disabled on an ended, read-only plan) */}
                       <div
                         onClick={() => handleToggleTask(task)}
-                        className={`w-[16px] h-[16px] border border-primary-fixed-dim rounded-[4px] cursor-pointer flex items-center justify-center hover:border-primary transition-colors shrink-0 ${
+                        aria-disabled={expired}
+                        title={expired ? 'This plan has ended' : undefined}
+                        className={`w-[16px] h-[16px] border border-primary-fixed-dim rounded-[4px] flex items-center justify-center transition-colors shrink-0 ${
+                          expired ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'
+                        } ${
                           task.completed ? 'bg-success border-success text-white' : 'bg-white'
                         }`}
                       >
@@ -700,7 +754,7 @@ const ActivePlan = () => {
                       </div>
 
                       {/* Action button */}
-                      {!task.completed && (() => {
+                      {!expired && !task.completed && (() => {
                         if (task.type === 'quiz') {
                           return (
                             <button
@@ -741,7 +795,7 @@ const ActivePlan = () => {
           </div>
 
           {/* Upcoming Schedule Previews */}
-          {selectedDate === todayStr && (
+          {!expired && selectedDate === todayStr && (
             <div className="border-t border-primary-fixed-dim/20 pt-4 text-left">
               <h4 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">Upcoming Schedule</h4>
               <div className="space-y-2">

@@ -41,12 +41,24 @@ router.get('/plan', async (req, res, next) => {
 })
 
 // POST /api/planner/plan
+// Full input validation (including rejecting a past examDate) runs
+// before quotaGuard, so a bad request never burns planner quota or AI.
 const validatePlan = (req, res, next) => {
-  const { examName, examDate, dailyTargetHours } = req.body || {}
-  if (typeof examName !== 'string' || !examName.trim() || !examDate || !(parseFloat(dailyTargetHours) > 0)
-      || Number.isNaN(new Date(examDate).getTime()))
-    return res.status(400).json({ success: false, error: 'examName, examDate, and dailyTargetHours are required' })
-  next()
+  try {
+    plannerService.validatePlanInput(req.body || {})
+    next()
+  } catch (err) {
+    res.status(err.statusCode || 400).json({ success: false, error: err.message })
+  }
+}
+
+// Recalculate on an ended plan (or on exam day) is rejected before
+// quotaGuard reserves a unit.
+const requireRecalculablePlan = async (req, res, next) => {
+  try {
+    await plannerService.assertRecalculable(req.user._id)
+    next()
+  } catch (err) { next(err) }
 }
 
 router.post('/plan', aiRoutes, validatePlan, quotaGuard('planner'), async (req, res, next) => {
@@ -72,7 +84,7 @@ router.post('/plan', aiRoutes, validatePlan, quotaGuard('planner'), async (req, 
 })
 
 // POST /api/planner/recalculate
-router.post('/recalculate', aiRoutes, quotaGuard('planner'), async (req, res, next) => {
+router.post('/recalculate', aiRoutes, requireRecalculablePlan, quotaGuard('planner'), async (req, res, next) => {
   try {
     const result = await plannerService.recalculatePlan(req.user._id)
     res.json({ success: true, data: result })

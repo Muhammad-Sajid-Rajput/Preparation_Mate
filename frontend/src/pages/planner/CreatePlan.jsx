@@ -112,8 +112,15 @@ const CreatePlan = () => {
       })()
     : null;
 
+  const todayDateStr = (() => {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  })();
+
   const calculateTotalAvailableHours = () => {
-    if (!examDate || !daysRemaining) return 0;
+    if (!examDate || daysRemaining === null || daysRemaining < 0) return 0;
+    if (daysRemaining === 0) return dailyHours;
     let total = 0;
     const today = new Date();
     for (let i = 0; i < daysRemaining; i++) {
@@ -133,26 +140,32 @@ const CreatePlan = () => {
 
   const getDaysRemainingInfo = (days) => {
     if (days === null || isNaN(days)) return null;
-    if (days <= 0) {
+    if (days < 0) {
       return {
-        text: 'Exam date must be in the future',
+        text: 'Exam date must not be in the past',
+        className: 'text-red-500 font-bold'
+      };
+    }
+    if (days === 0) {
+      return {
+        text: 'Exam today',
         className: 'text-red-500 font-bold'
       };
     }
     if (days > 14) {
       return {
-        text: `${days} days remaining — plenty of time`,
+        text: `${days} days remaining, plenty of time`,
         className: 'text-emerald-600 font-bold'
       };
     }
     if (days >= 7) {
       return {
-        text: `${days} days remaining — moderate schedule`,
+        text: `${days} days remaining, moderate schedule`,
         className: 'text-amber-600 font-bold'
       };
     }
     return {
-      text: `${days} days remaining — tight schedule`,
+      text: `${days} ${days === 1 ? 'day' : 'days'} remaining, tight schedule`,
       className: 'text-red-500 font-bold'
     };
   };
@@ -170,8 +183,8 @@ const CreatePlan = () => {
       setError('Exam date is required');
       return false;
     }
-    if (daysRemaining <= 0) {
-      setError('Exam date must be in the future');
+    if (daysRemaining < 0) {
+      setError('Exam date must not be in the past');
       return false;
     }
     setError(null);
@@ -380,6 +393,7 @@ const CreatePlan = () => {
               <label className="text-xs font-bold text-primary uppercase tracking-wider block">What exam are you preparing for?</label>
               <input
                 type="text"
+                maxLength={100}
                 value={examName}
                 onChange={(e) => setExamName(e.target.value)}
                 className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
@@ -391,6 +405,7 @@ const CreatePlan = () => {
               <div className="relative">
                 <input
                   type="date"
+                  min={todayDateStr}
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
                   className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
@@ -627,7 +642,7 @@ const CreatePlan = () => {
                   : 'text-amber-700 bg-amber-50 border-amber-200'
               }`}>
                 {hoursDeficit <= 0 ? (
-                  <span>Total topics: {totalTopicHours}h across {daysRemaining} days — within your {totalAvailableHours}h available limit</span>
+                  <span>Total topics: {totalTopicHours}h across {daysRemaining} days, within your {totalAvailableHours}h available limit</span>
                 ) : (
                   <div>
                     <span className="block text-red-600 mb-1">Short By: {hoursDeficit}h</span>
@@ -670,7 +685,7 @@ const CreatePlan = () => {
                   <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
                     <span>Exam Target Date:</span>
                     <span className="px-2 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded font-bold">
-                      {examDate} ({daysRemaining} days away)
+                      {examDate} ({daysRemaining === 0 ? 'Exam today' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} away`})
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">

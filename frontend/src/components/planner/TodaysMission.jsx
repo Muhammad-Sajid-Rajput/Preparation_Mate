@@ -41,18 +41,25 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
   let examName = examNameProp;
   let daysLeft = 0;
   let todayTasks = [];
+  let expired = false;
+  let examToday = false;
 
   if (planTasks) {
     todayTasks = planTasks.filter(
       (t) => t.dateAssigned && t.dateAssigned.split('T')[0] === todayStr
     );
     if (examDateProp) {
+      const examStr = String(examDateProp).split('T')[0];
+      expired = examStr < todayStr;
+      examToday = examStr === todayStr;
       daysLeft = Math.max(0, Math.ceil((new Date(examDateProp) - new Date()) / (1000 * 60 * 60 * 24)));
     }
   } else if (mission) {
     todayTasks = mission.tasks || [];
     examName = mission.examName;
-    daysLeft = mission.daysLeft;
+    expired = Boolean(mission.expired);
+    examToday = Boolean(mission.examToday);
+    daysLeft = Math.max(0, mission.daysLeft || 0);
   }
 
   const totalMins = todayTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
@@ -86,6 +93,28 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
         <div className="h-5 w-28 bg-gray-200 rounded mb-3" />
         <div className="h-4 w-48 bg-gray-200 rounded mb-2" />
         <div className="h-2 w-full bg-gray-200 rounded-full" />
+      </div>
+    );
+  }
+
+  // Ended plan: no mission, offer a fresh plan instead.
+  if (expired) {
+    return (
+      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-white/70 text-left">
+        <div className="flex items-center gap-2 text-primary mb-2">
+          <Target className="w-5 h-5" />
+          <h4 className="text-[13px] font-bold uppercase tracking-wider">Plan ended</h4>
+        </div>
+        <p className="text-xs text-primary-fixed-dim font-semibold mb-3">
+          {examName ? `${examName} has ended. ` : 'Your study plan has ended. '}
+          Create a new plan to keep studying.
+        </p>
+        <button
+          onClick={() => navigate(ROUTES.PLANNER_CREATE)}
+          className="text-primary text-[11px] font-bold hover:underline flex items-center gap-0.5"
+        >
+          Create New Plan
+        </button>
       </div>
     );
   }
@@ -177,9 +206,13 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
               Potential: +{potentialIncrease}% readiness
             </span>
           )}
-          {daysLeft > 0 && (
+          {examToday ? (
             <span className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[10px] rounded font-bold">
-              {daysLeft} days left
+              Exam today
+            </span>
+          ) : daysLeft > 0 && (
+            <span className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[10px] rounded font-bold">
+              {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left
             </span>
           )}
         </div>
