@@ -81,7 +81,7 @@ You can run and manage the entire application directly from this root directory.
 
 ### Prerequisites
 Make sure you have:
-*   [Node.js](https://nodejs.org/) (v18+ recommended)
+*   [Node.js](https://nodejs.org/) 22 (Vite 8 requires `^20.19.0 || >=22.12.0`, pinned in the `engines` field of each `package.json`)
 *   [MongoDB](https://www.mongodb.com/) installed and running locally, or have access to a MongoDB Atlas cluster URI.
 
 ### 1. Install Dependencies
@@ -112,6 +112,8 @@ Open `backend/.env` and fill in the required credentials:
 *   `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (Cloudinary file storage configurations)
 *   SMTP configs (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`)
 *   `CLIENT_URL` (Frontend URL for CORS setup, e.g., `http://localhost:5173`)
+*   `COOKIE_SAMESITE` (optional refresh-cookie policy: `strict`, `lax`, or `none`. Defaults to `strict` in development and `none` with `secure` in production, which cross-site hosting needs. Set `strict` if frontend and backend share one site)
+*   `TRUST_PROXY` (set to `1` behind one reverse proxy such as Render, so IP rate limiters see the real client IP. Leave unset when the backend is exposed directly)
 *   `DAILY_BUDGET_USD` (Daily usage budget check)
 *   Daily Rate Limits (`DAILY_QUIZ_LIMIT`, `DAILY_CHAT_LIMIT`, `DAILY_RESUME_LIMIT`, `DAILY_PDF_LIMIT`)
 
@@ -124,12 +126,42 @@ npm run dev
 *   **Backend** API will be running at: [http://localhost:5000](http://localhost:5000)
 *   **API Health Check**: Verify status at [http://localhost:5000/api/health](http://localhost:5000/api/health)
 
-### 4. Run in Production Mode
-To compile the frontend and start the full-stack application in production mode:
-```bash
-npm start
-```
-This command automatically builds the frontend React production bundle, hosts the preview, and starts the backend service concurrently.
+### 4. Production Deployment
+The frontend and backend deploy separately. There is no single
+production command that hosts both: the frontend is a static build
+and the backend is the only long-running server.
+
+**Frontend (static hosting, for example Vercel):**
+1. Set the project root directory to `frontend`, build command
+   `npm run build`, output directory `dist`, Node 22.
+2. Set `VITE_API_URL` in the hosting provider to the deployed
+   backend API base URL including the `/api` suffix, for example
+   `https://your-backend.example.com/api`. It is read at build time,
+   production builds fail without it, and changing it requires a
+   redeploy. See `frontend/.env.example`.
+3. `frontend/vercel.json` rewrites all routes to `/index.html` so
+   deep links into the single-page app do not 404. On another static
+   host, configure the equivalent SPA fallback rewrite.
+
+**Backend (for example Render):**
+1. Set the root directory to `backend`, build command
+   `npm install`, start command `npm start`, Node 22, and health
+   check path `/api/health`. The server listens on `$PORT`.
+2. Set the variables from `backend/.env.example`, with
+   `NODE_ENV=production`, `CLIENT_URL` set to the exact deployed
+   frontend origin, `TRUST_PROXY=1` (one reverse proxy in front of
+   the app, so IP rate limiters see the real client IP), and
+   `COOKIE_SAMESITE` left unset for cross-site hosting (production
+   default `none` with `secure`) or set to `strict` when frontend
+   and backend share one site.
+3. If MongoDB Atlas is used, add the backend host's outbound IP
+   addresses to the Atlas Network Access list, or the backend
+   cannot connect to the database.
+
+Locally, `npm start` from the root starts only the backend, and
+`npm run preview:frontend` previews a production frontend build on
+`$PORT` (default 4173). Build it first with `VITE_API_URL` set:
+`VITE_API_URL=https://your-backend.example.com/api npm run build:frontend`.
 
 ---
 
@@ -144,7 +176,8 @@ The following scripts can be executed from the root folder:
 | `npm run dev:frontend` | Launches the frontend development server individually. |
 | `npm run dev:backend` | Launches the backend development server (with nodemon) individually. |
 | `npm run build:frontend` | Compiles the React production bundle into `frontend/dist`. |
-| `npm run start` | Previews the production-ready frontend and starts the backend service. |
+| `npm run start` | Starts the backend service only (the frontend deploys as a static build). |
+| `npm run preview:frontend` | Previews a production frontend build on `$PORT` (default 4173). |
 
 ---
 

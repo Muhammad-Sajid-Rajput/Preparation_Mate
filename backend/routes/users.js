@@ -3,6 +3,7 @@ const bcrypt   = require('bcrypt')
 const { verifyToken } = require('../middleware/auth')
 const User     = require('../models/User')
 const { deleteAccountCascade } = require('../services/accountService')
+const { clearRefreshCookieOptions } = require('../config/cookies')
 const router   = express.Router()
 
 router.use(verifyToken)
@@ -44,7 +45,7 @@ router.patch('/me/password', async (req, res, next) => {
     user.prevRefreshTokenHash = undefined
     user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true, data: { message: 'Password updated. Please log in again.' } })
   } catch (err) { next(err) }
 })
@@ -60,7 +61,7 @@ router.delete('/me', async (req, res, next) => {
     if (!valid)
       return res.status(400).json({ success: false, error: 'Password is incorrect' })
     await deleteAccountCascade(req.user._id)
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true, data: { message: 'Account deleted.' } })
   } catch (err) { next(err) }
 })

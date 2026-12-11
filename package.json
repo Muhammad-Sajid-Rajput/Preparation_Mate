@@ -12,9 +12,13 @@
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "build:frontend": "npm run build --prefix frontend",
     "start:backend": "npm start --prefix backend",
-    "start": "concurrently \"npm run start:backend\" \"npm run build:frontend && npm run preview --prefix frontend\""
+    "start": "npm run start:backend",
+    "preview:frontend": "npm run preview --prefix frontend"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

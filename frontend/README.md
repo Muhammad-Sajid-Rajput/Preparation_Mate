@@ -97,11 +97,19 @@ If you only need to work on the frontend mock designs without running the backen
     Open your browser and navigate to [http://localhost:5173](http://localhost:5173).
 
 ### Production Build
-Compile optimized assets for production hosting:
+Set `VITE_API_URL` to the deployed backend API base URL including
+the `/api` suffix (see `.env.example`), then compile optimized
+assets for production hosting:
 ```bash
-npm run build
+VITE_API_URL=https://your-backend.example.com/api npm run build
 ```
+Production builds fail when `VITE_API_URL` is unset, so a
+misconfigured deploy cannot silently call the visitor's localhost.
 This produces static bundles under the `dist/` directory.
+`vercel.json` in this directory rewrites all routes to
+`/index.html` for SPA deep links on Vercel; configure the
+equivalent fallback on other static hosts. Node 22 is required
+(Vite 8 needs `^20.19.0 || >=22.12.0`).
 
 ---
 

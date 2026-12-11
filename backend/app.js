@@ -5,6 +5,7 @@ const morgan       = require('morgan')
 const cookieParser = require('cookie-parser')
 const mongoose     = require('mongoose')
 const errorHandler = require('./middleware/errorHandler')
+const { parseTrustProxy } = require('./config/env')
 
 const authRoutes      = require('./routes/auth')
 const userRoutes      = require('./routes/users')
@@ -18,6 +19,13 @@ const resumeRoutes    = require('./routes/resume')
 const adminRoutes     = require('./routes/admin')
 
 const app = express()
+
+// Behind a reverse proxy (Render and similar), set TRUST_PROXY=1 so
+// req.ip is the client IP and IP rate limiters do not treat every
+// visitor as one shared proxy address. Leave unset when the app is
+// exposed directly, so clients cannot spoof X-Forwarded-For.
+const trustProxy = parseTrustProxy(process.env.TRUST_PROXY)
+if (trustProxy) app.set('trust proxy', trustProxy)
 
 app.use(helmet())
 app.use(cors({

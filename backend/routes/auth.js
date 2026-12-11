@@ -6,6 +6,7 @@ const User     = require('../models/User')
 const PasswordResetToken = require('../models/PasswordResetToken')
 const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail } = require('../utils/emailSender')
 const { authLimiter, forgotPasswordLimiter, otpLimiter } = require('../middleware/rateLimiter')
+const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
 const router   = express.Router()
 
 // Inline input validators
@@ -51,12 +52,6 @@ const signRefresh = (id, tokenVersion = 0) =>
   jwt.sign({ _id: id, tv: tokenVersion, jti: crypto.randomUUID() }, process.env.JWT_REFRESH_SECRET,
     { expiresIn: process.env.JWT_REFRESH_EXPIRES || '7d' })
 
-const COOKIE_OPTS = {
-  httpOnly: true,
-  secure:   process.env.NODE_ENV === 'production',
-  sameSite: 'strict',
-  maxAge:   7 * 24 * 60 * 60 * 1000,
-}
 
 // POST /api/auth/check-email
 router.post('/check-email', otpLimiter, async (req, res, next) => {
@@ -188,7 +183,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     user.refreshTokenHash = await bcrypt.hash(refreshToken, 10)
     await user.save()
 
-    res.cookie('refreshToken', refreshToken, COOKIE_OPTS)
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions())
     const userPayload = user.toObject()
     delete userPayload.passwordHash
     delete userPayload.refreshTokenHash
@@ -214,7 +209,7 @@ router.post('/refresh', async (req, res, next) => {
     try {
       decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
     } catch {
-      res.clearCookie('refreshToken')
+      res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Session expired' })
     }
     const user    = await User.findById(decoded._id)
@@ -232,7 +227,7 @@ router.post('/refresh', async (req, res, next) => {
         user.prevRefreshTokenHash = undefined
         user.tokenVersion = (user.tokenVersion ?? 0) + 1
         await user.save()
-        res.clearCookie('refreshToken')
+        res.clearCookie('refreshToken', clearRefreshCookieOptions())
       }
       return res.status(401).json({ success: false, error: 'Invalid session' })
     }
@@ -241,7 +236,7 @@ router.post('/refresh', async (req, res, next) => {
     user.prevRefreshTokenHash = user.refreshTokenHash
     user.refreshTokenHash = await bcrypt.hash(newRefreshToken, 10)
     await user.save()
-    res.cookie('refreshToken', newRefreshToken, COOKIE_OPTS)
+    res.cookie('refreshToken', newRefreshToken, refreshCookieOptions())
 
     res.json({ success: true, data: {
       accessToken: signAccess(user._id, user.role, user.tokenVersion ?? 0),
@@ -264,7 +259,7 @@ router.post('/logout', async (req, res, next) => {
         }
       } catch (err) {}
     }
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true })
   } catch (err) { next(err) }
 })
@@ -352,7 +347,7 @@ router.post('/reset-password', async (req, res, next) => {
     // 6. Force reauthentication: Send confirmation email
     await sendPasswordChangedEmail(user.email).catch(() => {})
 
-    res.clearCookie('refreshToken')
+    res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true, data: { message: 'Password changed successfully.' } })
   } catch (err) { next(err) }
 })

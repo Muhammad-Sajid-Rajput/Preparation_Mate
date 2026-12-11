@@ -34,6 +34,8 @@ cp .env.example .env
 | `JWT_ACCESS_EXPIRES`| `15m` | Lifetime duration for access tokens. |
 | `JWT_REFRESH_EXPIRES`| `7d` | Lifetime duration for refresh tokens. |
 | `CLIENT_URL` | `http://localhost:5173` | The URL of the frontend (for CORS configuration). |
+| `COOKIE_SAMESITE` | unset | Refresh-cookie SameSite policy (`strict`, `lax`, or `none`). Defaults to `strict` in development and `none` with `secure` in production for cross-site hosting. Set `strict` when frontend and backend share one site. |
+| `TRUST_PROXY` | unset | Set to `1` behind one reverse proxy (Render and similar) so IP rate limiters see the real client IP. Leave unset when exposed directly. |
 | `GEMINI_API_KEY_1` | `your_gemini_api_key_1` | Primary Google Gemini API Key for study parsing and chat. |
 | `GEMINI_API_KEY_2` | `your_gemini_api_key_2` | Secondary Google Gemini API Key fallback. |
 | `GEMINI_API_KEY_3` | `your_gemini_api_key_3` | Tertiary Google Gemini API Key fallback. |
