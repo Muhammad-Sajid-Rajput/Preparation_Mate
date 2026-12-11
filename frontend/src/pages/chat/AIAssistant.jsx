@@ -126,7 +126,7 @@ const AIAssistant = () => {
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [sessionsLoading, setSessionsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
   const [contextNote, setContextNote] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -252,7 +252,7 @@ const AIAssistant = () => {
       setLoadingNotes(true);
       const data = await notesApi.getNotes();
       setNotes(data || []);
-    } catch (err) {
+    } catch {
       toast.error('Could not load notes picker list.');
     } finally {
       setLoadingNotes(false);
@@ -314,7 +314,7 @@ const AIAssistant = () => {
           setContextNote(null);
         }
       }
-    } catch (err) {
+    } catch {
       toast.error('Could not delete chat session.');
     }
   };
@@ -323,7 +323,7 @@ const AIAssistant = () => {
   const handleSend = async (overrideText = null, isRetry = false) => {
     if (isStreaming) return;
 
-    let text = '';
+    let text;
     if (isRetry) {
       const userMessages = messages.filter((m) => m.sender === 'user');
       if (userMessages.length === 0) return;
@@ -346,7 +346,7 @@ const AIAssistant = () => {
         setSessions((prev) => [normalizedSession, ...prev]);
         setActiveSession(normalizedSession);
         sessionId = session.id;
-      } catch (err) {
+      } catch {
         toast.error('Could not start conversation.');
         return;
       }
@@ -478,18 +478,6 @@ const AIAssistant = () => {
     'Create a study plan for this material',
   ];
 
-  const formatTime = (iso) => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const now = new Date();
-    const diffMs = now - d;
-    const diffMins = Math.floor(diffMs / 60000);
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    return `${Math.floor(diffHours / 24)}d ago`;
-  };
 
   return (
     <div className="flex flex-col flex-1 min-h-0">

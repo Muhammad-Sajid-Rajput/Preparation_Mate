@@ -8,7 +8,6 @@ import { formatDate } from '../../utils/formatDate';
 import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 
@@ -75,7 +74,7 @@ const InterviewQA = () => {
         state: { session: newSession },
         replace: true
       });
-    } catch (err) {
+    } catch {
       toast.error('Could not regenerate questions. Please try again.');
     } finally {
       setIsRegenerating(false);

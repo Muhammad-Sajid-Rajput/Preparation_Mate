@@ -15,7 +15,7 @@ api.interceptors.request.use((config) => {
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
-  } catch {}
+  } catch { /* malformed stored token: send request without it */ }
   return config
 })
 
