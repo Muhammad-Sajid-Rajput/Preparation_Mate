@@ -41,12 +41,16 @@ app.use('/api/admin',     adminRoutes)
 
 // Health check endpoint
 app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'ok',
-    db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  const connected = mongoose.connection.readyState === 1
+  res.status(connected ? 200 : 503).json({
+    status: connected ? 'ok' : 'degraded',
+    db: connected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
-    env: process.env.NODE_ENV
   })
+})
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ success: false, error: 'Not found' })
 })
 
 app.use(errorHandler)

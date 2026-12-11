@@ -6,7 +6,7 @@ exports.getSessions = async (userId, noteId) => {
   if (noteId !== undefined) {
     query.noteId = noteId === 'null' || noteId === 'none' || !noteId ? null : noteId
   }
-  return ChatSession.find(query).sort({ lastUpdated: -1 })
+  return ChatSession.find(query).sort({ lastUpdated: -1 }).limit(100)
 }
 
 exports.createSession = async (userId, noteId) => {

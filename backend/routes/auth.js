@@ -210,7 +210,13 @@ router.post('/refresh', async (req, res, next) => {
     if (!token)
       return res.status(401).json({ success: false, error: 'No refresh token' })
 
-    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
+    let decoded
+    try {
+      decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
+    } catch {
+      res.clearCookie('refreshToken')
+      return res.status(401).json({ success: false, error: 'Session expired' })
+    }
     const user    = await User.findById(decoded._id)
     if (!user?.refreshTokenHash)
       return res.status(401).json({ success: false, error: 'Session expired' })

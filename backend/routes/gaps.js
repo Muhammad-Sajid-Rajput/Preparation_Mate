@@ -16,7 +16,7 @@ router.get('/report', async (req, res, next) => {
     const masteries = await TopicMastery.find({ userId })
 
     // 2. Fetch all notes to build a quick noteId -> noteTitle map
-    const notes = await Note.find({ userId })
+    const notes = await Note.find({ userId }).select('title').lean()
     const noteMap = {}
     notes.forEach(n => {
       noteMap[n._id.toString()] = n.title
@@ -24,7 +24,7 @@ router.get('/report', async (req, res, next) => {
 
     // 3. Fetch user's quiz history to extract trend, quizCount, and history data points
     const quizResults = await QuizResult.find({ userId })
-      .populate('quizId')
+      .populate({ path: 'quizId', select: 'title noteId questions.topic' })
       .sort({ completedAt: 1 }) // oldest first to build linear timeline
 
     // Build timeline data points per topic

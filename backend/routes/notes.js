@@ -5,6 +5,7 @@ const { withSignedFileUrl } = require('../services/storage/cloudinaryService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
 const { validateUpload } = require('../middleware/uploadValidation')
+const { parsePagination } = require('../utils/pagination')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -12,7 +13,8 @@ router.use(verifyToken)
 // GET /api/notes
 router.get('/', async (req, res, next) => {
   try {
-    const notes = await Note.find({ userId: req.user._id }).select('-extractedText').sort({ createdAt: -1 })
+    const { limit, skip } = parsePagination(req.query)
+    const notes = await Note.find({ userId: req.user._id }).select('-extractedText').sort({ createdAt: -1 }).skip(skip).limit(limit)
     res.json({ success: true, data: notes.map(withSignedFileUrl) })
   } catch (err) { next(err) }
 })

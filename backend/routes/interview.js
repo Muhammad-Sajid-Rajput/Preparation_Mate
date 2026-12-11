@@ -39,7 +39,9 @@ router.post('/evaluate', validateEvaluate, quotaGuard('interview'), async (req, 
 // GET /api/career/interview/history
 router.get('/history', async (req, res, next) => {
   try {
-    const sessions = await InterviewSession.find({ userId: req.user._id }).sort({ createdAt: -1 })
+    const { parsePagination } = require('../utils/pagination')
+    const { limit, skip } = parsePagination(req.query)
+    const sessions = await InterviewSession.find({ userId: req.user._id }).sort({ createdAt: -1 }).skip(skip).limit(limit)
     
     const formatted = sessions.map(s => interviewService.formatSession(s))
 

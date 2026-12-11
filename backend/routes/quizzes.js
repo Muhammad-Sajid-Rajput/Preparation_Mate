@@ -4,6 +4,7 @@ const QuizResult = require('../models/QuizResult')
 const quizService = require('../services/quizService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
+const { parsePagination } = require('../utils/pagination')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -17,6 +18,8 @@ router.get('/history', async (req, res, next) => {
         select: 'title quizType questions difficulty noteTitle'
       })
       .sort({ completedAt: -1 })
+      .skip(parsePagination(req.query).skip)
+      .limit(parsePagination(req.query).limit)
 
     // Clean outputs to match frontend format
     const formatted = results.map(r => {

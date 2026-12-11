@@ -3,7 +3,6 @@ const ApiUsageLog = require('../models/ApiUsageLog')
 const errorHandler = async (err, req, res, next) => {
   console.error(err)
 
-  // Log AI errors to apiUsageLogs
   if (err.provider) {
     await ApiUsageLog.create({
       provider:     err.provider,
@@ -15,8 +14,20 @@ const errorHandler = async (err, req, res, next) => {
     }).catch(() => {})
   }
 
-  const status  = err.statusCode || 500
-  const message = err.message    || 'Internal server error'
+  let status = err.statusCode || 500
+  let message = err.message || 'Internal server error'
+
+  if (err.name === 'CastError') { status = 400; message = 'Invalid id' }
+  else if (err.name === 'ValidationError') { status = 400; message = 'Invalid data' }
+  else if (err.code === 11000) { status = 409; message = 'Already exists' }
+  else if (err.name === 'TokenExpiredError' || err.name === 'JsonWebTokenError') {
+    status = 401; message = 'Session expired'
+  } else if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+    status = 400; message = 'Invalid JSON body'
+  }
+
+  // Never leak internal error details to clients.
+  if (status >= 500) message = 'Internal server error'
   res.status(status).json({ success: false, error: message })
 }
 

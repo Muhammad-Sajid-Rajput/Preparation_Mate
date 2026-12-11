@@ -36,9 +36,9 @@ router.get('/errors', async (req, res, next) => {
 // GET /api/admin/users?page=1&search=
 router.get('/users', async (req, res, next) => {
   try {
-    const page   = parseInt(req.query.page) || 1
-    const limit  = 20
-    const search = req.query.search || ''
+    const { parsePagination } = require('../utils/pagination')
+    const { page, limit } = parsePagination(req.query, 20, 100)
+    const search = (req.query.search || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const query  = search
       ? { $or: [
           { name:  { $regex: search, $options: 'i' } },
@@ -47,7 +47,7 @@ router.get('/users', async (req, res, next) => {
       : {}
     const [users, total] = await Promise.all([
       User.find(query)
-        .select('-passwordHash -refreshTokenHash -otpHash')
+        .select('-passwordHash -refreshTokenHash -prevRefreshTokenHash -otpHash')
         .skip((page - 1) * limit)
         .limit(limit)
         .sort({ createdAt: -1 }),
