@@ -5,6 +5,8 @@ const { chunkText } = require('./rag/chunkService')
 const { generateWithFallback } = require('./ai/geminiService')
 const { embedTexts, selectChunksToEmbed } = require('./ai/embeddingService')
 const fileUploader = require('./storage/cloudinaryService')
+const { EMBED_MODEL } = require('../config/ai')
+const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 
 // A note still pending this long after its last update is stuck: the
 // process that owned it died (restart/deploy) or hung. The sweeper marks
@@ -122,12 +124,14 @@ async function processNoteInBackground(note, text) {
     // keep their original index, and chunkCount below is the stored
     // count, so citations and counts stay honest about coverage.
     const chunks = chunkText(text)
+    let embeddingDimensions = null
     const selectedChunks = selectChunksToEmbed(chunks)
     if (selectedChunks.length > 0) {
       const embeddings = await embedTexts(
         selectedChunks.map((c) => c.text),
         { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' }
       )
+      embeddingDimensions = Array.isArray(embeddings[0]) ? embeddings[0].length : null
       if (!(await stillPending())) {
         await cleanupChunks()
         return { aborted: true }
@@ -137,16 +141,18 @@ async function processNoteInBackground(note, text) {
         userId: note.userId,
         chunkIndex: chunk.index,
         text: chunk.text,
-        embedding: embeddings[i]
+        embedding: embeddings[i],
+        embeddingModel: EMBED_MODEL,
+        embeddingDimensions: Array.isArray(embeddings[i]) ? embeddings[i].length : null,
       }))
       await NoteChunk.insertMany(chunkDocs)
     }
 
     // B. AI Summary and Topics
-    const summaryPrompt = `Analyze the following text from a study document. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document:\n\n${sampleAcrossDocument(text, 12000)}`
+    const summaryPrompt = `Analyze the text from a study document inside the data block. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 12000))}`
     const { text: summary } = await generateWithFallback(summaryPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
 
-    const topicsPrompt = `Analyze the following text and extract 3 to 6 major topics/concepts discussed. Return ONLY a JSON array of strings containing the topics:\n\n${sampleAcrossDocument(text, 6000)}`
+    const topicsPrompt = `Analyze the text inside the data block and extract 3 to 6 major topics/concepts discussed. Return ONLY a JSON array of strings containing the topics. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 6000))}`
     const { text: topicsRaw } = await generateWithFallback(topicsPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
     let topics
     try {
@@ -173,6 +179,8 @@ async function processNoteInBackground(note, text) {
         summary,
         extractedTopics: topics,
         chunkCount: selectedChunks.length,
+        embeddingModel: EMBED_MODEL,
+        embeddingDimensions,
         processingStatus: 'ready',
       } },
       { new: true }

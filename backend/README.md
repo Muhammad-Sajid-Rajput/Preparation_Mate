@@ -9,10 +9,10 @@ This directory contains the Express-based Node.js backend for the Preparation Ma
 *   **Runtime Environment**: Node.js
 *   **Framework**: Express.js
 *   **Database**: MongoDB (via Mongoose ODM)
-*   **AI/LLM APIs**: `@google/generative-ai` (Gemini SDK) and `groq-sdk` (Llama/Mixtral)
+*   **AI/LLM APIs**: `@google/generative-ai` (Gemini SDK) and `groq-sdk`
 *   **Scheduler**: `node-cron`
 *   **Security & Helpers**: `helmet`, `cors`, `cookie-parser`, `bcrypt`, `jsonwebtoken`, `morgan`
-*   **File Handling**: `multer`, `multer-storage-cloudinary` (Cloudinary integrations), `pdf-parse`
+*   **File Handling**: `multer`, `cloudinary`, `pdf-parse`
 
 ---
 
@@ -39,15 +39,15 @@ cp .env.example .env
 | `GEMINI_API_KEY_1` | `your_gemini_api_key_1` | Primary Google Gemini API Key for study parsing and chat. |
 | `GEMINI_API_KEY_2` | `your_gemini_api_key_2` | Secondary Google Gemini API Key fallback. |
 | `GEMINI_API_KEY_3` | `your_gemini_api_key_3` | Tertiary Google Gemini API Key fallback. |
-| `GEMINI_FLASH_MODEL`| `gemini-1.5-flash` | Model identifier for fast text and document summaries. |
-| `GEMINI_PRO_MODEL` | `gemini-2.0-flash` | Model identifier for deep study summaries and parser. |
-| `GEMINI_PLANNER_MODEL`| `gemini-3.5-flash` | Model identifier for study planner generation. |
+| `GEMINI_FLASH_MODEL`| `gemini-3.5-flash-lite` | Model identifier for fast text generation. |
+| `GEMINI_PRO_MODEL` | `gemini-3-flash-preview` | Model identifier for quality-forced generation (for example resume review). |
+| `GEMINI_PLANNER_MODEL`| `gemini-3.5-flash-lite` | Model identifier for study planner generation. Defaults to the flash model when unset. |
 | `GEMINI_EMBED_MODEL`| `gemini-embedding-2` | Model identifier for text embeddings. |
 | `GROQ_API_KEY_1` | `your_groq_api_key_1` | Primary Groq API Key for quizzes and interview simulators. |
 | `GROQ_API_KEY_2` | `your_groq_api_key_2` | Secondary Groq API Key fallback. |
 | `GROQ_API_KEY_3` | `your_groq_api_key_3` | Tertiary Groq API Key fallback. |
-| `GROQ_MAIN_MODEL` | `openai/gpt-oss-120b` | Main model identifier for Groq simulations and quizzes. |
-| `GROQ_FALLBACK_MODEL`| `llama-3.3-70b-versatile` | Fallback model identifier for Groq simulations. |
+| `GROQ_MAIN_MODEL` | `openai/gpt-oss-120b` | Main Groq model (chat primary, Gemini fallback). |
+| `GROQ_FALLBACK_MODEL`| `llama-3.3-70b-versatile` | Fallback Groq model when the main model is rate limited. |
 | `CLOUDINARY_CLOUD_NAME` | `your_cloud_name` | Cloudinary credentials for profile/doc storage. |
 | `CLOUDINARY_API_KEY` | `your_api_key` | Cloudinary API Key. |
 | `CLOUDINARY_API_SECRET`| `your_api_secret` | Cloudinary API Secret. |
@@ -56,7 +56,8 @@ cp .env.example .env
 | `EMAIL_USER` | `your_email@gmail.com` | SMTP credential username. |
 | `EMAIL_PASS` | `your_smtp_app_password` | SMTP credential password / app password. |
 | `EMAIL_FROM` | `Preparation Mate <noreply@preparationmate.com>` | Sender identity for platform transactional emails. |
-| `DAILY_BUDGET_USD` | `10` | Daily USD spending budget cap. |
+| `DAILY_BUDGET_USD` | unset | Daily AI spend ceiling in USD. Enforced only together with `AI_COST_PER_1K_TOKENS_USD`; unset means no ceiling. |
+| `AI_COST_PER_1K_TOKENS_USD` | unset | Operator-set price per 1k recorded tokens, used for the spend ceiling and the admin cost estimate. No price is invented when unset. |
 | `DAILY_QUIZ_LIMIT` | `20` | Daily quiz creation rate limit per user. |
 | `DAILY_CHAT_LIMIT` | `50` | Daily AI assistant messages rate limit per user. |
 | `DAILY_RESUME_LIMIT`| `2` | Daily resume scans rate limit per user. |
@@ -110,8 +111,45 @@ The API is structured under the prefix `/api`:
 | 🧠 **Knowledge Gaps**| `/api/gaps` | Statistics regarding subject weaknesses and target recommendations |
 | 🎙️ **Mock Interviews**| `/api/career/interview` | Setup simulator setups, request QA lists, and view history |
 | 📄 **ATS Resume Scan**| `/api/career/resume` | ATS scoring system scan, recommendations, and text parsing |
-| 👑 **Admin Controls** | `/api/admin` | Retrieve API logs, monthly AI pricing budgets, and user stats |
+| 👑 **Admin Controls** | `/api/admin` | Retrieve API usage, estimated AI cost, error logs, and user stats |
 | 🩺 **Health Check**  | `/api/health` | Check backend server status, database connection, and environment info |
+
+---
+
+## 🔎 Atlas Vector Search Index
+
+Chat retrieval over note chunks expects an Atlas Vector Search index
+that must be created manually in Atlas (Mongoose cannot create it):
+collection `notechunks`, name `vector_index`, type `vectorSearch`,
+fields `embedding` (vector, `numDimensions: 3072` for the default
+`gemini-embedding-2`, `similarity: cosine`) plus filter fields
+`userId`, `noteId`, and `embeddingModel`. The full JSON definition is
+in the root README. Startup logs a warning when the index is missing
+or its dimensions do not match `GEMINI_EMBED_DIMENSIONS`; retrieval
+then falls back to a manual cosine scan. Every chunk stores its
+embedding model and dimensions, and retrieval excludes chunks from a
+different model or dimension, so changing the embedding model
+requires rebuilding the index and re-uploading notes.
+
+## 🧾 AI Usage Accounting
+
+Every provider attempt (success or failure, including retries and
+fallbacks) writes an `ApiUsageLog` row attributed to the model that
+actually ran. Tokens are provider-reported where available; where the
+provider returns no usage (embeddings, some streams, failed attempts)
+the row carries a character-based estimate flagged
+`tokensEstimated`. The admin API labels cost as an estimate and
+computes daily budget usage from today's (UTC) tokens only, matching
+the spend ceiling.
+
+## ✅ Tests
+
+```bash
+npm test
+```
+
+115 backend tests (Node test runner, stubbed providers and database;
+no live services needed).
 
 ---
 

@@ -32,50 +32,80 @@ exports.getMetrics = async () => {
 }
 
 exports.getApiUsage = async (days) => {
-  const since = new Date(Date.now() - days * 86400000)
+  const windowDays = Math.min(90, Math.max(1, parseInt(days, 10) || 7))
+  const since = new Date(Date.now() - windowDays * 86400000)
+  // The daily budget percentage is about today (UTC, the same day the
+  // spend ceiling enforces), not the whole reporting window: dividing
+  // a multi-day cost by a daily budget overstated usage by days x.
+  const now = new Date()
+  const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 
-  const logs = await ApiUsageLog.aggregate([
-    { $match: { createdAt: { $gte: since } } },
-    { $group: {
-      _id:           { provider: '$provider', model: '$model' },
-      calls:         { $sum: 1 },
-      totalDurationMs: { $sum: '$durationMs' },
-      totalTokens:   { $sum: { $ifNull: ['$tokensUsed', 0] } },
-      tokenRecordedCalls: { $sum: { $cond: [{ $isNumber: '$tokensUsed' }, 1, 0] } },
-    }},
+  const [logs, todayRows] = await Promise.all([
+    ApiUsageLog.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: {
+        _id:           { provider: '$provider', model: '$model' },
+        calls:         { $sum: 1 },
+        failedCalls:   { $sum: { $cond: [{ $eq: ['$status', 'error'] }, 1, 0] } },
+        totalDurationMs: { $sum: '$durationMs' },
+        totalTokens:   { $sum: { $ifNull: ['$tokensUsed', 0] } },
+        tokenRecordedCalls: { $sum: { $cond: [{ $isNumber: '$tokensUsed' }, 1, 0] } },
+        estimatedTokenCalls: { $sum: { $cond: [{ $eq: ['$tokensEstimated', true] }, 1, 0] } },
+      }},
+    ]),
+    ApiUsageLog.aggregate([
+      { $match: { createdAt: { $gte: todayStart } } },
+      { $group: { _id: null, tokens: { $sum: { $ifNull: ['$tokensUsed', 0] } } } },
+    ]),
   ])
 
   const totalCalls = logs.reduce((s, l) => s + l.calls, 0)
+  const failedCalls = logs.reduce((s, l) => s + (l.failedCalls || 0), 0)
   const totalDurationMs = logs.reduce((s, l) => s + l.totalDurationMs, 0)
   const totalTokens = logs.reduce((s, l) => s + l.totalTokens, 0)
   const tokenRecordedCalls = logs.reduce((s, l) => s + l.tokenRecordedCalls, 0)
+  const estimatedTokenCalls = logs.reduce((s, l) => s + (l.estimatedTokenCalls || 0), 0)
+  const todayTokens = todayRows[0]?.tokens || 0
   const avgResponseMs = totalCalls ? totalDurationMs / totalCalls : 0
 
-  // Cost is only estimated from recorded tokens at an operator-configured
-  // rate. Without a configured rate we report no cost figure at all.
+  // Cost is an estimate from recorded tokens (some of them estimated
+  // themselves) at an operator-configured rate. Without a configured
+  // rate or budget we report no figure at all instead of inventing one.
   const ratePer1k = parseFloat(process.env.AI_COST_PER_1K_TOKENS_USD)
   const hasRate = Number.isFinite(ratePer1k) && ratePer1k >= 0
+  const dailyBudgetValue = parseFloat(process.env.DAILY_BUDGET_USD)
+  const hasBudget = Number.isFinite(dailyBudgetValue) && dailyBudgetValue > 0
   const estimatedCostValue = hasRate ? (totalTokens / 1000) * ratePer1k : null
-  const dailyBudget = parseFloat(process.env.DAILY_BUDGET_USD) || 10
-  const budgetUsedPct = hasRate
-    ? Math.min(100, Math.round((estimatedCostValue / dailyBudget) * 100))
+  const todayEstimatedCostValue = hasRate ? (todayTokens / 1000) * ratePer1k : null
+  const budgetUsedPct = hasRate && hasBudget
+    ? Math.min(100, Math.round((todayEstimatedCostValue / dailyBudgetValue) * 100))
     : null
 
   return {
+    windowDays,
     totalCalls,
+    failedCalls,
     totalTokens,
     tokenRecordedCalls,
+    estimatedTokenCalls,
+    unrecordedTokenCalls: totalCalls - tokenRecordedCalls,
     estimatedCost: hasRate ? `$${estimatedCostValue.toFixed(2)}` : null,
+    estimatedCostUsd: estimatedCostValue,
+    costIsEstimate: true,
     costBasis: hasRate
-      ? `Recorded tokens at $${ratePer1k} per 1k tokens`
+      ? `Estimate from recorded tokens (${estimatedTokenCalls} of ${totalCalls} calls estimated) at $${ratePer1k} per 1k tokens`
       : 'Not configured: set AI_COST_PER_1K_TOKENS_USD',
-    dailyBudget: `$${dailyBudget}`,
+    todayTokens,
+    todayEstimatedCost: hasRate ? `$${todayEstimatedCostValue.toFixed(2)}` : null,
+    dailyBudget: hasBudget ? `$${dailyBudgetValue}` : null,
+    budgetWindow: 'today (UTC)',
     budgetUsedPct,
     avgResponseMs: `${(avgResponseMs / 1000).toFixed(1)}s`,
     providers: logs.map(l => ({
       name: l._id.provider,
       model: l._id.model,
       calls: l.calls,
+      failedCalls: l.failedCalls || 0,
       tokens: l.totalTokens,
       pct: totalCalls ? Math.round((l.calls / totalCalls) * 100) : 0,
     })),

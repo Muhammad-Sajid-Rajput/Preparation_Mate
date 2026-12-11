@@ -752,7 +752,7 @@ const AIAssistant = () => {
                                   link
                                 </span>
                                 <span className="truncate max-w-[120px]">
-                                  {src.title}{src.isSummary ? ' · summary' : src.section ? ` · section ${src.section}` : ''}
+                                  {src.title}{src.isSummary ? ' · summary' : (src.excerpt || src.section) ? ` · excerpt ${src.excerpt || src.section}` : ''}
                                 </span>
                               </div>
                             ))}

@@ -9,6 +9,10 @@ const resumeReviewSchema = new mongoose.Schema({
   targetRole:      { type: String, required: true },
   atsScore:        Number,
   keywordMatch:    Number,
+  // Null when the model did not return a valid value; the UI shows
+  // Unknown instead of inventing a passing grade.
+  format:          { type: String, enum: ['Good', 'Needs work', null], default: null },
+  length:          { type: String, enum: ['Optimal', 'Too long', 'Too short', null], default: null },
   strengths:       [String],
   weaknesses:      [String],
   missingKeywords: [{ keyword: String, priority: { type: String, enum: ['high','medium'] } }],

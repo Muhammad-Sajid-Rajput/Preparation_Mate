@@ -1,5 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const ApiUsageLog = require('../../models/ApiUsageLog');
+const { recordUsage } = require('./usageLog');
 const {
   getNextGeminiKey: getNextKey,
   GEMINI_KEYS,
@@ -21,7 +21,7 @@ const isRateLimitError = (err) =>
 
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000) => {
+const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000, onAttemptError = null) => {
   let attempt = 0;
   while (attempt < maxRetries) {
     budget.consume();
@@ -29,6 +29,9 @@ const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000) 
       return await withTimeout(fn(), AI_CALL_TIMEOUT_MS);
     } catch (err) {
       attempt++;
+      if (onAttemptError && !(err instanceof AttemptCapError)) {
+        await onAttemptError(err).catch(() => {});
+      }
       if (err instanceof AttemptCapError) throw err;
       if (attempt >= maxRetries || !isRateLimitError(err) || budget.exhausted) {
         throw err;
@@ -57,6 +60,20 @@ const embedText = async (text, opts = {}) => {
   const budget = opts.attemptBudget || createAttemptBudget(Math.max(1, GEMINI_KEYS.length));
   const start = Date.now();
   let lastError = null;
+  // The embedding API returns no token usage, so every row here is a
+  // labelled character-based estimate (tokensEstimated), never a
+  // silent zero. Failed attempts are recorded too.
+  const logAttempt = (status, extra = {}) => recordUsage({
+    provider: 'gemini',
+    model: EMBED_MODEL,
+    endpoint,
+    feature,
+    userId,
+    promptText: cappedText,
+    durationMs: Date.now() - start,
+    status,
+    ...extra,
+  });
 
   // Try different API keys on rate limit
   for (let i = 0; i < Math.max(1, GEMINI_KEYS.length) && !budget.exhausted; i++) {
@@ -69,21 +86,9 @@ const embedText = async (text, opts = {}) => {
           { timeout: AI_CALL_TIMEOUT_MS }
         );
         return model.embedContent(cappedText);
-      }, budget);
+      }, budget, 3, 1000, (err) => logAttempt('error', { errorMessage: err.message }));
 
-      const durationMs = Date.now() - start;
-
-      // Log successful usage
-      await ApiUsageLog.create({
-        provider: 'gemini',
-        model: EMBED_MODEL,
-        endpoint,
-        feature,
-        userId,
-        durationMs,
-        status: 'success',
-      }).catch(() => {});
-
+      await logAttempt('success');
       return result.embedding.values;
     } catch (err) {
       lastError = err;
@@ -95,19 +100,7 @@ const embedText = async (text, opts = {}) => {
     }
   }
 
-  // Log error usage
-  const durationMs = Date.now() - start;
-  await ApiUsageLog.create({
-    provider: 'gemini',
-    model: EMBED_MODEL,
-    endpoint,
-    feature,
-    userId,
-    durationMs,
-    status: 'error',
-    errorMessage: lastError?.message,
-  }).catch(() => {});
-
+  // Failed attempts already recorded their own rows above.
   const error = new Error(`Embedding failed: ${lastError?.message}`);
   error.statusCode = 503;
   throw error;

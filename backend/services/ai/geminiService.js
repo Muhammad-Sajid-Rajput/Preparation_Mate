@@ -1,5 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const ApiUsageLog = require('../../models/ApiUsageLog');
+const { recordUsage } = require('./usageLog');
 
 const {
   GEMINI_KEYS: apiKeys,
@@ -42,7 +42,7 @@ const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
  * attempt budget and is bounded by the per-call timeout, so retries
  * cannot multiply across key rotation, model chain, and fallback.
  */
-const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000) => {
+const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000, onAttemptError = null) => {
   let attempt = 0;
   while (attempt < maxRetries) {
     budget.consume();
@@ -50,6 +50,11 @@ const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000) 
       return await withTimeout(fn(), AI_CALL_TIMEOUT_MS);
     } catch (err) {
       attempt++;
+      // Every failed provider attempt is accounted by the caller:
+      // retries and key rotation are real spend, not free.
+      if (onAttemptError && !(err instanceof AttemptCapError)) {
+        await onAttemptError(err).catch(() => {});
+      }
       if (err instanceof AttemptCapError) throw err;
       if (attempt >= maxRetries || !isRateLimitError(err) || budget.exhausted) {
         throw err;
@@ -93,6 +98,18 @@ const generateWithFallback = async (prompt, opts = {}) => {
 
   let lastError = null;
   const start = Date.now();
+  const featureName = feature || getFeatureFromEndpoint(endpoint);
+  const logAttempt = (modelName, status, extra = {}) => recordUsage({
+    provider: extra.provider || 'gemini',
+    model: modelName,
+    endpoint,
+    feature: featureName,
+    userId,
+    promptText: cappedPrompt,
+    durationMs: Date.now() - start,
+    status,
+    ...extra,
+  });
 
   for (const modelName of modelChain) {
     let keyAttempts = 0;
@@ -104,29 +121,20 @@ const generateWithFallback = async (prompt, opts = {}) => {
         const result = await callWithBackoff(async () => {
           const model = buildModel(apiKey, modelName, maxOutputTokens);
           return model.generateContent(cappedPrompt);
-        }, budget);
+        }, budget, 3, 1000, (err) => logAttempt(modelName, 'error', { errorMessage: err.message }));
 
-        const durationMs = Date.now() - start;
         const text = result.response.text();
-
-        // Log successful usage
-        const tokensUsed = result.response.usageMetadata?.totalTokenCount ?? null;
-        await ApiUsageLog.create({
-          provider: 'gemini',
-          model: modelName,
-          endpoint,
-          feature: feature || getFeatureFromEndpoint(endpoint),
-          userId,
-          tokensUsed,
-          durationMs,
-          status: 'success',
-        }).catch(() => {});
+        const tokens = await logAttempt(modelName, 'success', {
+          usage: result.response.usageMetadata,
+          outputText: text,
+        });
 
         return {
           text,
           modelUsed: modelName,
           attempts: budget.used,
-          tokensUsed,
+          tokensUsed: tokens.tokensUsed,
+          tokensEstimated: tokens.tokensEstimated,
         };
       } catch (err) {
         lastError = err;
@@ -151,48 +159,31 @@ const generateWithFallback = async (prompt, opts = {}) => {
     const { createChatCompletion, MODEL: GROQ_MODEL } = require('../../config/groq');
     const groqResponse = await createChatCompletion(
       [{ role: 'user', content: cappedPrompt }],
-      { maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget }
+      { maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget,
+        usageContext: { endpoint, feature: featureName, userId } }
     );
-    const durationMs = Date.now() - start;
     const text = groqResponse.choices[0].message.content;
-
-    // Log successful fallback usage
-    const tokensUsed = groqResponse.usage?.total_tokens ?? null;
-    await ApiUsageLog.create({
-      provider: 'groq',
-      model: GROQ_MODEL,
-      endpoint,
-      feature: feature || getFeatureFromEndpoint(endpoint),
-      userId,
-      tokensUsed,
-      durationMs,
-      status: 'success',
-    }).catch(() => {});
+    // Attribute to the model Groq actually ran, which may be its
+    // fallback model, not the configured main model.
+    const actualModel = groqResponse.modelUsed || groqResponse.model || GROQ_MODEL;
+    const tokens = await logAttempt(actualModel, 'success', {
+      provider: 'groq', usage: groqResponse.usage, outputText: text,
+    });
 
     return {
       text,
-      modelUsed: GROQ_MODEL,
+      modelUsed: actualModel,
       attempts: budget.used,
-      tokensUsed,
+      tokensUsed: tokens.tokensUsed,
+      tokensEstimated: tokens.tokensEstimated,
     };
   } catch (groqErr) {
     console.error(`[geminiService] Groq fallback failed:`, groqErr.message);
     lastError = groqErr;
   }
 
-  // Log error usage
-  const durationMs = Date.now() - start;
-  await ApiUsageLog.create({
-    provider: 'gemini',
-    model: modelChain[0],
-    endpoint,
-    feature: feature || getFeatureFromEndpoint(endpoint),
-    userId,
-    durationMs,
-    status: 'error',
-    errorMessage: lastError?.message,
-  }).catch(() => {});
-
+  // No extra summary error row: every failed attempt above already
+  // recorded its own row with the model that actually ran.
   const error = new Error(`All Gemini and Groq models/keys exhausted. Last error: ${lastError?.message}`);
   error.statusCode = 503;
   throw error;
@@ -214,9 +205,21 @@ const generateStream = async (prompt, opts = {}) => {
   const maxOutputTokens = clampMaxOutputTokens(opts.maxOutputTokens);
   const budget = opts.attemptBudget || createAttemptBudget();
   const modelChain = dedupeChain(forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL]);
+  const featureName = feature || getFeatureFromEndpoint(endpoint);
+  const start = Date.now();
+  const logAttempt = (modelName, status, extra = {}) => recordUsage({
+    provider: extra.provider || 'gemini',
+    model: modelName,
+    endpoint,
+    feature: featureName,
+    userId,
+    promptText: cappedPrompt,
+    durationMs: Date.now() - start,
+    status,
+    ...extra,
+  });
 
   let lastError = null;
-  const start = Date.now();
 
   for (const modelName of modelChain) {
     let keyAttempts = 0;
@@ -230,22 +233,30 @@ const generateStream = async (prompt, opts = {}) => {
         const result = await callWithBackoff(async () => {
           const model = buildModel(apiKey, modelName, maxOutputTokens);
           return model.generateContentStream(cappedPrompt);
-        }, budget);
+        }, budget, 3, 1000, (err) => logAttempt(modelName, 'error', { errorMessage: err.message }));
 
-        const durationMs = Date.now() - start;
-        // Log successful usage
-        await ApiUsageLog.create({
-          provider: 'gemini',
-          model: modelName,
-          endpoint,
-          feature: feature || getFeatureFromEndpoint(endpoint),
-          userId,
-          durationMs,
-          status: 'success',
-        }).catch(() => {});
+        // Usage is only known when the stream ends (final chunk
+        // carries usageMetadata), so the success row is written then,
+        // with provider tokens when present and a labelled estimate
+        // otherwise. A mid-stream failure records an error row.
+        async function* trackedStream() {
+          let outputText = '';
+          let usage = null;
+          try {
+            for await (const chunk of result.stream) {
+              if (chunk.usageMetadata) usage = chunk.usageMetadata;
+              try { outputText += chunk.text(); } catch { /* empty chunk */ }
+              yield chunk;
+            }
+            await logAttempt(modelName, 'success', { usage, outputText });
+          } catch (err) {
+            await logAttempt(modelName, 'error', { usage, outputText, errorMessage: err.message });
+            throw err;
+          }
+        }
 
         return {
-          stream: result.stream,
+          stream: trackedStream(),
           modelUsed: modelName,
           attempts: budget.used,
         };
@@ -270,22 +281,13 @@ const generateStream = async (prompt, opts = {}) => {
   try {
     console.warn(`[geminiService] Gemini stream exhausted. Falling back to Groq stream...`);
     const { createChatCompletion } = require('../../config/groq');
+    // Groq logs its own stream row (actual model, usage when the
+    // provider returns it) via usageContext, so no row is written here.
     const groqResponseStream = await createChatCompletion(
       [{ role: 'user', content: cappedPrompt }],
-      { stream: true, maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget }
+      { stream: true, maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget,
+        usageContext: { endpoint, feature: featureName, userId } }
     );
-    const durationMs = Date.now() - start;
-
-    // Log successful fallback usage
-    await ApiUsageLog.create({
-      provider: 'groq',
-      model: GROQ_MAIN_MODEL,
-      endpoint,
-      feature: feature || getFeatureFromEndpoint(endpoint),
-      userId,
-      durationMs,
-      status: 'success',
-    }).catch(() => {});
 
     // Wrap Groq stream to match Gemini stream format
     async function* wrapGroqStream() {
@@ -299,7 +301,7 @@ const generateStream = async (prompt, opts = {}) => {
 
     return {
       stream: wrapGroqStream(),
-      modelUsed: 'groq',
+      modelUsed: groqResponseStream.modelUsed || GROQ_MAIN_MODEL,
       attempts: budget.used,
     };
   } catch (groqErr) {
@@ -307,19 +309,7 @@ const generateStream = async (prompt, opts = {}) => {
     lastError = groqErr;
   }
 
-  const durationMs = Date.now() - start;
-  // Log error usage
-  await ApiUsageLog.create({
-    provider: 'gemini',
-    model: modelChain[0],
-    endpoint,
-    feature: feature || getFeatureFromEndpoint(endpoint),
-    userId,
-    durationMs,
-    status: 'error',
-    errorMessage: lastError?.message,
-  }).catch(() => {});
-
+  // Failed attempts already recorded their own rows above.
   const error = new Error(`All Gemini and Groq streaming models and keys exhausted. Last error: ${lastError?.message}`);
   error.statusCode = 503;
   throw error;

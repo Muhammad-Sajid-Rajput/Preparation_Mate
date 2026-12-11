@@ -2,6 +2,7 @@ require('dotenv').config()
 const { validateEnv } = require('./config/env')
 try {
   validateEnv()
+  for (const warning of validateEnv.warnings || []) console.warn(`[env] ${warning}`)
 } catch (err) {
   console.error(err.message)
   process.exit(1)

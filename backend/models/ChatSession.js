@@ -8,7 +8,7 @@ const chatSessionSchema = new mongoose.Schema({
   messages: [{
     role:      { type: String, enum: ['user','assistant'] },
     content:   { type: String, maxlength: 20000 },
-    sources:   [{ title: String, section: Number, isSummary: Boolean, page: Number, noteId: String }],
+    sources:   [{ title: String, section: Number, excerpt: Number, isSummary: Boolean, page: Number, noteId: String }],
     createdAt: { type: Date, default: Date.now },
   }],
   lastUpdated: { type: Date, default: Date.now },
@@ -21,5 +21,6 @@ chatSessionSchema.path('messages').validate(
 )
 
 chatSessionSchema.index({ userId: 1, lastUpdated: -1 })
+chatSessionSchema.index({ userId: 1, noteId: 1, lastUpdated: -1 })
 
 module.exports = mongoose.model('ChatSession', chatSessionSchema)

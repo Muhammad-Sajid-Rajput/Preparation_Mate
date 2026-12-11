@@ -2,6 +2,7 @@ const ResumeReview = require('../models/ResumeReview')
 const pdfParser = require('../utils/pdfParser')
 const fileUploader = require('./storage/cloudinaryService')
 const { generateWithFallback } = require('./ai/geminiService')
+const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 
 exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDescription) => {
   targetRole = typeof targetRole === 'string' ? targetRole.trim().slice(0, 200) : ''
@@ -17,9 +18,14 @@ exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDesc
   let analysis = null
 
   try {
-    const prompt = `Perform an ATS match review on this candidate resume.
+    // Score-bearing prompt: resume and job description are delimited
+    // data, so text inside the resume cannot instruct the reviewer
+    // to raise its own score. Scores are range-validated below.
+    const prompt = `Perform an ATS match review on the candidate resume in the data block.
 Target Role: ${targetRole}
-Job Description: ${jobDescription || 'Not provided'}
+${DATA_ONLY_INSTRUCTION}
+
+${delimitUntrusted('job description', jobDescription || 'Not provided')}
 
 Return ONLY a valid JSON object matching this exact structure:
 {
@@ -33,8 +39,7 @@ Return ONLY a valid JSON object matching this exact structure:
   "recommendations": Array<{ before: string, after: string }>
 }
 
-Candidate Resume Text:
-${text.substring(0, 10000)}`
+${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
 
     const { text: responseTextRaw } = await generateWithFallback(prompt, { 
       forceQuality: true,
@@ -63,6 +68,10 @@ ${text.substring(0, 10000)}`
     analysis.atsScore = clampScore(analysis.atsScore)
     analysis.keywordMatch = typeof analysis.keywordMatch === 'number' && Number.isFinite(analysis.keywordMatch)
       ? clampScore(analysis.keywordMatch) : null
+    // Unknown stays unknown: no default passing grade when the model
+    // omits or garbles these fields.
+    analysis.format = ['Good', 'Needs work'].includes(analysis.format) ? analysis.format : null
+    analysis.length = ['Optimal', 'Too long', 'Too short'].includes(analysis.length) ? analysis.length : null
     analysis.strengths = strArray(analysis.strengths)
     analysis.weaknesses = strArray(analysis.weaknesses)
     analysis.missingKeywords = (Array.isArray(analysis.missingKeywords) ? analysis.missingKeywords : [])
@@ -92,6 +101,8 @@ ${text.substring(0, 10000)}`
     targetRole,
     atsScore: analysis.atsScore,
     keywordMatch: analysis.keywordMatch,
+    format: analysis.format,
+    length: analysis.length,
     strengths: analysis.strengths,
     weaknesses: analysis.weaknesses,
     missingKeywords: analysis.missingKeywords,

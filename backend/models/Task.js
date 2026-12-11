@@ -42,6 +42,8 @@ const taskSchema = new mongoose.Schema({
 })
 
 taskSchema.index({ planId: 1, dateAssigned: 1 })
+taskSchema.index({ sourceNoteId: 1 })
+taskSchema.index({ planId: 1, completed: 1, dateAssigned: 1 })
 taskSchema.index({ userId: 1, dateAssigned: 1, completed: 1 })
 taskSchema.index({ userId: 1, completed: 1, dateAssigned: 1 })
 

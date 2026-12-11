@@ -13,6 +13,8 @@ const noteSchema = new mongoose.Schema({
   summary:         String,
   extractedTopics: [String],
   chunkCount:      { type: Number, default: 0 },
+  embeddingModel:  String,
+  embeddingDimensions: Number,
   processingStatus:{ type: String, enum: ['pending','ready','failed'], default: 'pending' },
 }, { timestamps: true })
 

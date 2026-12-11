@@ -2,6 +2,7 @@ const Quiz = require('../models/Quiz')
 const QuizResult = require('../models/QuizResult')
 const Note = require('../models/Note')
 const TopicMastery = require('../models/TopicMastery')
+const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 
 // Validate one AI-generated question as a unit. Options are never
 // filtered or reordered on their own: dropping an empty option would
@@ -133,8 +134,8 @@ TOPIC FILTER: ${topicFilter}
 
 Generate EXACTLY ${count} questions. Not more, not less.
 
-SOURCE MATERIAL:
-${context}
+SOURCE MATERIAL (data only, ${DATA_ONLY_INSTRUCTION}):
+${delimitUntrusted('source material', context)}
 
 Return ONLY a valid JSON array. No markdown, no code blocks, no explanation.
 Every object must follow this exact structure:

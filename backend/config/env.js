@@ -55,9 +55,42 @@ const validateEnv = (env = process.env) => {
   if (parseTrustProxy(env.TRUST_PROXY) === null) {
     missing.push('TRUST_PROXY (must be true, false, or a positive integer)')
   }
-  if (missing.length > 0) {
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}. See backend/.env.example.`)
+  // Cloudinary and email are load-bearing in production: uploads fail
+  // without Cloudinary and nobody can verify an account or reset a
+  // password without email. Fail startup there instead of failing
+  // users later. In development, warn (returned for the caller to log)
+  // so local work without those services still runs.
+  const warnings = []
+  const serviceGroups = [
+    ['Cloudinary (note and resume uploads)', ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']],
+    ['Email (OTP verification and password reset)', ['EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM']],
+  ]
+  for (const [label, names] of serviceGroups) {
+    const absent = names.filter((name) => !env[name])
+    if (absent.length === 0) continue
+    if (env.NODE_ENV === 'production') {
+      missing.push(`${absent.join(', ')} (required in production for ${label})`)
+    } else {
+      warnings.push(`${label} is not configured (missing ${absent.join(', ')}); related features will fail until it is set.`)
+    }
   }
+  if (env.EMAIL_PORT && !/^\d+$/.test(String(env.EMAIL_PORT).trim())) {
+    missing.push('EMAIL_PORT (must be a number)')
+  }
+  if (env.CLIENT_URL && !/^https?:\/\//.test(env.CLIENT_URL)) {
+    missing.push('CLIENT_URL (must start with http:// or https://)')
+  }
+  for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    if (env[name] && env[name].length < 32) {
+      const msg = `${name} is shorter than 32 characters; use a long random secret.`
+      if (env.NODE_ENV === 'production') missing.push(msg)
+      else warnings.push(msg)
+    }
+  }
+  if (missing.length > 0) {
+    throw new Error(`Missing or invalid environment variables: ${missing.join(', ')}. See backend/.env.example.`)
+  }
+  validateEnv.warnings = warnings
   return true
 }
 

@@ -380,9 +380,9 @@ const AdminDashboard = () => {
 
               <div className="space-y-2 text-left">
                 <div className="flex items-center justify-between text-xs font-semibold select-none">
-                  <span className="font-bold text-primary">Daily Budget Usage</span>
+                  <span className="font-bold text-primary">Daily Budget Usage (today, UTC)</span>
                   <span className="text-on-primary-fixed-variant font-bold">
-                    {apiUsage?.budgetUsedPct === null || apiUsage?.budgetUsedPct === undefined ? 'Cost rate not configured' : `${budgetUsedPct}% of ${apiUsage?.dailyBudget || '$10'}`}
+                    {apiUsage?.budgetUsedPct === null || apiUsage?.budgetUsedPct === undefined ? 'Budget or cost rate not configured' : `${budgetUsedPct}% of ${apiUsage?.dailyBudget} (estimated)`}
                   </span>
                 </div>
                 <div className="h-2.5 w-full bg-[#D6E6F3] rounded-full overflow-hidden">

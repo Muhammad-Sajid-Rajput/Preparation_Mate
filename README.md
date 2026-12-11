@@ -1,4 +1,4 @@
-# 🎓 Preparation Mate — Full-Stack AI-Powered Study Companion
+# 🎓 Preparation Mate: Full-Stack AI-Powered Study Companion
 
 <p align="center">
   <img src="frontend/public/preparation_mate_banner.webp" alt="Preparation Mate Banner" width="100%" />
@@ -12,16 +12,16 @@ This project is organized as a monorepo containing a **Vite + React frontend** a
 
 ## 🚀 Key Modules & Features
 
-*   📊 **Interactive Dashboard**: Track study pacing goals, average quiz scores, pending tasks, and recent learning activities in real-time.
-*   📂 **My Notes & Study Parser**: Upload study materials (PDF/TXT) to parse details, review summary cards, and browse auto-generated highlights.
+*   📊 **Interactive Dashboard**: Track study pacing goals, average quiz scores, pending tasks, and recent learning activities.
+*   📂 **My Notes & Study Parser**: Upload study materials (PDF) to parse details, review summary cards, and browse auto-generated highlights.
 *   📝 **AI Quiz Generator**: Generate custom quizzes from study materials, complete timed tests, and review results with detailed AI explanation cards.
 *   🧠 **Knowledge Gaps Dashboard**: View mastery status bars (dynamic red-to-green grading) and discover weak topics needing focus.
-*   💬 **AI Study Assistant**: Chat in real-time with an AI bot using specific source document context, file selectors, and typing indicators.
+*   💬 **AI Study Assistant**: Streamed chat answers grounded in retrieved excerpts from your uploaded notes, with the retrieved excerpts labelled.
 *   📅 **Study Planner Wizard**: Build a personalized daily calendar with step-by-step schedulers and daily target hours.
-*   🎙️ **Mock Interview Simulator**: Customize target roles and experience levels (Entry, Mid, Senior) to practice interview questions with real-time feedback.
+*   🎙️ **Mock Interview Simulator**: Customize target roles and experience levels (Entry, Mid, Senior) to practice interview questions with AI feedback on each answer.
 *   📄 **ATS Resume Review**: Upload resumes to calculate ATS match scores, scan keywords, and view side-by-side improvements.
-*   ⚙️ **Profile & Settings**: Manage initials-based avatars, editable backgrounds, and custom reminders.
-*   👑 **Admin Console**: Monitor platform budgets (model cost splits), server latency, download CSV logs, and filter users.
+*   ⚙️ **Profile & Settings**: Manage your profile and account settings.
+*   👑 **Admin Console**: Monitor recorded AI usage and estimated cost by provider and model, server latency, error logs, and users.
 
 ---
 
@@ -34,7 +34,7 @@ This project is organized as a monorepo containing a **Vite + React frontend** a
 | **Backend** | Node.js + Express | RESTful API server handling authentication, parsing, and AI prompts |
 | **Database** | MongoDB + Mongoose | Document database for user data, plans, notes, quizzes, and chat logs |
 | **AI Engines** | Gemini SDK & Groq SDK | Powering study assistance, quiz generation, and ATS analysis |
-| **Storage** | Cloudinary | Asset storage for user profile images and resume/notes uploads |
+| **Storage** | Cloudinary | Private storage for uploaded note and resume PDFs |
 
 ---
 
@@ -106,15 +106,15 @@ Open `backend/.env` and fill in the required credentials:
 *   `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` (Keys for user access/refresh tokens)
 *   `JWT_ACCESS_EXPIRES` / `JWT_REFRESH_EXPIRES` (JWT token durations, e.g., `15m` / `7d`)
 *   `GEMINI_API_KEY_1`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` (Rotated Google Gemini API keys)
-*   `GEMINI_FLASH_MODEL` / `GEMINI_PRO_MODEL` / `GEMINI_PLANNER_MODEL` / `GEMINI_EMBED_MODEL` (Gemini model versions configuration)
+*   `GEMINI_FLASH_MODEL` / `GEMINI_PRO_MODEL` / `GEMINI_PLANNER_MODEL` / `GEMINI_EMBED_MODEL` (Gemini models; defaults `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-3.5-flash-lite`, `gemini-embedding-2`)
+*   `GROQ_MAIN_MODEL` / `GROQ_FALLBACK_MODEL` (Groq models; defaults `openai/gpt-oss-120b` and `llama-3.3-70b-versatile`)
 *   `GROQ_API_KEY_1`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3` (Rotated Groq API keys)
-*   `GROQ_MAIN_MODEL` / `GROQ_FALLBACK_MODEL` (Groq model configurations)
 *   `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (Cloudinary file storage configurations)
 *   SMTP configs (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`)
 *   `CLIENT_URL` (Frontend URL for CORS setup, e.g., `http://localhost:5173`)
 *   `COOKIE_SAMESITE` (optional refresh-cookie policy: `strict`, `lax`, or `none`. Defaults to `strict` in development and `none` with `secure` in production, which cross-site hosting needs. Set `strict` if frontend and backend share one site)
 *   `TRUST_PROXY` (set to `1` behind one reverse proxy such as Render, so IP rate limiters see the real client IP. Leave unset when the backend is exposed directly)
-*   `DAILY_BUDGET_USD` (Daily usage budget check)
+*   `DAILY_BUDGET_USD` with `AI_COST_PER_1K_TOKENS_USD` (daily AI spend ceiling, enforced from recorded tokens; both are required, see `backend/.env.example`)
 *   Daily Rate Limits (`DAILY_QUIZ_LIMIT`, `DAILY_CHAT_LIMIT`, `DAILY_RESUME_LIMIT`, `DAILY_PDF_LIMIT`)
 
 ### 3. Run Development Servers
@@ -157,6 +157,40 @@ and the backend is the only long-running server.
 3. If MongoDB Atlas is used, add the backend host's outbound IP
    addresses to the Atlas Network Access list, or the backend
    cannot connect to the database.
+
+### Atlas Vector Search index (required for fast chat retrieval)
+
+Chat over uploaded notes uses MongoDB Atlas Vector Search. The index
+is a manual prerequisite: Mongoose cannot create it. In Atlas, on the
+`notechunks` collection, create a search index named exactly
+`vector_index` of type `vectorSearch` with this definition:
+
+```json
+{
+  "fields": [
+    {
+      "type": "vector",
+      "path": "embedding",
+      "numDimensions": 3072,
+      "similarity": "cosine"
+    },
+    { "type": "filter", "path": "userId" },
+    { "type": "filter", "path": "noteId" },
+    { "type": "filter", "path": "embeddingModel" }
+  ]
+}
+```
+
+3072 is the output dimension of the default embedding model
+`gemini-embedding-2`. If you change `GEMINI_EMBED_MODEL`, set
+`GEMINI_EMBED_DIMENSIONS` to that model's output dimensions, rebuild
+this index with the same number, and re-upload notes so chunks are
+re-embedded: vectors from different models are not comparable, and
+retrieval excludes chunks whose stored model or dimension does not
+match the current one. The backend warns at startup when the index is
+missing or its dimensions differ. Without the index (or on non-Atlas
+MongoDB), chat still works through a slower manual similarity scan
+over the user's chunks.
 
 Locally, `npm start` from the root starts only the backend, and
 `npm run preview:frontend` previews a production frontend build on

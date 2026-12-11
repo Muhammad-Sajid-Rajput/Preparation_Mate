@@ -86,9 +86,16 @@ router.post('/register', authLimiter, async (req, res, next) => {
       otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), otpAttempts: 0,
     })
 
-    await sendOTPEmail(email, otp, 'verify').catch(() => {})
+    // An OTP email failure must not be silent: the account exists but
+    // cannot be verified until a code arrives. Log it server-side and
+    // tell the client so it can offer resend instead of waiting.
+    let emailSent = true
+    await sendOTPEmail(email, otp, 'verify').catch((err) => {
+      emailSent = false
+      console.error('[auth] OTP verification email failed:', err.message)
+    })
 
-    res.status(201).json({ success: true, data: { userId: user._id } })
+    res.status(201).json({ success: true, data: { userId: user._id, emailSent } })
   } catch (err) { next(err) }
 })
 
@@ -109,7 +116,11 @@ router.post('/resend-otp', authLimiter, async (req, res, next) => {
     user.otpAttempts  = 0
     await user.save()
 
-    await sendOTPEmail(email, otp, 'verify').catch(() => {})
+    // Response stays generic (no account enumeration), but the
+    // failure is logged instead of swallowed.
+    await sendOTPEmail(email, otp, 'verify').catch((err) => {
+      console.error('[auth] OTP resend email failed:', err.message)
+    })
     res.json(generic)
   } catch (err) { next(err) }
 })
@@ -323,7 +334,9 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) =>
       })
 
       const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${rawToken}`
-      await sendResetLinkEmail(user.email, resetLink).catch(() => {})
+      await sendResetLinkEmail(user.email, resetLink).catch((err) => {
+        console.error('[auth] Password reset email failed:', err.message)
+      })
     }
     // Always return generic success to prevent user enumeration
     res.json({ success: true, data: { message: 'If an account exists for this email, a password reset link has been sent.' } })
@@ -391,7 +404,9 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
       { $set: { used_at: new Date() } }
     )
 
-    await sendPasswordChangedEmail(user.email).catch(() => {})
+    await sendPasswordChangedEmail(user.email).catch((err) => {
+      console.error('[auth] Password changed email failed:', err.message)
+    })
 
     res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true, data: { message: 'Password changed successfully.' } })

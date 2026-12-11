@@ -122,13 +122,13 @@ const ResumeAnalysis = () => {
             </div>
             <div className="flex flex-wrap gap-2 select-none">
               <Badge variant="gray" className="normal-case">
-                Keyword Match: {analysis.keywordMatch || 0}%
+                Keyword Match: {analysis.keywordMatch === null || analysis.keywordMatch === undefined ? 'Unknown' : `${analysis.keywordMatch}%`}
               </Badge>
               <Badge variant="success" className="normal-case">
-                Format: {analysis.format || 'Good'}
+                Format: {analysis.format || 'Unknown'}
               </Badge>
               <Badge variant="success" className="normal-case">
-                Length: {analysis.length || 'Optimal'}
+                Length: {analysis.length || 'Unknown'}
               </Badge>
             </div>
           </div>

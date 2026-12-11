@@ -17,6 +17,14 @@ const PLANNER_MODEL = process.env.GEMINI_PLANNER_MODEL || FLASH_MODEL
 const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-2'
 const GROQ_MAIN_MODEL = process.env.GROQ_MAIN_MODEL || 'openai/gpt-oss-120b'
 const GROQ_FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'llama-3.3-70b-versatile'
+// Output dimensions of EMBED_MODEL (gemini-embedding-2 returns 3072 by
+// default). Stored on every chunk/note and checked at retrieval time;
+// the Atlas vector index must be built with the same number. If you
+// change GEMINI_EMBED_MODEL, set this to that model's dimensions and
+// re-embed existing notes: old vectors are not comparable.
+const EMBED_DIMENSIONS = parseInt(process.env.GEMINI_EMBED_DIMENSIONS, 10) > 0
+  ? parseInt(process.env.GEMINI_EMBED_DIMENSIONS, 10) : 3072
+const VECTOR_INDEX_NAME = 'vector_index'
 
 // ─── Cost and latency limits ─────────────────────────────
 // Every AI request is bounded three ways: each provider call has a
@@ -136,6 +144,8 @@ module.exports = {
   PRO_MODEL,
   PLANNER_MODEL,
   EMBED_MODEL,
+  EMBED_DIMENSIONS,
+  VECTOR_INDEX_NAME,
   GROQ_MAIN_MODEL,
   GROQ_FALLBACK_MODEL,
   getNextGeminiKey,

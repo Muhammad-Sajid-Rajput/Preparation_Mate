@@ -25,4 +25,9 @@ const passwordResetTokenSchema = new mongoose.Schema({
   },
 })
 
+// Expired tokens delete themselves; lookups by user for invalidation
+// stay indexed. token_hash already has a unique index.
+passwordResetTokenSchema.index({ expires_at: 1 }, { expireAfterSeconds: 0 })
+passwordResetTokenSchema.index({ user_id: 1, used_at: 1 })
+
 module.exports = mongoose.model('PasswordResetToken', passwordResetTokenSchema)

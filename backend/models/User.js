@@ -62,5 +62,7 @@ userSchema.statics.recordActivityFor = async function (userId) {
 }
 
 userSchema.index({ 'usageStats.date': 1 })
+userSchema.index({ lastActiveDate: -1 })
+userSchema.index({ createdAt: -1 })
 
 module.exports = mongoose.model('User', userSchema)

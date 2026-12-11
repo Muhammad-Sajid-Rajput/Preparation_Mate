@@ -5,7 +5,7 @@ const StudyPlan  = require('../models/StudyPlan')
 const Task       = require('../models/Task')
 const Note       = require('../models/Note')
 const TopicMastery = require('../models/TopicMastery')
-const ApiUsageLog  = require('../models/ApiUsageLog')
+const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 
 // ─── HELPERS ────────────────────────────────────────────
 
@@ -272,8 +272,9 @@ TODAY: ${today.toISOString().split('T')[0]}
 DAYS AVAILABLE: ${daysAvailable}
 DAILY STUDY HOURS: ${dailyTargetHours}h
 
-${notes.length > 0 ? `UPLOADED NOTES:\n${noteList}` : ''}
-${topics?.length > 0 ? `TOPICS TO COVER:\n${topicList}` : ''}
+${DATA_ONLY_INSTRUCTION}
+${notes.length > 0 ? delimitUntrusted('uploaded notes list', noteList) : ''}
+${topics?.length > 0 ? delimitUntrusted('topics to cover', topicList) : ''}
 
 Generate a structured daily plan with SPECIFIC TASKS of these types:
 - "read": Reading a note or section (title: "Read: [Note Title]")
@@ -298,8 +299,8 @@ Return ONLY a valid JSON array:
       "suggestedPages": "Pages 1-20"
     },
     "goal": "Improve Software Testing Fundamentals",
-    "whyThisMatters": "Software Testing accounts for approximately 18% of your exam. Improving this topic increases your overall readiness.",
-    "expectedImpact": "Topic Mastery: 42% -> 55%, Exam Readiness: +4%"
+    "whyThisMatters": "Explain in one sentence why this task matters for the exam, without inventing statistics.",
+    "expectedImpact": "Describe the expected benefit qualitatively, without invented percentages or scores."
   }
 ]
 
@@ -309,6 +310,7 @@ Rules:
 - High priority topics get more tasks
 - Alternate read → quiz → review for each topic
 - Return ONLY the JSON array, no markdown
+- Never invent percentages, exam weights, mastery scores, or readiness gains; the app computes real progress from completed tasks
 `
 
   const start = Date.now()
@@ -732,10 +734,11 @@ RECOVERY MODE ACTIVATED: ${plan.recoveryMode ? 'YES' : 'NO'}
 
 ${plan.recoveryMode ? 'CRITICAL: Recovery Mode is active because the student has missed multiple study days. Please compress the remaining schedule, prioritize weak topics, remove low-value review sessions, and focus strictly on high-impact concepts to guide them back to exam readiness.' : ''}
 
-WEAK TOPICS (prioritize): ${weakNames.join(', ') || 'none'}
+${DATA_ONLY_INSTRUCTION}
+${delimitUntrusted('weak topics', weakNames.join(', ') || 'none')}
 
 TASKS TO RESCHEDULE (overdue tasks must be moved into the remaining days, not dropped):
-${taskSummary.map(t => `- ${t.title} [${t.topic}] (${t.type}, ${t.mins}min, ${t.priority}${t.overdue ? ', overdue' : ''})`).join('\n')}
+${delimitUntrusted('tasks to reschedule', taskSummary.map(t => `- ${t.title} [${t.topic}] (${t.type}, ${t.mins}min, ${t.priority}${t.overdue ? ', overdue' : ''})`).join('\n'))}
 
 Return ONLY a JSON array starting from ${tomorrowStr}:
 [
@@ -747,8 +750,8 @@ Return ONLY a JSON array starting from ${tomorrowStr}:
     "estimatedMins": 30,
     "priority": "high|medium|low",
     "goal": "Improve Software Testing Fundamentals",
-    "whyThisMatters": "Software Testing accounts for approximately 18% of your exam. Improving this topic increases your overall readiness.",
-    "expectedImpact": "Topic Mastery: 42% -> 55%, Exam Readiness: +4%"
+    "whyThisMatters": "Explain in one sentence why this task matters for the exam, without inventing statistics.",
+    "expectedImpact": "Describe the expected benefit qualitatively, without invented percentages or scores."
   }
 ]
 
@@ -758,6 +761,7 @@ Rules:
 - Last 2 days: review only
 - If tight or in recovery mode: drop low priority, focus on high and weak topics
 - Return ONLY the JSON array, no markdown
+- Never invent percentages, exam weights, mastery scores, or readiness gains
 `
 
   const start = Date.now()
