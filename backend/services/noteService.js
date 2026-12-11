@@ -3,7 +3,7 @@ const NoteChunk = require('../models/NoteChunk')
 const pdfParser = require('../utils/pdfParser')
 const { chunkText } = require('./rag/chunkService')
 const { generateWithFallback } = require('./ai/geminiService')
-const { embedTexts } = require('./ai/embeddingService')
+const { embedTexts, selectChunksToEmbed } = require('./ai/embeddingService')
 const fileUploader = require('./storage/cloudinaryService')
 
 // A note still pending this long after its last update is stuck: the
@@ -116,20 +116,28 @@ async function processNoteInBackground(note, text) {
   try {
     if (!(await stillPending())) return { aborted: true }
 
-    // A. Chunks and embeddings
+    // A. Chunks and embeddings. One PDF is one quota unit, so embedded
+    // chunks are capped (AI_MAX_EMBED_CHUNKS_PER_NOTE, default 100) and
+    // sampled evenly across the document past the cap. Stored chunks
+    // keep their original index, and chunkCount below is the stored
+    // count, so citations and counts stay honest about coverage.
     const chunks = chunkText(text)
-    if (chunks.length > 0) {
-      const embeddings = await embedTexts(chunks, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
+    const selectedChunks = selectChunksToEmbed(chunks)
+    if (selectedChunks.length > 0) {
+      const embeddings = await embedTexts(
+        selectedChunks.map((c) => c.text),
+        { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' }
+      )
       if (!(await stillPending())) {
         await cleanupChunks()
         return { aborted: true }
       }
-      const chunkDocs = chunks.map((chunkText, index) => ({
+      const chunkDocs = selectedChunks.map((chunk, i) => ({
         noteId: note._id,
         userId: note.userId,
-        chunkIndex: index,
-        text: chunkText,
-        embedding: embeddings[index]
+        chunkIndex: chunk.index,
+        text: chunk.text,
+        embedding: embeddings[i]
       }))
       await NoteChunk.insertMany(chunkDocs)
     }
@@ -148,7 +156,12 @@ async function processNoteInBackground(note, text) {
       topics = topicsRaw.split(',').map(t => t.trim()).filter(Boolean)
     }
 
-    if (!summary || !Array.isArray(topics) || topics.length === 0) {
+    // AI output is untrusted input to later prompts: cap count and length.
+    topics = (Array.isArray(topics) ? topics : [])
+      .filter((t) => typeof t === 'string' && t.trim())
+      .slice(0, 10)
+      .map((t) => t.trim().slice(0, 100))
+    if (!summary || topics.length === 0) {
       throw new Error('AI note processing returned an invalid result')
     }
 
@@ -159,7 +172,7 @@ async function processNoteInBackground(note, text) {
       { $set: {
         summary,
         extractedTopics: topics,
-        chunkCount: chunks.length,
+        chunkCount: selectedChunks.length,
         processingStatus: 'ready',
       } },
       { new: true }

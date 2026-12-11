@@ -258,8 +258,8 @@ exports.createPlan = async (input) => {
     .map(t => `- ${t.topic} (Priority: ${t.priority}, Est. ${t.hours}h, Source: ${t.source || 'manual'})`)
     .join('\n')
 
-  const noteList = notes
-    .map(n => `- "${n.title}" (${n.pageCount || '?'} pages, topics: ${(n.extractedTopics || []).join(', ')})`)
+  const noteList = notes.slice(0, 20)
+    .map(n => `- "${String(n.title || '').slice(0, 200)}" (${n.pageCount || '?'} pages, topics: ${(n.extractedTopics || []).slice(0, 10).map((t) => String(t).slice(0, 100)).join(', ')})`)
     .join('\n')
 
   const prompt = `
@@ -318,6 +318,7 @@ Rules:
     const { text: raw, modelUsed } = await generateWithFallback(
       prompt, {
         modelOverride: PLANNER_MODEL,
+        maxOutputTokens: 8192,
         userId,
         endpoint: '/planner/create',
         feature: 'planner'
@@ -692,7 +693,7 @@ exports.recalculatePlan = async (userId) => {
 
   const weakTopics = await TopicMastery.find({ userId, weakFlag: true })
     .sort({ masteryScore: 1 }).limit(5)
-  const weakNames = weakTopics.map(t => t.topic)
+  const weakNames = weakTopics.slice(0, 5).map(t => String(t.topic || '').slice(0, 100))
 
   const totalMinsNeeded = incompleteTasks.reduce(
     (s, t) => s + (t.estimatedMins || 30), 0
@@ -706,8 +707,8 @@ exports.recalculatePlan = async (userId) => {
     .sort((a, b) => (dateStrOf(a.dateAssigned) < getTodayStr() ? 0 : 1)
       - (dateStrOf(b.dateAssigned) < getTodayStr() ? 0 : 1))
     .slice(0, 200).map(t => ({
-    title:    t.title,
-    topic:    t.topic || t.title,
+    title:    String(t.title || '').slice(0, 300),
+    topic:    String(t.topic || t.title || '').slice(0, 200),
     type:     t.type,
     mins:     t.estimatedMins || 30,
     priority: weakNames.includes(t.topic) ? 'high' : t.priority,
@@ -766,6 +767,7 @@ Rules:
     const { text: raw } = await generateWithFallback(
       prompt, {
         modelOverride: PLANNER_MODEL,
+        maxOutputTokens: 8192,
         userId,
         endpoint: '/planner/recalculate',
         feature: 'planner'

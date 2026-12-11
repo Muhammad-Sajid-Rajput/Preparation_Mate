@@ -196,6 +196,7 @@ Module._load = function (request, ...rest) {
         return texts.map(() => [1, 0])
       },
       embedText: async () => [1, 0],
+      selectChunksToEmbed: (texts) => texts.map((text, index) => ({ text, index })),
     }
   }
   if (request.endsWith('rag/chunkService')) return { chunkText: () => state.chunkTexts }

@@ -7,7 +7,15 @@ const {
   PRO_MODEL,
   GROQ_MAIN_MODEL,
   getNextGeminiKey: getNextKey,
+  AI_CALL_TIMEOUT_MS,
+  clampMaxOutputTokens,
+  dedupeChain,
+  capPrompt,
+  createAttemptBudget,
+  withTimeout,
+  AttemptCapError,
 } = require('../../config/ai');
+const { assertWithinDailySpendCeiling } = require('./spendCeiling');
 
 const isRateLimitError = (err) =>
   err.status === 429 ||
@@ -29,23 +37,37 @@ const getFeatureFromEndpoint = (endpoint) => {
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 /**
- * Execute a callback function with exponential backoff on rate limits.
+ * Execute a callback with exponential backoff on rate limits. Every
+ * try, including backoff retries, consumes from the shared per-request
+ * attempt budget and is bounded by the per-call timeout, so retries
+ * cannot multiply across key rotation, model chain, and fallback.
  */
-const callWithBackoff = async (fn, maxRetries = 3, initialDelay = 1000) => {
+const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000) => {
   let attempt = 0;
   while (attempt < maxRetries) {
+    budget.consume();
     try {
-      return await fn();
+      return await withTimeout(fn(), AI_CALL_TIMEOUT_MS);
     } catch (err) {
       attempt++;
-      if (attempt >= maxRetries || !isRateLimitError(err)) {
+      if (err instanceof AttemptCapError) throw err;
+      if (attempt >= maxRetries || !isRateLimitError(err) || budget.exhausted) {
         throw err;
       }
-      const delay = initialDelay * Math.pow(2, attempt);
+      const delay = Math.min(initialDelay * Math.pow(2, attempt), 8000);
       console.warn(`[geminiService] Rate limited. Retrying in ${delay}ms... (Attempt ${attempt}/${maxRetries})`);
       await wait(delay);
     }
   }
+};
+
+const buildModel = (apiKey, modelName, maxOutputTokens) => {
+  const client = new GoogleGenerativeAI(apiKey);
+  return client.getGenerativeModel(
+    { model: modelName, generationConfig: { maxOutputTokens } },
+    // SDK-supported request timeout; withTimeout is the backstop.
+    { timeout: AI_CALL_TIMEOUT_MS }
+  );
 };
 
 /**
@@ -59,28 +81,30 @@ const callWithBackoff = async (fn, maxRetries = 3, initialDelay = 1000) => {
  */
 const generateWithFallback = async (prompt, opts = {}) => {
   const { forceQuality = false, userId = null, endpoint = '/ai/generate', feature = null, modelOverride = null } = opts;
-  const modelChain = modelOverride
+  await assertWithinDailySpendCeiling();
+  const cappedPrompt = capPrompt(prompt);
+  const maxOutputTokens = clampMaxOutputTokens(opts.maxOutputTokens);
+  const budget = opts.attemptBudget || createAttemptBudget();
+  // Deduped: planner override defaults to flash, so the old chain was
+  // [flash, pro, flash] and retried flash with every key twice.
+  const modelChain = dedupeChain(modelOverride
     ? [modelOverride, PRO_MODEL, FLASH_MODEL]
-    : (forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL]);
+    : (forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL]));
 
   let lastError = null;
-  let totalAttempts = 0;
   const start = Date.now();
 
   for (const modelName of modelChain) {
     let keyAttempts = 0;
-    while (keyAttempts < apiKeys.length) {
-      totalAttempts++;
+    while (keyAttempts < apiKeys.length && !budget.exhausted) {
       keyAttempts++;
       const apiKey = getNextKey();
 
       try {
         const result = await callWithBackoff(async () => {
-          const client = new GoogleGenerativeAI(apiKey);
-          const model = client.getGenerativeModel({ model: modelName });
-          const response = await model.generateContent(prompt);
-          return response;
-        });
+          const model = buildModel(apiKey, modelName, maxOutputTokens);
+          return model.generateContent(cappedPrompt);
+        }, budget);
 
         const durationMs = Date.now() - start;
         const text = result.response.text();
@@ -101,12 +125,13 @@ const generateWithFallback = async (prompt, opts = {}) => {
         return {
           text,
           modelUsed: modelName,
-          attempts: totalAttempts,
+          attempts: budget.used,
           tokensUsed,
         };
       } catch (err) {
         lastError = err;
         console.error(`[geminiService] Attempt failed on model ${modelName}:`, err.message);
+        if (err instanceof AttemptCapError) break;
         if (!isRateLimitError(err)) {
           break; // Break key attempts loop if not a rate limit error (go to fallback model)
         }
@@ -125,8 +150,8 @@ const generateWithFallback = async (prompt, opts = {}) => {
     console.warn(`[geminiService] Gemini exhausted. Falling back to Groq Llama model...`);
     const { createChatCompletion, MODEL: GROQ_MODEL } = require('../../config/groq');
     const groqResponse = await createChatCompletion(
-      [{ role: 'user', content: prompt }],
-      { maxTokens: 4096, isFallback: true }
+      [{ role: 'user', content: cappedPrompt }],
+      { maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget }
     );
     const durationMs = Date.now() - start;
     const text = groqResponse.choices[0].message.content;
@@ -147,7 +172,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
     return {
       text,
       modelUsed: GROQ_MODEL,
-      attempts: totalAttempts + 1,
+      attempts: budget.used,
       tokensUsed,
     };
   } catch (groqErr) {
@@ -184,26 +209,28 @@ const generateWithFallback = async (prompt, opts = {}) => {
  */
 const generateStream = async (prompt, opts = {}) => {
   const { forceQuality = false, userId = null, endpoint = '/chat/stream', feature = 'chat' } = opts;
-  const modelChain = forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL];
+  await assertWithinDailySpendCeiling();
+  const cappedPrompt = capPrompt(prompt);
+  const maxOutputTokens = clampMaxOutputTokens(opts.maxOutputTokens);
+  const budget = opts.attemptBudget || createAttemptBudget();
+  const modelChain = dedupeChain(forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL]);
 
   let lastError = null;
-  let totalAttempts = 0;
   const start = Date.now();
 
   for (const modelName of modelChain) {
     let keyAttempts = 0;
-    while (keyAttempts < apiKeys.length) {
-      totalAttempts++;
+    while (keyAttempts < apiKeys.length && !budget.exhausted) {
       keyAttempts++;
       const apiKey = getNextKey();
 
       try {
+        // Timeout bounds stream creation (first response). Idle time
+        // between chunks is bounded by the SSE layer in chatService.
         const result = await callWithBackoff(async () => {
-          const client = new GoogleGenerativeAI(apiKey);
-          const model = client.getGenerativeModel({ model: modelName });
-          const responseStream = await model.generateContentStream(prompt);
-          return responseStream;
-        });
+          const model = buildModel(apiKey, modelName, maxOutputTokens);
+          return model.generateContentStream(cappedPrompt);
+        }, budget);
 
         const durationMs = Date.now() - start;
         // Log successful usage
@@ -220,11 +247,12 @@ const generateStream = async (prompt, opts = {}) => {
         return {
           stream: result.stream,
           modelUsed: modelName,
-          attempts: totalAttempts,
+          attempts: budget.used,
         };
       } catch (err) {
         lastError = err;
         console.error(`[geminiService] Stream attempt failed on model ${modelName}:`, err.message);
+        if (err instanceof AttemptCapError) break;
         if (!isRateLimitError(err)) {
           break;
         }
@@ -243,8 +271,8 @@ const generateStream = async (prompt, opts = {}) => {
     console.warn(`[geminiService] Gemini stream exhausted. Falling back to Groq stream...`);
     const { createChatCompletion } = require('../../config/groq');
     const groqResponseStream = await createChatCompletion(
-      [{ role: 'user', content: prompt }],
-      { stream: true, isFallback: true }
+      [{ role: 'user', content: cappedPrompt }],
+      { stream: true, maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget }
     );
     const durationMs = Date.now() - start;
 
@@ -272,7 +300,7 @@ const generateStream = async (prompt, opts = {}) => {
     return {
       stream: wrapGroqStream(),
       modelUsed: 'groq',
-      attempts: totalAttempts + 1,
+      attempts: budget.used,
     };
   } catch (groqErr) {
     console.error(`[geminiService] Groq stream fallback failed:`, groqErr.message);
@@ -300,6 +328,7 @@ const generateStream = async (prompt, opts = {}) => {
 module.exports = {
   generateWithFallback,
   generateStream,
+  callWithBackoff,
   FLASH_MODEL,
   PRO_MODEL,
   getNextKey,

@@ -38,6 +38,20 @@ const validateEnv = (env = process.env) => {
   if (env.COOKIE_SAMESITE && !VALID_SAMESITE.includes(env.COOKIE_SAMESITE.trim().toLowerCase())) {
     missing.push('COOKIE_SAMESITE (must be strict, lax, or none)')
   }
+  for (const name of [
+    'AI_CALL_TIMEOUT_MS', 'AI_MAX_ATTEMPTS_PER_REQUEST', 'AI_MAX_OUTPUT_TOKENS',
+    'AI_MAX_EMBED_CHUNKS_PER_NOTE', 'AI_MAX_PROMPT_CHARS',
+    'AI_SSE_HEARTBEAT_MS', 'AI_SSE_IDLE_TIMEOUT_MS',
+  ]) {
+    if (env[name] && !/^\d+$/.test(env[name].trim())) {
+      missing.push(`${name} (must be a positive integer)`)
+    }
+  }
+  for (const name of ['AI_COST_PER_1K_TOKENS_USD', 'DAILY_BUDGET_USD']) {
+    if (env[name] && !(parseFloat(env[name]) >= 0)) {
+      missing.push(`${name} (must be a non-negative number)`)
+    }
+  }
   if (parseTrustProxy(env.TRUST_PROXY) === null) {
     missing.push('TRUST_PROXY (must be true, false, or a positive integer)')
   }

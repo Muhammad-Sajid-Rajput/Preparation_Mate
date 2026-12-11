@@ -1,6 +1,7 @@
 const mongoose = require('mongoose')
 const ChatSession = require('../models/ChatSession')
 const Note = require('../models/Note')
+const { AI_SSE_HEARTBEAT_MS, AI_SSE_IDLE_TIMEOUT_MS } = require('../config/ai')
 
 // A session document must stay far below MongoDB's 16MB limit: keep at
 // most the newest MAX_MESSAGES messages, and cap each stored message.
@@ -113,7 +114,15 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   res.setHeader('Connection', 'keep-alive')
   res.flushHeaders()
 
-  const send = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`)
+  let clientGone = false
+  const send = (data) => { if (!clientGone) res.write(`data: ${JSON.stringify(data)}\n\n`) }
+  // Heartbeat comments keep proxies from killing an idle SSE socket
+  // while the provider is thinking; clients ignore comment lines.
+  const heartbeat = setInterval(() => {
+    if (!clientGone) res.write(': heartbeat\n\n')
+  }, AI_SSE_HEARTBEAT_MS)
+  if (heartbeat.unref) heartbeat.unref()
+  res.on('close', () => { clientGone = true; clearInterval(heartbeat) })
   const start = Date.now()
   let fullText = ''
   let sources = []
@@ -232,19 +241,43 @@ Be clear, educational, and concise.`
     try {
       stream = await createChatCompletion(messages, { stream: true })
     } catch (groqErr) {
-      send({ type: 'error', content: 'AI temporarily unavailable. Please try again in a moment.' })
+      send({ type: 'error', content: groqErr.code === 'AI_DAILY_SPEND_CEILING'
+        ? groqErr.message
+        : 'AI temporarily unavailable. Please try again in a moment.' })
       res.write('data: [DONE]\n\n')
       res.end()
       return
     }
 
-    for await (const chunk of stream) {
-      const token = chunk.choices[0]?.delta?.content || ''
+    // Idle timeout: a stream that produces nothing for this long is
+    // dead, not slow. Surface an honest error instead of hanging the
+    // socket (and the reserved quota) forever. Partial text is not
+    // persisted as a completed answer.
+    const iterator = stream[Symbol.asyncIterator]()
+    for (;;) {
+      if (clientGone) break
+      let timer
+      const idle = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Object.assign(
+          new Error('AI response timed out. Please try again in a moment.'),
+          { statusCode: 504, code: 'AI_SSE_IDLE_TIMEOUT' }
+        )), AI_SSE_IDLE_TIMEOUT_MS)
+        if (timer.unref) timer.unref()
+      })
+      let next
+      try {
+        next = await Promise.race([iterator.next(), idle])
+      } finally {
+        clearTimeout(timer)
+      }
+      if (next.done) break
+      const token = next.value.choices[0]?.delta?.content || ''
       if (token) {
         fullText += token
         send({ type: 'text', content: token })
       }
     }
+    if (clientGone) return
 
     // ── 9. Send sources after text ────────────────────────
     if (sources.length > 0) {
@@ -288,7 +321,8 @@ Be clear, educational, and concise.`
       errorMessage: err.message,
     }).catch(() => { })
   } finally {
-    res.end()
+    clearInterval(heartbeat)
+    if (!clientGone) res.end()
   }
 }
 
