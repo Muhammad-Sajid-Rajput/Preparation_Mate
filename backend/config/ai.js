@@ -16,7 +16,7 @@ const PRO_MODEL = process.env.GEMINI_PRO_MODEL || 'gemini-3-flash-preview'
 const PLANNER_MODEL = process.env.GEMINI_PLANNER_MODEL || FLASH_MODEL
 const EMBED_MODEL = process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-2'
 const GROQ_MAIN_MODEL = process.env.GROQ_MAIN_MODEL || 'openai/gpt-oss-120b'
-const GROQ_FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'meta-llama/Llama-3.3-70B-Instruct'
+const GROQ_FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'llama-3.3-70b-versatile'
 
 let geminiKeyIndex = 0
 let groqKeyIndex = 0

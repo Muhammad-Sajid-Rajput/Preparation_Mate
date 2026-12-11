@@ -45,7 +45,7 @@ cp .env.example .env
 | `GROQ_API_KEY_2` | `your_groq_api_key_2` | Secondary Groq API Key fallback. |
 | `GROQ_API_KEY_3` | `your_groq_api_key_3` | Tertiary Groq API Key fallback. |
 | `GROQ_MAIN_MODEL` | `openai/gpt-oss-120b` | Main model identifier for Groq simulations and quizzes. |
-| `GROQ_FALLBACK_MODEL`| `meta-llama/Llama-3.3-70B-Instruct` | Fallback model identifier for Groq simulations. |
+| `GROQ_FALLBACK_MODEL`| `llama-3.3-70b-versatile` | Fallback model identifier for Groq simulations. |
 | `CLOUDINARY_CLOUD_NAME` | `your_cloud_name` | Cloudinary credentials for profile/doc storage. |
 | `CLOUDINARY_API_KEY` | `your_api_key` | Cloudinary API Key. |
 | `CLOUDINARY_API_SECRET`| `your_api_secret` | Cloudinary API Secret. |
