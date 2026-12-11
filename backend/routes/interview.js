@@ -1,4 +1,5 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const InterviewSession = require('../models/InterviewSession')
 const interviewService = require('../services/interviewService')
 const { verifyToken } = require('../middleware/auth')
@@ -22,7 +23,9 @@ const validateSetup = (req, res, next) => {
 }
 const validateEvaluate = (req, res, next) => {
   const { sessionId, questionId, answerText } = req.body || {}
-  if (typeof sessionId !== 'string' || typeof questionId !== 'string' || typeof answerText !== 'string' || !answerText.trim() || answerText.length > 8000)
+  if (typeof sessionId !== 'string' || !mongoose.Types.ObjectId.isValid(sessionId)
+      || typeof questionId !== 'string' || !mongoose.Types.ObjectId.isValid(questionId)
+      || typeof answerText !== 'string' || !answerText.trim() || answerText.length > 8000)
     return res.status(400).json({ success: false, error: 'SessionId, questionId and answerText are required' })
   next()
 }
@@ -31,7 +34,10 @@ router.post('/setup', validateSetup, quotaGuard('interview'), async (req, res, n
   try {
     const session = await interviewService.setupInterview(req.user._id, req.body)
     res.status(201).json({ success: true, data: session })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // POST /api/career/interview/evaluate
@@ -40,7 +46,10 @@ router.post('/evaluate', validateEvaluate, quotaGuard('interview'), async (req, 
     const { sessionId, questionId, answerText } = req.body
     const result = await interviewService.evaluateAnswer(req.user._id, sessionId, questionId, answerText)
     res.json({ success: true, data: result })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // GET /api/career/interview/history

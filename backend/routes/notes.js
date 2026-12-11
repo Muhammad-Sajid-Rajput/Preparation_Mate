@@ -31,6 +31,10 @@ router.get('/:id', async (req, res, next) => {
 // POST /api/notes/upload
 const validateNoteUpload = (req, res, next) => {
   if (!req.file) return res.status(400).json({ success: false, error: 'No file uploaded' })
+  const { title, subject } = req.body || {}
+  if ((title !== undefined && (typeof title !== 'string' || title.length > 200))
+      || (subject !== undefined && (typeof subject !== 'string' || subject.length > 200)))
+    return res.status(400).json({ success: false, error: 'Title and subject must be text of at most 200 characters' })
   next()
 }
 
@@ -47,7 +51,10 @@ router.post('/upload', validateUpload('pdf'), validateNoteUpload, quotaGuard('pd
     const note = await noteService.createNote(req.user._id, title, req.file.buffer, req.file.originalname, subject)
 
     res.status(201).json({ success: true, data: withSignedFileUrl(note) })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // DELETE /api/notes/:id

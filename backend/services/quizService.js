@@ -104,12 +104,12 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   const Note = require('../models/Note')
   const note = await Note.findOne({ _id: noteId, userId })
   if (!note) {
-    throw Object.assign(new Error('Note not found.'), { statusCode: 404 })
+    throw Object.assign(new Error('Note not found.'), { statusCode: 404, refundQuota: true })
   }
   if (note.processingStatus !== 'ready') {
     throw Object.assign(
       new Error('Note is still processing. Please wait and try again.'),
-      { statusCode: 400 }
+      { statusCode: 400, refundQuota: true }
     )
   }
 
@@ -140,7 +140,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   if (!context || context.length < 50) {
     throw Object.assign(
       new Error('This note has insufficient content to generate a quiz.'),
-      { statusCode: 400 }
+      { statusCode: 400, refundQuota: true }
     )
   }
 

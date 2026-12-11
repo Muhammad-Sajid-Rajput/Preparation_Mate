@@ -1,3 +1,4 @@
+const mongoose = require('mongoose')
 const { generateWithFallback } = require('./ai/geminiService')
 const { PLANNER_MODEL } = require('../config/ai')
 const StudyPlan  = require('../models/StudyPlan')
@@ -79,8 +80,15 @@ const validatePlanInput = ({
         hours: Math.min(100, Math.max(0.5, parseFloat(t.hours) || 1)),
         source: typeof t.source === 'string' ? t.source.slice(0, 200) : 'manual',
       })),
-    sourceNotes: (Array.isArray(sourceNotes) ? sourceNotes : [])
-      .filter((id) => typeof id === 'string' && id.trim()).slice(0, 20),
+    sourceNotes: (() => {
+      const ids = (Array.isArray(sourceNotes) ? sourceNotes : [])
+        .filter((id) => typeof id === 'string' && id.trim()).slice(0, 20)
+      // A malformed id would CastError in createPlan after quota was
+      // reserved; reject it here, before quota and AI.
+      if (ids.some((id) => !mongoose.Types.ObjectId.isValid(id)))
+        throw httpError('sourceNotes must contain valid note ids.', 400)
+      return ids
+    })(),
   }
 }
 
@@ -677,7 +685,9 @@ exports.recalculatePlan = async (userId) => {
       recalcNeeded: false,
       lastHealthCheck: new Date(),
     })
-    return { message: 'All tasks are complete.', isTight: false }
+    // No AI call is made on this path, so the route refunds the
+    // reserved planner unit instead of burning it for a no-op.
+    return { message: 'All tasks are complete.', isTight: false, quotaRefund: true }
   }
 
   const weakTopics = await TopicMastery.find({ userId, weakFlag: true })

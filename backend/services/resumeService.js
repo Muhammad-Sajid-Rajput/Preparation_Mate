@@ -6,7 +6,7 @@ const { generateWithFallback } = require('./ai/geminiService')
 exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDescription) => {
   targetRole = typeof targetRole === 'string' ? targetRole.trim().slice(0, 200) : ''
   jobDescription = typeof jobDescription === 'string' ? jobDescription.slice(0, 10000) : ''
-  if (!targetRole) throw Object.assign(new Error('Target role is required'), { statusCode: 400 })
+  if (!targetRole) throw Object.assign(new Error('Target role is required'), { statusCode: 400, refundQuota: true })
   // 1. Extract text first, so failures never leave an uploaded orphan.
   const { text } = await pdfParser.extractText(fileBuffer)
 

@@ -30,7 +30,10 @@ router.post('/analyze', validateUpload('resume'), validateAnalyze, quotaGuard('r
     )
 
     res.status(201).json({ success: true, data: result })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // DELETE /api/career/resume/:id

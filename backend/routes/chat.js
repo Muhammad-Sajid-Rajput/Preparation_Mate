@@ -1,4 +1,5 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const chatService = require('../services/chatService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
@@ -35,8 +36,10 @@ router.delete('/sessions/:id', async (req, res, next) => {
 
 // POST /api/chat/message
 const validateMessage = (req, res, next) => {
-  const { sessionId, text } = req.body || {}
-  if (typeof sessionId !== 'string' || typeof text !== 'string' || !text.trim() || text.length > 4000)
+  const { sessionId, text, noteId } = req.body || {}
+  if (typeof sessionId !== 'string' || !mongoose.Types.ObjectId.isValid(sessionId)
+      || typeof text !== 'string' || !text.trim() || text.length > 4000
+      || (noteId !== undefined && noteId !== null && (typeof noteId !== 'string' || !mongoose.Types.ObjectId.isValid(noteId))))
     return res.status(400).json({ success: false, error: 'SessionId and text are required' })
   next()
 }
@@ -53,6 +56,9 @@ router.post('/message', validateMessage, quotaGuard('chat'), async (req, res, ne
       noteId
     )
   } catch (err) {
+    // Early failures (unknown session/note) throw before streaming and
+    // before any AI call; refund the reserved chat unit for those.
+    if (!res.headersSent) await quotaGuard.refundIfEarly(req, err)
     if (res.headersSent) {
       res.write(`data: ${JSON.stringify({ type: 'error', content: err.message })}\n\n`)
       res.end()

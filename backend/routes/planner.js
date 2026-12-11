@@ -80,15 +80,26 @@ router.post('/plan', aiRoutes, validatePlan, quotaGuard('planner'), async (req, 
     })
 
     res.status(201).json({ success: true, data: plan })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // POST /api/planner/recalculate
 router.post('/recalculate', aiRoutes, requireRecalculablePlan, quotaGuard('planner'), async (req, res, next) => {
   try {
     const result = await plannerService.recalculatePlan(req.user._id)
+    if (result?.quotaRefund) {
+      // Nothing to reschedule: no AI call was made, refund the unit.
+      await quotaGuard.refund(req)
+      delete result.quotaRefund
+    }
     res.json({ success: true, data: result })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // PATCH /api/planner/tasks/:taskId

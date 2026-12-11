@@ -32,10 +32,10 @@ exports.createSession = async (userId, noteId) => {
 exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   // Ownership checks before streaming starts, so callers get a real 404.
   const ownedSession = await ChatSession.findOne({ _id: sessionId, userId })
-  if (!ownedSession) throw Object.assign(new Error('Session not found'), { statusCode: 404 })
+  if (!ownedSession) throw Object.assign(new Error('Session not found'), { statusCode: 404, refundQuota: true })
   if (noteId) {
     const ownedNote = await Note.findOne({ _id: noteId, userId }).select('_id')
-    if (!ownedNote) throw Object.assign(new Error('Note not found'), { statusCode: 404 })
+    if (!ownedNote) throw Object.assign(new Error('Note not found'), { statusCode: 404, refundQuota: true })
   }
 
   // SSE headers

@@ -1,4 +1,5 @@
 const express = require('express')
+const mongoose = require('mongoose')
 const Quiz = require('../models/Quiz')
 const QuizResult = require('../models/QuizResult')
 const quizService = require('../services/quizService')
@@ -50,7 +51,7 @@ router.get('/history', async (req, res, next) => {
 
 // POST /api/quizzes/generate
 const validateGenerate = (req, res, next) => {
-  if (typeof req.body?.noteId !== 'string' || !req.body.noteId)
+  if (typeof req.body?.noteId !== 'string' || !mongoose.Types.ObjectId.isValid(req.body.noteId))
     return res.status(400).json({ success: false, error: 'A note must be selected to generate a quiz.' })
   next()
 }
@@ -69,7 +70,10 @@ router.post('/generate', validateGenerate, quotaGuard('quiz'), async (req, res, 
     })
     const formattedQuiz = quizService.formatQuizForTaking(quiz)
     res.status(201).json({ success: true, data: formattedQuiz })
-  } catch (err) { next(err) }
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
 })
 
 // POST /api/quizzes/submit/:id

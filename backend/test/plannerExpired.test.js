@@ -177,12 +177,12 @@ test('examName is sliced to the model maxlength of 100, topics sanitized', () =>
   const input = planner.validatePlanInput({
     examName: 'A'.repeat(200), examDate: dayStr(10), dailyTargetHours: 99,
     topics: [{ topic: ' T ', priority: 'HIGH', hours: 500, source: 42 }, { topic: '' }, 'junk'],
-    sourceNotes: ['n1', 42, ''],
+    sourceNotes: ['507f1f77bcf86cd799439011', 42, ''],
   })
   assert.strictEqual(input.examName.length, 100)
   assert.strictEqual(input.dailyTargetHours, 16)
   assert.deepStrictEqual(input.topics, [{ topic: 'T', priority: 'high', hours: 100, source: 'manual' }])
-  assert.deepStrictEqual(input.sourceNotes, ['n1'])
+  assert.deepStrictEqual(input.sourceNotes, ['507f1f77bcf86cd799439011'])
 })
 
 test('getPlan returns expired summary with frozen readiness, no writes', async () => {

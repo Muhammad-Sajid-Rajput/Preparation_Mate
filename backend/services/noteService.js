@@ -12,12 +12,19 @@ exports.createNote = async (userId, title, fileBuffer, filename, subject = '') =
   if (!text || text.length > 500000) {
     throw Object.assign(
       new Error('This document is too large to process. Please upload a smaller file.'),
-      { statusCode: 400 }
+      { statusCode: 400, refundQuota: true }
     )
   }
 
-  // 2. Upload to Cloudinary (private, authenticated delivery)
-  const uploaded = await fileUploader.uploadFile(fileBuffer, 'notes', filename || `${title}.pdf`)
+  // 2. Upload to Cloudinary (private, authenticated delivery). A storage
+  // failure is before any AI work, so the reserved pdf unit is refunded.
+  let uploaded
+  try {
+    uploaded = await fileUploader.uploadFile(fileBuffer, 'notes', filename || `${title}.pdf`)
+  } catch (err) {
+    err.refundQuota = true
+    throw err
+  }
 
   // 3. Create note in pending state; clean up the upload if this fails.
   let note
@@ -36,6 +43,7 @@ exports.createNote = async (userId, title, fileBuffer, filename, subject = '') =
     })
   } catch (err) {
     await fileUploader.deleteFile(uploaded.publicId, uploaded.resourceType, uploaded.deliveryType).catch(() => {})
+    err.refundQuota = true
     throw err
   }
 

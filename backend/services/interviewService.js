@@ -136,10 +136,10 @@ exports.formatSession = (session) => {
 
 exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
   const session = await InterviewSession.findOne({ _id: sessionId, userId })
-  if (!session) throw Object.assign(new Error('Interview session not found'), { statusCode: 404 })
+  if (!session) throw Object.assign(new Error('Interview session not found'), { statusCode: 404, refundQuota: true })
 
   const qa = session.qas.id(questionId)
-  if (!qa) throw Object.assign(new Error('Question not found'), { statusCode: 404 })
+  if (!qa) throw Object.assign(new Error('Question not found'), { statusCode: 404, refundQuota: true })
 
   let feedback
   let score
