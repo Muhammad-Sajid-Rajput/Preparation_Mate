@@ -55,10 +55,14 @@ const AccountSettings = () => {
     setPwError(null);
     try {
       await updatePassword({ currentPassword, newPassword });
-      toast.success('Password updated successfully');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      // Changing the password invalidates the current session on the
+      // server, so log out cleanly with an explanation instead of
+      // staying in the app until a hard redirect.
+      toast.success('Password updated. For security, please sign in again with your new password.');
+      setTimeout(() => { logout(); }, 1500);
     } catch (err) {
       setPwError(handleApiError(err).message);
     } finally {
@@ -69,8 +73,8 @@ const AccountSettings = () => {
   const handleDownloadExport = async () => {
     try {
       const [notes, quizzes] = await Promise.all([
-        notesApi.getNotes(),
-        quizzesApi.getQuizHistory(),
+        notesApi.getAllNotes(),
+        quizzesApi.getAllQuizHistory(),
       ]);
       const blob = new Blob(
         [JSON.stringify({ notes, quizzes }, null, 2)],

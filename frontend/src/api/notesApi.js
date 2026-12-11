@@ -1,9 +1,29 @@
 import api from './axiosInstance'
 
-export const getNotes = async () => {
-  const res = await api.get('/notes')
+export const getNotes = async (page = 1, limit = 50) => {
+  const res = await api.get('/notes', { params: { page, limit } })
   return res.data
 }
+
+// Every note, paging past the backend default cap of 50. Used where a
+// partial list would silently corrupt counts, exports, or selectors.
+export const getAllNotes = async () => {
+  const all = []
+  const seen = new Set()
+  for (let page = 1; ; page += 1) {
+    const batch = await getNotes(page, 100)
+    if (!Array.isArray(batch) || batch.length === 0) break
+    for (const item of batch) {
+      const id = String(item.id || item._id || '')
+      if (id && seen.has(id)) continue
+      if (id) seen.add(id)
+      all.push(item)
+    }
+    if (batch.length < 100) break
+  }
+  return all
+}
+
 export const getNoteById = async (id) => {
   const res = await api.get(`/notes/${id}`)
   return res.data

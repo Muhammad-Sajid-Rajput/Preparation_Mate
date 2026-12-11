@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { BookOpen, ClipboardList, RefreshCw, CheckSquare, Target } from 'lucide-react';
 import * as plannerApi from '../../api/plannerApi';
 import { ROUTES, buildRoute } from '../../constants/routes';
+import { toLocalDateString } from '../../utils/formatDate';
 
 const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null, examDateProp = null, potentialIncrease = 0 }) => {
   const navigate = useNavigate();
   const [mission, setMission] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
+  const [missionError, setMissionError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (planTasks) {
@@ -23,8 +26,9 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
           setMission(data);
         }
       })
-      .catch(() => {
-        if (active) setMission(null);
+      .catch((err) => {
+        // 404 means no plan yet (empty state); anything else is a load error.
+        if (active) { setMission(null); setMissionError(err?.response?.status !== 404); }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -33,10 +37,10 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
     return () => {
       active = false;
     };
-  }, [planTasks]);
+  }, [planTasks, reloadKey]);
 
   // Derived state from props or fetched mission
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toLocalDateString();
   
   let examName = examNameProp;
   let daysLeft = 0;
@@ -115,6 +119,16 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
         >
           Create New Plan
         </button>
+      </div>
+    );
+  }
+
+  if (!planTasks && !mission && missionError) {
+    return (
+      <div className="p-5 border border-red-200 rounded-xl bg-red-50 text-left">
+        <h4 className="text-[13px] font-bold uppercase tracking-wider text-danger mb-2">Today's Mission</h4>
+        <p className="text-xs text-danger font-semibold mb-3">Could not load today's mission. This is a loading problem, not an empty plan.</p>
+        <button onClick={() => { setMissionError(false); setLoading(true); setReloadKey((k) => k + 1); }} className="text-primary text-[11px] font-bold hover:underline">Retry</button>
       </div>
     );
   }

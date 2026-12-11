@@ -9,24 +9,34 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken, removeToken] = useLocalStorage('pm_token', null)
   const [user,  setUser,  removeUser]  = useLocalStorage('pm_user',  null)
   const [isLoading, setIsLoading] = useState(true)
+  const [authNotice, setAuthNotice] = useState(null)
 
   const isAuthenticated = !!token && !!user
 
-  useEffect(() => {
-    const validateToken = async () => {
-      if (!token) { setIsLoading(false); return }
-      try {
-        const user = await authApi.getMe()
-        setUser(user)
-      } catch {
+  const validateToken = useCallback(async () => {
+    if (!token) { setIsLoading(false); return }
+    try {
+      const freshUser = await authApi.getMe()
+      setUser(freshUser)
+      setAuthNotice(null)
+    } catch (err) {
+      // Only an explicit 401 means the session is gone. Offline or a
+      // server error must not log the user out; keep the stored session
+      // and offer a retry instead.
+      if (err?.response?.status === 401) {
         removeToken()
         removeUser()
-      } finally {
-        setIsLoading(false)
+      } else {
+        setAuthNotice('Could not verify your session. You may be offline. Your saved session is kept, please retry when your connection is back.')
       }
+    } finally {
+      setIsLoading(false)
     }
-    validateToken()
+    // Runs once on startup with the stored token; retry reuses the same token.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => { validateToken() }, [validateToken])
 
   const login = useCallback(async (email, password) => {
     try {
@@ -99,6 +109,8 @@ export const AuthProvider = ({ children }) => {
       logout,
       updateUser,
       refreshUser,
+      authNotice,
+      retryAuthCheck: validateToken,
     }}>
       {children}
     </AuthContext.Provider>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { setupInterview, evaluateAnswer } from '../../api/careerApi';
@@ -10,25 +10,32 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 
 const InterviewQA = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { session } = location.state || {};
+  const { id } = useParams();
+  const restored = !location.state?.session ? loadSessionState(`pm_interview_${id}`) : null;
+  const session = location.state?.session || restored?.session || null;
 
-  // Guard: if no session, redirect back to interview setup page
+  // Guard: if no session and nothing restorable, back to setup
   useEffect(() => {
     if (!session) {
       navigate(ROUTES.INTERVIEW, { replace: true });
     }
   }, [session, navigate]);
 
-  const [reviewed, setReviewed] = useState(() =>
+  const [reviewed, setReviewed] = useState(() => restored?.reviewed ||
     Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id, true])));
-  const [answers, setAnswers] = useState({});
-  const [evaluations, setEvaluations] = useState(() =>
+  const [answers, setAnswers] = useState(restored?.answers || {});
+  const [evaluations, setEvaluations] = useState(() => restored?.evaluations ||
     Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id,
       { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer }])));
+
+  useEffect(() => {
+    if (session) saveSessionState(`pm_interview_${id}`, { session, reviewed, answers, evaluations });
+  }, [session, reviewed, answers, evaluations, id]);
   const [evaluating, setEvaluating] = useState({});
   const [expanded, setExpanded] = useState({});
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);

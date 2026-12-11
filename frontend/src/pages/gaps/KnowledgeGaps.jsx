@@ -76,7 +76,17 @@ const KnowledgeGaps = () => {
     }
 
     if (error) {
-      return <ErrorBanner message={error.message} onRetry={fetchReport} />;
+      return (
+        <div className="space-y-4">
+          <ErrorBanner message={error.message} onRetry={fetchReport} />
+          <EmptyState
+            heading="Knowledge gaps could not be loaded"
+            description="This is a loading problem, not an empty report. Retry to see your analysis."
+            actionLabel="Retry"
+            onAction={fetchReport}
+          />
+        </div>
+      );
     }
 
     const topicsList = report?.topics ?? [];

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FileCheck } from 'lucide-react';
 import { formatDate } from '../../utils/formatDate';
 import { ROUTES } from '../../constants/routes';
@@ -7,13 +7,19 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 
 const ResumeAnalysis = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { analysis } = location.state || {};
+  const { id } = useParams();
+  const analysis = location.state?.analysis || loadSessionState(`pm_resume_${id}`) || null;
 
-  // Redirect guard if no analysis state
+  useEffect(() => {
+    if (analysis) saveSessionState(`pm_resume_${id}`, analysis);
+  }, [analysis, id]);
+
+  // Redirect guard if no analysis and nothing restorable after a refresh
   useEffect(() => {
     if (!analysis) {
       navigate(ROUTES.RESUME, { replace: true });

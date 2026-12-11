@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Calendar as CalendarIcon, BookOpen, ClipboardList, RefreshCw, CheckSquare, Target } from 'lucide-react';
 import * as plannerApi from '../../api/plannerApi';
 import { handleApiError } from '../../utils/handleApiError';
-import { formatDate, daysFromNow } from '../../utils/formatDate';
+import { formatDate, daysFromNow, toLocalDateString, localDateStringPlusDays } from '../../utils/formatDate';
 import { ROUTES, buildRoute } from '../../constants/routes';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -22,9 +22,7 @@ const ActivePlan = () => {
   const [showAutoRecalcBanner, setShowAutoRecalcBanner] = useState(false);
 
   // Selected date on the calendar, formatted as YYYY-MM-DD (default: today)
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split('T')[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(toLocalDateString());
 
   // Current calendar month view state
   const [currentMonthDate, setCurrentMonthDate] = useState(new Date());
@@ -76,7 +74,7 @@ const ActivePlan = () => {
 
   const isExpiredPlan = (p) => Boolean(p) && (
     p.expired || p.meta?.expired || p.status === 'expired'
-    || (p.examDate && String(p.examDate).split('T')[0] < new Date().toISOString().split('T')[0])
+    || (p.examDate && String(p.examDate).split('T')[0] < toLocalDateString())
   );
 
   const handleToggleTask = async (task) => {
@@ -146,7 +144,7 @@ const ActivePlan = () => {
   const formatDateString = (d) => {
     if (!d) return '';
     if (typeof d === 'string') return d.split('T')[0];
-    if (d.toISOString) return d.toISOString().split('T')[0];
+    if (d instanceof Date) return toLocalDateString(d);
     return '';
   };
 
@@ -172,7 +170,7 @@ const ActivePlan = () => {
     // Current month days
     for (let d = 1; d <= totalDays; d++) {
       const dateObj = new Date(year, month, d);
-      const dateStr = dateObj.toISOString().split('T')[0];
+      const dateStr = toLocalDateString(dateObj);
       days.push({
         dateStr,
         dayNum: d,
@@ -206,8 +204,16 @@ const ActivePlan = () => {
 
   if (error) {
     return (
-      <div className="font-sans text-left pt-4">
+      <div className="space-y-6 font-sans antialiased text-on-surface text-left">
+        <PageHeader icon={CalendarIcon} title="Study Planner" subtitle="Your day-by-day revision schedule" />
         <ErrorBanner message={error.message} onRetry={() => fetchPlan(true)} />
+        <EmptyState
+          icon={CalendarIcon}
+          heading="Plan could not be loaded"
+          description="This is a loading problem. Retry to see your study plan."
+          actionLabel="Retry"
+          onAction={() => fetchPlan(true)}
+        />
       </div>
     );
   }
@@ -232,7 +238,7 @@ const ActivePlan = () => {
   }
 
   const tasksList = plan.tasks || [];
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toLocalDateString();
   const todaysTasks = tasksList.filter((t) => t.dateAssigned && formatDateString(t.dateAssigned) === selectedDate);
   const examDateStr = plan.examDate ? formatDateString(plan.examDate) : '';
   const daysLeft = plan.examDate ? Math.max(0, daysFromNow(plan.examDate)) : 0;
@@ -294,8 +300,8 @@ const ActivePlan = () => {
   };
 
   // Next 2 days tasks previews
-  const tomorrowStr = new Date(new Date().getTime() + 86400000).toISOString().split('T')[0];
-  const dayAfterStr = new Date(new Date().getTime() + 172800000).toISOString().split('T')[0];
+  const tomorrowStr = localDateStringPlusDays(1);
+  const dayAfterStr = localDateStringPlusDays(2);
 
   const tomorrowTasks = tasksList.filter(t => t.dateAssigned && formatDateString(t.dateAssigned) === tomorrowStr);
   const dayAfterTasks = tasksList.filter(t => t.dateAssigned && formatDateString(t.dateAssigned) === dayAfterStr);

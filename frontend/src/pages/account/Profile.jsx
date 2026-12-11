@@ -24,13 +24,16 @@ const Profile = () => {
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState(null);
+  const [statsReload, setStatsReload] = useState(0);
 
   // Fetch stats on mount
   useEffect(() => {
     refreshUser().catch(() => {});
+    setStatsError(null);
     Promise.all([
-      notesApi.getNotes().catch(() => []),
-      quizzesApi.getQuizHistory().catch(() => []),
+      notesApi.getAllNotes(),
+      quizzesApi.getAllQuizHistory(),
     ])
       .then(([notes, quizzes]) => {
         const avg = quizzes.length
@@ -47,9 +50,9 @@ const Profile = () => {
           streak: user?.studyStreak ?? 0,
         });
       })
-      .catch(() => {})
+      .catch(() => setStatsError('Could not load your stats. The numbers below may be missing, this does not mean they are zero.'))
       .finally(() => setStatsLoading(false));
-  }, [user?.studyStreak, refreshUser]);
+  }, [user?.studyStreak, refreshUser, statsReload]);
 
   const handleSave = async (e) => {
     if (e) e.preventDefault();
@@ -149,6 +152,10 @@ const Profile = () => {
         </Button>
       </Card>
 
+      {statsError && (
+        <ErrorBanner message={statsError} onRetry={() => { setStatsLoading(true); setStatsReload((k) => k + 1); }} onDismiss={() => setStatsError(null)} />
+      )}
+
       {/* STATS SECTION */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {statsLoading ? (
@@ -162,17 +169,17 @@ const Profile = () => {
           <>
             <StatCard
               title="TOTAL NOTES"
-              value={stats?.notesCount ?? 0}
+              value={stats ? stats.notesCount : '--'}
               icon="description"
             />
             <StatCard
               title="QUIZZES TAKEN"
-              value={stats?.quizCount ?? 0}
+              value={stats ? stats.quizCount : '--'}
               icon="quiz"
             />
             <StatCard
               title="AVG. SCORE"
-              value={`${stats?.avgScore ?? 0}%`}
+              value={stats ? `${stats.avgScore}%` : '--'}
               icon="analytics"
             />
             <StatCard

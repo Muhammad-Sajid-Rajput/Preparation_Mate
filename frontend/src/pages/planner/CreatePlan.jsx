@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Calendar as CalendarIcon, ChevronDown, ChevronUp, BookOpen, Edit3, ClipboardList } from 'lucide-react';
 import { createPlan, getSuggestedTopics } from '../../api/plannerApi';
-import { getNotes } from '../../api/notesApi';
+import { getAllNotes } from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -12,6 +12,8 @@ import PageHeader from '../../components/layout/PageHeader';
 
 const CreatePlan = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const handedOff = location.state || {};
 
   const [step, setStep] = useState(1);
   const [examName, setExamName] = useState('');
@@ -27,12 +29,16 @@ const CreatePlan = () => {
   const [selectedNotes, setSelectedNotes] = useState(new Set());
   const [notesList, setNotesList] = useState([]);
   const [notesLoading, setNotesLoading] = useState(true);
+  const [notesError, setNotesError] = useState(null);
 
   // Suggested knowledge gap topics
   const [suggestedTopics, setSuggestedTopics] = useState([]);
 
   // Selected topics list: { topic, source, sourceId, priority, hours }
-  const [topics, setTopics] = useState([]);
+  const [topics, setTopics] = useState(() => {
+    const names = [...new Set([...(Array.isArray(handedOff.weakTopics) ? handedOff.weakTopics : []), ...(handedOff.topic ? [handedOff.topic] : [])])];
+    return names.map((topic) => ({ topic, source: 'Quiz results', sourceId: null, priority: 'High', hours: 2 }));
+  });
 
   // Study source selection states
   const [sourceUploadedNotes, setSourceUploadedNotes] = useState(true);
@@ -53,11 +59,11 @@ const CreatePlan = () => {
 
   useEffect(() => {
     // Fetch notes list
-    getNotes()
+    getAllNotes()
       .then(data => {
         setNotesList(data || []);
       })
-      .catch(() => {})
+      .catch(() => setNotesError('Could not load your notes. You can still add topics manually, or retry.'))
       .finally(() => setNotesLoading(false));
 
     // Fetch suggested topics
@@ -81,7 +87,7 @@ const CreatePlan = () => {
           return [...prev, ...uniqueNew];
         });
       })
-      .catch(() => {});
+      .catch(() => setNotesError((prev) => prev || 'Could not load suggested topics. You can still add topics manually.'));
   }, []);
 
   useEffect(() => {
@@ -382,6 +388,11 @@ const CreatePlan = () => {
       {error && !creating && (
         <div className="mb-4">
           <ErrorBanner message={error} />
+        </div>
+      )}
+      {notesError && !creating && (
+        <div className="mb-4">
+          <ErrorBanner message={notesError} onDismiss={() => setNotesError(null)} />
         </div>
       )}
 

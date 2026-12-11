@@ -11,12 +11,13 @@ import EmptyState from '../../components/ui/EmptyState';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { NoteCardSkeleton } from '../../components/ui/Skeleton';
 import PageHeader from '../../components/layout/PageHeader';
+import ErrorBanner from '../../components/ui/ErrorBanner';
 
 const NotesList = () => {
   const navigate = useNavigate();
-  const { notes: sharedNotes, setNotes, fetchNotes, notesLoading } = useOutletContext();
+  const { notes: sharedNotes, setNotes, fetchNotes, notesLoading, notesError } = useOutletContext();
   const notes = sharedNotes || [];
-  const loading = sharedNotes === null || notesLoading;
+  const loading = notesLoading && sharedNotes === null && !notesError;
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('Latest');
   const [showUpload, setShowUpload] = useState(false);
@@ -79,6 +80,21 @@ const NotesList = () => {
           {Array.from({ length: 6 }).map((_, idx) => (
             <NoteCardSkeleton key={idx} />
           ))}
+        </div>
+      );
+    }
+
+    if (notesError && notes.length === 0) {
+      return (
+        <div className="mt-4 space-y-4">
+          <ErrorBanner message={notesError} onRetry={fetchNotes} />
+          <EmptyState
+            icon={FileText}
+            heading="Notes could not be loaded"
+            description="This is a loading problem, not an empty library. Retry to see your notes."
+            actionLabel="Retry"
+            onAction={fetchNotes}
+          />
         </div>
       );
     }

@@ -1,3 +1,17 @@
+// Local (not UTC) YYYY-MM-DD. toISOString() is UTC, so in timezones ahead
+// of UTC (for example PKT, UTC+5) early-morning local dates shifted back a day.
+export const toLocalDateString = (date = new Date()) => {
+  const d = date instanceof Date ? date : new Date(date)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+export const localDateStringPlusDays = (days) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return toLocalDateString(d)
+}
+
 export const formatRelativeTime = (iso) => {
   const d = new Date(iso)
   const now = new Date()

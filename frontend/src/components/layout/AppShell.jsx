@@ -5,6 +5,8 @@ import Topbar from './Topbar';
 import BottomTabBar from './BottomTabBar';
 import RouteLoader from '../ui/RouteLoader';
 import * as notesApi from '../../api/notesApi';
+import { useAuth } from '../../hooks/useAuth';
+import ErrorBanner from '../ui/ErrorBanner';
 
 const AppShell = () => {
   const location = useLocation();
@@ -16,13 +18,18 @@ const AppShell = () => {
   
   const [notes, setNotes] = useState(null);
   const [notesLoading, setNotesLoading] = useState(true);
+  const [notesError, setNotesError] = useState(null);
+  const { authNotice, retryAuthCheck } = useAuth();
 
   const fetchNotes = useCallback(async () => {
     try {
-      const data = await notesApi.getNotes();
+      setNotesLoading(true);
+      setNotesError(null);
+      const data = await notesApi.getAllNotes();
       setNotes(Array.isArray(data) ? data : []);
     } catch {
-      setNotes([]);
+      // Keep notes null so pages show an error, not a fake empty state.
+      setNotesError('Could not load your notes. Please check your connection and retry.');
     } finally {
       setNotesLoading(false);
     }
@@ -48,7 +55,9 @@ const AppShell = () => {
         {/* Top Header */}
         {!isQuizTaking && <Topbar />}
 
-        {/* Page Canvas */}
+        {authNotice && <ErrorBanner message={authNotice} onRetry={retryAuthCheck} />}
+
+      {/* Page Canvas */}
         <main className={`flex-1 overflow-x-hidden pb-topbar_height md:pb-0 px-4 md:px-6 relative ${
           isQuizHistoryOrTakingOrGaps ? 'overflow-y-hidden flex flex-col' : 'overflow-y-auto'
         }`}>
@@ -58,7 +67,7 @@ const AppShell = () => {
               : 'py-6'
           }`}>
             <Suspense fallback={<RouteLoader fullscreen={false} />}>
-              <Outlet context={{ notes, setNotes, fetchNotes, notesLoading }} />
+              <Outlet context={{ notes, setNotes, fetchNotes, notesLoading, notesError }} />
             </Suspense>
           </div>
         </main>

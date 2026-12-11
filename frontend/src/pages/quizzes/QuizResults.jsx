@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
 import { getScoreLabel, getScoreColor, calcStrokeDashoffset } from '../../utils/formatScore';
 import { getMasteryLevel } from '../../constants/enums';
@@ -9,13 +9,20 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 
 const QuizResults = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { results, quiz } = location.state || {};
+  const { id } = useParams();
+  const restored = !location.state?.results ? loadSessionState(`pm_quiz_results_${id}`) : null;
+  const { results, quiz } = location.state?.results ? location.state : (restored || {});
 
-  // Redirect guard if no results
+  useEffect(() => {
+    if (results && quiz) saveSessionState(`pm_quiz_results_${id}`, { results, quiz });
+  }, [results, quiz, id]);
+
+  // Redirect guard if no results (and nothing restorable after a refresh)
   useEffect(() => {
     if (!results || !quiz) {
       navigate(ROUTES.QUIZZES, { replace: true });
@@ -53,7 +60,7 @@ const QuizResults = () => {
     <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
       <PageHeader
         icon={ClipboardList}
-        title={`${quiz.title || quiz.subject || 'Quiz'} — Results`}
+        title={`${quiz.title || quiz.subject || 'Quiz'}: Results`}
         subtitle={`Completed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`}
       />
 
@@ -136,18 +143,21 @@ const QuizResults = () => {
         <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-4">
           What to do next
         </h3>
+        <p className="text-xs text-on-primary-fixed-variant font-semibold mb-3">
+          Each quiz can be submitted once, so this attempt cannot be retaken. Generate a new quiz to practise again.
+        </p>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button
             variant="secondary"
             onClick={() =>
-              navigate(ROUTES.QUIZ_TAKING.replace(':id', quiz.id), {
-                state: { quiz }
+              navigate(ROUTES.QUIZ_GENERATE, {
+                state: { noteId: quiz.noteId, topics: [] }
               })
             }
             className="flex-1 flex items-center justify-center gap-2 text-xs"
           >
             <span className="material-symbols-outlined text-base">replay</span>
-            Retake quiz
+            Generate a new quiz
           </Button>
           <Button
             variant="primary"
@@ -185,6 +195,12 @@ const QuizResults = () => {
           </Button>
         </div>
       </Card>
+
+      <div className="mb-4 text-center">
+        <button onClick={() => navigate(ROUTES.QUIZZES)} className="text-xs font-bold text-primary hover:underline">
+          Back to quizzes
+        </button>
+      </div>
 
       {/* Detailed Review Section */}
       {results.questionReview && results.questionReview.length > 0 && (

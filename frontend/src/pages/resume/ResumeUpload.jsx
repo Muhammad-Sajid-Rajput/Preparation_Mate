@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { FileCheck } from 'lucide-react';
 import * as careerApi from '../../api/careerApi';
 import { handleApiError } from '../../utils/handleApiError';
@@ -12,9 +12,10 @@ import PageHeader from '../../components/layout/PageHeader';
 
 const ResumeUpload = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [file, setFile] = useState(null);
-  const [targetRole, setTargetRole] = useState('Frontend Developer');
+  const [targetRole, setTargetRole] = useState(location.state?.role || 'Frontend Developer');
   const [jobDescription, setJobDescription] = useState('');
   const [showJD, setShowJD] = useState(false);
   

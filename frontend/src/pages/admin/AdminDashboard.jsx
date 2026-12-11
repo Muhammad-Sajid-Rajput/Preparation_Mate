@@ -17,6 +17,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import ErrorBanner from '../../components/ui/ErrorBanner';
 
 const AdminDashboard = () => {
   // State variables
@@ -38,6 +39,7 @@ const AdminDashboard = () => {
   });
 
   const [activeUserMenu, setActiveUserMenu] = useState(null); // stores user id for dropdown
+  const [loadErrors, setLoadErrors] = useState([]);
 
   // Debounced search
   const debouncedSearch = useDebounce(userSearch, 300);
@@ -49,7 +51,7 @@ const AdminDashboard = () => {
       const data = await getMetrics();
       setMetrics(data);
     } catch {
-      // Fail silently
+      setLoadErrors((prev) => [...new Set([...prev, 'metrics'])]);
     } finally {
       setLoading((p) => ({ ...p, metrics: false }));
     }
@@ -61,7 +63,7 @@ const AdminDashboard = () => {
       const data = await getApiUsage(usageDays);
       setApiUsage(data);
     } catch {
-      // Fail silently
+      setLoadErrors((prev) => [...new Set([...prev, 'API usage'])]);
     } finally {
       setLoading((p) => ({ ...p, usage: false }));
     }
@@ -74,7 +76,7 @@ const AdminDashboard = () => {
       setErrors(data.logs || []);
       setErrorsTotal(data.total || 0);
     } catch {
-      // Fail silently
+      setLoadErrors((prev) => [...new Set([...prev, 'error logs'])]);
     } finally {
       setLoading((p) => ({ ...p, errors: false }));
     }
@@ -87,7 +89,7 @@ const AdminDashboard = () => {
       setUsers(data.users || []);
       setUsersTotal(data.total || 0);
     } catch {
-      // Fail silently
+      setLoadErrors((prev) => [...new Set([...prev, 'users'])]);
     } finally {
       setLoading((p) => ({ ...p, users: false }));
     }
@@ -197,6 +199,14 @@ const AdminDashboard = () => {
         title="Admin Dashboard"
         subtitle="Platform metrics and monitoring"
       />
+
+      {loadErrors.length > 0 && (
+        <ErrorBanner
+          message={`Could not load ${loadErrors.join(', ')}. Empty sections below may be a loading problem, not real zeroes.`}
+          onRetry={() => { setLoadErrors([]); fetchMetrics(); fetchApiUsage(); fetchErrors(); fetchUsers(); }}
+          onDismiss={() => setLoadErrors([])}
+        />
+      )}
 
       {/* User Metrics Grid */}
       <section className="space-y-4">

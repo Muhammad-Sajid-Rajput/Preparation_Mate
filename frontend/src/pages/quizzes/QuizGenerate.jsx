@@ -13,14 +13,14 @@ import PageHeader from '../../components/layout/PageHeader';
 const QuizGenerate = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { noteId, noteTitle, topic } = location.state || {};
+  const { noteId, noteTitle, topic, topics: handedOffTopics } = location.state || {};
 
   // Form State
   const [selectedNoteId, setSelectedNoteId] = useState(noteId || '');
   const [selectedNoteTitle, setSelectedNoteTitle] = useState(noteTitle || '');
   const [count, setCount] = useState(10);
   const [difficulty, setDifficulty] = useState(DIFFICULTY.MEDIUM);
-  const [topics, setTopics] = useState(topic ? [topic] : []);
+  const [topics, setTopics] = useState(() => [...new Set([...(Array.isArray(handedOffTopics) ? handedOffTopics : []), ...(topic ? [topic] : [])])]);
   const [quizType, setQuizType] = useState('multiple_choice');
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState(null);
@@ -54,7 +54,7 @@ const QuizGenerate = () => {
     setLoadingNotes(true);
     setNotesError(null);
     notesApi
-      .getNotes()
+      .getAllNotes()
       .then((data) => {
         setNotes(data || []);
       })

@@ -109,8 +109,16 @@ const NoteDetail = () => {
 
   if (error) {
     return (
-      <div className="font-sans space-y-6 pt-4">
+      <div className="font-sans space-y-6 pt-4 text-left">
         <ErrorBanner message={error.message} onRetry={fetchNote} />
+        <div className="premium-card p-6 space-y-3">
+          <h2 className="text-base font-bold">Note could not be loaded</h2>
+          <p className="text-xs font-semibold text-on-primary-fixed-variant">This is a loading problem. Retry, or go back to your notes.</p>
+          <div className="flex gap-3">
+            <button onClick={fetchNote} className="text-xs font-bold text-primary hover:underline">Retry</button>
+            <button onClick={() => navigate(ROUTES.NOTES)} className="text-xs font-bold text-primary hover:underline">Back to notes</button>
+          </div>
+        </div>
       </div>
     );
   }

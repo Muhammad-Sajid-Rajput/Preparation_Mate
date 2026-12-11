@@ -16,13 +16,18 @@ const QuizHistory = () => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const fetchHistory = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await quizzesApi.getQuizHistory();
+      const data = await quizzesApi.getQuizHistory(1, 50);
       setHistory(data || []);
+      setPage(1);
+      setHasMore(Array.isArray(data) && data.length === 50);
     } catch (err) {
       setError(handleApiError(err));
     } finally {
@@ -33,6 +38,25 @@ const QuizHistory = () => {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
+
+  const loadMore = async () => {
+    try {
+      setLoadingMore(true);
+      const nextPage = page + 1;
+      const data = await quizzesApi.getQuizHistory(nextPage, 50);
+      const batch = Array.isArray(data) ? data : [];
+      setHistory((prev) => {
+        const seen = new Set(prev.map((i) => String(i.id)));
+        return [...prev, ...batch.filter((i) => !seen.has(String(i.id)))];
+      });
+      setPage(nextPage);
+      setHasMore(batch.length === 50);
+    } catch (err) {
+      setError(handleApiError(err));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleRowClick = (item) => {
     navigate(ROUTES.QUIZ_RESULTS.replace(':id', item.id), {
@@ -133,8 +157,18 @@ const QuizHistory = () => {
       );
     }
 
-    if (error) {
-      return <ErrorBanner message={error.message} onRetry={fetchHistory} />;
+    if (error && history.length === 0) {
+      return (
+        <div className="space-y-4">
+          <ErrorBanner message={error.message} onRetry={fetchHistory} />
+          <EmptyState
+            heading="History could not be loaded"
+            description="This is a loading problem, not an empty history. Retry to see your past sessions."
+            actionLabel="Retry"
+            onAction={fetchHistory}
+          />
+        </div>
+      );
     }
 
     if (history.length === 0) {
@@ -262,10 +296,25 @@ const QuizHistory = () => {
         )
       )}
 
+      {error && history.length > 0 && (
+        <ErrorBanner message={error.message} onRetry={loadMore} onDismiss={() => setError(null)} />
+      )}
+
       {/* Main Content */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {renderContent()}
       </div>
+
+      {hasMore && (
+        <div className="shrink-0 text-center space-y-1">
+          <p className="text-[11px] font-semibold text-on-primary-fixed-variant">
+            Showing the {history.length} most recent quizzes. Summary numbers above cover only these.
+          </p>
+          <button onClick={loadMore} disabled={loadingMore} className="text-xs font-bold text-primary hover:underline disabled:opacity-50">
+            {loadingMore ? 'Loading...' : 'Load more quizzes'}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

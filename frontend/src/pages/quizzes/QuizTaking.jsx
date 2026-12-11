@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import * as quizzesApi from '../../api/quizzesApi';
@@ -7,22 +7,29 @@ import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
 import { useAuth } from '../../hooks/useAuth';
+import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 
 const QuizTaking = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { quiz } = location.state || {};
+  const { id } = useParams();
+  const restored = !location.state?.quiz ? loadSessionState(`pm_quiz_taking_${id}`) : null;
+  const quiz = location.state?.quiz || restored?.quiz || null;
   const { refreshUser } = useAuth();
 
-  // Redirect guard if no quiz state
+  // Redirect guard if no quiz state and nothing restorable after a refresh
   useEffect(() => {
     if (!quiz) {
       navigate('/app/quizzes', { replace: true });
     }
   }, [quiz, navigate]);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex || 0);
+  const [answers, setAnswers] = useState(restored?.answers || {});
+
+  useEffect(() => {
+    if (quiz) saveSessionState(`pm_quiz_taking_${id}`, { quiz, answers, currentIndex });
+  }, [quiz, answers, currentIndex, id]);
   const [submitting, setSubmitting] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [shakeActive, setShakeActive] = useState(false);
@@ -97,8 +104,13 @@ const QuizTaking = () => {
         state: { results, quiz }
       });
     } catch (err) {
-      toast.error('Could not save results. Please try again.');
-      setSubmitting(false);
+      if (err?.response?.status === 409) {
+        toast.error('This quiz was already submitted and cannot be submitted again. Generate a new quiz to practise.');
+        navigate(ROUTES.QUIZZES, { replace: true });
+      } else {
+        toast.error('Could not save results. Please try again.');
+        setSubmitting(false);
+      }
     }
   };
 

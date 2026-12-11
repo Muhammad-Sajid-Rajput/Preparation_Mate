@@ -1,14 +1,14 @@
-import React, { useState, useCallback, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { LayoutDashboard } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
 import PageHeader from '../../components/layout/PageHeader';
 import { AuthContext } from '../../context/AuthContext';
 import { getGapsReport } from '../../api/gapsApi';
-import * as notesApi from '../../api/notesApi';
 import * as quizzesApi from '../../api/quizzesApi';
 import * as plannerApi from '../../api/plannerApi';
 import TodaysMission from '../../components/planner/TodaysMission';
+import ErrorBanner from '../../components/ui/ErrorBanner';
 
 // Derives a synthetic activity feed from real notes + quiz data
 const buildActivityFeed = (notes = [], quizzes = []) => {
@@ -50,7 +50,7 @@ const GapSkeleton = () => (
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, refreshUser } = useContext(AuthContext);
-  const { notes } = useOutletContext();
+  const { notes, notesError, fetchNotes } = useOutletContext();
 
   // Real stats state with "--" defaults
   const [notesCount, setNotesCount] = useState('--');
@@ -71,10 +71,14 @@ const Dashboard = () => {
 
   // Planner states
   const [plan, setPlan] = useState(null);
+  const [loadErrors, setLoadErrors] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
   const [readinessScore, setReadinessScore] = useState('--');
 
   // Fetch statistics and list data on mount (excluding notes)
   useEffect(() => {
+    setLoadErrors([]);
+    const noteError = (label) => setLoadErrors((prev) => [...new Set([...prev, label])]);
     // Refresh user profile to ensure streak is up-to-date
     refreshUser().catch(() => {});
 
@@ -90,15 +94,15 @@ const Dashboard = () => {
             .slice(0, 10)
         );
       })
-      .catch(() => { })
+      .catch(() => noteError('knowledge gaps'))
       .finally(() => setGapsLoading(false));
 
     // B. Fetch quizzes
-    quizzesApi.getQuizHistory()
+    quizzesApi.getAllQuizHistory()
       .then((history) => {
         setQuizzes(Array.isArray(history) ? history : []);
       })
-      .catch(() => { })
+      .catch(() => noteError('quiz history'))
       .finally(() => setQuizzesLoading(false));
 
     // C. Fetch planner tasks
@@ -112,20 +116,24 @@ const Dashboard = () => {
                 setReadinessScore(data.score);
               }
             })
-            .catch(() => {});
+            .catch(() => noteError('readiness score'));
         }
       })
-      .catch(() => {
+      .catch((err) => {
         setPlan(null);
+        if (err?.response?.status !== 404) noteError('study plan');
       });
-  }, []);
+  }, [reloadKey]);
 
   // Reactively update notes statistics and activity feed
   useEffect(() => {
     if (notes !== null) {
       setNotesCount(notes.length);
       const quizzesList = Array.isArray(quizzes) ? quizzes : [];
-      if (quizzesList.length > 0) {
+      if (loadErrors.includes('quiz history')) {
+        setQuizCount('--');
+        setAvgScore('--');
+      } else if (quizzesList.length > 0) {
         setQuizCount(quizzesList.length);
         const total = quizzesList.reduce((sum, q) => sum + (q.results?.score ?? q.score ?? 0), 0);
         setAvgScore(`${Math.round(total / quizzesList.length)}%`);
@@ -136,7 +144,7 @@ const Dashboard = () => {
       setActivities(buildActivityFeed(notes, quizzesList));
       setActivitiesLoading(quizzesLoading);
     }
-  }, [notes, quizzes, quizzesLoading]);
+  }, [notes, quizzes, quizzesLoading, loadErrors]);
 
   const getWeeklyHoursValue = () => {
     if (!plan || !plan.tasks) return '--';
@@ -199,6 +207,13 @@ const Dashboard = () => {
         title="Dashboard"
         subtitle="Your study overview for today"
       />
+
+      {(loadErrors.length > 0 || notesError) && (
+        <ErrorBanner
+          message={`Could not load ${[...loadErrors, ...(notesError ? ['notes'] : [])].join(', ')}. Sections below may be incomplete, this does not mean they are empty.`}
+          onRetry={() => { fetchNotes(); setReloadKey((k) => k + 1); }}
+        />
+      )}
 
       {/* ROW 1: WELCOME + STREAK */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">

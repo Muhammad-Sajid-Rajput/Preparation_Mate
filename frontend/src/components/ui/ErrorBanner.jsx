@@ -1,37 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
+// Errors stay until the user dismisses them or a retry succeeds.
+// Auto-dismissing used to blank pages that render only this banner,
+// and an identical repeat error never reappeared.
 const ErrorBanner = ({ message, onRetry, onDismiss }) => {
-  const [visible, setVisible] = useState(false);
-  const [isAnimatingOut, setIsAnimatingOut] = useState(false);
+  const [dismissedMessage, setDismissedMessage] = useState(null);
 
-  useEffect(() => {
-    if (message) {
-      setVisible(true);
-      setIsAnimatingOut(false);
+  // Parent cleared the error: forget the dismissal so an identical
+  // repeat error shows again instead of staying hidden.
+  if (!message && dismissedMessage !== null) setDismissedMessage(null);
 
-      const timer = setTimeout(() => {
-        handleClose();
-      }, 5000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
+  if (!message || message === dismissedMessage) return null;
 
   const handleClose = () => {
-    setIsAnimatingOut(true);
-    setTimeout(() => {
-      setVisible(false);
-      if (onDismiss) onDismiss();
-    }, 450); // Matches the 0.45s slideOutRight animation duration
+    setDismissedMessage(message);
+    if (onDismiss) onDismiss();
   };
-
-  if (!message || !visible) return null;
 
   return (
     <div
-      className={`fixed top-4 right-4 z-[9999] flex items-start gap-3 bg-[#FEF2F2] border border-red-200 border-l-4 border-l-red-600 rounded-r-lg p-3.5 shadow-xl max-w-[320px] sm:max-w-[400px] select-none ${
-        isAnimatingOut ? 'animate-slide-out' : 'animate-slide-in'
-      }`}
+      role="alert"
+      className="fixed top-4 right-4 z-[9999] flex items-start gap-3 bg-[#FEF2F2] border border-red-200 border-l-4 border-l-red-600 rounded-r-lg p-3.5 shadow-xl max-w-[320px] sm:max-w-[400px] select-none animate-slide-in"
     >
       <span className="text-xs font-bold text-danger leading-relaxed flex-1">
         {message}

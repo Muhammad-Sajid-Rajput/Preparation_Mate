@@ -70,10 +70,16 @@ api.interceptors.response.use(
         const token = await refreshPromise
         original.headers = { ...original.headers, Authorization: `Bearer ${token}` }
         return api(original)
-      } catch {
-        localStorage.removeItem('pm_token')
-        localStorage.removeItem('pm_user')
-        window.location.href = '/login'
+      } catch (refreshErr) {
+        // Only a rejected refresh (401/403) ends the session. A network
+        // failure keeps the stored session so the user is not logged out
+        // for being offline.
+        const status = refreshErr?.response?.status
+        if (status === 401 || status === 403) {
+          localStorage.removeItem('pm_token')
+          localStorage.removeItem('pm_user')
+          window.location.href = '/login'
+        }
       }
     }
     return Promise.reject(error)

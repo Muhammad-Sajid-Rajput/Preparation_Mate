@@ -25,7 +25,7 @@ export const deleteResumeReview = async (id) => {
   return res.data
 }
 
-export const getInterviewHistory = async () => {
-  const res = await api.get('/career/interview/history')
+export const getInterviewHistory = async (page = 1, limit = 50) => {
+  const res = await api.get('/career/interview/history', { params: { page, limit } })
   return res.data
 }

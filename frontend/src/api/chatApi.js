@@ -49,10 +49,13 @@ export const sendMessage = async (sessionId, text, noteId) => {
         localStorage.setItem('pm_token', JSON.stringify(token))
         response = await postMessage(sessionId, text, noteId, token)
       }
-    } catch {
-      localStorage.removeItem('pm_token')
-      localStorage.removeItem('pm_user')
-      window.location.href = '/login'
+    } catch (refreshErr) {
+      const status = refreshErr?.response?.status
+      if (status === 401 || status === 403) {
+        localStorage.removeItem('pm_token')
+        localStorage.removeItem('pm_user')
+        window.location.href = '/login'
+      }
     }
   }
   return response

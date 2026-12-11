@@ -126,7 +126,7 @@ const AIAssistant = () => {
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [sessionsLoading, setSessionsLoading] = useState(true);
-  const [, setError] = useState(null);
+  const [sessionsError, setSessionsError] = useState(null);
   const [contextNote, setContextNote] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -174,11 +174,11 @@ const AIAssistant = () => {
   // Fetch all notes on mount to support note context resolving and context switcher
   useEffect(() => {
     setLoadingNotes(true);
-    notesApi.getNotes()
+    notesApi.getAllNotes()
       .then((data) => {
         setNotes(data || []);
       })
-      .catch(() => {})
+      .catch(() => toast.error('Could not load your notes list.'))
       .finally(() => {
         setLoadingNotes(false);
       });
@@ -218,6 +218,7 @@ const AIAssistant = () => {
       setMessages(normalizeMessages(detail?.messages));
     } catch {
       setMessages([]);
+      toast.error('Could not load this chat history. Please retry.');
     }
   }, []);
 
@@ -225,7 +226,7 @@ const AIAssistant = () => {
   const fetchSessions = useCallback(async (noteId = null) => {
     try {
       setSessionsLoading(true);
-      setError(null);
+      setSessionsError(null);
       const data = await getSessions(noteId);
       const normalizedData = data || [];
       setSessions(normalizedData);
@@ -242,7 +243,7 @@ const AIAssistant = () => {
         setMessages([]);
       }
     } catch (err) {
-      setError(handleApiError(err));
+      setSessionsError(handleApiError(err).message);
     } finally {
       setSessionsLoading(false);
       clickedSessionIdRef.current = null;
@@ -258,7 +259,7 @@ const AIAssistant = () => {
     if (notes.length > 0 || loadingNotes) return;
     try {
       setLoadingNotes(true);
-      const data = await notesApi.getNotes();
+      const data = await notesApi.getAllNotes();
       setNotes(data || []);
     } catch {
       toast.error('Could not load notes picker list.');
@@ -517,6 +518,11 @@ const AIAssistant = () => {
           <div className="flex-1 overflow-y-auto p-2 space-y-1.5 scrollbar-hide">
             {sessionsLoading ? (
               <p className="text-xs text-secondary p-4 italic font-bold">Loading chats...</p>
+            ) : sessionsError && sessions.length === 0 ? (
+              <div className="p-4 text-center space-y-2">
+                <p className="text-xs text-danger font-bold">Could not load chats. This is a loading problem, not an empty history.</p>
+                <button onClick={() => fetchSessions(contextNote?.id || null)} className="text-xs font-bold text-primary hover:underline">Retry</button>
+              </div>
             ) : sessions.length === 0 ? (
               <div className="p-4 text-center">
                 <p className="text-xs text-secondary font-bold italic">No chats right now</p>
