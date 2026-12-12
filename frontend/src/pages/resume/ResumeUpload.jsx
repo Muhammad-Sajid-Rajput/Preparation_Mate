@@ -22,24 +22,13 @@ const ResumeUpload = () => {
   const [uploadState, setUploadState] = useState('idle');
   // idle | uploading | processing | success | error
   const [progress, setProgress] = useState(0);
-  const [processingStep, setProcessingStep] = useState(0);
   const [error, setError] = useState(null);
 
-  const PROCESSING_STEPS = [
-    'Reading document structure',
-    'Extracting text content',
-    'Matching keywords to role',
-    'Computing ATS score',
-  ];
-
-  // Auto-advance processing steps every 2 seconds during processing state
+  const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     if (uploadState !== 'processing') return;
-    const interval = setInterval(() => {
-      setProcessingStep((prev) =>
-        prev < PROCESSING_STEPS.length - 1 ? prev + 1 : prev
-      );
-    }, 2000);
+    const started = Date.now();
+    const interval = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => clearInterval(interval);
   }, [uploadState]);
 
@@ -90,7 +79,6 @@ const ResumeUpload = () => {
         setProgress(pct);
         if (pct === 100) {
           setUploadState('processing');
-          setProcessingStep(0);
         }
       });
       setUploadState('success');
@@ -132,6 +120,8 @@ const ResumeUpload = () => {
               {!file ? (
                 <div
                   onClick={() => document.getElementById('resume-file-input').click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); const dropped = e.dataTransfer.files?.[0]; if (dropped) handleFileSelect(dropped); }}
                   className="w-full h-[160px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-primary-fixed-dim/60 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
                 >
                   <input
@@ -259,30 +249,7 @@ const ResumeUpload = () => {
                     Analyzing your resume...
                   </span>
                 </div>
-                <div className="space-y-3.5 ml-1">
-                  {PROCESSING_STEPS.map((stepName, idx) => {
-                    const isCompleted = processingStep > idx;
-                    const isActive = processingStep === idx;
-                    
-                    return (
-                      <div
-                        key={idx}
-                        className={`flex items-center gap-3 text-xs transition-colors duration-200 ${
-                          isActive
-                            ? 'text-primary font-bold'
-                            : isCompleted
-                            ? 'text-on-primary-fixed-variant/70 font-semibold'
-                            : 'text-primary-fixed-dim'
-                        }`}
-                      >
-                        <span className={`material-symbols-outlined text-[18px] ${isCompleted ? 'text-emerald-500' : isActive ? 'text-primary animate-spin' : 'text-primary-fixed-dim'}`}>
-                          {isCompleted ? 'check_circle' : isActive ? 'sync' : 'radio_button_unchecked'}
-                        </span>
-                        <span>{stepName}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                <p className="text-xs text-on-primary-fixed-variant font-semibold">The server is reading your resume and scoring it against the target role. {elapsed}s elapsed. Keep this tab open.</p>
               </div>
             )}
 

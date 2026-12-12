@@ -55,7 +55,8 @@ const CreatePlan = () => {
   const [manualCollapsed, setManualCollapsed] = useState(false);
 
   // AI loading message cycler
-  const [loadingMessage, setLoadingMessage] = useState('Analyzing your notes...');
+  const [createElapsed, setCreateElapsed] = useState(0);
+  const loadingMessage = `Building your study plan. This can take up to a minute.${creating ? ` ${createElapsed}s elapsed` : ''}`;
 
   useEffect(() => {
     // Fetch notes list
@@ -92,18 +93,8 @@ const CreatePlan = () => {
 
   useEffect(() => {
     if (!creating) return;
-    const messages = [
-      "Analyzing your notes...",
-      "Finding your weak areas...",
-      "Building your daily schedule...",
-      "Optimizing for your exam date...",
-      "Almost ready..."
-    ];
-    let index = 0;
-    const interval = setInterval(() => {
-      index = (index + 1) % messages.length;
-      setLoadingMessage(messages[index]);
-    }, 2500);
+    const started = Date.now();
+    const interval = setInterval(() => setCreateElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => clearInterval(interval);
   }, [creating]);
 

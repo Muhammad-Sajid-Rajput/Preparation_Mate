@@ -21,17 +21,17 @@ const Landing = () => {
     {
       icon: 'psychology',
       title: 'Knowledge Gaps',
-      desc: 'Visualize weak areas with detailed mastery indexes and focus suggestions.',
+      desc: 'See weak topics with the correct and total answers behind every mastery score.',
     },
     {
       icon: 'calendar_today',
       title: 'Study Planner',
-      desc: 'Build dynamic timelines and checklists that automatically adapt to your exam date.',
+      desc: 'Build a day by day checklist around your exam date and daily study hours.',
     },
     {
       icon: 'record_voice_over',
       title: 'Resume & Interview',
-      desc: 'Scan your resume for ATS optimization and practice with an interactive AI mock interviewer.',
+      desc: 'Get an ATS-style resume score with suggestions, and practice with an AI mock interviewer.',
     },
   ];
 
@@ -68,7 +68,7 @@ const Landing = () => {
       {/* HERO SECTION */}
       <section className="pt-[130px] pb-16 px-6 md:px-12 text-center max-w-5xl mx-auto flex flex-col items-center justify-center min-h-[90vh]">
         <div className="inline-flex items-center gap-1.5 bg-primary-fixed text-primary px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase mb-6 select-none animate-fade-up">
-          <span>Now with Adaptive AI</span>
+          <span>Quizzes and gaps from your own notes</span>
           <span className="text-[12px] animate-spin-slow">✦</span>
         </div>
         <h1 className="text-[38px] sm:text-[56px] font-extrabold text-[#000926] leading-[1.1] mb-6 tracking-tight max-w-3xl select-none animate-fade-up">
@@ -76,7 +76,7 @@ const Landing = () => {
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#3A7BFF]">Start studying smarter.</span>
         </h1>
         <p className="text-sm sm:text-base text-[#5B6775] font-semibold max-w-xl mb-8 leading-relaxed select-none animate-fade-up animation-delay-100">
-          One platform that reads your notes, finds your knowledge gaps, and builds a revision plan that adapts as you study.
+          One platform that reads your notes, finds your knowledge gaps from your quiz answers, and builds a revision plan around your exam date.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-16 select-none animate-fade-up animation-delay-200">
           <Link to="/register" className="w-full sm:w-auto">
@@ -107,7 +107,7 @@ const Landing = () => {
             <div className="md:col-span-8 space-y-4">
               <div className="bg-white/80 border border-[#D6E6F3] rounded-xl p-4 flex justify-between items-center shadow-sm">
                 <div>
-                  <h3 className="text-primary text-[10px] font-bold uppercase tracking-wider">Active Plan Progress</h3>
+                  <h3 className="text-primary text-[10px] font-bold uppercase tracking-wider">Active Plan Progress (example)</h3>
                   <p className="text-base font-extrabold text-[#000926] mt-0.5">Software Engineering Final</p>
                 </div>
                 <div className="text-right">

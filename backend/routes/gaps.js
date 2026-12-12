@@ -81,6 +81,8 @@ router.get('/report', async (req, res, next) => {
       return {
         name,
         mastery,
+        attempts: m.attempts || 0,
+        correct: m.correct || 0,
         trend,
         quizCount,
         noteId,
@@ -98,6 +100,7 @@ router.get('/report', async (req, res, next) => {
     const improving = topics.filter(t => t.trend === 'up').length
 
     const summary = {
+      topicCount: topics.length,
       weakTopics,
       avgMastery,
       improving

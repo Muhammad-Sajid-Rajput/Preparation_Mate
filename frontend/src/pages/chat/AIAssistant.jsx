@@ -476,11 +476,11 @@ const AIAssistant = () => {
 
   const SUGGESTED_PROMPTS = [
     'Summarize this chapter for me',
-    'Quiz me on the key concepts',
+    'Test my understanding with questions in this chat',
     contextNote
       ? `Explain the main topics in ${contextNote.title}`
       : 'What are my weakest topics?',
-    'Create a study plan for this material',
+    'Outline what I should study first from this material',
   ];
 
 

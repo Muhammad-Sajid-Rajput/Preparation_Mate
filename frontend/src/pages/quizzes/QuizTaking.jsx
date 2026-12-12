@@ -251,7 +251,7 @@ const QuizTaking = () => {
       <ConfirmDialog
         open={showExitConfirm}
         title="Exit quiz?"
-        body="Your progress will be lost."
+        body="Your answers so far are saved in this browser tab session. You can resume this quiz from Quiz History."
         confirmLabel="Exit"
         danger={true}
         onConfirm={() => navigate('/app/quizzes')}

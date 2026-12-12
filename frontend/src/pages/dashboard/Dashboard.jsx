@@ -56,6 +56,7 @@ const Dashboard = () => {
   const [notesCount, setNotesCount] = useState('--');
   const [quizCount, setQuizCount] = useState('--');
   const [avgScore, setAvgScore] = useState('--');
+  const [avgScoreCount, setAvgScoreCount] = useState(0);
 
   // Activity feed
   const [activities, setActivities] = useState([]);
@@ -67,6 +68,7 @@ const Dashboard = () => {
 
   // Gaps state
   const [gaps, setGaps] = useState([]);
+  const [gapsTopicCount, setGapsTopicCount] = useState(null);
   const [gapsLoading, setGapsLoading] = useState(true);
 
   // Planner states
@@ -86,9 +88,10 @@ const Dashboard = () => {
     getGapsReport()
       .then((report) => {
         const topicsList = report?.topics || [];
+        setGapsTopicCount(topicsList.length);
         setGaps(
           topicsList
-            .map((t) => ({ name: t.name, mastery: t.mastery, noteId: t.noteId }))
+            .map((t) => ({ name: t.name, mastery: t.mastery, noteId: t.noteId, correct: t.correct, attempts: t.attempts }))
             .filter((t) => t.mastery < 60)
             .sort((a, b) => a.mastery - b.mastery)
             .slice(0, 10)
@@ -135,8 +138,9 @@ const Dashboard = () => {
         setAvgScore('--');
       } else if (quizzesList.length > 0) {
         setQuizCount(quizzesList.length);
-        const total = quizzesList.reduce((sum, q) => sum + (q.results?.score ?? q.score ?? 0), 0);
-        setAvgScore(`${Math.round(total / quizzesList.length)}%`);
+        const scored = quizzesList.map((q) => q.results?.score ?? q.score).filter((s) => typeof s === 'number');
+        setAvgScore(scored.length ? `${Math.round(scored.reduce((a, b) => a + b, 0) / scored.length)}%` : '--');
+        setAvgScoreCount(scored.length);
       } else {
         setQuizCount(0);
         setAvgScore('--');
@@ -223,7 +227,7 @@ const Dashboard = () => {
               {getGreeting()}, {displayName}. 🌤
             </h2>
             <p className="text-[13px] text-on-primary-fixed-variant mt-1">
-              Welcome back to your personalized study desk. Let's make progress today.
+              {notesCount === 0 && quizCount === 0 ? 'Your study desk is ready. Start by uploading a note.' : "Here is where your studying stands today."}
             </p>
           </div>
 
@@ -281,7 +285,7 @@ const Dashboard = () => {
         />
         <StatCard
           className="animate-fade-up animation-delay-200"
-          title="Avg score"
+          title={avgScoreCount ? `Avg score (${avgScoreCount} scored)` : 'Avg score'}
           value={avgScore}
           icon="emoji_events"
           accentColor="#D97706"
@@ -289,7 +293,7 @@ const Dashboard = () => {
         />
         <StatCard
           className="animate-fade-up animation-delay-250"
-          title="Study this week"
+          title="Planned time done this week"
           value={getWeeklyHoursValue()}
           icon="schedule"
           accentColor="#16A34A"
@@ -324,7 +328,7 @@ const Dashboard = () => {
                 {readinessScore !== '--' ? `${readinessScore}%` : '--'}
               </span>
               <span className="text-[10px] text-on-primary-fixed-variant/60 font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
-                {plan.examName} · {planDaysLabel}
+                {plan.examName} · {planDaysLabel} · from task completion and topic mastery
               </span>
             </div>
           </div>
@@ -356,7 +360,7 @@ const Dashboard = () => {
               </>
             ) : gaps.length === 0 ? (
               <div className="text-body text-on-primary-fixed-variant py-4">
-                No weak topics found (mastery below 60%). Great job!
+                {gapsTopicCount === 0 ? 'No topics measured yet. Take a quiz from a note and your weak topics will appear here.' : 'No weak topics right now. Every measured topic is at 60% mastery or above.'}
               </div>
             ) : (
               gaps.map((topic, index) => {
@@ -368,7 +372,7 @@ const Dashboard = () => {
                       <span className="font-semibold text-on-primary-fixed">{topic.name}</span>
                       <div className="flex items-center gap-4">
                         <span className={`font-data-mono font-bold ${colorClass}`}>
-                          {topic.mastery}%
+                          {topic.attempts ? `${topic.correct ?? 0}/${topic.attempts} · ` : ''}{topic.mastery}%
                         </span>
                         <button
                           onClick={() =>

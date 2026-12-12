@@ -39,15 +39,7 @@ const QuizGenerate = () => {
   // Note Selector Validation Error
   const [noteSelectError, setNoteSelectError] = useState(null);
 
-  // cycling generation feedback messages
-  const GENERATION_MESSAGES = [
-    'Reading your notes...',
-    'Analyzing key concepts...',
-    'Crafting your questions...',
-    'Checking question quality...',
-    'Almost ready...',
-  ];
-  const [msgIndex, setMsgIndex] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
 
   // Fetch all notes on mount
   useEffect(() => {
@@ -91,17 +83,10 @@ const QuizGenerate = () => {
     };
   }, [generating]);
 
-  // Generation Messages Timer
   useEffect(() => {
-    if (!generating) {
-      setMsgIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setMsgIndex((prev) =>
-        prev < GENERATION_MESSAGES.length - 1 ? prev + 1 : prev
-      );
-    }, 2500);
+    if (!generating) return;
+    const started = Date.now();
+    const interval = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => clearInterval(interval);
   }, [generating]);
 
@@ -195,7 +180,7 @@ const QuizGenerate = () => {
               <div className="space-y-2">
                 <h3 className="text-sm font-bold text-[#000926]">Generating Quiz</h3>
                 <p className="text-xs text-[#5B6775] font-semibold">
-                  {GENERATION_MESSAGES[msgIndex]}
+                  Generating your quiz from the selected note. This can take up to a minute. {elapsed}s elapsed
                 </p>
               </div>
               {/* Progress dots animation */}

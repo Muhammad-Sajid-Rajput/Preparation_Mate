@@ -124,7 +124,7 @@ const KnowledgeGaps = () => {
               />
               <StatCard
                 title="Avg mastery"
-                value={`${Math.round(report.summary.avgMastery || 0)}%`}
+                value={report.summary.topicCount ? `${Math.round(report.summary.avgMastery || 0)}%` : '--'}
                 icon="workspace_premium"
                 accentColor="#7C3AED"
                 className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-[#A6C5D7] transition-none"
@@ -166,7 +166,7 @@ const KnowledgeGaps = () => {
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="bg-red-100/60 text-red-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
-                          {t.mastery}% Mastery
+                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                         {t.trend === 'down' && (
                           <span className="text-red-600 material-symbols-outlined text-sm font-fill-1">
@@ -198,7 +198,7 @@ const KnowledgeGaps = () => {
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="bg-amber-100/60 text-amber-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
-                          {t.mastery}% Mastery
+                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                         {t.trend === 'up' && (
                           <span className="text-green-600 material-symbols-outlined text-sm font-fill-1">
@@ -230,7 +230,7 @@ const KnowledgeGaps = () => {
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="bg-primary-fixed/40 text-primary px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
-                          {t.mastery}% Mastery
+                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
                     </div>
@@ -257,7 +257,7 @@ const KnowledgeGaps = () => {
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="bg-emerald-100/60 text-emerald-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
-                          {t.mastery}% Mastery
+                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
                     </div>
@@ -290,7 +290,7 @@ const KnowledgeGaps = () => {
                     }
                     className="shrink-0"
                   >
-                    {activeTopic.mastery}% mastery
+                    {activeTopic.attempts ? `${activeTopic.correct ?? 0}/${activeTopic.attempts} correct · ` : ''}{activeTopic.mastery}% mastery
                   </Badge>
                 </div>
                 <p className="text-primary-fixed-dim font-bold text-[10px] mb-3 flex items-center gap-1.5">

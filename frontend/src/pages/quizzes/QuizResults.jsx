@@ -45,8 +45,9 @@ const QuizResults = () => {
   // Circumference for radius 37 is 232.478
   const strokeDashoffset = calcStrokeDashoffset(scorePercent, 37);
 
+  const completedAt = results.completedAt || results.submittedAt || results.createdAt || quiz.completedAt || null;
   const formatTimeTaken = (seconds) => {
-    if (!seconds) return '0s';
+    if (!seconds) return null;
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
     return m > 0 ? `${m}m ${s}s` : `${s}s`;
@@ -61,7 +62,7 @@ const QuizResults = () => {
       <PageHeader
         icon={ClipboardList}
         title={`${quiz.title || quiz.subject || 'Quiz'}: Results`}
-        subtitle={`Completed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`}
+        subtitle={completedAt ? `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : 'Your submitted answers and topic breakdown'}
       />
 
       <div className="max-w-[720px] mx-auto px-4 select-none text-left">
@@ -94,7 +95,7 @@ const QuizResults = () => {
             {gradeTitle}
           </h2>
           <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1 mb-3">
-            {correctCount} of {totalCount} correct · {formatTimeTaken(results.timeTaken)} · {quiz.title || quiz.subject || 'Quiz'}
+            {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {quiz.title || quiz.subject || 'Quiz'}
           </p>
           <div className="flex gap-2 justify-center sm:justify-start flex-wrap">
             <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[10px] font-bold flex items-center gap-1">
@@ -127,7 +128,7 @@ const QuizResults = () => {
                   <div className="flex justify-between items-center text-xs font-semibold">
                     <span className="text-on-primary-fixed-variant font-bold truncate max-w-[200px]">{item.topic}</span>
                     <span style={{ color: mastery.color }} className="font-bold">
-                      {item.score}% {icon}
+                      {item.total ? `${item.correct ?? Math.round((item.score / 100) * item.total)}/${item.total} · ` : ''}{item.score}% {icon}
                     </span>
                   </div>
                   <MasteryBar value={item.score} />

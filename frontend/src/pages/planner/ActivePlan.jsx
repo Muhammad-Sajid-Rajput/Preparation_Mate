@@ -309,7 +309,7 @@ const ActivePlan = () => {
   const tomorrowMins = tomorrowTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
   const dayAfterMins = dayAfterTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
 
-  const readinessScore = plan.readinessScore || 0;
+  const readinessScore = typeof plan.readinessScore === 'number' ? plan.readinessScore : null;
 
   return (
     <div className="space-y-4 text-left select-none relative -mt-4 font-sans">
@@ -346,7 +346,7 @@ const ActivePlan = () => {
                 : readinessScore >= 40 ? 'border-amber-500 text-amber-600 bg-amber-50'
                 : 'border-red-500 text-red-600 bg-red-50'
               }`}>
-                {readinessScore}%
+                {readinessScore === null ? 'Not yet' : `${readinessScore}%`}
               </div>
             </div>
 
@@ -412,7 +412,7 @@ const ActivePlan = () => {
               Plan ended
             </span>
             <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1">
-              Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with readiness frozen at {summary?.readinessScore ?? readinessScore}%. This plan is read-only now.
+              Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with readiness frozen at {(summary?.readinessScore ?? readinessScore) === null ? 'not calculated' : `${summary?.readinessScore ?? readinessScore}%`}. This plan is read-only now.
             </p>
           </div>
           <Link to={ROUTES.PLANNER_CREATE} className="shrink-0">

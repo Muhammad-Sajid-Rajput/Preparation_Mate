@@ -124,13 +124,18 @@ const ResumeAnalysis = () => {
               <Badge variant="gray" className="normal-case">
                 Keyword Match: {analysis.keywordMatch === null || analysis.keywordMatch === undefined ? 'Unknown' : `${analysis.keywordMatch}%`}
               </Badge>
-              <Badge variant="success" className="normal-case">
+              <Badge variant={analysis.format && analysis.format !== 'Unknown' ? 'success' : 'gray'} className="normal-case">
                 Format: {analysis.format || 'Unknown'}
               </Badge>
-              <Badge variant="success" className="normal-case">
+              <Badge variant={analysis.length && analysis.length !== 'Unknown' ? 'success' : 'gray'} className="normal-case">
                 Length: {analysis.length || 'Unknown'}
               </Badge>
             </div>
+            <p className="text-xs text-on-primary-fixed-variant font-semibold">
+              {analysis.jobDescriptionProvided || analysis.hasJobDescription
+                ? 'Scored against the job description you provided, plus format and length checks. It is an estimate, not a guarantee from any employer system.'
+                : 'Scored against the target role you entered, plus format and length checks. Add a job description for a closer keyword comparison. It is an estimate, not a guarantee from any employer system.'}
+            </p>
           </div>
         </Card>
 
