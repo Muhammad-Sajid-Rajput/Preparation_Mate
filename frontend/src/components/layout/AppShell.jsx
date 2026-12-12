@@ -43,6 +43,12 @@ const AppShell = () => {
 
   const notesCount = notes !== null ? notes.length : null;
   const [dueTodayCount, setDueTodayCount] = useState(null);
+  const [swUpdate, setSwUpdate] = useState(null);
+  useEffect(() => {
+    const onUpdate = (e) => setSwUpdate(e.detail);
+    window.addEventListener('pm:sw-update', onUpdate);
+    return () => window.removeEventListener('pm:sw-update', onUpdate);
+  }, []);
   useEffect(() => {
     let active = true;
     plannerApi.getTodaysMission()
@@ -88,6 +94,17 @@ const AppShell = () => {
       </div>
 
       <CommandPalette notes={notes || []} />
+      {swUpdate && (
+        <div role="status" className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-2xl max-w-[calc(100vw-2rem)]">
+          <p className="text-[13px] font-semibold">A new version is ready.</p>
+          <button onClick={() => swUpdate.apply()} className="min-h-[40px] px-3 rounded-lg bg-primary text-white text-[13px] font-bold">
+            Update now
+          </button>
+          <button onClick={() => setSwUpdate(null)} aria-label="Dismiss update prompt" className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10">
+            <span aria-hidden="true" className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      )}
 
       {/* Bottom Nav Bar - Mobile Only */}
       {!isQuizTaking && <BottomTabBar dueTodayCount={dueTodayCount} />}
