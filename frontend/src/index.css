@@ -4,20 +4,20 @@
 
 :root {
   --c-surface: 255 255 255;
-  --c-surface-dim: 217 218 219;
+  --c-surface-dim: 203 217 232;
   --c-surface-bright: 255 255 255;
-  --c-surface-variant: 232 240 246;
+  --c-surface-variant: 216 228 240;
   --c-surface-container-lowest: 255 255 255;
-  --c-surface-container-low: 244 248 252;
-  --c-surface-container: 232 240 246;
-  --c-surface-container-high: 214 230 243;
+  --c-surface-container-low: 236 243 250;
+  --c-surface-container: 216 228 240;
+  --c-surface-container-high: 196 214 234;
   --c-surface-container-highest: 166 197 215;
   --c-surface-tint: 15 82 186;
   --c-on-surface: 0 9 38;
   --c-on-surface-variant: 75 85 99;
   --c-inverse-surface: 0 9 38;
   --c-inverse-on-surface: 247 250 252;
-  --c-background: 247 250 252;
+  --c-background: 222 232 243;
   --c-on-background: 0 9 38;
   --c-primary: 15 82 186;
   --c-on-primary: 255 255 255;
@@ -30,15 +30,15 @@
   --c-inverse-primary: 166 197 215;
   --c-secondary: 91 103 117;
   --c-on-secondary: 255 255 255;
-  --c-secondary-container: 232 240 246;
+  --c-secondary-container: 216 228 240;
   --c-on-secondary-container: 91 103 117;
-  --c-secondary-fixed: 232 240 246;
+  --c-secondary-fixed: 216 228 240;
   --c-secondary-fixed-dim: 166 197 215;
   --c-on-secondary-fixed: 0 9 38;
   --c-on-secondary-fixed-variant: 91 103 117;
   --c-tertiary: 15 82 186;
   --c-on-tertiary: 255 255 255;
-  --c-tertiary-container: 232 240 246;
+  --c-tertiary-container: 216 228 240;
   --c-on-tertiary-container: 15 82 186;
   --c-tertiary-fixed: 214 230 243;
   --c-tertiary-fixed-dim: 166 197 215;
@@ -54,27 +54,27 @@
   --c-success-light: 209 250 223;
   --c-warning: 220 104 3;
   --c-warning-light: 254 240 199;
-  --c-outline: 166 197 215;
-  --c-outline-variant: 214 230 243;
+  --c-outline: 126 155 187;
+  --c-outline-variant: 176 197 220;
   color-scheme: light;
 }
 
 .dark {
-  --c-surface: 11 18 32;
-  --c-surface-dim: 7 13 24;
-  --c-surface-bright: 22 35 60;
-  --c-surface-variant: 22 35 60;
-  --c-surface-container-lowest: 11 18 32;
-  --c-surface-container-low: 16 26 46;
-  --c-surface-container: 22 35 60;
-  --c-surface-container-high: 30 48 80;
+  --c-surface: 18 29 48;
+  --c-surface-dim: 5 10 20;
+  --c-surface-bright: 30 45 70;
+  --c-surface-variant: 30 45 70;
+  --c-surface-container-lowest: 18 29 48;
+  --c-surface-container-low: 24 38 61;
+  --c-surface-container: 30 45 70;
+  --c-surface-container-high: 40 58 86;
   --c-surface-container-highest: 42 64 102;
   --c-surface-tint: 110 168 255;
   --c-on-surface: 230 238 248;
   --c-on-surface-variant: 169 188 212;
   --c-inverse-surface: 230 238 248;
   --c-inverse-on-surface: 11 18 32;
-  --c-background: 7 13 24;
+  --c-background: 5 10 20;
   --c-on-background: 230 238 248;
   --c-primary: 58 123 255;
   --c-on-primary: 255 255 255;
@@ -111,14 +111,14 @@
   --c-success-light: 18 53 36;
   --c-warning: 251 191 36;
   --c-warning-light: 61 46 7;
-  --c-outline: 51 80 122;
-  --c-outline-variant: 34 56 92;
+  --c-outline: 74 102 140;
+  --c-outline-variant: 48 70 102;
   color-scheme: dark;
 }
 
 body {
   font-family: 'Inter', sans-serif;
-  @apply bg-surface text-on-surface antialiased;
+  @apply bg-background text-on-surface antialiased;
 }
 
 .material-symbols-outlined {
@@ -280,7 +280,11 @@ body {
 .premium-card {
   background: rgb(var(--c-surface-container-lowest));
   border: 1px solid rgb(var(--c-outline-variant));
+  box-shadow: 0 1px 2px rgb(0 9 38 / 0.06), 0 10px 28px -16px rgb(15 82 186 / 0.28);
   @apply rounded-xl p-5 transition-colors duration-200;
+}
+.dark .premium-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 30px -16px rgb(0 0 0 / 0.65);
 }
 
 .premium-btn-primary {
@@ -292,9 +296,9 @@ body {
 }
 
 .glass-nav {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(16px);
-  border-bottom: 1px solid #D6E6F3;
+  border-bottom: 1px solid rgb(var(--c-outline-variant));
   @apply shadow-sm;
 }
 
@@ -352,6 +356,14 @@ summary:focus-visible,
   box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
 }
 
+/* Fields sit one step below the card they are on: tinted fill, visible
+   border. :where() keeps specificity at zero so Tailwind bg utilities
+   on individual fields still win. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select) {
+  background-color: rgb(var(--c-surface-container-low));
+  border-color: rgb(var(--c-outline-variant));
+}
+
 input:focus,
 textarea:focus,
 select:focus,
@@ -396,7 +408,7 @@ button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:ho
 
 /* Dark surfaces for hardcoded light glass/premium treatments */
 .dark .glass-nav {
-  background: rgba(11, 18, 32, 0.82);
+  background: rgba(18, 29, 48, 0.88);
   border-bottom-color: rgb(var(--c-outline-variant));
 }
 .dark .animate-shimmer {

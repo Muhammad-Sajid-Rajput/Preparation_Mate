@@ -478,7 +478,7 @@ const AdminDashboard = () => {
                   {errors.map((log, idx) => (
                     <tr
                       key={idx}
-                      className="hover:bg-[#F4F8FC] border-b border-outline-variant transition-colors h-[40px] text-secondary font-semibold"
+                      className="hover:bg-surface-container-low border-b border-outline-variant transition-colors h-[40px] text-secondary font-semibold"
                     >
                       <td className="p-3">{getSeverityBadge(log)}</td>
                       <td className="p-3 text-secondary font-bold whitespace-nowrap">
@@ -581,7 +581,7 @@ const AdminDashboard = () => {
                 {users.map((item) => (
                   <tr
                     key={item._id}
-                    className="hover:bg-[#F4F8FC] transition-colors h-[56px] text-[13px]"
+                    className="hover:bg-surface-container-low transition-colors h-[56px] text-[13px]"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">

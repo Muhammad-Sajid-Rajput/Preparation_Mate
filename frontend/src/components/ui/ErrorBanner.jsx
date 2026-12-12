@@ -20,7 +20,7 @@ const ErrorBanner = ({ message, onRetry, onDismiss }) => {
   return (
     <div
       role="alert"
-      className="fixed top-4 right-4 z-[9999] flex items-start gap-3 bg-[#FEF2F2] border border-red-200 border-l-4 border-l-red-600 rounded-r-lg p-3.5 shadow-xl max-w-[320px] sm:max-w-[400px] select-none animate-slide-in"
+      className="fixed top-4 right-4 z-[9999] flex items-start gap-3 bg-danger-light border border-danger/30 border-l-4 border-l-red-600 rounded-r-lg p-3.5 shadow-xl max-w-[320px] sm:max-w-[400px] select-none animate-slide-in"
     >
       <span className="text-xs font-bold text-danger leading-relaxed flex-1">
         {message}
