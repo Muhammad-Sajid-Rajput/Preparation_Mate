@@ -82,7 +82,7 @@ const renderFormattedText = (text) => {
       // Headers (### Heading, ## Heading, # Heading)
       if (trimmed.startsWith('### ')) {
         return (
-          <h4 key={key} className="text-xs font-bold text-primary mt-3.5 mb-1.5 uppercase tracking-wide">
+          <h4 key={key} className="text-[13px] font-bold text-primary mt-3.5 mb-1.5 uppercase tracking-wide">
             {parseInlineStyles(trimmed.slice(4))}
           </h4>
         );
@@ -249,7 +249,7 @@ const AIAssistant = () => {
   // Pre-populate input prompt if a topic context is provided
   useEffect(() => {
     if (draft) setInput(draft);
-    else if (topic) setInput(`Can you explain the topic "${topic}" from my notes?`);
+    else if (topic) setInput(`Can you explain the topic"${topic}" from my notes?`);
   }, [topic, draft]);
 
   // The session list carries metadata and previews only; full history
@@ -569,17 +569,17 @@ const AIAssistant = () => {
         title="AI Assistant"
         subtitle="Ask questions about your notes"
       />
-      <div className="flex flex-1 min-h-0 bg-surface border border-outline rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(15,82,186,0.04)] animate-fade-up">
+      <div className="flex flex-1 min-h-0 bg-surface border border-outline rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(15,82,186,0.04)]">
         {/* LEFT PANEL: Conversations Sidebar */}
-        <aside className="w-[180px] bg-surface-container-low border-r border-outline flex flex-col shrink-0">
+        <aside className="w-[132px] sm:w-[200px] bg-surface-container-low border-r border-outline flex flex-col shrink-0">
           <div className="p-4 flex items-center justify-between border-b border-outline select-none">
-            <h2 className="text-xs font-bold text-on-surface uppercase tracking-wider">Conversations</h2>
+            <h2 className="text-sm font-bold text-on-surface">Conversations</h2>
             <Button
               variant="primary"
               size="sm"
               onClick={handleNewChat}
               disabled={isStreaming}
-              className="h-[28px] w-[28px] p-0 shadow-md shadow-primary/10 flex items-center justify-center"
+              className="h-9 w-9 p-0  flex items-center justify-center"
               title="New Chat"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px] font-bold">add</span>
@@ -588,7 +588,7 @@ const AIAssistant = () => {
           {/* Active Context Indicator */}
           <div className="px-4 py-2.5 bg-primary/5 border-b border-outline select-none text-left">
             <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Active Note</p>
-            <p className="text-[12px] font-extrabold text-on-surface truncate mt-0.5" title={contextNote ? contextNote.title : 'None'}>
+            <p className="text-[12px] font-bold text-on-surface truncate mt-0.5" title={contextNote ? contextNote.title : 'None'}>
               {contextNote ? contextNote.title : 'None'}
             </p>
           </div>
@@ -598,20 +598,20 @@ const AIAssistant = () => {
               onChange={(e) => setSessionSearch(e.target.value)}
               placeholder="Search chats"
               aria-label="Search chats"
-              className="w-full h-9 px-3 rounded-lg border border-outline bg-surface-container-lowest text-xs font-semibold outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-lg border border-outline bg-surface-container-lowest text-[13px] font-semibold outline-none focus:border-primary"
             />
           </div>
           <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
             {sessionsLoading ? (
-              <p className="text-xs text-secondary p-4 italic font-bold">Loading chats...</p>
+              <p className="text-[13px] text-secondary p-4 italic font-bold">Loading chats...</p>
             ) : sessionsError && sessions.length === 0 ? (
               <div className="p-4 text-center space-y-2">
-                <p className="text-xs text-danger font-bold">Could not load chats. This is a loading problem, not an empty history.</p>
-                <button onClick={() => fetchSessions(contextNote?.id || null)} className="text-xs font-bold text-primary hover:underline">Retry</button>
+                <p className="text-[13px] text-danger font-bold">Could not load chats. This is a loading problem, not an empty history.</p>
+                <button onClick={() => fetchSessions(contextNote?.id || null)} className="text-[13px] font-bold text-primary hover:underline">Retry</button>
               </div>
             ) : sessions.length === 0 ? (
               <div className="p-4 text-center">
-                <p className="text-xs text-secondary font-bold italic">No chats right now</p>
+                <p className="text-[13px] text-secondary font-bold italic">No chats right now</p>
               </div>
             ) : (
               sessions.filter((conv) => {
@@ -624,6 +624,10 @@ const AIAssistant = () => {
                 return (
                   <div
                     key={conv.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-current={isActive ? 'true' : undefined}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectSession(conv); } }}
                     onClick={() => handleSelectSession(conv)}
                     className={`p-3 rounded-lg cursor-pointer transition-all duration-200 text-left border ${isActive
                         ? 'bg-primary text-white border-primary shadow-sm'
@@ -631,7 +635,7 @@ const AIAssistant = () => {
                       }`}
                   >
                     <div className="flex justify-between items-start">
-                      <p className="text-xs font-bold truncate flex-grow pr-2">
+                      <p className="text-[13px] font-bold truncate flex-grow pr-2">
                         {conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle ? `Q&A: ${conv.noteTitle}` : 'New conversation'}
                       </p>
                       {deletingSessionId === conv.id ? (
@@ -726,14 +730,14 @@ const AIAssistant = () => {
                   </button>
 
                   {showNotePicker && (
-                    <div className="absolute top-8 left-0 w-[200px] bg-surface border border-outline rounded-lg shadow-lg p-2 z-10 text-left animate-fade-up">
+                    <div className="absolute top-8 left-0 w-[200px] bg-surface border border-outline rounded-lg shadow-lg p-2 z-10 text-left">
                       <p className="text-[12px] font-bold uppercase tracking-wider text-primary mb-1 px-2">
                         Select Note
                       </p>
                       {loadingNotes ? (
-                        <p className="text-xs text-secondary italic px-2 font-semibold">Loading notes...</p>
+                        <p className="text-[13px] text-secondary italic px-2 font-semibold">Loading notes...</p>
                       ) : notes.length === 0 ? (
-                        <div className="p-2 text-xs text-secondary font-semibold">
+                        <div className="p-2 text-[13px] text-secondary font-semibold">
                           No notes found.{' '}
                           <Link to={ROUTES.NOTES} className="text-primary font-bold hover:underline">
                             Upload here
@@ -745,7 +749,7 @@ const AIAssistant = () => {
                             <button
                               key={n.id}
                               onClick={() => changeContextNote({ id: n.id, title: n.title })}
-                              className="w-full text-left p-1.5 text-xs font-semibold hover:bg-surface-container text-on-surface rounded transition-colors truncate"
+                              className="w-full text-left p-1.5 text-[13px] font-semibold hover:bg-surface-container text-on-surface rounded transition-colors truncate"
                             >
                               {n.title}
                             </button>
@@ -760,7 +764,7 @@ const AIAssistant = () => {
           </div>
 
           {/* Messages Stream */}
-          <div ref={scrollRef} onScroll={handleMessagesScroll} className={`flex-1 p-6 space-y-6 ${
+          <div ref={scrollRef} onScroll={handleMessagesScroll} className={`flex-1 p-4 sm:p-6 space-y-5 ${
             messages.length === 0 ? 'overflow-hidden flex flex-col justify-center' : 'overflow-y-auto'
           }`}>
             {messages.length === 0 ? (
@@ -772,9 +776,9 @@ const AIAssistant = () => {
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-primary uppercase tracking-wider">AI Copilot Chat</h3>
+                  <h3 className="text-[18px] font-bold text-on-surface">Ask about your notes</h3>
                   <p className="text-[12px] text-on-surface-variant mt-1 leading-relaxed font-semibold">
-                    Select a prompt to begin learning:
+                    Choose a starting point, or type your own question below.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
@@ -782,7 +786,7 @@ const AIAssistant = () => {
                     <button
                       key={idx}
                       onClick={() => handleSend(prompt)}
-                      className="p-2.5 bg-surface-container-lowest border border-outline hover:border-primary hover:bg-primary-fixed/30 rounded-xl transition-all duration-200 text-[12px] font-bold text-on-surface-variant shadow-sm select-none active:scale-[0.98] flex items-center text-left"
+                      className="p-2.5 bg-surface-container-lowest border border-outline hover:border-primary hover:bg-primary-fixed/30 rounded-xl transition-all duration-200 text-[12px] font-bold text-on-surface-variant shadow-sm select-none  flex items-center text-left"
                     >
                       {prompt}
                     </button>
@@ -804,16 +808,16 @@ const AIAssistant = () => {
                         <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm shadow-primary/20">
                           <span aria-hidden="true"
                             className="material-symbols-outlined text-white text-lg"
-                            style={{ fontVariationSettings: "'FILL' 1" }}
+                            style={{ fontVariationSettings:"'FILL' 1" }}
                           >
                             smart_toy
                           </span>
                         </div>
                       )}
 
-                      <div className="max-w-[75%] space-y-2 text-left animate-fade-up">
+                      <div className="max-w-[88%] sm:max-w-[75%] space-y-2 text-left">
                         <div
-                          className={`p-4 rounded-2xl shadow-sm leading-relaxed text-xs font-semibold ${isUser
+                          className={`p-4 rounded-xl shadow-sm leading-relaxed text-[13px] font-semibold ${isUser
                               ? 'bg-primary text-white rounded-tr-none'
                               : 'bg-surface-container-low border border-outline text-on-surface rounded-tl-none'
                             } ${msg.isError ? 'border-red-500 bg-red-100/70 text-red-950' : ''}`}
@@ -895,14 +899,14 @@ const AIAssistant = () => {
                   );
                 })}
                 {errorMessage && (
-                  <div className="flex items-center justify-between gap-3 p-4 bg-[#FEE2E2] border border-[#FEE2E2]/50 text-error rounded-xl text-xs font-semibold animate-fade-up max-w-2xl mt-4">
+                  <div className="flex items-center justify-between gap-3 p-4 bg-danger-light border border-danger/30 text-on-surface rounded-xl text-[13px] font-semibold max-w-2xl mt-4">
                     <div className="flex items-center gap-2">
                       <span aria-hidden="true" className="material-symbols-outlined text-[18px]">error</span>
                       <span>{errorMessage}</span>
                     </div>
                     <button
                       onClick={retryLastMessage}
-                      className="px-3 py-1.5 bg-error text-white hover:bg-[#991B1B] rounded-lg text-[12px] font-bold transition-colors shrink-0 flex items-center gap-1 select-none active:scale-[0.98]"
+                      className="px-3 py-1.5 bg-error text-white hover:bg-[#991B1B] rounded-lg text-[12px] font-bold transition-colors shrink-0 flex items-center gap-1 select-none"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-[13px]">refresh</span>
                       Try again
@@ -928,10 +932,10 @@ const AIAssistant = () => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleTextareaKeyDown}
-                className="flex-1 py-2 px-3 bg-transparent border-none focus:ring-0 text-xs font-bold resize-none min-h-[36px] max-h-40 outline-none text-left disabled:opacity-50 overflow-y-auto"
+                className="flex-1 py-2 px-3 bg-transparent border-none focus:ring-0 text-[14px] resize-none min-h-[36px] max-h-40 outline-none text-left disabled:opacity-50 overflow-y-auto"
                 placeholder={
                   contextNote
-                    ? `Ask about "${contextNote.title}"...`
+                    ? `Ask about"${contextNote.title}"...`
                     : 'Ask anything about your study notes...'
                 }
                 rows="1"
@@ -942,7 +946,7 @@ const AIAssistant = () => {
                   type="button"
                   onClick={() => abortRef.current?.abort()}
                   aria-label="Stop generating"
-                  className="h-9 px-3 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1 text-xs font-bold shrink-0"
+                  className="h-9 px-3 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1 text-[13px] font-bold shrink-0"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-white text-base">stop</span> Stop
                 </button>
@@ -950,7 +954,7 @@ const AIAssistant = () => {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="w-9 h-9 bg-primary hover:bg-primary-dark text-white rounded-lg flex items-center justify-center hover:shadow-lg active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none shrink-0"
+                className="w-9 h-9 bg-primary hover:bg-primary-dark text-white rounded-lg flex items-center justify-center   transition-all disabled:opacity-40 disabled:pointer-events-none shrink-0"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-white text-base">send</span>
               </button>
