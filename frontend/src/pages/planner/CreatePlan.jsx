@@ -293,14 +293,14 @@ const CreatePlan = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
+    <div className="space-y-6 font-sans antialiased text-on-surface">
       <PageHeader
         icon={CalendarIcon}
         title={handedOff.editPlan ? 'Edit Study Plan' : 'Create Study Plan'}
         subtitle="Your day-by-day revision schedule"
         action={
           <Link
-            className="text-primary hover:text-primary-dark text-xs flex items-center gap-1 font-semibold transition-colors"
+            className="text-primary hover:text-primary-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.PLANNER}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -316,8 +316,8 @@ const CreatePlan = () => {
         <div className="flex items-center gap-0 w-[300px] justify-between relative">
           <div className="absolute top-4 left-0 right-0 h-[2px] bg-primary-fixed-dim/30 z-0"></div>
           <div className="flex flex-col items-center z-10">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 1 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
+              step >= 1 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               1
             </div>
@@ -325,8 +325,8 @@ const CreatePlan = () => {
           </div>
 
           <div className="flex flex-col items-center z-10">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 2 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
+              step >= 2 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               2
             </div>
@@ -334,8 +334,8 @@ const CreatePlan = () => {
           </div>
 
           <div className="flex flex-col items-center z-10">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 3 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
+              step >= 3 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               3
             </div>
@@ -346,8 +346,8 @@ const CreatePlan = () => {
 
             {handedOff.editPlan && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-left">
-          <p className="text-xs font-bold text-amber-900">Editing replaces your current plan.</p>
-          <p className="text-xs font-semibold text-amber-800 mt-0.5">
+          <p className="text-[13px] font-bold text-amber-900">Editing replaces your current plan.</p>
+          <p className="text-[13px] font-semibold text-amber-800 mt-0.5">
             Your exam name, date, and hours are prefilled. Generating a new plan replaces the current schedule and its tasks. Completed task history in the old plan will not carry over.
           </p>
         </div>
@@ -365,11 +365,11 @@ const CreatePlan = () => {
       )}
 
       {/* FORM CARD */}
-      <Card className="min-h-[300px] flex flex-col justify-between !p-6 bg-surface/90 border border-primary-fixed-dim/30 shadow-md rounded-xl">
+      <Card className="min-h-[300px] flex flex-col justify-between !p-6 bg-surface-container-lowest border border-outline-variant  rounded-xl">
         {step === 1 && (
           <div className="space-y-4 text-left">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">What exam are you preparing for?</label>
+              <label className="text-sm font-semibold text-on-surface block">What exam are you preparing for?</label>
               <input
                 type="text"
                 maxLength={100}
@@ -380,7 +380,7 @@ const CreatePlan = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">Exam date</label>
+              <label className="text-sm font-semibold text-on-surface block">Exam date</label>
               <div className="relative">
                 <input
                   type="date"
@@ -395,24 +395,24 @@ const CreatePlan = () => {
                 const info = getDaysRemainingInfo(daysRemaining);
                 if (!info) return null;
                 return (
-                  <p className={`text-xs mt-1 ${info.className}`}>
+                  <p className={`text-[13px] mt-1 ${info.className}`}>
                     {info.text}
                   </p>
                 );
               })()}
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">Daily study hours available</label>
+              <label className="text-sm font-semibold text-on-surface block">Daily study hours available</label>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((h) => (
                   <button
                     key={h}
                     type="button"
                     onClick={() => setDailyHours(h)}
-                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-xs transition-all duration-200 active:scale-95 ${
+                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200  ${
                       dailyHours === h
-                        ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 hover:-translate-y-0.5'
-                        : 'border-primary-fixed-dim bg-primary-fixed/20 text-on-primary-fixed-variant hover:bg-primary-fixed/40 hover:-translate-y-0.5'
+                        ? 'bg-primary text-white border-primary  '
+                        : 'border-primary-fixed-dim bg-surface-container-low text-secondary hover:bg-primary-fixed/40 '
                     }`}
                   >
                     {h}h
@@ -429,7 +429,7 @@ const CreatePlan = () => {
                 onChange={(e) => setDifferentWeekendHours(e.target.checked)}
                 className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary cursor-pointer"
               />
-              <label htmlFor="weekendSplit" className="text-xs font-bold text-primary uppercase tracking-wider cursor-pointer">
+              <label htmlFor="weekendSplit" className="text-sm font-semibold text-on-surface cursor-pointer">
                 Different hours on weekends?
               </label>
             </div>
@@ -437,7 +437,7 @@ const CreatePlan = () => {
             {differentWeekendHours && (
               <div className="grid grid-cols-2 gap-4 mt-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-primary uppercase tracking-wider block">Weekday Hours</label>
+                  <label className="text-sm font-semibold text-on-surface block">Weekday Hours</label>
                   <input
                     type="number"
                     min="1"
@@ -448,7 +448,7 @@ const CreatePlan = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-primary uppercase tracking-wider block">Weekend Hours</label>
+                  <label className="text-sm font-semibold text-on-surface block">Weekend Hours</label>
                   <input
                     type="number"
                     min="1"
@@ -465,11 +465,11 @@ const CreatePlan = () => {
 
         {step === 2 && (
           <div className="space-y-4 text-left">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Select Study Sources</h3>
-            <p className="text-xs text-secondary font-semibold">Choose where to extract your revision content from.</p>
+            <h3 className="text-sm font-semibold text-on-surface">Select Study Sources</h3>
+            <p className="text-[13px] text-secondary font-semibold">Choose where to extract your revision content from.</p>
             
             {/* Study Sources Selector Checkboxes */}
-            <div className="flex flex-wrap gap-4 p-3 bg-primary-fixed/10 rounded-lg border border-primary-fixed-dim/20 animate-fade-in">
+            <div className="flex flex-wrap gap-4 p-3 bg-surface-container-low rounded-lg border border-primary-fixed-dim/20 animate-fade-in">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -477,7 +477,7 @@ const CreatePlan = () => {
                   onChange={(e) => setSourceUploadedNotes(e.target.checked)}
                   className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
                 />
-                <span className="text-xs font-bold text-primary uppercase tracking-wider">Uploaded Notes</span>
+                <span className="text-sm font-semibold text-on-surface">Uploaded Notes</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -486,7 +486,7 @@ const CreatePlan = () => {
                   onChange={(e) => handleToggleKnowledgeGaps(e.target.checked)}
                   className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
                 />
-                <span className="text-xs font-bold text-primary uppercase tracking-wider">Knowledge Gaps</span>
+                <span className="text-sm font-semibold text-on-surface">Knowledge Gaps</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -495,17 +495,17 @@ const CreatePlan = () => {
                   onChange={(e) => setSourceManualTopics(e.target.checked)}
                   className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
                 />
-                <span className="text-xs font-bold text-primary uppercase tracking-wider">Manual Topics</span>
+                <span className="text-sm font-semibold text-on-surface">Manual Topics</span>
               </label>
             </div>
 
             {/* COLLAPSIBLE SECTION A - From Notes */}
             {sourceUploadedNotes && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
+              <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
                 <button
                   type="button"
                   onClick={() => setNotesCollapsed(!notesCollapsed)}
-                  className="w-full px-4 py-2.5 bg-primary-fixed/20 flex justify-between items-center text-xs font-bold text-primary"
+                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-primary"
                 >
                   <div className="flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4" />
@@ -529,7 +529,7 @@ const CreatePlan = () => {
                             className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary mt-0.5"
                           />
                           <div className="flex flex-col">
-                            <span className="text-xs font-bold text-on-surface leading-tight">{note.title}</span>
+                            <span className="text-[13px] font-bold text-on-surface leading-tight">{note.title}</span>
                             <span className="text-[12px] text-secondary leading-none mt-0.5">
                               {note.pageCount || '?'} pages · {(note.extractedTopics || []).length} topics
                             </span>
@@ -543,8 +543,8 @@ const CreatePlan = () => {
             )}
 
             {sourceKnowledgeGaps && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
-                <div className="px-4 py-2.5 bg-primary-fixed/20 text-xs font-bold text-primary">
+              <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
+                <div className="px-4 py-2.5 bg-surface-container-low text-[13px] font-bold text-primary">
                   Weak topics from Knowledge Gaps (review and add)
                 </div>
                 <div className="p-3 space-y-2 max-h-[180px] overflow-y-auto">
@@ -555,14 +555,14 @@ const CreatePlan = () => {
                     return (
                       <div key={s.topic} className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-on-surface truncate">{s.topic}</p>
+                          <p className="text-[13px] font-bold text-on-surface truncate">{s.topic}</p>
                           <p className="text-[12px] font-semibold text-secondary">
                             {typeof s.mastery === 'number' ? `${Math.round(s.mastery)}% mastery` : 'Weak topic'}
                           </p>
                         </div>
                         <button type="button" disabled={added}
                           onClick={() => setTopics((prev) => [...prev, { topic: s.topic, source: 'Knowledge Gaps', sourceId: null, priority: 'High', hours: 2 }])}
-                          className="px-3 h-9 rounded-lg bg-primary text-white text-xs font-bold disabled:opacity-50 shrink-0">
+                          className="px-3 h-9 rounded-lg bg-primary text-white text-[13px] font-bold disabled:opacity-50 shrink-0">
                           {added ? 'Added' : 'Add'}
                         </button>
                       </div>
@@ -574,11 +574,11 @@ const CreatePlan = () => {
 
             {/* COLLAPSIBLE SECTION C - Add Manual Topics */}
             {sourceManualTopics && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
+              <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
                 <button
                   type="button"
                   onClick={() => setManualCollapsed(!manualCollapsed)}
-                  className="w-full px-4 py-2.5 bg-primary-fixed/20 flex justify-between items-center text-xs font-bold text-primary"
+                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-primary"
                 >
                   <div className="flex items-center gap-1.5">
                     <Edit3 className="w-4 h-4" />
@@ -594,12 +594,12 @@ const CreatePlan = () => {
                         value={newTopicName}
                         onChange={(e) => setNewTopicName(e.target.value)}
                         placeholder="Enter study topic..."
-                        className="flex-1 h-[36px] rounded-lg border border-primary-fixed-dim bg-surface-container-lowest px-3 text-xs font-semibold focus:border-primary outline-none"
+                        className="flex-1 h-[36px] rounded-lg border border-primary-fixed-dim bg-surface-container-lowest px-3 text-[13px] font-semibold focus:border-primary outline-none"
                       />
                       <Button
                         type="submit"
                         variant="primary"
-                        className="h-[36px] px-4 text-xs font-bold shadow-sm"
+                        className="h-[36px] px-4 text-[13px] font-bold "
                       >
                         Add
                       </Button>
@@ -617,29 +617,29 @@ const CreatePlan = () => {
                   {topics.map((t, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-2 rounded-lg border border-primary-fixed-dim/20 bg-primary-fixed/10 shadow-sm"
+                      className="flex items-center justify-between p-2 rounded-lg border border-primary-fixed-dim/20 bg-surface-container-low "
                     >
                       <div className="flex flex-col text-left truncate flex-1 min-w-0 pr-2">
-                        <span className="text-xs font-bold text-on-primary-fixed-variant truncate">{t.topic}</span>
+                        <span className="text-[13px] font-bold text-secondary truncate">{t.topic}</span>
                         <span className="text-[12px] font-bold text-primary/70 truncate">
                           Source: {t.source}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <label className="flex items-center gap-1 text-[12px] font-bold text-on-primary-fixed-variant">
+                        <label className="flex items-center gap-1 text-[12px] font-bold text-secondary">
                           Hours
                           <input
                             type="number" min="1" max="40" value={t.hours}
                             aria-label={`Hours for ${t.topic}`}
                             onChange={(e) => handleHoursChange(t.topic, e.target.value)}
-                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold"
+                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold"
                           />
                         </label>
                         <select
                           value={t.priority}
                           aria-label={`Priority for ${t.topic}`}
                           onChange={(e) => handlePriorityChange(t.topic, e.target.value)}
-                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold"
+                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold"
                         >
                           <option>High</option>
                           <option>Medium</option>
@@ -689,32 +689,32 @@ const CreatePlan = () => {
 
         {step === 3 && (
           <div className="space-y-4 text-left">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Review & Generate</h3>
+            <h3 className="text-sm font-semibold text-on-surface">Review & Generate</h3>
             {creating ? (
               <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center animate-spin">
                   <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">autorenew</span>
                 </div>
-                <p className="text-xs font-bold text-on-primary-fixed-variant animate-pulse">
+                <p className="text-[13px] font-bold text-secondary animate-pulse">
                   {loadingMessage}
                 </p>
                 <p className="text-[12px] text-secondary font-bold">Generating your personalized study plan...</p>
               </div>
             ) : (
               <>
-                <p className="text-xs text-secondary font-semibold">We will structure your tasks day-by-day until your exam date.</p>
+                <p className="text-[13px] text-secondary font-semibold">We will structure your tasks day-by-day until your exam date.</p>
                 <div className="bg-primary-fixed/30 p-4 rounded-xl border border-primary-fixed-dim/50 space-y-3">
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Exam Prep Title:</span>
                     <span className="font-bold text-primary">{examName}</span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Exam Target Date:</span>
                     <span className="px-2 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded font-bold">
                       {examDate} ({daysRemaining === 0 ? 'Exam today' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} away`})
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Daily Study Target:</span>
                     <span className="font-bold text-primary">
                       {differentWeekendHours 
@@ -723,15 +723,15 @@ const CreatePlan = () => {
                       }
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Selected Topics:</span>
                     <span className="font-bold text-primary">{topics.length} topics ({totalTopicHours}h total)</span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Available Capacity:</span>
                     <span className="font-bold text-primary">{totalAvailableHours}h total</span>
                   </div>
-                  <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold pt-2 border-t border-primary-fixed-dim/20">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold pt-2 border-t border-primary-fixed-dim/20">
                     <span>Schedule Feasibility:</span>
                     <span className={`px-2 py-0.5 rounded font-bold text-[12px] ${
                       hoursDeficit <= 0 
@@ -755,7 +755,7 @@ const CreatePlan = () => {
             <Button
               variant="secondary"
               onClick={handlePrevStep}
-              className="px-5 flex items-center gap-1.5 text-xs h-10"
+              className="px-5 flex items-center gap-1.5 text-[13px] h-10"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
               Back
@@ -768,7 +768,7 @@ const CreatePlan = () => {
             <Button
               variant="primary"
               onClick={handleCreate}
-              className="px-6 flex items-center gap-1.5 text-xs h-10 shadow-md shadow-primary/10 ml-auto font-bold"
+              className="px-6 flex items-center gap-1.5 text-[13px] h-10  ml-auto font-bold"
             >
               Generate Plan
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">done</span>
@@ -777,7 +777,7 @@ const CreatePlan = () => {
             <Button
               variant="primary"
               onClick={handleNextStep}
-              className="px-6 flex items-center gap-1.5 text-xs h-10 shadow-md shadow-primary/10 ml-auto font-bold"
+              className="px-6 flex items-center gap-1.5 text-[13px] h-10  ml-auto font-bold"
             >
               Next Step
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>

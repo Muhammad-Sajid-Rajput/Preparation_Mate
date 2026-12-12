@@ -338,17 +338,17 @@ const ActivePlan = () => {
       />
       
       {/* PLAN HEADER */}
-      <div className="premium-card p-4 shadow-sm animate-fade-up flex flex-col gap-4">
+      <div className="premium-card p-4  flex flex-col gap-4">
         <div className="flex justify-between items-start flex-col sm:flex-row gap-4 w-full">
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h2 className="text-[16px] font-bold text-on-primary-fixed">{plan.examName}</h2>
-              <span className="text-on-primary-fixed-variant text-[13px] font-bold">
+              <h2 className="text-[16px] font-bold text-on-surface">{plan.examName}</h2>
+              <span className="text-secondary text-[13px] font-bold">
                 {expired ? 'Plan ended' : examToday ? 'Exam today' : `${meta.daysUntilExam} ${meta.daysUntilExam === 1 ? 'day' : 'days'} left`}
               </span>
             </div>
             {plan.examDate && (
-              <p className="text-[12px] text-on-primary-fixed-variant/70 mt-0.5">
+              <p className="text-[12px] text-secondary mt-0.5">
                 Target date: {formatDate(plan.examDate)}
               </p>
             )}
@@ -356,9 +356,9 @@ const ActivePlan = () => {
 
           <div className="flex items-center gap-4 shrink-0 self-end sm:self-auto">
             {/* Readiness score badge */}
-            <div className="flex flex-col items-center justify-center p-2.5 bg-surface/90 border border-primary-fixed-dim/30 rounded-xl min-w-[100px] text-center select-none shadow-sm">
+            <div className="flex flex-col items-center justify-center p-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl min-w-[100px] text-center select-none ">
               <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">Readiness</span>
-              <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-xs ${
+              <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-[13px] ${
                 readinessScore >= 70 ? 'border-emerald-500 text-emerald-600 bg-emerald-50'
                 : readinessScore >= 40 ? 'border-amber-500 text-amber-600 bg-amber-50'
                 : 'border-red-500 text-red-600 bg-red-50'
@@ -370,7 +370,7 @@ const ActivePlan = () => {
             <div className="flex items-center gap-2">
               {expired ? (
                 <Link to={ROUTES.PLANNER_CREATE}>
-                  <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
+                  <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px]  duration-200">
                     Create New Plan
                   </button>
                 </Link>
@@ -380,7 +380,7 @@ const ActivePlan = () => {
                     <button
                       onClick={handleRecalculate}
                       disabled={recalculating}
-                      className="px-3 h-btn_height_default text-on-primary-fixed-variant border border-primary-fixed-dim bg-surface/90 hover:bg-surface-container-lowest rounded-lg font-bold text-[13px] hover:shadow-sm transition-all duration-200 disabled:opacity-70"
+                      className="px-3 h-btn_height_default text-secondary border border-primary-fixed-dim bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg font-bold text-[13px] hover: transition-all duration-200 disabled:opacity-70"
                     >
                       {recalculating ? 'Recalculating...' : 'Recalculate'}
                     </button>
@@ -393,7 +393,7 @@ const ActivePlan = () => {
                       weekdayHours: plan.weekdayHours,
                       weekendHours: plan.weekendHours,
                     } } })}
-                    className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200"
+                    className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px]  duration-200"
                   >
                     Edit Parameters
                   </button>
@@ -429,18 +429,18 @@ const ActivePlan = () => {
 
       {/* EXPIRED SUMMARY (read-only past plan) */}
       {expired && (
-        <div className="bg-surface/90 border border-primary-fixed-dim/40 border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
+        <div className="bg-surface-container-lowest border border-outline-variant border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
           <div className="flex-1">
-            <span className="text-[13px] font-bold text-on-primary-fixed flex items-center gap-1.5">
+            <span className="text-[13px] font-bold text-on-surface flex items-center gap-1.5">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px] align-middle">event_available</span>
               Plan ended
             </span>
-            <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1">
+            <p className="text-[13px] text-secondary font-semibold mt-1">
               Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with readiness frozen at {(summary?.readinessScore ?? readinessScore) === null ? 'not calculated' : `${summary?.readinessScore ?? readinessScore}%`}. This plan is read-only now.
             </p>
           </div>
           <Link to={ROUTES.PLANNER_CREATE} className="shrink-0">
-            <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
+            <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px]  duration-200">
               Create New Plan
             </button>
           </Link>
@@ -449,98 +449,50 @@ const ActivePlan = () => {
 
       {/* HEALTH BANNER (AUTO-SHOWS) */}
       {!expired && plan.recoveryMode && (
-        <div style={{
-          background: 'linear-gradient(135deg, #F3E8FF 0%, #FAF5FF 100%)',
-          border: '1px solid #C084FC',
-          borderLeft: '4px solid #A855F7',
-          borderRadius: '0 8px 8px 0',
-          padding: '12px 16px',
-          marginBottom: 16,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6,
-        }}>
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning-light p-4">
           <div className="flex items-center justify-between">
-            <span style={{ fontSize: 13, color: '#7E22CE', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span className="flex items-center gap-2 text-[13px] font-bold text-on-surface">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px] align-middle">build_circle</span>
               Recovery Mode Active
             </span>
             <button 
               onClick={handleRecalculate}
               disabled={recalculating}
-              style={{
-                background: '#A855F7', color: 'white',
-                border: 'none', borderRadius: 6,
-                padding: '6px 14px', fontSize: 12,
-                fontWeight: 600, cursor: 'pointer',
-                opacity: recalculating ? 0.7 : 1,
-              }}>
+              className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
               {recalculating ? 'Recalculating...' : 'Recalculate Schedule'}
             </button>
           </div>
-          <span style={{ fontSize: 12, color: '#6B21A8', fontWeight: 600 }}>
+          <span className="text-[13px] font-medium text-secondary">
             To keep you on track, we have compressed your remaining schedule, prioritizing weak areas and high-impact topics. Review sessions and lower-priority tasks have been optimized out.
           </span>
         </div>
       )}
 
       {!expired && !plan.recoveryMode && meta.healthStatus === 'falling_behind' && (
-        <div style={{
-          background: '#FEF3C7',
-          border: '1px solid #F59E0B',
-          borderLeft: '4px solid #F59E0B',
-          borderRadius: '0 8px 8px 0',
-          padding: '12px 16px',
-          marginBottom: 16,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-        }}>
-          <span style={{ flex: 1, fontSize: 13, color: '#92400E', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-light p-4">
+          <span className="flex flex-1 items-center gap-2 text-[13px] font-semibold text-on-surface">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-amber-600 align-middle">warning</span>
             Falling behind. You have {meta.overdueTasks} overdue tasks. Recalculate to get back on track.
           </span>
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            style={{
-              background: '#F59E0B', color: 'white',
-              border: 'none', borderRadius: 6,
-              padding: '6px 14px', fontSize: 12,
-              fontWeight: 600, cursor: 'pointer',
-              opacity: recalculating ? 0.7 : 1,
-            }}>
+            className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate'}
           </button>
         </div>
       )}
 
       {!expired && !plan.recoveryMode && meta.healthStatus === 'critical' && (
-        <div style={{
-          background: '#FEE2E2',
-          border: '1px solid #EF4444',
-          borderLeft: '4px solid #EF4444',
-          borderRadius: '0 8px 8px 0',
-          padding: '12px 16px',
-          marginBottom: 16,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-        }}>
-          <span style={{ flex: 1, fontSize: 13, color: '#991B1B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-danger/40 bg-danger-light p-4">
+          <span className="flex flex-1 items-center gap-2 text-[13px] font-semibold text-on-surface">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-red-600 align-middle">error</span>
             Plan needs recalculation. You have {meta.overdueTasks} overdue tasks.
           </span>
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            style={{
-              background: '#EF4444', color: 'white',
-              border: 'none', borderRadius: 6,
-              padding: '6px 14px', fontSize: 12,
-              fontWeight: 600, cursor: 'pointer',
-              opacity: recalculating ? 0.7 : 1,
-            }}>
+            className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate Now'}
           </button>
         </div>
@@ -549,7 +501,7 @@ const ActivePlan = () => {
       {/* Auto-recalculated toast-like banner */}
       {showAutoRecalcBanner && (
         <div className="bg-emerald-50 border border-emerald-500 border-l-[4px] rounded-r-lg p-3.5 flex items-center justify-between transition-all animate-fade-in mb-4">
-          <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <span className="text-[13px] font-bold text-emerald-800 flex items-center gap-1.5">
             <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
             We automatically adjusted your schedule to keep you on track.
           </span>
@@ -559,15 +511,15 @@ const ActivePlan = () => {
       {!expired && overdueList.length > 0 && (
         <section aria-label="Overdue tasks" className="premium-card p-4 text-left border-red-300">
           <h3 className="text-[13px] font-bold text-red-700">Overdue tasks ({overdueList.length})</h3>
-          <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-1">
+          <p className="text-[12px] text-secondary font-semibold mt-1">
             Move a task to today, or recalculate the whole plan. Nothing moves on its own.
           </p>
           <ul className="mt-3 space-y-2">
             {overdueList.map((task) => (
-              <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-primary-fixed-dim/40 bg-surface/90">
+              <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-outline-variant bg-surface-container-lowest">
                 <div className="min-w-0">
                   <p className="text-[13px] font-bold text-on-surface truncate">{task.title}</p>
-                  <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
+                  <p className="text-[12px] font-semibold text-secondary">
                     Was due {formatDate(task.dateAssigned)} · {task.estimatedMins || 30} min planned
                   </p>
                 </div>
@@ -582,7 +534,7 @@ const ActivePlan = () => {
       )}
 
       {avgConfidenceGain !== null && (
-        <p className="text-[12px] font-semibold text-on-primary-fixed-variant text-left">
+        <p className="text-[12px] font-semibold text-secondary text-left">
           Confidence change across {ratedTasks.length} rated {ratedTasks.length === 1 ? 'task' : 'tasks'}: {avgConfidenceGain > 0 ? '+' : ''}{avgConfidenceGain.toFixed(1)} points on your own 1 to 5 ratings.
         </p>
       )}
@@ -591,20 +543,20 @@ const ActivePlan = () => {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* LEFT COLUMN - Calendar */}
         <div className="md:col-span-4 w-full">
-          <div className="premium-card p-4 shadow-sm animate-fade-up">
+          <div className="premium-card p-4 ">
             <div className="flex items-center justify-between mb-4 px-1">
               <button
                 onClick={() => changeMonth(-1)}
-                className="material-symbols-outlined text-on-primary-fixed-variant hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
+                className="material-symbols-outlined text-secondary hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
               >
                 chevron_left
               </button>
-              <span className="text-[13px] font-bold text-on-primary-fixed">
+              <span className="text-[13px] font-bold text-on-surface">
                 {currentMonthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
               </span>
               <button
                 onClick={() => changeMonth(1)}
-                className="material-symbols-outlined text-on-primary-fixed-variant hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
+                className="material-symbols-outlined text-secondary hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
               >
                 chevron_right
               </button>
@@ -614,7 +566,7 @@ const ActivePlan = () => {
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((h) => (
                 <div
                   key={h}
-                  className="text-[12px] font-bold text-on-primary-fixed-variant/70 uppercase tracking-wider"
+                  className="text-[12px] font-bold text-secondary uppercase tracking-wider"
                 >
                   {h}
                 </div>
@@ -625,7 +577,7 @@ const ActivePlan = () => {
                   return (
                     <div
                       key={`prev-${idx}`}
-                      className="flex flex-col items-center justify-center h-9 text-on-primary-fixed-variant/30 text-[12px]"
+                      className="flex flex-col items-center justify-center h-9 text-secondary/30 text-[12px]"
                     >
                       {cell.dayNum}
                     </div>
@@ -650,7 +602,7 @@ const ActivePlan = () => {
                         title="Exam Target"
                       >
                         {cell.dayNum}
-                        <span className="absolute -bottom-2.5 text-[12px] font-extrabold text-danger uppercase tracking-tighter">Exam</span>
+                        <span className="absolute -bottom-2.5 text-[12px] font-bold text-danger uppercase tracking-tighter">Exam</span>
                       </div>
                     ) : isToday ? (
                       <div
@@ -664,8 +616,8 @@ const ActivePlan = () => {
                       <div
                         className={`w-8 h-8 rounded-full flex flex-col items-center justify-center text-[12px] transition-all relative ${
                           isSelected
-                            ? 'border border-primary bg-primary/10 text-primary font-bold shadow-sm'
-                            : 'text-on-primary-fixed hover:bg-primary-fixed/50 hover:text-primary'
+                            ? 'border border-primary bg-primary/10 text-primary font-bold '
+                            : 'text-on-surface hover:bg-primary-fixed/50 hover:text-primary'
                         }`}
                       >
                         <span>{cell.dayNum}</span>
@@ -696,7 +648,7 @@ const ActivePlan = () => {
               })}
             </div>
             <div className="mt-8 border-t border-primary-fixed-dim/50 pt-4 space-y-3">
-              <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[12px] font-semibold text-on-primary-fixed-variant">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[12px] font-semibold text-secondary">
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" /> All done</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Partly done</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary" /> Upcoming</span>
@@ -709,7 +661,7 @@ const ActivePlan = () => {
                 >
                   Jump to today
                 </button>
-                <p className="text-[12px] text-on-primary-fixed-variant/70 font-medium mt-2">Click any date to view tasks</p>
+                <p className="text-[12px] text-secondary font-medium mt-2">Click any date to view tasks</p>
               </div>
             </div>
           </div>
@@ -729,12 +681,12 @@ const ActivePlan = () => {
           )}
 
           {/* Date task checklist */}
-          <div className="premium-card p-[16px_20px] shadow-sm text-left animate-fade-up animation-delay-100">
-            <h3 className="text-[13px] font-bold text-on-primary-fixed-variant/80 mb-3 border-b border-primary-fixed-dim/30 pb-2">
+          <div className="premium-card p-[16px_20px]  text-left">
+            <h3 className="text-[13px] font-bold text-secondary mb-3 border-b border-outline-variant pb-2">
               {getSelectedDateLabel()}
             </h3>
             {todaysTasks.length === 0 ? (
-              <p className="text-body text-on-primary-fixed-variant/85 py-4 italic">
+              <p className="text-body text-secondary/85 py-4 italic">
                 No revision tasks scheduled for this date.
               </p>
             ) : (
@@ -743,8 +695,8 @@ const ActivePlan = () => {
                   <div
                     key={task.id || task._id}
                     id={`task-card-${task.id || task._id}`}
-                    className={`p-3 border rounded-xl flex items-center justify-between gap-3 bg-surface/90 transition-all ${
-                      task.completed ? 'opacity-60 border-primary-fixed-dim/20 bg-surface-container-low/50' : 'border-primary-fixed-dim/40 hover:shadow-sm'
+                    className={`p-3 border rounded-xl flex items-center justify-between gap-3 bg-surface-container-lowest transition-all ${
+                      task.completed ? 'opacity-60 border-primary-fixed-dim/20 bg-surface-container-low/50' : 'border-outline-variant hover:'
                     }`}
                   >
                     <div className="flex items-center gap-3 truncate flex-grow">
@@ -762,7 +714,7 @@ const ActivePlan = () => {
                         {task.completed && (
                           <span aria-hidden="true"
                             className="material-symbols-outlined text-white text-[12px] font-bold"
-                            style={{ fontVariationSettings: "'FILL' 1" }}
+                            style={{ fontVariationSettings:"'FILL' 1" }}
                           >
                             check
                           </span>
@@ -839,7 +791,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: task.sourceNoteId, topic: task.topic } })}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
                             >
                               Start Quiz
                             </button>
@@ -849,7 +801,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(buildRoute(ROUTES.NOTE_DETAIL, { id: task.sourceNoteId }))}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
                             >
                               Open Note
                             </button>
@@ -859,7 +811,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.GAPS)}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
                             >
                               Review Gaps
                             </button>
@@ -881,16 +833,16 @@ const ActivePlan = () => {
               <div className="space-y-2">
                 <div 
                   onClick={() => setSelectedDate(tomorrowStr)}
-                  className="p-3 bg-surface/90 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all  hover:"
                 >
-                  <span className="text-on-primary-fixed">Tomorrow</span>
+                  <span className="text-on-surface">Tomorrow</span>
                   <span className="text-secondary font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
                 </div>
                 <div 
                   onClick={() => setSelectedDate(dayAfterStr)}
-                  className="p-3 bg-surface/90 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all  hover:"
                 >
-                  <span className="text-on-primary-fixed">Day after tomorrow</span>
+                  <span className="text-on-surface">Day after tomorrow</span>
                   <span className="text-secondary font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
                 </div>
               </div>
@@ -899,28 +851,28 @@ const ActivePlan = () => {
         </div>
       </div>
 
-      {/* Subjective Confidence Modal */}
+      {/* How confident do you feel? Modal */}
       {showConfidenceModal && confidenceTask && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-surface-container-lowest rounded-xl shadow-2xl p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
-            <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider mb-2">Subjective Confidence</h3>
-            <p className="text-xs text-secondary font-bold mb-4">
-              Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
+          <div className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
+            <h3 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">How confident do you feel?</h3>
+            <p className="text-[13px] text-secondary font-bold mb-4">
+              Optional: rate confidence for"{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
             </p>
             
             {/* Confidence Before Rating */}
             <div className="mb-4">
-              <label className="text-xs font-bold text-on-surface block mb-1.5">Confidence BEFORE (1-5):</label>
+              <label className="text-[13px] font-bold text-on-surface block mb-1.5">Before studying (1 to 5)</label>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((val) => (
                   <button
                     key={val}
                     type="button"
                     onClick={() => setConfidenceBefore(val)}
-                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-xs transition-all duration-200 ${
+                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200 ${
                       confidenceBefore === val
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'border-primary-fixed-dim/40 bg-primary-fixed/10 text-on-primary-fixed-variant hover:bg-primary-fixed/20'
+                        ? 'bg-primary text-white border-primary '
+                        : 'border-outline-variant bg-surface-container-low text-secondary hover:bg-surface-container-low'
                     }`}
                   >
                     {val}
@@ -931,17 +883,17 @@ const ActivePlan = () => {
 
             {/* Confidence After Rating */}
             <div className="mb-6">
-              <label className="text-xs font-bold text-on-surface block mb-1.5">Confidence AFTER (1-5):</label>
+              <label className="text-[13px] font-bold text-on-surface block mb-1.5">After studying (1 to 5)</label>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((val) => (
                   <button
                     key={val}
                     type="button"
                     onClick={() => setConfidenceAfter(val)}
-                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-xs transition-all duration-200 ${
+                    className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200 ${
                       confidenceAfter === val
-                        ? 'bg-primary text-white border-primary shadow-sm'
-                        : 'border-primary-fixed-dim/40 bg-primary-fixed/10 text-on-primary-fixed-variant hover:bg-primary-fixed/20'
+                        ? 'bg-primary text-white border-primary '
+                        : 'border-outline-variant bg-surface-container-low text-secondary hover:bg-surface-container-low'
                     }`}
                   >
                     {val}
@@ -957,7 +909,7 @@ const ActivePlan = () => {
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
-                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-surface/90 hover:bg-surface-container-lowest rounded-lg transition-all"
+                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-secondary bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg transition-all"
               >
                 Skip rating, complete
               </button>
@@ -967,7 +919,7 @@ const ActivePlan = () => {
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
-                className="px-5 h-btn_height_default text-[12px] font-bold premium-btn-primary rounded-lg shadow-md transition-all"
+                className="px-5 h-btn_height_default text-[12px] font-bold premium-btn-primary rounded-lg  transition-all"
               >
                 Save & Complete
               </button>
