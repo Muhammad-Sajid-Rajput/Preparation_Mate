@@ -190,7 +190,7 @@ const AdminDashboard = () => {
   const isCostHigh = costVal > 7;
 
   return (
-    <div className="space-y-8 relative text-left animate-fade-up">
+    <div className="space-y-5 relative text-left">
 
       {/* Page Title */}
       <PageHeader
@@ -209,7 +209,7 @@ const AdminDashboard = () => {
 
       {/* User Metrics Grid */}
       <section className="space-y-4">
-        <h2 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2 select-none">
+        <h2 className="text-[13px] font-bold text-primary  flex items-center gap-2 select-none">
           <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">group</span>
           User Metrics
         </h2>
@@ -251,7 +251,7 @@ const AdminDashboard = () => {
 
       {/* Usage Metrics Section */}
       <section className="space-y-4">
-        <h2 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2 select-none">
+        <h2 className="text-[13px] font-bold text-primary  flex items-center gap-2 select-none">
           <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">
             monitoring
           </span>
@@ -268,57 +268,57 @@ const AdminDashboard = () => {
             </>
           ) : (
             <>
-              <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
+              <Card className="!p-5  border border-outline-variant shadow-sm flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary  shrink-0 shadow-sm">
                   <span aria-hidden="true" className="material-symbols-outlined">description</span>
                 </div>
                 <div>
-                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary  block">
                     Notes Created
                   </span>
-                  <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
+                  <div className="text-secondary font-bold text-lg leading-tight mt-0.5">
                     {metrics?.totalNotes !== undefined ? metrics.totalNotes.toLocaleString() : '--'}
                   </div>
                 </div>
               </Card>
 
-              <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
+              <Card className="!p-5  border border-outline-variant shadow-sm flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary  shrink-0 shadow-sm">
                   <span aria-hidden="true" className="material-symbols-outlined">quiz</span>
                 </div>
                 <div>
-                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary  block">
                     Quizzes Taken
                   </span>
-                  <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
+                  <div className="text-secondary font-bold text-lg leading-tight mt-0.5">
                     {metrics?.totalQuizzes !== undefined ? metrics.totalQuizzes.toLocaleString() : '--'}
                   </div>
                 </div>
               </Card>
 
-              <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
+              <Card className="!p-5  border border-outline-variant shadow-sm flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary  shrink-0 shadow-sm">
                   <span aria-hidden="true" className="material-symbols-outlined">forum</span>
                 </div>
                 <div>
-                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary  block">
                     AI Chats
                   </span>
-                  <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
+                  <div className="text-secondary font-bold text-lg leading-tight mt-0.5">
                     {metrics?.totalChats !== undefined ? metrics.totalChats.toLocaleString() : '--'}
                   </div>
                 </div>
               </Card>
 
-              <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
+              <Card className="!p-5  border border-outline-variant shadow-sm flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary  shrink-0 shadow-sm">
                   <span aria-hidden="true" className="material-symbols-outlined">article</span>
                 </div>
                 <div>
-                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary  block">
                     Resumes Reviewed
                   </span>
-                  <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
+                  <div className="text-secondary font-bold text-lg leading-tight mt-0.5">
                     {metrics?.totalResumes !== undefined ? metrics.totalResumes.toLocaleString() : '--'}
                   </div>
                 </div>
@@ -333,7 +333,7 @@ const AdminDashboard = () => {
         {/* AI Usage Card */}
         <Card className="!p-5 flex flex-col shadow-sm">
           <div className="flex items-center justify-between mb-4 select-none">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-[13px] font-bold text-primary  flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">smart_toy</span>
               AI Usage &amp; Costs
             </h3>
@@ -341,7 +341,7 @@ const AdminDashboard = () => {
               <select
                 value={usageDays}
                 onChange={(e) => setUsageDays(parseInt(e.target.value))}
-                className="text-xs border border-primary-fixed-dim bg-surface/90 rounded p-1 outline-none cursor-pointer text-on-primary-fixed-variant font-bold"
+                className="text-[13px] border border-primary-fixed-dim bg-surface-container-lowest rounded p-1 outline-none cursor-pointer text-secondary font-bold"
               >
                 <option value="1">Today</option>
                 <option value="7">7 Days</option>
@@ -356,20 +356,20 @@ const AdminDashboard = () => {
             <div className="flex flex-col flex-1 justify-between gap-4">
               <div className="grid grid-cols-2 gap-6 text-left">
                 <div>
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-1">
+                  <span className="text-[12px] font-bold  text-primary block mb-1">
                     Total API Calls
                   </span>
-                  <span className="text-2xl font-bold text-on-primary-fixed-variant font-data-mono">
+                  <span className="text-2xl font-bold text-secondary font-data-mono">
                     {apiUsage?.totalCalls !== undefined ? apiUsage.totalCalls.toLocaleString() : '--'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-1">
+                  <span className="text-[12px] font-bold  text-primary block mb-1">
                     Estimated Cost (recorded tokens)
                   </span>
                   <span
                     className={`text-2xl font-bold font-data-mono ${
-                      isCostHigh ? 'text-amber-600' : 'text-on-primary-fixed-variant'
+                      isCostHigh ? 'text-amber-600' : 'text-secondary'
                     }`}
                   >
                     {apiUsage?.estimatedCost || 'Not configured'}
@@ -378,9 +378,9 @@ const AdminDashboard = () => {
               </div>
 
               <div className="space-y-2 text-left">
-                <div className="flex items-center justify-between text-xs font-semibold select-none">
+                <div className="flex items-center justify-between text-[13px] font-semibold select-none">
                   <span className="font-bold text-primary">Daily Budget Usage (today, UTC)</span>
-                  <span className="text-on-primary-fixed-variant font-bold">
+                  <span className="text-secondary font-bold">
                     {apiUsage?.budgetUsedPct === null || apiUsage?.budgetUsedPct === undefined ? 'Budget or cost rate not configured' : `${budgetUsedPct}% of ${apiUsage?.dailyBudget} (estimated)`}
                   </span>
                 </div>
@@ -404,11 +404,11 @@ const AdminDashboard = () => {
                 )}
               </div>
 
-              <div className="pt-4 border-t border-primary-fixed-dim/40 text-left">
+              <div className="pt-4 border-t border-outline-variant text-left">
                 <span className="text-[12px] font-bold uppercase text-primary block mb-2 select-none">
                   Provider Breakdown ({apiUsage?.avgResponseMs ? `Avg response: ${apiUsage.avgResponseMs}` : '--'})
                 </span>
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-on-primary-fixed-variant">
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-bold text-secondary">
                   {apiUsage?.providers && apiUsage.providers.length > 0 ? (
                     apiUsage.providers.map((p, idx) => (
                       <div key={idx} className="flex items-center gap-2">
@@ -427,7 +427,7 @@ const AdminDashboard = () => {
                       </div>
                     ))
                   ) : (
-                    <span className="text-secondary text-xs italic font-bold">No provider data</span>
+                    <span className="text-secondary text-[13px] italic font-bold">No provider data</span>
                   )}
                 </div>
               </div>
@@ -438,20 +438,20 @@ const AdminDashboard = () => {
         {/* Error Monitoring Table */}
         <Card className="!p-5 flex flex-col h-[400px] shadow-sm">
           <div className="flex items-center justify-between mb-4 select-none">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-[13px] font-bold text-primary  flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-base">warning</span>
               Error Monitoring
             </h3>
             <button
               onClick={handleDownloadLogs}
               disabled={loading.errors || errors.length === 0}
-              className="text-xs font-bold text-primary hover:underline disabled:opacity-50"
+              className="text-[13px] font-bold text-primary hover:underline disabled:opacity-50"
             >
               Download CSV
             </button>
           </div>
 
-          <div className="flex-grow overflow-y-auto border border-primary-fixed-dim/60 rounded-lg bg-surface/90 scrollbar-hide">
+          <div className="flex-grow overflow-auto border border-outline-variant rounded-lg bg-surface-container-lowest scrollbar-hide">
             {loading.errors ? (
               <div className="p-4 space-y-4">
                 <Skeleton className="h-6 w-full bg-primary-fixed/30" />
@@ -461,13 +461,13 @@ const AdminDashboard = () => {
                 <Skeleton className="h-6 w-full bg-primary-fixed/30" />
               </div>
             ) : errors.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-secondary italic font-bold">
+              <div className="h-full flex items-center justify-center text-[13px] text-secondary italic font-bold">
                 No system errors recorded.
               </div>
             ) : (
-              <table className="w-full text-left border-collapse font-sans text-xs">
+              <table className="min-w-[560px] w-full text-left border-collapse font-sans text-[13px]">
                 <thead className="sticky top-0 bg-primary-fixed border-b border-outline z-10 select-none">
-                  <tr className="text-[12px] text-on-primary-fixed font-bold uppercase tracking-wider">
+                  <tr className="text-[12px] text-on-surface font-bold ">
                     <th className="p-3">Severity</th>
                     <th className="p-3">Timestamp</th>
                     <th className="p-3">Endpoint</th>
@@ -478,7 +478,7 @@ const AdminDashboard = () => {
                   {errors.map((log, idx) => (
                     <tr
                       key={idx}
-                      className="hover:bg-[#F4F8FC] border-b border-outline-variant transition-colors h-[40px] text-on-primary-fixed-variant font-semibold"
+                      className="hover:bg-[#F4F8FC] border-b border-outline-variant transition-colors h-[40px] text-secondary font-semibold"
                     >
                       <td className="p-3">{getSeverityBadge(log)}</td>
                       <td className="p-3 text-secondary font-bold whitespace-nowrap">
@@ -488,7 +488,7 @@ const AdminDashboard = () => {
                         {log.endpoint}
                       </td>
                       <td
-                        className="p-3 text-on-primary-fixed-variant truncate max-w-[200px]"
+                        className="p-3 text-secondary truncate max-w-[200px]"
                         title={log.errorMessage}
                       >
                         {log.errorMessage}
@@ -499,7 +499,7 @@ const AdminDashboard = () => {
               </table>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs font-bold text-primary select-none">
+          <div className="mt-4 flex items-center justify-between text-[13px] font-bold text-primary select-none">
             <span>Total: {errorsTotal} errors</span>
             <div className="flex gap-2">
               <Button
@@ -511,7 +511,7 @@ const AdminDashboard = () => {
               >
                 Previous
               </Button>
-              <span className="self-center px-1 font-bold text-on-primary-fixed-variant">Page {errorPage}</span>
+              <span className="self-center px-1 font-bold text-secondary">Page {errorPage}</span>
               <Button
                 variant="secondary"
                 size="sm"
@@ -528,9 +528,9 @@ const AdminDashboard = () => {
 
       {/* User Management Section */}
       <Card className="!p-0 overflow-hidden shadow-sm">
-        <div className="p-6 border-b border-primary-fixed-dim/40 select-none">
+        <div className="p-6 border-b border-outline-variant select-none">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">User Management</h3>
+            <h3 className="text-[13px] font-bold text-primary ">User Management</h3>
 
             <div className="flex items-center gap-2">
               <div className="relative">
@@ -545,7 +545,7 @@ const AdminDashboard = () => {
                     setUserSearch(e.target.value);
                     setUserPage(1);
                   }}
-                  className="pl-9 h-10 w-64 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  className="pl-9 h-10 w-64 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 />
               </div>
             </div>
@@ -562,13 +562,13 @@ const AdminDashboard = () => {
               <Skeleton className="h-8 w-full bg-primary-fixed/30" />
             </div>
           ) : users.length === 0 ? (
-            <div className="p-8 text-center text-secondary text-xs italic font-bold select-none">
+            <div className="p-8 text-center text-secondary text-[13px] italic font-bold select-none">
               No users matching query found.
             </div>
           ) : (
-            <table className="w-full text-left border-collapse font-sans text-xs">
+            <table className="w-full text-left border-collapse font-sans text-[13px]">
               <thead className="select-none">
-                <tr className="bg-primary-fixed text-[12px] font-bold text-on-primary-fixed border-b border-outline uppercase tracking-wider">
+                <tr className="bg-primary-fixed text-[12px] font-bold text-on-surface border-b border-outline ">
                   <th className="px-6 py-4">User</th>
                   <th className="px-6 py-4">Verification</th>
                   <th className="px-6 py-4">Role</th>
@@ -577,11 +577,11 @@ const AdminDashboard = () => {
                   <th className="px-6 py-4">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/30 text-on-primary-fixed-variant font-semibold">
+              <tbody className="divide-y divide-outline-variant/30 text-secondary font-semibold">
                 {users.map((item) => (
                   <tr
                     key={item._id}
-                    className="hover:bg-[#F4F8FC] transition-colors h-[56px] text-xs"
+                    className="hover:bg-[#F4F8FC] transition-colors h-[56px] text-[13px]"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -589,7 +589,7 @@ const AdminDashboard = () => {
                           {getInitials(item.name)}
                         </div>
                         <div className="flex flex-col text-left">
-                          <span className="font-bold text-on-primary-fixed-variant">{item.name}</span>
+                          <span className="font-bold text-secondary">{item.name}</span>
                           <span className="text-[12px] text-secondary font-bold mt-0.5">{item.email}</span>
                         </div>
                       </div>
@@ -626,7 +626,7 @@ const AdminDashboard = () => {
 
                       {/* Dropdown Options Menu */}
                       {activeUserMenu === item._id && (
-                        <div className="absolute right-6 top-10 w-48 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg shadow-lg py-1.5 z-20 text-left font-sans animate-fade-up">
+                        <div className="absolute right-6 top-10 w-48 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg shadow-lg py-1.5 z-20 text-left font-sans">
                           <button
                             onClick={() =>
                               handleRoleChange(
@@ -634,13 +634,13 @@ const AdminDashboard = () => {
                                 item.role === 'admin' ? 'user' : 'admin'
                               )
                             }
-                            className="w-full text-left px-4 py-2 text-xs hover:bg-primary-fixed text-on-primary-fixed-variant font-semibold"
+                            className="w-full text-left px-4 py-2 text-[13px] hover:bg-primary-fixed text-secondary font-semibold"
                           >
                             {item.role === 'admin' ? 'Make standard User' : 'Make Admin role'}
                           </button>
                           <button
                             onClick={() => handleQuotaReset(item._id)}
-                            className="w-full text-left px-4 py-2 text-xs hover:bg-primary-fixed text-on-primary-fixed-variant font-semibold border-t border-primary-fixed-dim/30"
+                            className="w-full text-left px-4 py-2 text-[13px] hover:bg-primary-fixed text-secondary font-semibold border-t border-outline-variant"
                           >
                             Reset daily quotas
                           </button>
@@ -654,7 +654,7 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        <div className="p-4 bg-primary-fixed/30 border-t border-primary-fixed-dim/40 flex items-center justify-between text-xs font-bold text-primary select-none">
+        <div className="p-4 bg-primary-fixed/30 border-t border-outline-variant flex items-center justify-between text-[13px] font-bold text-primary select-none">
           <span>
             Showing {(userPage - 1) * 20 + 1} to {Math.min(userPage * 20, usersTotal)} of{' '}
             {usersTotal} users
