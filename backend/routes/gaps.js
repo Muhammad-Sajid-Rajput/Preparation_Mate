@@ -4,6 +4,7 @@ const QuizResult = require('../models/QuizResult')
 const Note = require('../models/Note')
 const { verifyToken } = require('../middleware/auth')
 const { buildTopicHistory, historyPoints } = require('../utils/gapsHistory')
+const { buildReviewQueue } = require('../utils/reviewQueue')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -112,6 +113,42 @@ router.get('/report', async (req, res, next) => {
         topics,
         summary
       }
+    })
+  } catch (err) { next(err) }
+})
+
+// GET /api/gaps/review-queue
+// Topics due for review today under the app scheduling rule in
+// utils/reviewQueue, each with the real numbers behind it.
+router.get('/review-queue', async (req, res, next) => {
+  try {
+    const userId = req.user._id
+    const masteries = await TopicMastery.find({ userId })
+    const quizResults = await QuizResult.find({ userId })
+      .populate({ path: 'quizId', select: 'noteId questions.topic questions.correctIndex' })
+      .sort({ completedAt: 1 })
+    const { topicPerformanceMap, topicNoteMap } = buildTopicHistory(quizResults)
+
+    const topics = masteries.map((m) => {
+      const history = historyPoints(topicPerformanceMap[m.topic])
+      const lastPoint = history[history.length - 1] || null
+      return {
+        name: m.topic,
+        mastery: m.masteryScore || 0,
+        attempts: m.attempts || 0,
+        correct: m.correct || 0,
+        noteId: topicNoteMap[m.topic] || null,
+        lastAttemptAt: lastPoint ? `${lastPoint.date}T00:00:00Z` : m.lastUpdated,
+        lastScore: lastPoint ? lastPoint.score : null,
+      }
+    })
+
+    res.json({
+      success: true,
+      data: {
+        queue: buildReviewQueue(topics),
+        rule: 'Weaker topics come back sooner: mastery below 40 every day, 40 to 59 every 2 days, 60 to 79 every 4 days, 80 and above every 7 days.',
+      },
     })
   } catch (err) { next(err) }
 })

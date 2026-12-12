@@ -7,6 +7,7 @@ import * as quizzesApi from '../../api/quizzesApi';
 import * as plannerApi from '../../api/plannerApi';
 import TodaysMission from '../../components/planner/TodaysMission';
 import FirstRunChecklist from '../../components/dashboard/FirstRunChecklist';
+import ReviewToday from '../../components/dashboard/ReviewToday';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 
 // Derives a synthetic activity feed from real notes + quiz data
@@ -271,6 +272,8 @@ const Dashboard = () => {
 
       {/* TODAY FIRST: full mission with next task and Start actions */}
       <TodaysMission />
+
+      <ReviewToday />
 
       {/* CONTINUE: last note and last quiz, from real data */}
       {(notes?.length > 0 || quizzes.length > 0) && (
