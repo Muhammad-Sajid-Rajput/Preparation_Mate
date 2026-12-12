@@ -1,42 +1,49 @@
 import React from 'react';
-import { Bell } from 'lucide-react';
-import Card from '../../components/ui/Card';
-import PageHeader from '../../components/layout/PageHeader';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../constants/routes';
+import SettingsLayout, { SettingsSection } from './SettingsLayout';
 
 // There is no notification delivery system yet (no push, email, or in-app
 // notification service), so this page states that plainly instead of
 // offering toggles that would not send anything.
-const NotificationSettings = () => {
-  return (
-    <div className="flex flex-col items-center w-full py-4 text-left">
-      <div className="w-full max-w-[560px]">
-        <PageHeader
-          icon={Bell}
-          title="Notifications"
-          subtitle="Notifications and account preferences"
-        />
-
-        <Card className="!p-6 border border-outline-variant shadow-sm">
-          <div className="flex items-start gap-3">
-            <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">
-              notifications_off
-            </span>
-            <div className="space-y-2">
-              <h2 className="text-sm font-bold text-secondary">
-                Notifications are not available yet
-              </h2>
-              <p className="text-[13px] font-medium text-secondary leading-relaxed">
-                Preparation Mate does not send study reminders, streak alerts, or
-                email summaries at this time, so there are no notification
-                preferences to set. This page will offer real controls once
-                notifications are implemented.
-              </p>
-            </div>
-          </div>
-        </Card>
+const NotificationSettings = () => (
+  <SettingsLayout>
+    <SettingsSection
+      title="Notifications"
+      description="Study reminders and progress alerts."
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="material-symbols-outlined !text-[22px] text-primary shrink-0 mt-0.5"
+        >
+          notifications_off
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-[14px] font-bold text-on-surface">
+            Notifications are not available yet
+          </h3>
+          <p className="text-[13px] text-secondary leading-relaxed mt-1">
+            Preparation Mate does not send study reminders, streak alerts, or
+            email summaries at this time, so there are no notification
+            preferences to set. Real controls will appear here once
+            notifications are implemented.
+          </p>
+          <p className="text-[13px] text-secondary leading-relaxed mt-3">
+            In the meantime, your{' '}
+            <Link to={ROUTES.PLANNER} className="font-semibold text-primary hover:underline">
+              study planner
+            </Link>{' '}
+            shows what is due today, and your{' '}
+            <Link to={ROUTES.DASHBOARD} className="font-semibold text-primary hover:underline">
+              dashboard
+            </Link>{' '}
+            shows reviews that are ready.
+          </p>
+        </div>
       </div>
-    </div>
-  );
-};
+    </SettingsSection>
+  </SettingsLayout>
+);
 
 export default NotificationSettings;

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import * as notesApi from '../../api/notesApi';
 import * as quizzesApi from '../../api/quizzesApi';
@@ -8,54 +7,69 @@ import { updateMe } from '../../api/userApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { formatDate } from '../../utils/formatDate';
 import Skeleton from '../../components/ui/Skeleton';
-import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
-import PageHeader from '../../components/layout/PageHeader';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import SettingsLayout, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
+
+const GOALS = [
+  { value: 'exam', label: 'Exam prep', hint: 'Quizzes and plans for an exam date' },
+  { value: 'interview', label: 'Interview prep', hint: 'Practice questions and resume review' },
+  { value: 'both', label: 'Both', hint: 'Exam and interview preparation' },
+];
+
+const displayGoal = (preference) =>
+  GOALS.find((g) => g.value === preference)?.label || 'Exam prep';
 
 const Profile = () => {
   const { user, setUser, refreshUser } = useAuth();
-  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.name || '');
   const [goal, setGoal] = useState(user?.goalPreference || 'exam');
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState(null);
   const [statsReload, setStatsReload] = useState(0);
 
-  // Fetch stats on mount
+  const dirty = name.trim() !== (user?.name || '') || goal !== (user?.goalPreference || 'exam');
+
+  // Keep the form in sync when the signed-in user first loads
+  // (adjusting state during render, per React docs, instead of an effect).
+  const [syncedUserId, setSyncedUserId] = useState(user?.id);
+  if (user && user.id !== syncedUserId) {
+    setSyncedUserId(user.id);
+    if (!dirty) {
+      setName(user.name || '');
+      setGoal(user.goalPreference || 'exam');
+    }
+  }
+
   useEffect(() => {
     refreshUser().catch(() => {});
     setStatsError(null);
-    Promise.all([
-      notesApi.getAllNotes(),
-      quizzesApi.getAllQuizHistory(),
-    ])
+    Promise.all([notesApi.getAllNotes(), quizzesApi.getAllQuizHistory()])
       .then(([notes, quizzes]) => {
-        const avg = quizzes.length
-          ? Math.round(quizzes.reduce((s, q) => s + q.score, 0) / quizzes.length)
-          : 0;
-        const best = quizzes.length
-          ? Math.max(...quizzes.map((q) => q.score || 0))
-          : 0;
+        const scored = quizzes.filter((q) => typeof q.score === 'number');
         setStats({
           notesCount: notes.length,
           quizCount: quizzes.length,
-          avgScore: avg,
-          bestScore: best,
+          avgScore: scored.length
+            ? Math.round(scored.reduce((s, q) => s + q.score, 0) / scored.length)
+            : null,
+          bestScore: scored.length ? Math.max(...scored.map((q) => q.score)) : null,
           streak: user?.studyStreak ?? 0,
         });
       })
-      .catch(() => setStatsError('Could not load your stats. The numbers below may be missing, this does not mean they are zero.'))
+      .catch(() =>
+        setStatsError('Could not load your stats. The numbers below may be missing, this does not mean they are zero.')
+      )
       .finally(() => setStatsLoading(false));
   }, [user?.studyStreak, refreshUser, statsReload]);
 
   const handleSave = async (e) => {
-    if (e) e.preventDefault();
+    e.preventDefault();
     if (!name.trim()) {
       setError('Name is required');
       return;
@@ -63,10 +77,11 @@ const Profile = () => {
     setSaving(true);
     setError(null);
     try {
-      const updated = await updateMe({ name, goalPreference: goal });
-      setUser(updated); // Update AuthContext
-      setEditing(false);
+      const updated = await updateMe({ name: name.trim(), goalPreference: goal });
+      setUser(updated);
+      setSaved(true);
       toast.success('Profile updated');
+      setTimeout(() => setSaved(false), 2500);
     } catch (err) {
       setError(handleApiError(err).message);
     } finally {
@@ -74,289 +89,212 @@ const Profile = () => {
     }
   };
 
+  const discard = () => {
+    setName(user?.name || '');
+    setGoal(user?.goalPreference || 'exam');
+    setError(null);
+  };
+
   const getInitials = (fullName) => {
     if (!fullName) return 'SA';
-    return fullName
-      .split(' ')
-      .filter(Boolean)
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
+    return fullName.split(' ').filter(Boolean).map((n) => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
-  const displayGoal = (preference) => {
-    if (preference === 'exam') return 'Exam Prep';
-    if (preference === 'interview') return 'Interview Prep';
-    if (preference === 'both') return 'Both';
-    return 'Exam Prep';
-  };
+  const statItems = [
+    { label: 'Notes', value: stats ? stats.notesCount : '--' },
+    { label: 'Quizzes taken', value: stats ? stats.quizCount : '--' },
+    { label: 'Average score', value: stats?.avgScore != null ? `${stats.avgScore}%` : '--' },
+    { label: 'Study streak', value: `${stats?.streak ?? user?.studyStreak ?? 0} days` },
+  ];
+
+  const achievements = [
+    {
+      icon: 'emoji_events',
+      title: 'First Quiz',
+      done: (stats?.quizCount || 0) > 0,
+      detail: statsLoading ? 'Checking...' : stats?.quizCount > 0 ? 'Completed' : 'Take your first quiz to unlock',
+    },
+    {
+      icon: 'calendar_month',
+      title: 'Daily Habit',
+      done: (user?.studyStreak || 0) >= 7,
+      detail:
+        (user?.studyStreak || 0) >= 7
+          ? `Unlocked at ${user.studyStreak} day streak`
+          : `${Math.min(user?.studyStreak || 0, 7)} of 7 streak days`,
+    },
+    {
+      icon: 'target',
+      title: 'High Scorer',
+      done: (stats?.bestScore ?? 0) >= 90,
+      detail: statsLoading
+        ? 'Checking...'
+        : stats?.bestScore >= 90
+          ? `Best score ${stats.bestScore}%`
+          : 'Score 90% or more to unlock',
+    },
+  ];
 
   return (
-    <div className="space-y-5 text-left">
-
-      {/* Page Header */}
-      <PageHeader
-        icon={User}
-        title="Profile"
-        subtitle="Your account and learning preferences"
-      />
-
-      {/* PROFILE HEADER CARD */}
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !p-6 shadow-sm ">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold">
+    <SettingsLayout>
+      {/* Identity */}
+      <section aria-label="Your account" className="premium-card !p-5 sm:!p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="w-14 h-14 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-lg font-bold">
             {getInitials(user?.name)}
           </div>
-          <div className="space-y-1">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-bold text-secondary leading-tight">
-                {user?.name || 'User Profile'}
-              </h1>
+              <h2 className="text-[17px] font-bold text-on-surface leading-tight truncate">
+                {user?.name || 'Your profile'}
+              </h2>
               {user?.studyStreak > 0 && (
                 <Badge variant="warning" className="flex items-center gap-0.5">
-                  <span aria-hidden="true" className="material-symbols-outlined !text-[12px] fill-amber-700">
-                    local_fire_department
-                  </span>
+                  <span aria-hidden="true" className="material-symbols-outlined !text-[12px]">local_fire_department</span>
                   {user.studyStreak}d streak
                 </Badge>
               )}
             </div>
-            <p className="text-[13px] text-secondary font-bold">{user?.email}</p>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-[12px] font-bold text-primary">
-              <span className="flex items-center gap-1">
-                <span aria-hidden="true" className="material-symbols-outlined !text-sm">flag</span>
-                Goal: {displayGoal(user?.goalPreference)}
-              </span>
-              <span className="hidden sm:inline w-1 h-1 rounded-full bg-primary-fixed-dim/40"></span>
-              <span className="flex items-center gap-1 text-secondary">
-                <span aria-hidden="true" className="material-symbols-outlined !text-sm">calendar_today</span>
-                {user?.createdAt ? `Joined ${formatDate(user.createdAt)}` : 'Joined date unavailable'}
-              </span>
-            </div>
+            <p className="text-[13px] text-secondary truncate">{user?.email}</p>
+            <p className="text-[12px] text-secondary mt-1">
+              Goal: {displayGoal(user?.goalPreference)}
+              {' · '}
+              {user?.createdAt ? `Joined ${formatDate(user.createdAt)}` : 'Joined date unavailable'}
+            </p>
           </div>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setName(user?.name || '');
-            setGoal(user?.goalPreference || 'exam');
-            setError(null);
-            setEditing(true);
-          }}
-          className="h-9 px-4 text-[13px] font-semibold"
-        >
-          Edit profile
-        </Button>
-      </Card>
 
-      {statsError && (
-        <ErrorBanner message={statsError} onRetry={() => { setStatsLoading(true); setStatsReload((k) => k + 1); }} onDismiss={() => setStatsError(null)} />
-      )}
-
-      {/* STATS SECTION */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {statsLoading ? (
-          <>
-            <Skeleton className="h-[108px] w-full rounded-xl bg-primary-fixed/30" />
-            <Skeleton className="h-[108px] w-full rounded-xl bg-primary-fixed/30" />
-            <Skeleton className="h-[108px] w-full rounded-xl bg-primary-fixed/30" />
-            <Skeleton className="h-[108px] w-full rounded-xl bg-primary-fixed/30" />
-          </>
-        ) : (
-          <>
-            <StatCard
-              title="TOTAL NOTES"
-              value={stats ? stats.notesCount : '--'}
-              icon="description"
+        {statsError && (
+          <div className="mt-4">
+            <ErrorBanner
+              message={statsError}
+              onRetry={() => { setStatsLoading(true); setStatsReload((k) => k + 1); }}
+              onDismiss={() => setStatsError(null)}
             />
-            <StatCard
-              title="QUIZZES TAKEN"
-              value={stats ? stats.quizCount : '--'}
-              icon="quiz"
-            />
-            <StatCard
-              title="AVG. SCORE"
-              value={stats ? `${stats.avgScore}%` : '--'}
-              icon="analytics"
-            />
-            <StatCard
-              title="STREAK"
-              value={`${stats?.streak ?? 0} days`}
-              icon="local_fire_department"
-            />
-          </>
+          </div>
         )}
-      </div>
 
-      {/* ASYMMETRIC GRID: GOALS & ACHIEVEMENTS */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* LEARNING GOALS */}
-        <Card className="md:col-span-1 flex flex-col gap-4 !p-5">
-          <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
-            <h2 className="text-[13px] font-bold text-primary ">Learning Goal</h2>
-            <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">flag</span>
-          </div>
-
-          <div className="flex flex-wrap gap-2 ">
-            <Badge variant="brand">
-              {displayGoal(user?.goalPreference)}
-            </Badge>
-          </div>
-          <p className="text-[12px] text-secondary font-semibold mt-1 leading-relaxed text-left">
-            You can modify your primary preparation goal in profile settings.
-          </p>
-        </Card>
-
-        {/* ACHIEVEMENTS */}
-        <Card className="md:col-span-2 flex flex-col gap-4 !p-5">
-          <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
-            <h2 className="text-[13px] font-bold text-primary ">Achievements</h2>
-            <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">emoji_events</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.quizCount > 0 ? '' : 'opacity-50'}`}>
-              <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-2 shadow-sm">
-                <span aria-hidden="true"
-                  className="material-symbols-outlined text-yellow-600 text-[24px]"
-                  style={{ fontVariationSettings:"'FILL' 1" }}
-                >
-                  emoji_events
-                </span>
-              </div>
-              <span className="text-[13px] font-bold text-secondary">First Quiz</span>
-              <span className="text-[12px] text-secondary font-bold mt-0.5">
-                {statsLoading ? 'Checking...' : stats?.quizCount > 0 ? 'Completed' : 'Not yet completed'}
-              </span>
+        <dl className="mt-5 pt-5 border-t border-outline-variant grid grid-cols-2 md:grid-cols-4 gap-4">
+          {statItems.map((item) => (
+            <div key={item.label}>
+              <dt className="text-[11px] font-bold uppercase tracking-wide text-secondary">{item.label}</dt>
+              <dd className="text-[20px] font-bold text-on-surface mt-0.5">
+                {statsLoading ? <Skeleton className="h-7 w-16 rounded-md" /> : item.value}
+              </dd>
             </div>
+          ))}
+        </dl>
+      </section>
 
-            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${(user?.studyStreak || 0) >= 7 ? '' : 'opacity-50'}`}>
-              <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-2 shadow-sm">
-                <span aria-hidden="true"
-                  className="material-symbols-outlined text-orange-600 text-[24px]"
-                  style={{ fontVariationSettings:"'FILL' 1" }}
-                >
-                  calendar_month
-                </span>
-              </div>
-              <span className="text-[13px] font-bold text-secondary">Daily Habit</span>
-              <span className="text-[12px] text-secondary font-bold mt-0.5">
-                {(user?.studyStreak || 0) >= 7 ? `Unlocked at ${user.studyStreak} day streak` : `${Math.min(user?.studyStreak || 0, 7)} of 7 streak days`}
-              </span>
-            </div>
-
-            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.bestScore >= 90 ? '' : 'opacity-50'}`}>
-              <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2 shadow-sm">
-                <span aria-hidden="true"
-                  className="material-symbols-outlined text-blue-600 text-[24px]"
-                  style={{ fontVariationSettings:"'FILL' 1" }}
-                >
-                  target
-                </span>
-              </div>
-              <span className="text-[13px] font-bold text-secondary">High Scorer</span>
-              <span className="text-[12px] text-secondary font-bold mt-0.5">
-                {statsLoading
-                  ? 'Checking...'
-                  : stats?.bestScore >= 90
-                    ? `Best score ${stats.bestScore}%`
-                    : 'Score 90%+ to unlock'}
-              </span>
-            </div>
+      {/* Editable profile details, inline instead of a modal */}
+      <SettingsSection title="Profile details" description="Your name and what you are preparing for.">
+        {error && (
+          <div className="mb-4">
+            <ErrorBanner message={error} onDismiss={() => setError(null)} />
           </div>
-        </Card>
-      </div>
-
-      {/* EDIT PROFILE MODAL */}
-      {editing && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-primary-fixed/95 border border-primary-fixed-dim w-full max-w-md p-6 space-y-4 rounded-xl shadow-[0_20px_50px_rgba(91,106,248,0.15)]">
-            <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
-              <h3 className="text-[13px] font-bold text-primary ">Edit Profile Details</h3>
-              <button
-                type="button"
-                onClick={() => setEditing(false)}
+        )}
+        <form onSubmit={handleSave} className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="profile-name" className={labelClass}>Full name</label>
+              <input
+                id="profile-name"
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 disabled={saving}
-                className="material-symbols-outlined text-primary hover:text-primary-dark w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30 flex items-center justify-center"
-              >
-                close
-              </button>
+                className={fieldClass}
+                required
+              />
             </div>
-
-            {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
-
-            <form onSubmit={handleSave} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-[13px] font-bold text-primary  block text-left">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  disabled={saving}
-                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2 ">
-                <label className="text-[13px] font-bold text-primary  block text-left">
-                  Goal Preference
-                </label>
-                <div className="flex gap-2">
-                  {['exam', 'interview', 'both'].map((opt) => {
-                    const isSelected = goal === opt;
-                    const label =
-                      opt === 'exam'
-                        ? 'Exam Prep'
-                        : opt === 'interview'
-                        ? 'Interview Prep'
-                        : 'Both';
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setGoal(opt)}
-                        disabled={saving}
-                        className={`h-8 px-3.5 rounded-full text-[13px] font-bold transition-all duration-200  ${
-                          isSelected
-                            ? 'bg-primary text-white border border-primary shadow-sm'
-                            : 'border border-outline-variant text-secondary bg-primary-fixed/25 hover:bg-primary-fixed/50'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-outline-variant ">
-                <Button
-                  variant="secondary"
-                  onClick={() => setEditing(false)}
-                  disabled={saving}
-                  className="h-9 px-4 text-[13px] font-semibold"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={saving}
-                  className="h-9 px-5 text-[13px]"
-                >
-                  {saving ? 'Saving...' : 'Save Changes'}
-                </Button>
-              </div>
-            </form>
+            <div>
+              <label htmlFor="profile-email" className={labelClass}>Email</label>
+              <input
+                id="profile-email"
+                type="email"
+                value={user?.email || ''}
+                disabled
+                readOnly
+                className={`${fieldClass} opacity-70`}
+              />
+              <p className={helperClass}>Your sign-in email cannot be changed here.</p>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+
+          <fieldset>
+            <legend className={labelClass}>Learning goal</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Learning goal">
+              {GOALS.map((opt) => {
+                const selected = goal === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setGoal(opt.value)}
+                    disabled={saving}
+                    className={`text-left rounded-lg border px-3.5 py-3 transition-colors ${
+                      selected
+                        ? 'border-primary bg-primary/10'
+                        : 'border-outline-variant bg-surface-container-low hover:border-primary/50'
+                    }`}
+                  >
+                    <span className={`block text-[13px] font-bold ${selected ? 'text-primary' : 'text-on-surface'}`}>
+                      {opt.label}
+                    </span>
+                    <span className="block text-[12px] text-secondary mt-0.5 leading-snug">{opt.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button type="submit" variant="primary" disabled={saving || !dirty} className="h-10 px-5 text-[13px]">
+              {saving ? 'Saving...' : saved && !dirty ? 'Saved' : 'Save changes'}
+            </Button>
+            {dirty && !saving && (
+              <>
+                <Button type="button" variant="secondary" onClick={discard} className="h-10 px-4 text-[13px]">
+                  Discard
+                </Button>
+                <span className="text-[12px] font-semibold text-secondary" role="status">
+                  You have unsaved changes
+                </span>
+              </>
+            )}
+          </div>
+        </form>
+      </SettingsSection>
+
+      {/* Achievements as calm rows */}
+      <SettingsSection title="Achievements" description="Earned from your real activity.">
+        <ul className="divide-y divide-outline-variant">
+          {achievements.map((item) => (
+            <li key={item.title} className={`flex items-center gap-3 py-3 first:pt-0 last:pb-0 ${item.done ? '' : 'opacity-60'}`}>
+              <span
+                aria-hidden="true"
+                className="material-symbols-outlined !text-[20px] text-primary shrink-0"
+                style={{ fontVariationSettings: item.done ? "'FILL' 1" : "'FILL' 0" }}
+              >
+                {item.icon}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-bold text-on-surface">{item.title}</p>
+                <p className="text-[12px] text-secondary">{item.detail}</p>
+              </div>
+              {item.done && (
+                <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-emerald-500 shrink-0">
+                  check_circle
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </SettingsSection>
+    </SettingsLayout>
   );
 };
 

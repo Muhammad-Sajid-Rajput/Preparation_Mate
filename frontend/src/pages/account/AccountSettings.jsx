@@ -8,12 +8,50 @@ import * as quizzesApi from '../../api/quizzesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { validatePassword } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
-import { Settings2 } from 'lucide-react';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import PageHeader from '../../components/layout/PageHeader';
+import SettingsLayout, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
+
+const PasswordField = ({ id, label, value, onChange, show, onToggle, disabled, autoComplete }) => (
+  <div>
+    <label htmlFor={id} className={labelClass}>{label}</label>
+    <div className="relative">
+      <input
+        id={id}
+        type={show ? 'text' : 'password'}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        className={`${fieldClass} pr-11`}
+        required
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={disabled}
+        aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        aria-pressed={show}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-secondary hover:text-primary transition-colors"
+      >
+        <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">
+          {show ? 'visibility_off' : 'visibility'}
+        </span>
+      </button>
+    </div>
+  </div>
+);
+
+const ActionRow = ({ title, description, children }) => (
+  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="min-w-0">
+      <h3 className="text-[13px] font-bold text-on-surface">{title}</h3>
+      <p className="text-[12px] text-secondary leading-relaxed mt-0.5">{description}</p>
+    </div>
+    <div className="shrink-0">{children}</div>
+  </div>
+);
 
 const AccountSettings = () => {
   const navigate = useNavigate();
@@ -24,21 +62,27 @@ const AccountSettings = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwLoading, setPwLoading] = useState(false);
   const [pwError, setPwError] = useState(null);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const passwordRules = [
+    { label: 'At least 8 characters', ok: newPassword.length >= 8 },
+    { label: 'One uppercase and one lowercase letter', ok: /[A-Z]/.test(newPassword) && /[a-z]/.test(newPassword) },
+    { label: 'One number', ok: /\d/.test(newPassword) },
+    { label: 'One special character', ok: /[^A-Za-z0-9]/.test(newPassword) },
+  ];
 
   const handleLogout = async () => {
     setLoggingOut(true);
     await logout();
   };
-
-  // Password visibility states
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
@@ -71,15 +115,13 @@ const AccountSettings = () => {
   };
 
   const handleDownloadExport = async () => {
+    setExporting(true);
     try {
       const [notes, quizzes] = await Promise.all([
         notesApi.getAllNotes(),
         quizzesApi.getAllQuizHistory(),
       ]);
-      const blob = new Blob(
-        [JSON.stringify({ notes, quizzes }, null, 2)],
-        { type: 'application/json' }
-      );
+      const blob = new Blob([JSON.stringify({ notes, quizzes }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -87,8 +129,10 @@ const AccountSettings = () => {
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Export downloaded');
-    } catch (err) {
+    } catch {
       toast.error('Export failed. Please try again.');
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -96,7 +140,7 @@ const AccountSettings = () => {
     setDeleting(true);
     try {
       await deleteMe(deletePassword);
-      logout(); // clear AuthContext
+      logout();
       navigate(ROUTES.LOGIN);
       toast.success('Account deleted.');
     } catch (err) {
@@ -106,224 +150,147 @@ const AccountSettings = () => {
   };
 
   return (
-    <div className="flex flex-col items-center w-full py-4 text-left">
-
-      <div className="w-full max-w-[560px] flex flex-col gap-6">
-        {/* Header Section */}
-        <PageHeader
-          icon={Settings2}
-          title="Account Settings"
-          subtitle="Notifications and account preferences"
-        />
-
-        {/* SECURITY SECTION */}
-        <Card className="!p-6 flex flex-col gap-4">
-          <header className="flex flex-col gap-1 border-b border-outline-variant pb-2 ">
-            <span className="text-[13px] font-bold text-primary ">
-              Security
-            </span>
-          </header>
-
-          {pwError && <ErrorBanner message={pwError} onDismiss={() => setPwError(null)} />}
-          
-          <form onSubmit={handleUpdatePassword} className="space-y-4">
-            {/* Current Password */}
-            <div className="space-y-1.5 text-left">
-              <label className="text-[13px] font-bold text-primary  block">
-                Current password
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showCurrent ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowCurrent(!showCurrent)}
-                  disabled={pwLoading}
-                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                    {showCurrent ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            {/* New Password */}
-            <div className="space-y-1.5 text-left">
-              <label className="text-[13px] font-bold text-primary  block">
-                New password
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showNew ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowNew(!showNew)}
-                  disabled={pwLoading}
-                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                    {showNew ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            {/* Confirm Password */}
-            <div className="space-y-1.5 text-left">
-              <label className="text-[13px] font-bold text-primary  block">
-                Confirm new password
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  type={showConfirm ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirm(!showConfirm)}
-                  disabled={pwLoading}
-                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
-                    {showConfirm ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={pwLoading}
-                className="h-10 px-6 text-[13px]"
-              >
-                Update password
-              </Button>
-            </div>
-          </form>
-        </Card>
-
-        {/* DATA SECTION */}
-        <Card className="!p-6 flex flex-col gap-4">
-          <span className="text-[13px] font-bold text-primary  border-b border-outline-variant pb-2  text-left">
-            Data
-          </span>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-0.5 text-left">
-              <h3 className="text-[13px] font-bold text-secondary">Download my data</h3>
-              <p className="text-[12px] text-secondary font-bold">
-                Get a copy of your personal data in a JSON file.
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleDownloadExport}
-              className="px-4 text-[13px] font-bold"
-            >
-              Download export
-            </Button>
+    <SettingsLayout>
+      <SettingsSection
+        title="Security"
+        description="Change your password. You will be signed out everywhere and asked to sign in again."
+      >
+        {pwError && (
+          <div className="mb-4">
+            <ErrorBanner message={pwError} onDismiss={() => setPwError(null)} />
           </div>
-        </Card>
-
-        {/* LOGOUT SECTION */}
-        <Card className="!p-6 flex flex-col gap-4">
-          <span className="text-[13px] font-bold text-primary  border-b border-outline-variant pb-2  text-left">
-            Session
-          </span>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-0.5 text-left">
-              <h3 className="text-[13px] font-bold text-secondary">Sign out</h3>
-              <p className="text-[12px] text-secondary font-bold">
-                End your current session. You can sign back in at any time.
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              className="px-4 text-[13px] font-bold flex items-center gap-1.5"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">logout</span>
-              {loggingOut ? 'Signing out...' : 'Sign out'}
-            </Button>
+        )}
+        <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
+          <PasswordField
+            id="current-password"
+            label="Current password"
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            show={showCurrent}
+            onToggle={() => setShowCurrent((v) => !v)}
+            disabled={pwLoading}
+            autoComplete="current-password"
+          />
+          <div>
+            <PasswordField
+              id="new-password"
+              label="New password"
+              value={newPassword}
+              onChange={setNewPassword}
+              show={showNew}
+              onToggle={() => setShowNew((v) => !v)}
+              disabled={pwLoading}
+              autoComplete="new-password"
+            />
+            <ul className="mt-2 space-y-1" aria-label="Password requirements">
+              {passwordRules.map((rule) => (
+                <li
+                  key={rule.label}
+                  className={`flex items-center gap-1.5 text-[12px] font-medium ${
+                    newPassword && rule.ok ? 'text-emerald-600' : 'text-secondary'
+                  }`}
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">
+                    {newPassword && rule.ok ? 'check_circle' : 'radio_button_unchecked'}
+                  </span>
+                  {rule.label}
+                </li>
+              ))}
+            </ul>
           </div>
-        </Card>
+          <PasswordField
+            id="confirm-password"
+            label="Confirm new password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            show={showConfirm}
+            onToggle={() => setShowConfirm((v) => !v)}
+            disabled={pwLoading}
+            autoComplete="new-password"
+          />
+          <Button type="submit" variant="primary" disabled={pwLoading} className="h-10 px-5 text-[13px]">
+            {pwLoading ? 'Updating...' : 'Update password'}
+          </Button>
+        </form>
+      </SettingsSection>
 
-        {/* DANGER ZONE SECTION */}
-        <Card className="!p-6 flex flex-col gap-4 border border-red-200/60 bg-red-50/15">
-          <span className="text-[13px] font-bold text-red-500  border-b border-red-200/50 pb-2  text-left">
-            Danger zone
-          </span>
-          <div className="bg-red-100/50 border border-red-200/50 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-0.5 text-left">
-              <h3 className="text-[13px] font-bold text-red-950">Delete account</h3>
-              <p className="text-[12px] text-red-900 font-bold leading-relaxed">
-                This action is permanent and cannot be undone. All study progress will be lost.
-              </p>
-            </div>
+      <SettingsSection title="Your data" description="Take a copy of your study data with you.">
+        <ActionRow
+          title="Download my data"
+          description="Your notes and quiz history in a JSON file."
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleDownloadExport}
+            disabled={exporting}
+            className="px-4 text-[13px]"
+          >
+            {exporting ? 'Preparing...' : 'Download export'}
+          </Button>
+        </ActionRow>
+      </SettingsSection>
+
+      <SettingsSection title="Session" description="Manage your current sign-in.">
+        <ActionRow
+          title="Sign out"
+          description="End your current session. You can sign back in at any time."
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="px-4 text-[13px] flex items-center gap-1.5"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">logout</span>
+            {loggingOut ? 'Signing out...' : 'Sign out'}
+          </Button>
+        </ActionRow>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Danger zone"
+        description="Deleting your account is permanent. All notes, quizzes, plans, and progress are removed and cannot be recovered."
+        danger
+      >
+        <div className="max-w-md space-y-3">
+          <div>
+            <label htmlFor="delete-password" className={labelClass}>
+              Enter your password to confirm
+            </label>
             <input
+              id="delete-password"
               type="password"
+              autoComplete="current-password"
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
-              placeholder="Enter your password to confirm"
-              aria-label="Password confirmation for account deletion"
-              className="px-3 py-2 text-[13px] border border-red-300 rounded-lg bg-surface-container-lowest"
+              className={`${fieldClass} focus:!border-red-500 focus:!ring-red-500/20`}
             />
-            <Button
-              variant="danger"
-              size="sm"
-              disabled={!deletePassword}
-              onClick={() => setShowDeleteConfirm(true)}
-              className="px-4 text-[13px] font-bold border border-red-600/20"
-            >
-              Delete account
-            </Button>
+            <p className={helperClass}>You will be asked once more before anything is deleted.</p>
           </div>
-        </Card>
-
-        {/* Footer Meta */}
-        <footer className="pt-6 pb-8 border-t border-outline-variant flex justify-between items-center text-[12px] font-bold text-secondary  ">
-          <p>© 2026 Preparation Mate Inc.</p>
-          <div className="flex gap-4">
-            <a className="hover:text-primary" href="#">Privacy Policy</a>
-            <a className="hover:text-primary" href="#">Terms of Service</a>
-          </div>
-        </footer>
-      </div>
+          <Button
+            variant="danger"
+            size="sm"
+            disabled={!deletePassword || deleting}
+            onClick={() => setShowDeleteConfirm(true)}
+            className="px-4 text-[13px]"
+          >
+            Delete account
+          </Button>
+        </div>
+      </SettingsSection>
 
       <ConfirmDialog
         open={showDeleteConfirm}
         title="Delete your account?"
         body="This permanently deletes all your notes, quizzes, plans, and data. This action cannot be undone."
-        confirmLabel={deleting ?"Deleting..." :"Delete my account"}
+        confirmLabel={deleting ? 'Deleting...' : 'Delete my account'}
         danger={true}
         onConfirm={handleDeleteAccount}
         onCancel={() => !deleting && setShowDeleteConfirm(false)}
       />
-    </div>
+    </SettingsLayout>
   );
 };
 
