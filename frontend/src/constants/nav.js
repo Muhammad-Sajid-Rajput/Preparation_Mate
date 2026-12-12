@@ -26,7 +26,6 @@ export const NAV_SECTIONS = [
     items: [
       { name: 'Profile', path: ROUTES.PROFILE, icon: 'account_circle', mobile: 'drawer' },
       { name: 'Settings', path: ROUTES.SETTINGS, icon: 'settings', mobile: 'drawer' },
-      { name: 'Notifications', path: ROUTES.NOTIFICATIONS, icon: 'notifications', mobile: 'drawer' },
     ],
   },
 ];
@@ -97,7 +96,6 @@ export const breadcrumbsForPath = (path, noteTitle) => {
   }
   if (path === ROUTES.PROFILE) return [crumb(account.label, account.to), current('Profile')];
   if (path === ROUTES.SETTINGS) return [crumb(account.label, account.to), current('Settings')];
-  if (path === ROUTES.NOTIFICATIONS) return [crumb(account.label, account.to), current('Notifications')];
   if (path === '/admin' || path.startsWith('/admin/')) {
     return [crumb(admin.label, admin.to), current('Overview')];
   }

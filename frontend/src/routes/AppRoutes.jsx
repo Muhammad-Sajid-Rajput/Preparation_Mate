@@ -23,7 +23,6 @@ const Dashboard = lazy(() => import('../pages/dashboard/Dashboard'));
 const KnowledgeGaps = lazy(() => import('../pages/gaps/KnowledgeGaps'));
 const AIAssistant = lazy(() => import('../pages/chat/AIAssistant'));
 const Profile = lazy(() => import('../pages/account/Profile'));
-const NotificationSettings = lazy(() => import('../pages/account/NotificationSettings'));
 const AccountSettings = lazy(() => import('../pages/account/AccountSettings'));
 
 // Notes Pages
@@ -102,7 +101,7 @@ const AppRoutes = () => {
             
             {/* User Account/Profile */}
             <Route path="profile" element={<Profile />} />
-            <Route path="notifications" element={<NotificationSettings />} />
+            <Route path="notifications" element={<Navigate to={ROUTES.PROFILE} replace />} />
             <Route path="settings" element={<AccountSettings />} />
           </Route>
         </Route>

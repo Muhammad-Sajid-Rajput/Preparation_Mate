@@ -145,7 +145,6 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
               {[
                 { to: '/app/profile', icon: 'account_circle', label: 'Profile' },
                 { to: '/app/settings', icon: 'settings', label: 'Settings' },
-                { to: '/app/notifications', icon: 'notifications', label: 'Notifications' },
               ].map((item) => (
                 <Link
                   key={item.to}

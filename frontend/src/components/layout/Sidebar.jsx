@@ -16,7 +16,6 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     '/app/resume': () => import('../../pages/resume/ResumeUpload'),
     '/app/profile': () => import('../../pages/account/Profile'),
     '/app/settings': () => import('../../pages/account/AccountSettings'),
-    '/app/notifications': () => import('../../pages/account/NotificationSettings'),
   };
 
   const badges = { notes: notesCount, dueToday: dueTodayCount };

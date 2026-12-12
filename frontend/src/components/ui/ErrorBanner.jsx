@@ -37,7 +37,7 @@ const ErrorBanner = ({ message, onRetry, onDismiss }) => {
         <button
           onClick={handleClose}
           className="text-xs font-bold text-danger/60 hover:text-danger transition-colors p-1"
-          aria-label="Close notification"
+          aria-label="Dismiss message"
         >
           ✕
         </button>

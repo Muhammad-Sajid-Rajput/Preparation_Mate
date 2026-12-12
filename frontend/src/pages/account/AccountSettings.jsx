@@ -161,7 +161,7 @@ const AccountSettings = () => {
             <ErrorBanner message={pwError} onDismiss={() => setPwError(null)} />
           </div>
         )}
-        <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
+        <form onSubmit={handleUpdatePassword} className="space-y-4">
           <PasswordField
             id="current-password"
             label="Current password"
@@ -255,7 +255,7 @@ const AccountSettings = () => {
         description="Deleting your account is permanent. All notes, quizzes, plans, and progress are removed and cannot be recovered."
         danger
       >
-        <div className="max-w-md space-y-3">
+        <div className="space-y-3">
           <div>
             <label htmlFor="delete-password" className={labelClass}>
               Enter your password to confirm

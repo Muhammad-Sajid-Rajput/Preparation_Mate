@@ -1,9 +1,10 @@
 import React from 'react';
 import PageHeader from '../../components/layout/PageHeader';
 
-// Shared pieces for the account pages (Profile, Settings, Notifications).
-// Each page is a normal app page: same PageHeader, same AppShell container
-// width, same premium-card sections as Dashboard, Notes, and Quizzes.
+// Shared pieces for the account pages (Profile and Settings).
+// Each page uses the same centered 640px column as the Career pages
+// (Resume Review, Interview Prep), with the same PageHeader and
+// premium-card sections.
 // There is no settings sub-navigation; the sidebar ACCOUNT section and the
 // topbar avatar menu are how users move between these pages.
 export const fieldClass =
@@ -25,7 +26,7 @@ export const SettingsSection = ({ title, description, danger = false, children }
 );
 
 const AccountPage = ({ icon, title, subtitle, children }) => (
-  <div className="text-left">
+  <div className="w-full max-w-[640px] mx-auto py-2 text-left -mt-4">
     <PageHeader icon={icon} title={title} subtitle={subtitle} />
     <div className="space-y-4">{children}</div>
   </div>

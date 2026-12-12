@@ -25,7 +25,6 @@ export const ROUTES = {
   RESUME: '/app/resume',
   RESUME_RESULTS: '/app/resume/:id',
   PROFILE: '/app/profile',
-  NOTIFICATIONS: '/app/notifications',
   SETTINGS: '/app/settings',
 
   // Admin
