@@ -1,380 +1,667 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Brain } from 'lucide-react';
+import { Brain, ChevronDown, Search } from 'lucide-react';
 import * as gapsApi from '../../api/gapsApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
-import EmptyState from '../../components/ui/EmptyState';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+
+// A topic needs at least this many answered questions before the page
+// calls it weak or strong. One correct answer is not mastery, and one
+// wrong answer is not proof of a critical gap.
+const MIN_QUESTIONS_TO_JUDGE = 3;
+
+const clampPercent = (value) => Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
+
+const normalizeTopic = (topic) => {
+  const attempts = Math.max(0, Number(topic?.attempts) || 0);
+  const correct = Math.min(attempts, Math.max(0, Number(topic?.correct) || 0));
+  return {
+    ...topic,
+    name: topic?.name || 'Untitled topic',
+    attempts,
+    correct,
+    mastery: clampPercent(topic?.mastery),
+    quizCount: Math.max(0, Number(topic?.quizCount) || 0),
+    noteTitle: topic?.noteTitle || 'General study',
+    history: Array.isArray(topic?.history) ? topic.history : [],
+  };
+};
+
+const topicKey = (topic) => `${topic.noteId || 'general'}:${topic.name}`;
+
+const getStatus = (topic) => {
+  if (topic.attempts < MIN_QUESTIONS_TO_JUDGE) {
+    return {
+      id: 'insufficient',
+      label: 'Not enough data yet',
+      textClass: 'text-secondary',
+      dotClass: 'bg-secondary',
+      barClass: 'bg-secondary/60',
+    };
+  }
+  if (topic.mastery < 40) {
+    return {
+      id: 'needs-practice',
+      label: 'Needs practice',
+      textClass: 'text-danger',
+      dotClass: 'bg-danger',
+      barClass: 'bg-danger',
+    };
+  }
+  if (topic.mastery < 60) {
+    return {
+      id: 'needs-practice',
+      label: 'Needs practice',
+      textClass: 'text-warning',
+      dotClass: 'bg-warning',
+      barClass: 'bg-warning',
+    };
+  }
+  if (topic.mastery < 80) {
+    return {
+      id: 'developing',
+      label: 'Developing',
+      textClass: 'text-primary',
+      dotClass: 'bg-primary',
+      barClass: 'bg-primary',
+    };
+  }
+  return {
+    id: 'strong',
+    label: 'Strong',
+    textClass: 'text-success',
+    dotClass: 'bg-success',
+    barClass: 'bg-success',
+  };
+};
+
+// Confirmed weak topics first, then topics that still need more
+// questions, then developing and strong topics. Weakest first inside
+// each group.
+const priorityRank = (topic) => {
+  const status = getStatus(topic).id;
+  if (status === 'needs-practice') return 0;
+  if (status === 'insufficient') return 1;
+  if (status === 'developing') return 2;
+  return 3;
+};
+
+const sortTopics = (topics) => [...topics].sort((a, b) => (
+  priorityRank(a) - priorityRank(b)
+  || a.mastery - b.mastery
+  || b.attempts - a.attempts
+  || a.name.localeCompare(b.name)
+));
+
+const plural = (count, singular, pluralForm) => `${count} ${count === 1 ? singular : pluralForm}`;
+
+const formatDate = (value) => {
+  if (!value) return null;
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+const recommendationFor = (topic) => {
+  const status = getStatus(topic).id;
+  if (status === 'insufficient') {
+    return `Only ${plural(topic.attempts, 'question', 'questions')} answered so far. Take a short targeted quiz before judging this topic.`;
+  }
+  if (status === 'needs-practice') {
+    return 'This is one of your weakest confirmed topics. Practice it next, then check whether the score moves.';
+  }
+  if (status === 'developing') {
+    return 'You are getting most of these right. A short targeted quiz can help make the remaining mistakes clear.';
+  }
+  return 'Your answers here are consistently correct. Review it occasionally so it stays fresh.';
+};
+
+const MasteryBar = ({ topic, status }) => (
+  <div
+    className="h-2 w-full overflow-hidden rounded-full bg-surface-container"
+    role="progressbar"
+    aria-label={`${topic.name}: ${topic.correct} of ${topic.attempts} correct`}
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={topic.mastery}
+  >
+    <div
+      className={`h-full rounded-full transition-[width] duration-300 ${status.barClass}`}
+      style={{ width: `${topic.mastery}%` }}
+    />
+  </div>
+);
+
+const TrendChart = ({ topic }) => {
+  const points = topic.history
+    .filter((point) => point && Number.isFinite(Number(point.score)))
+    .map((point) => ({ date: point.date, score: clampPercent(point.score) }));
+
+  if (points.length < 2 || topic.quizCount < 2) {
+    return (
+      <p className="text-[13px] leading-relaxed text-secondary">
+        {topic.quizCount <= 1
+          ? 'Only one quiz so far. A trend needs more attempts.'
+          : 'Your attempts so far fall on one day. A trend needs attempts on more days.'}
+      </p>
+    );
+  }
+
+  const first = points[0];
+  const latest = points[points.length - 1];
+  const direction = latest.score > first.score
+    ? 'improving'
+    : latest.score < first.score
+      ? 'down from where it started'
+      : 'unchanged overall';
+
+  return (
+    <div>
+      <div
+        className="flex h-24 items-end gap-2 border-b border-outline-variant px-1 pt-2"
+        role="img"
+        aria-label={`Score by day: ${points.map((point) => `${formatDate(point.date) || point.date}, ${point.score} percent`).join('; ')}`}
+      >
+        {points.map((point, index) => (
+          <div key={`${point.date}-${index}`} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1 self-stretch">
+            <span className="text-[12px] font-semibold text-secondary">{point.score}%</span>
+            <div
+              className={`w-full max-w-10 rounded-t ${index === points.length - 1 ? 'bg-primary' : 'bg-primary/35'}`}
+              style={{ height: `${Math.max(4, point.score * 0.62)}px` }}
+              title={`${formatDate(point.date) || point.date}: ${point.score}%`}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-start justify-between gap-3 text-[12px] text-secondary">
+        <span>{formatDate(first.date) || first.date}</span>
+        <span className="text-right">{formatDate(latest.date) || latest.date}</span>
+      </div>
+      <p className="mt-2 text-[13px] leading-relaxed text-secondary">
+        Latest score is {latest.score}%, {direction} compared with {first.score}% at the start.
+      </p>
+    </div>
+  );
+};
+
+const TopicDetail = ({ topic, onPractice, onAskAi }) => {
+  const status = getStatus(topic);
+  const lastPracticed = formatDate(topic.history[topic.history.length - 1]?.date);
+
+  return (
+    <div className="min-w-0">
+      <p className={`flex items-center gap-2 text-[12px] font-semibold ${status.textClass}`}>
+        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${status.dotClass}`} />
+        {status.label}
+      </p>
+      <h2 className="mt-2 break-words text-[20px] font-bold leading-snug text-on-surface">
+        {topic.name}
+      </h2>
+      <p className="mt-2 break-words text-[13px] leading-relaxed text-secondary">
+        From {topic.noteTitle}
+      </p>
+
+      <dl className="mt-5 space-y-3 border-y border-outline-variant py-4 text-[13px]">
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-secondary">Answers</dt>
+          <dd className="text-right font-semibold text-on-surface">
+            {topic.correct} of {topic.attempts} correct
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-secondary">Score so far</dt>
+          <dd className="text-right font-semibold text-on-surface">{topic.mastery}%</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-secondary">Quizzes covering it</dt>
+          <dd className="text-right font-semibold text-on-surface">
+            {plural(topic.quizCount, 'quiz', 'quizzes')}
+          </dd>
+        </div>
+        {lastPracticed && (
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-secondary">Last practiced</dt>
+            <dd className="text-right font-semibold text-on-surface">{lastPracticed}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="mt-5">
+        <h3 className="text-[13px] font-bold text-on-surface">Progress</h3>
+        <div className="mt-2">
+          <TrendChart topic={topic} />
+        </div>
+      </div>
+
+      <p className="mt-5 text-[13px] leading-relaxed text-secondary">
+        {recommendationFor(topic)}
+      </p>
+
+      <div className="mt-5 grid gap-2">
+        <Button variant="primary" fullWidth onClick={() => onPractice(topic)}>
+          Practice this topic
+        </Button>
+        <Button variant="secondary" fullWidth onClick={() => onAskAi(topic)}>
+          Ask AI to explain it
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 const KnowledgeGaps = () => {
   const navigate = useNavigate();
   const [report, setReport] = useState(null);
+  const [reviewQueue, setReviewQueue] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTopic, setActiveTopic] = useState(null);
+  const [filter, setFilter] = useState('needs-practice');
+  const [search, setSearch] = useState('');
+  const [selectedKey, setSelectedKey] = useState(null);
 
-  const fetchReport = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await gapsApi.getGapsReport();
-      setReport(data);
-      if (data?.topics?.length > 0) {
-        setActiveTopic(data.topics[0]);
-      } else {
-        setActiveTopic(null);
-      }
-    } catch (err) {
-      setError(handleApiError(err));
-    } finally {
-      setLoading(false);
+  const loadReport = useCallback(() => Promise.allSettled([
+    gapsApi.getGapsReport(),
+    gapsApi.getReviewQueue(),
+  ]), []);
+
+  const applyReport = useCallback(([reportResult, queueResult]) => {
+
+    if (reportResult.status === 'fulfilled') {
+      const data = reportResult.value;
+      const topics = sortTopics((data?.topics ?? []).map(normalizeTopic));
+      setReport({ ...data, topics });
+      setSelectedKey(topics[0] ? topicKey(topics[0]) : null);
+      setFilter(topics.some((topic) => getStatus(topic).id === 'needs-practice') ? 'needs-practice' : 'all');
+    } else {
+      setError(handleApiError(reportResult.reason));
+      setReport(null);
+      setSelectedKey(null);
     }
+
+    // The review queue is supporting information. If it fails, the
+    // main report should still be usable.
+    setReviewQueue(
+      queueResult.status === 'fulfilled' && Array.isArray(queueResult.value?.queue)
+        ? queueResult.value.queue
+        : [],
+    );
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchReport();
-  }, [fetchReport]);
+    let active = true;
+    loadReport().then((results) => {
+      if (active) applyReport(results);
+    });
+    return () => { active = false; };
+  }, [applyReport, loadReport]);
 
-  const renderContent = () => {
-    if (loading) {
-      return (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch animate-pulse">
-          {/* Left Column Skeleton */}
-          <div className="lg:col-span-8 flex flex-col min-h-0 space-y-4">
-            {/* Stat Card Skeletons */}
-            <div className="grid grid-cols-3 gap-4 shrink-0 select-none animate-pulse">
-              {Array.from({ length: 3 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 h-[78px] border-primary-fixed-dim/50"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="h-3 bg-surface-container rounded w-20" />
-                    <div className="h-4 w-4 bg-surface-container rounded" />
-                  </div>
-                  <div className="flex items-baseline justify-between mt-1">
-                    <div className="h-7 bg-surface-container rounded w-12" />
-                  </div>
-                </div>
-              ))}
+  const retryReport = () => {
+    setLoading(true);
+    setError(null);
+    loadReport().then(applyReport);
+  };
+
+  const topics = useMemo(() => report?.topics ?? [], [report]);
+
+  const counts = useMemo(() => ({
+    needsPractice: topics.filter((topic) => getStatus(topic).id === 'needs-practice').length,
+    insufficient: topics.filter((topic) => getStatus(topic).id === 'insufficient').length,
+    strong: topics.filter((topic) => getStatus(topic).id === 'strong').length,
+    all: topics.length,
+    questions: topics.reduce((sum, topic) => sum + topic.attempts, 0),
+    correct: topics.reduce((sum, topic) => sum + topic.correct, 0),
+  }), [topics]);
+
+  const visibleTopics = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return topics.filter((topic) => {
+      const status = getStatus(topic).id;
+      if (filter === 'needs-practice' && status !== 'needs-practice') return false;
+      if (filter === 'strong' && status !== 'strong') return false;
+      if (!query) return true;
+      return topic.name.toLowerCase().includes(query)
+        || topic.noteTitle.toLowerCase().includes(query);
+    });
+  }, [filter, search, topics]);
+
+  const selectedTopic = topics.find((topic) => topicKey(topic) === selectedKey) || visibleTopics[0] || topics[0] || null;
+
+  const chooseFilter = (nextFilter) => {
+    setFilter(nextFilter);
+    const first = topics.find((topic) => {
+      const status = getStatus(topic).id;
+      if (nextFilter === 'needs-practice') return status === 'needs-practice';
+      if (nextFilter === 'strong') return status === 'strong';
+      return true;
+    });
+    if (first) setSelectedKey(topicKey(first));
+  };
+
+  const practiceTopic = (topic) => {
+    navigate(ROUTES.QUIZ_GENERATE, {
+      state: {
+        noteId: topic.noteId || undefined,
+        noteTitle: topic.noteTitle,
+        topic: topic.name || topic.topic,
+      },
+    });
+  };
+
+  const askAi = (topic) => {
+    navigate(ROUTES.CHAT, {
+      state: {
+        noteId: topic.noteId || undefined,
+        noteTitle: topic.noteTitle,
+        topic: topic.name,
+        draft: `Explain "${topic.name}" in simple words, using my note where possible.`,
+      },
+    });
+  };
+
+  const renderLoading = () => (
+    <div className="min-h-0 flex-1 overflow-hidden" aria-busy="true" aria-label="Loading knowledge gaps">
+      <div className="h-4 w-72 max-w-full animate-pulse rounded bg-surface-container" />
+      <div className="mt-5 flex gap-2">
+        {[112, 96, 88].map((width) => (
+          <div key={width} style={{ width }} className="h-10 animate-pulse rounded-lg bg-surface-container" />
+        ))}
+      </div>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div key={index} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-surface-container" />
+              <div className="mt-3 h-3 w-1/2 animate-pulse rounded bg-surface-container" />
+              <div className="mt-4 h-2 animate-pulse rounded-full bg-surface-container" />
             </div>
-            {/* Grid Skeleton */}
-            <div className="flex-1 min-h-0 bg-surface-container border border-outline-variant rounded-xl" />
+          ))}
+        </div>
+        <div className="hidden h-96 animate-pulse rounded-xl border border-outline-variant bg-surface-container lg:block" />
+      </div>
+    </div>
+  );
+
+  const renderEmpty = () => (
+    <section className="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
+      <h2 className="text-[18px] font-bold text-on-surface">No quiz answers yet</h2>
+      <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-secondary">
+        Knowledge gaps appear after you answer quiz questions. Start from a note, take a short quiz, then come back to see what needs practice.
+      </p>
+      <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+        <Button variant="primary" onClick={() => navigate(ROUTES.NOTES)}>
+          Go to my notes
+        </Button>
+        <Button variant="secondary" onClick={() => navigate(ROUTES.QUIZ_GENERATE)}>
+          Generate a quiz
+        </Button>
+      </div>
+    </section>
+  );
+
+  const renderReviewQueue = () => {
+    if (!reviewQueue.length) return null;
+    return (
+      <section aria-labelledby="review-due-heading" className="mb-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="review-due-heading" className="text-[15px] font-bold text-on-surface">Due for review</h2>
+          <p className="text-[12px] text-secondary">{plural(reviewQueue.length, 'topic', 'topics')}</p>
+        </div>
+        <ul className="mt-3 divide-y divide-outline-variant">
+          {reviewQueue.slice(0, 3).map((item) => (
+            <li key={`${item.noteId || 'general'}:${item.topic}`} className="flex min-w-0 flex-col gap-2 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="break-words text-[14px] font-semibold text-on-surface">{item.topic}</p>
+                <p className="mt-0.5 break-words text-[12px] leading-relaxed text-secondary">
+                  {(item.reasons || []).join('. ')}{(item.reasons || []).length ? '.' : ''}
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="shrink-0 self-start sm:self-center"
+                onClick={() => practiceTopic({ name: item.topic, noteId: item.noteId })}
+              >
+                Practice
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {reviewQueue.length > 3 && (
+          <p className="mt-3 text-[12px] text-secondary">
+            {reviewQueue.length - 3} more {reviewQueue.length - 3 === 1 ? 'topic is' : 'topics are'} also due. Start with the three above.
+          </p>
+        )}
+      </section>
+    );
+  };
+
+  const renderTopicRow = (topic) => {
+    const status = getStatus(topic);
+    const selected = selectedTopic && topicKey(topic) === topicKey(selectedTopic);
+    const lastPracticed = formatDate(topic.history[topic.history.length - 1]?.date);
+
+    return (
+      <li
+        key={topicKey(topic)}
+        className={`min-w-0 rounded-xl border bg-surface-container-lowest transition-colors ${
+          selected ? 'border-primary/60' : 'border-outline-variant hover:border-primary/40'
+        }`}
+      >
+        <div className="flex min-w-0 items-stretch gap-2 p-4">
+          <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => setSelectedKey(topicKey(topic))}
+            aria-pressed={selected}
+            className="block w-full min-w-0 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <span className="flex min-w-0 items-start justify-between gap-3">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-on-surface">
+                {topic.name}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                size={18}
+                className={`mt-0.5 shrink-0 text-secondary transition-transform lg:hidden ${selected ? 'rotate-180' : ''}`}
+              />
+            </span>
+            <span className="mt-1 block break-words text-[12px] leading-relaxed text-secondary">
+              From {topic.noteTitle}
+              {lastPracticed ? ` · Last practiced ${lastPracticed}` : ''}
+            </span>
+            <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+              <span className={`inline-flex items-center gap-1.5 font-semibold ${status.textClass}`}>
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${status.dotClass}`} />
+                {status.label}
+              </span>
+              <span className="text-secondary">
+                {topic.correct} of {topic.attempts} correct
+              </span>
+              <span className="font-semibold text-on-surface">
+                {topic.mastery}%{status.id === 'insufficient' ? ' so far' : ' mastery'}
+              </span>
+            </span>
+          </button>
+          <div className="mt-2">
+            <MasteryBar topic={topic} status={status} />
+          </div>
           </div>
 
-          {/* Right Column Skeleton */}
-          <div className="lg:col-span-4 bg-surface-container border border-outline-variant rounded-xl h-full" />
+          {status.id === 'needs-practice' && (
+            <Button
+              variant="primary"
+              size="sm"
+              className="hidden shrink-0 self-center md:inline-flex"
+              onClick={() => practiceTopic(topic)}
+            >
+              Practice
+            </Button>
+          )}
         </div>
-      );
-    }
+
+        {selected && (
+          <div className="border-t border-outline-variant px-4 py-5 lg:hidden">
+            <TopicDetail topic={topic} onPractice={practiceTopic} onAskAi={askAi} />
+          </div>
+        )}
+      </li>
+    );
+  };
+
+  const renderContent = () => {
+    if (loading) return renderLoading();
 
     if (error) {
       return (
-        <div className="space-y-4">
-          <ErrorBanner message={error.message} onRetry={fetchReport} />
-          <EmptyState
-            heading="Knowledge gaps could not be loaded"
-            description="This is a loading problem, not an empty report. Retry to see your analysis."
-            actionLabel="Retry"
-            onAction={fetchReport}
-          />
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+          <ErrorBanner message={error.message} onRetry={retryReport} />
+          <section className="mt-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
+            <h2 className="text-[18px] font-bold text-on-surface">Knowledge gaps could not be loaded</h2>
+            <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-secondary">
+              This is a loading problem, not an empty report.
+            </p>
+            <Button variant="primary" className="mt-6" onClick={retryReport}>
+              Retry
+            </Button>
+          </section>
         </div>
       );
     }
 
-    const topicsList = report?.topics ?? [];
-
-    if (topicsList.length === 0) {
+    if (!topics.length) {
       return (
-        <EmptyState
-          heading="No data yet"
-          description="Complete at least one quiz to see your knowledge gap analysis."
-          actionLabel="Take a quiz"
-          onAction={() => navigate(ROUTES.NOTES)}
-        />
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+          {renderEmpty()}
+        </div>
       );
     }
 
-    // Partition topics into columns
-    const criticalTopics = topicsList.filter((t) => (t.mastery || 0) < 40);
-    const needsWorkTopics = topicsList.filter((t) => (t.mastery || 0) >= 40 && (t.mastery || 0) < 60);
-    const goodTopics = topicsList.filter((t) => (t.mastery || 0) >= 60 && (t.mastery || 0) < 80);
-    const masteredTopics = topicsList.filter((t) => (t.mastery || 0) >= 80);
+    const overallPercent = counts.questions
+      ? Math.round((counts.correct / counts.questions) * 100)
+      : 0;
+    const filters = [
+      { id: 'needs-practice', label: 'Needs practice', count: counts.needsPractice },
+      { id: 'all', label: 'All topics', count: counts.all },
+      { id: 'strong', label: 'Strong', count: counts.strong },
+    ];
 
     return (
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Mastery Map Section */}
-        <section className="lg:col-span-8 text-left flex flex-col min-h-0 overflow-hidden">
-          {/* Summary Stats Row */}
-          {report?.summary && (
-            <p className="mb-4 shrink-0 text-[13px] font-medium text-secondary">
-              {report.summary.weakTopics || 0} weak topics · {report.summary.topicCount ? `${Math.round(report.summary.avgMastery || 0)}% average mastery across ${report.summary.topicCount} topics` : 'Average mastery not available'} · {report.summary.improving || 0} improving
-            </p>
-          )}
+      <>
+        <div className="shrink-0">
+          <p className="max-w-3xl text-[14px] leading-relaxed text-secondary">
+            <strong className="font-semibold text-on-surface">
+              {counts.needsPractice
+                ? `${plural(counts.needsPractice, 'topic needs', 'topics need')} practice.`
+                : 'No confirmed weak topics yet.'}
+            </strong>{' '}
+            Based on {plural(counts.questions, 'question', 'questions')} answered across {plural(counts.all, 'topic', 'topics')}: {counts.correct} correct ({overallPercent}%).
+            {counts.insufficient > 0 && (
+              <> {plural(counts.insufficient, 'topic needs', 'topics need')} at least {MIN_QUESTIONS_TO_JUDGE} questions before we can judge {counts.insufficient === 1 ? 'it' : 'them'} fairly.</>
+            )}
+          </p>
 
-          <div className="flex items-center justify-between mb-4 select-none shrink-0">
-            <h2 className="text-[15px] font-bold text-on-surface">Topics by mastery</h2>
-          </div>
-
-          <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 pr-1">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {/* Column: CRITICAL */}
-              <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-error select-none">
-                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Critical</span>
-                </div>
-                <div className="space-y-2">
-                  {criticalTopics.map((t, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => setActiveTopic(t)}
-                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
-                        activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
-                      }`}
-                    >
-                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
-                        {t.name}
-                      </p>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-red-100/60 text-red-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
-                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
-                        </span>
-                        {t.trend === 'down' && (
-                          <span aria-hidden="true" className="text-red-600 material-symbols-outlined text-sm font-fill-1">
-                            trending_down
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Column: NEEDS WORK */}
-              <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D97706] select-none">
-                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Needs Work</span>
-                </div>
-                <div className="space-y-2">
-                  {needsWorkTopics.map((t, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => setActiveTopic(t)}
-                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
-                        activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
-                      }`}
-                    >
-                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
-                        {t.name}
-                      </p>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-amber-100/60 text-amber-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
-                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
-                        </span>
-                        {t.trend === 'up' && (
-                          <span aria-hidden="true" className="text-green-600 material-symbols-outlined text-sm font-fill-1">
-                            trending_up
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Column: GOOD */}
-              <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary select-none">
-                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Good</span>
-                </div>
-                <div className="space-y-2">
-                  {goodTopics.map((t, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => setActiveTopic(t)}
-                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
-                        activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
-                      }`}
-                    >
-                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
-                        {t.name}
-                      </p>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-primary-fixed/40 text-primary px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
-                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Column: MASTERED */}
-              <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#16A34A] select-none">
-                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Mastered</span>
-                </div>
-                <div className="space-y-2">
-                  {masteredTopics.map((t, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => setActiveTopic(t)}
-                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
-                        activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
-                      }`}
-                    >
-                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
-                        {t.name}
-                      </p>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-emerald-100/60 text-emerald-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
-                          {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2" aria-label="Filter topics">
+              {filters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={filter === item.id}
+                  onClick={() => chooseFilter(item.id)}
+                  className={`min-h-[40px] rounded-lg border px-3.5 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    filter === item.id
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary/50'
+                  }`}
+                >
+                  {item.label} <span className={filter === item.id ? 'text-white/80' : 'text-secondary'}>({item.count})</span>
+                </button>
+              ))}
             </div>
-          </div>
-        </section>
 
-        {/* Topic Detail Panel */}
-        <aside className="lg:col-span-4 text-left flex flex-col min-h-0">
-          {activeTopic && (
-            <Card className="h-full flex flex-col justify-between !p-4 border border-outline-variant shadow-sm">
-              {/* Header */}
-              <div className="select-none shrink-0">
-                <div className="flex items-start justify-between mb-1.5 gap-2">
-                  <h2 className="text-sm font-bold text-secondary leading-tight truncate">
-                    {activeTopic.name}
-                  </h2>
-                  <Badge
-                    variant={
-                      activeTopic.mastery < 40
-                        ? 'danger'
-                        : activeTopic.mastery < 60
-                        ? 'warning'
-                        : activeTopic.mastery < 80
-                        ? 'brand'
-                        : 'success'
-                    }
-                    className="shrink-0"
-                  >
-                    {activeTopic.attempts ? `${activeTopic.correct ?? 0}/${activeTopic.attempts} correct · ` : ''}{activeTopic.mastery}% mastery
-                  </Badge>
-                </div>
-                <p className="text-secondary font-bold text-[12px] mb-3 flex items-center gap-1.5">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[13px]">history</span>
-                  {activeTopic.quizCount || 0} quizzes taken • From: {activeTopic.noteTitle || 'Unknown note'}
+            {topics.length > 8 && (
+              <label className="relative block w-full sm:w-64">
+                <span className="sr-only">Search topics</span>
+                <Search aria-hidden="true" size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search topics or notes"
+                  className="min-h-[40px] w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-[14px] text-on-surface placeholder:text-secondary"
+                />
+              </label>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
+          {renderReviewQueue()}
+
+          <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <section aria-labelledby="topics-heading" className="min-w-0">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="topics-heading" className="text-[15px] font-bold text-on-surface">
+                  {filter === 'needs-practice'
+                    ? 'Practice these first'
+                    : filter === 'strong'
+                      ? 'Strong topics'
+                      : 'All topics, weakest first'}
+                </h2>
+                <p className="text-[12px] text-secondary">
+                  Showing {visibleTopics.length} of {topics.length}
                 </p>
               </div>
 
-              {/* Trend & Insights */}
-              <div className="space-y-3 flex-1 flex flex-col justify-center min-h-0">
-                {/* Trend Visualization */}
-                <div>
-                  <div className="flex items-center justify-between mb-2 select-none">
-                    <h4 className="text-[12px] font-bold uppercase tracking-wider text-primary">Progress Trend</h4>
-                    <div
-                      className={`flex items-center gap-0.5 ${
-                        activeTopic.trend === 'down' ? 'text-red-500' : 'text-emerald-600'
-                      }`}
+              {visibleTopics.length ? (
+                <ul className="space-y-3">
+                  {visibleTopics.map(renderTopicRow)}
+                </ul>
+              ) : (
+                <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-8 text-center">
+                  <h3 className="text-[15px] font-bold text-on-surface">
+                    {search.trim() ? 'No topics match your search' : 'Nothing in this group yet'}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-secondary">
+                    {search.trim()
+                      ? `No topic or note matches "${search.trim()}".`
+                      : filter === 'needs-practice'
+                        ? 'No topic with enough answers is below 60% right now. Topics with fewer than 3 questions are under All topics.'
+                        : 'A topic is strong after at least 3 questions with 80% or more correct.'}
+                  </p>
+                  {(search.trim() || filter !== 'all') && (
+                    <Button
+                      variant="secondary"
+                      className="mt-5"
+                      onClick={() => {
+                        setSearch('');
+                        chooseFilter('all');
+                      }}
                     >
-                      {activeTopic.trend && activeTopic.trend !== 'stable' && (
-                        <span aria-hidden="true" className="material-symbols-outlined text-[14px] font-fill-1">
-                          {activeTopic.trend === 'down' ? 'trending_down' : 'trending_up'}
-                        </span>
-                      )}
-                      <span className="text-[12px] font-bold capitalize">
-                        {activeTopic.trend || 'stable'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-14 w-full flex items-end gap-1.5 px-1">
-                    {(activeTopic.history ?? []).map((h, i) => (
-                      <div
-                        key={i}
-                        className={`flex-1 rounded-t transition-all duration-300 ${
-                          i === (activeTopic.history ?? []).length - 1
-                            ? 'bg-primary'
-                            : 'bg-primary-fixed-dim/40'
-                        }`}
-                        style={{ height: `${h.score || 0}%` }}
-                        title={`${h.date || ''}: ${h.score || 0}%`}
-                      ></div>
-                    ))}
-                  </div>
-                  <div className="flex justify-between mt-1 px-1 select-none">
-                    <span className="text-[12px] text-secondary font-bold uppercase">Start</span>
-                    <span className="text-[12px] text-primary font-bold uppercase">
-                      Latest
-                    </span>
-                  </div>
+                      Show all topics
+                    </Button>
+                  )}
                 </div>
+              )}
+            </section>
 
-                {/* AI Insights */}
-                {activeTopic.insights && (
-                  <div className="p-2.5 bg-primary-fixed/30 border border-outline-variant rounded-lg select-none">
-                    <p className="text-secondary font-semibold italic leading-relaxed text-[12px]">
-                      {activeTopic.insights}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Actions Footer */}
-              <div className="space-y-2 mt-3 select-none shrink-0">
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    navigate(ROUTES.QUIZ_GENERATE, {
-                      state: {
-                        noteId: activeTopic.noteId,
-                        topic: activeTopic.name
-                      }
-                    })
-                  }
-                  className="w-full flex items-center justify-center gap-2 text-sm h-11  hover:!translate-y-0 hover:!shadow-md active:!scale-100"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined text-base">target</span>
-                  Generate targeted quiz
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    navigate(ROUTES.CHAT, {
-                      state: {
-                        noteId: activeTopic.noteId,
-                        topic: activeTopic.name
-                      }
-                    })
-                  }
-                  className="w-full flex items-center justify-center gap-2 text-sm h-11 hover:!translate-y-0 active:!scale-100"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined text-base">smart_toy</span>
-                  Ask AI to explain this topic
-                </Button>
-              </div>
-            </Card>
-          )}
-        </aside>
-      </div>
+            {selectedTopic && (
+              <aside className="sticky top-0 hidden min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 lg:block" aria-label="Selected topic details">
+                <TopicDetail topic={selectedTopic} onPractice={practiceTopic} onAskAi={askAi} />
+              </aside>
+            )}
+          </div>
+        </div>
+      </>
     );
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 space-y-4 font-sans antialiased text-on-surface text-left">
-      {/* Page Header */}
+    <div className="flex min-h-0 flex-1 flex-col text-left font-sans text-on-surface antialiased">
       <div className="shrink-0">
         <PageHeader
           icon={Brain}
@@ -382,8 +669,6 @@ const KnowledgeGaps = () => {
           subtitle="See which topics need practice, based on your quiz answers"
         />
       </div>
-
-      {/* Main Grid Content */}
       {renderContent()}
     </div>
   );
