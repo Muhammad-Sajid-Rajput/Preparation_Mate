@@ -41,8 +41,6 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
     ? user.name.split(' ').filter(Boolean).map((w) => w[0]).join('').toUpperCase().slice(0, 2)
     : 'U';
 
-  const isAdmin = location.pathname.includes('/admin/');
-
   // relative + z-40 on the header: glass-nav backdrop-filter creates a stacking
   // context, so the header itself must sit above <main> (relative, z-auto) or the
   // avatar menu (z-50 inside) still paints behind page cards. z-40 keeps modals
@@ -96,7 +94,6 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
               </li>
             ))}
           </ol>
-          {isAdmin && <span className="text-[12px] font-semibold bg-danger text-white px-2 py-0.5 rounded-full shrink-0">Admin mode</span>}
         </nav>
       </div>
 

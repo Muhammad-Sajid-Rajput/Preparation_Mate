@@ -27,8 +27,6 @@ export const ROUTES = {
   PROFILE: '/app/profile',
   SETTINGS: '/app/settings',
 
-  // Admin
-  ADMIN: '/admin/dashboard',
 }
 
 // Helper — builds route with params:

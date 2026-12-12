@@ -10,7 +10,7 @@ export const AI_MODELS = {
   GROQ_FALLBACK: 'llama-3.3-70b-versatile',
 }
 
-// Display-friendly names for model labels in admin dashboard
+// Display-friendly names for model labels
 export const AI_MODEL_LABELS = {
   'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
   'gemini-3-flash-preview': 'Gemini 3 Flash (Preview)',

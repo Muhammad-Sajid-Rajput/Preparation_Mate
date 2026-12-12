@@ -9,5 +9,4 @@ export const QUERY_KEYS = {
   CHAT_SESSIONS: ['chat', 'sessions'],
   CHAT:          (id) => ['chat', id],
   PLAN:          ['plan'],
-  ADMIN_STATS:   ['admin', 'stats'],
 }

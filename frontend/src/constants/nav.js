@@ -48,7 +48,6 @@ const SECTION_PARENTS = {
   Study: { label: 'Study', to: ROUTES.DASHBOARD },
   Career: { label: 'Career', to: ROUTES.INTERVIEW },
   Account: { label: 'Account', to: ROUTES.PROFILE },
-  Admin: { label: 'Admin', to: ROUTES.ADMIN },
 };
 
 const crumb = (label, to) => ({ label, to });
@@ -60,7 +59,6 @@ export const breadcrumbsForPath = (path, noteTitle) => {
   const study = SECTION_PARENTS.Study;
   const career = SECTION_PARENTS.Career;
   const account = SECTION_PARENTS.Account;
-  const admin = SECTION_PARENTS.Admin;
 
   if (path === ROUTES.DASHBOARD) return [crumb(study.label, study.to), current('Dashboard')];
   if (path === ROUTES.NOTES) return [crumb(study.label, study.to), current('My Notes')];
@@ -96,8 +94,5 @@ export const breadcrumbsForPath = (path, noteTitle) => {
   }
   if (path === ROUTES.PROFILE) return [crumb(account.label, account.to), current('Profile')];
   if (path === ROUTES.SETTINGS) return [crumb(account.label, account.to), current('Settings')];
-  if (path === '/admin' || path.startsWith('/admin/')) {
-    return [crumb(admin.label, admin.to), current('Overview')];
-  }
   return [crumb(study.label, study.to), current('Dashboard')];
 };

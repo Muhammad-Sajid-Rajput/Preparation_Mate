@@ -5,7 +5,6 @@ import RouteLoader from '../components/ui/RouteLoader';
 
 // Route Guards
 import ProtectedRoute from './ProtectedRoute';
-import AdminRoute from './AdminRoute';
 
 // Layout
 import AppShell from '../components/layout/AppShell';
@@ -47,9 +46,6 @@ const InterviewHistory = lazy(() => import('../pages/interview/InterviewHistory'
 // Resume Analyzer Pages
 const ResumeUpload = lazy(() => import('../pages/resume/ResumeUpload'));
 const ResumeAnalysis = lazy(() => import('../pages/resume/ResumeAnalysis'));
-
-// Admin Page
-const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'));
 
 // 404 Page
 const NotFound = lazy(() => import('../pages/NotFound'));
@@ -106,13 +102,9 @@ const AppRoutes = () => {
           </Route>
         </Route>
 
-        {/* Admin Dashboard */}
-        <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<AppShell />}>
-            <Route index element={<Navigate to={ROUTES.ADMIN} replace />} />
-            <Route path="dashboard" element={<AdminDashboard />} />
-          </Route>
-        </Route>
+        {/* Old admin URLs land on the dashboard */}
+        <Route path="/admin/*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+        <Route path="/app/admin/*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
 
         {/* Fallback Catch-all → 404 */}
         <Route path="*" element={<NotFound />} />
