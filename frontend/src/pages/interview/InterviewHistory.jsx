@@ -66,7 +66,7 @@ const InterviewHistory = () => {
   };
 
   const SessionRowSkeleton = () => (
-    <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-primary-fixed-dim/30 last:border-0 animate-pulse">
+    <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant last:border-0 animate-pulse">
       <div className="space-y-2 flex-1">
         <div className="h-4 bg-primary-fixed/40 rounded w-1/3" />
         <div className="h-3 bg-primary-fixed/20 rounded w-1/2" />
@@ -79,8 +79,8 @@ const InterviewHistory = () => {
     if (loading) {
       return (
         <Card className="space-y-4">
-          <div className="pb-2 border-b border-primary-fixed-dim/40 select-none text-left">
-            <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Session Logs</h3>
+          <div className="pb-2 border-b border-outline-variant  text-left">
+            <h3 className="text-[13px] font-bold text-primary ">Session Logs</h3>
           </div>
           {Array.from({ length: 4 }).map((_, idx) => (
             <SessionRowSkeleton key={idx} />
@@ -117,9 +117,9 @@ const InterviewHistory = () => {
 
     return (
       <Card className="space-y-4">
-        <div className="pb-2 border-b border-primary-fixed-dim/40 text-left select-none">
-          <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Session Logs</h3>
-          <p className="text-xs text-secondary font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
+        <div className="pb-2 border-b border-outline-variant text-left ">
+          <h3 className="text-[13px] font-bold text-primary ">Session Logs</h3>
+          <p className="text-[13px] text-secondary font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
         </div>
 
         {(() => {
@@ -132,7 +132,7 @@ const InterviewHistory = () => {
           const previous = avgs[1];
           const delta = latest - previous;
           return (
-            <p className="text-xs font-bold text-on-primary-fixed-variant text-left">
+            <p className="text-[13px] font-bold text-secondary text-left">
               Latest session average {latest.toFixed(1)} / 10, {delta === 0 ? 'same as' : `${delta > 0 ? 'up' : 'down'} ${Math.abs(delta).toFixed(1)} from`} the previous scored session ({previous.toFixed(1)} / 10).
             </p>
           );
@@ -145,10 +145,10 @@ const InterviewHistory = () => {
               className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-primary-fixed/30 rounded-lg p-2.5 transition-colors"
             >
               <div className="space-y-1 min-w-0">
-                <h4 className="text-sm font-bold text-on-primary-fixed-variant truncate">
+                <h4 className="text-sm font-bold text-secondary truncate">
                   {item.role || 'Software Engineer'}
                 </h4>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-secondary font-bold">
+                <div className="flex flex-wrap items-center gap-2 text-[13px] text-secondary font-bold">
                   <span className="flex items-center">
                     <Calendar size={13} className="mr-1" />
                     {formatRelativeTime(item.createdAt || new Date())}
@@ -179,7 +179,7 @@ const InterviewHistory = () => {
                     e.stopPropagation();
                     handleRowClick(item);
                   }}
-                  className="flex items-center text-xs h-8"
+                  className="flex items-center text-[13px] h-8"
                 >
                   Review Q&A <ChevronRight size={12} className="ml-1" />
                 </Button>
@@ -192,12 +192,12 @@ const InterviewHistory = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
+    <div className="space-y-5 font-sans antialiased text-on-surface">
       {/* Navigator header */}
-      <div className="flex items-center justify-between pb-1 select-none">
+      <div className="flex items-center justify-between pb-1 ">
         <Link
           to={ROUTES.INTERVIEW}
-          className="inline-flex items-center text-xs font-bold text-secondary hover:text-primary transition-colors"
+          className="inline-flex items-center text-[13px] font-bold text-secondary hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} className="mr-1" /> Back to Setup
         </Link>
@@ -209,7 +209,7 @@ const InterviewHistory = () => {
         subtitle="Track performance and read details of past simulated interviews."
         action={
           <Link to={ROUTES.INTERVIEW}>
-            <Button variant="primary" size="sm" className="shadow-md shadow-primary/10 flex items-center h-8">
+            <Button variant="primary" size="sm" className="flex items-center h-8">
               <Plus size={14} className="mr-1" /> Start New Session
             </Button>
           </Link>
@@ -225,10 +225,10 @@ const InterviewHistory = () => {
 
       {hasMore && (
         <div className="text-center space-y-1">
-          <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
+          <p className="text-[12px] font-semibold text-secondary">
             Showing the {history.length} most recent sessions.
           </p>
-          <button onClick={loadMore} disabled={loadingMore} className="text-xs font-bold text-primary hover:underline disabled:opacity-50">
+          <button onClick={loadMore} disabled={loadingMore} className="text-[13px] font-bold text-primary hover:underline disabled:opacity-50">
             {loadingMore ? 'Loading...' : 'Load more sessions'}
           </button>
         </div>

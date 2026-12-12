@@ -64,7 +64,7 @@ const InterviewSetup = () => {
   };
 
   return (
-    <div className="w-full max-w-[560px] mx-auto py-8 px-4 text-left select-none -mt-4 font-sans animate-fade-up">
+    <div className="w-full max-w-[640px] mx-auto py-2 text-left  -mt-4 font-sans">
       {/* Page Header */}
       <PageHeader
         icon={Mic}
@@ -81,22 +81,22 @@ const InterviewSetup = () => {
       {/* Setup Card */}
       <Card className="!p-7">
         {generating ? (
-          <div className="p-12 flex flex-col items-center justify-center text-center space-y-6 min-h-[350px]">
+          <div className="p-12 flex flex-col items-center justify-center text-center space-y-5 min-h-[350px]">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2 animate-bounce">
               <span aria-hidden="true" className="material-symbols-outlined text-primary animate-spin !text-[28px]">
                 autorenew
               </span>
             </div>
             <div>
-              <p className="text-sm font-bold text-on-primary-fixed-variant">
+              <p className="text-sm font-bold text-secondary">
                 Generating {count} interview questions...
               </p>
-              <p className="text-xs text-secondary font-bold mt-1.5">
+              <p className="text-[13px] text-secondary font-bold mt-1.5">
                 Tailored for {role} · {EXPERIENCE_LEVEL_LABEL[level] || level} level
               </p>
             </div>
             {/* Progress dots animation */}
-            <div className="flex gap-2 justify-center text-[22px] select-none text-primary tracking-widest font-mono">
+            <div className="flex gap-2 justify-center text-[22px]  text-primary tracking-widest font-mono">
               {Array.from({ length: 10 }).map((_, i) => (
                 <span key={i} className={`transition-all duration-300 ${i < dotsCount ? 'opacity-100 scale-125' : 'opacity-25 scale-100'}`}>
                   ●
@@ -108,12 +108,12 @@ const InterviewSetup = () => {
           <form onSubmit={handleGenerate} className="space-y-5">
             {/* Field 1: Role Selection */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider">Target Role</label>
+              <label className="block text-[13px] font-bold text-primary ">Target Role</label>
               <div className="relative">
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full h-10 px-4 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all appearance-none cursor-pointer"
+                  className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all appearance-none cursor-pointer"
                 >
                   <option value="Software Engineer (Frontend)">Software Engineer (Frontend)</option>
                   <option value="Backend Developer">Backend Developer</option>
@@ -125,12 +125,12 @@ const InterviewSetup = () => {
               </div>
 
               {/* Quick-pick Chips */}
-              <div className="flex flex-wrap gap-2 pt-1 select-none">
+              <div className="flex flex-wrap gap-2 pt-1 ">
                 <button
                   type="button"
                   onClick={() => setRole('Software Engineer (Frontend)')}
                   className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Software Engineer (Frontend)' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
+                    role === 'Software Engineer (Frontend)' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
                   }`}
                 >
                   Software Eng {role === 'Software Engineer (Frontend)' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
@@ -139,7 +139,7 @@ const InterviewSetup = () => {
                   type="button"
                   onClick={() => setRole('Data Analyst')}
                   className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Data Analyst' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
+                    role === 'Data Analyst' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
                   }`}
                 >
                   Data Analyst {role === 'Data Analyst' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
@@ -148,7 +148,7 @@ const InterviewSetup = () => {
                   type="button"
                   onClick={() => setRole('Product Manager')}
                   className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Product Manager' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
+                    role === 'Product Manager' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
                   }`}
                 >
                   Product Manager {role === 'Product Manager' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
@@ -158,17 +158,17 @@ const InterviewSetup = () => {
 
             {/* Field 2: Experience Level */}
             <div>
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2.5">Experience level</label>
-              <div className="grid grid-cols-3 gap-3 select-none">
+              <label className="block text-[13px] font-bold text-primary  mb-2.5">Experience level</label>
+              <div className="grid grid-cols-3 gap-3 ">
                 {Object.values(EXPERIENCE_LEVEL).map((lvl) => (
                   <button
                     key={lvl}
                     type="button"
                     onClick={() => setLevel(lvl)}
-                    className={`h-10 rounded-lg text-xs font-bold transition-all duration-200 active:scale-95 ${
+                    className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       level === lvl
-                        ? 'bg-primary text-white shadow-md shadow-primary/20 hover:-translate-y-0.5'
-                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-on-primary-fixed-variant hover:bg-primary-fixed/40 hover:-translate-y-0.5'
+                        ? 'bg-primary text-white  '
+                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-secondary hover:bg-primary-fixed/40 '
                     }`}
                   >
                     {EXPERIENCE_LEVEL_LABEL[lvl] || lvl}
@@ -179,12 +179,12 @@ const InterviewSetup = () => {
 
             {/* Field 3: Specialization */}
             <div>
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2">Specialization (optional)</label>
+              <label className="block text-[13px] font-bold text-primary  mb-2">Specialization (optional)</label>
               <input
                 type="text"
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
-                className="w-full h-10 px-4 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all"
+                className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
                 placeholder="React.js, Node.js, REST APIs"
               />
               <p className="text-secondary text-[12px] font-bold mt-2 flex items-center gap-1">
@@ -194,7 +194,7 @@ const InterviewSetup = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2" htmlFor="interview-jd">
+              <label className="block text-[13px] font-bold text-primary  mb-2" htmlFor="interview-jd">
                 Job description (optional)
               </label>
               <textarea
@@ -203,24 +203,24 @@ const InterviewSetup = () => {
                 onChange={(e) => setJobDescription(e.target.value)}
                 rows={4}
                 maxLength={10000}
-                className="w-full px-4 py-3 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-semibold transition-all"
+                className="w-full px-4 py-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-semibold transition-all"
                 placeholder="Paste the job description and questions will be tailored to it."
               />
             </div>
 
             {/* Field 4: Number of Questions */}
             <div>
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2.5">Number of questions</label>
-              <div className="grid grid-cols-3 gap-3 select-none">
+              <label className="block text-[13px] font-bold text-primary  mb-2.5">Number of questions</label>
+              <div className="grid grid-cols-3 gap-3 ">
                 {[5, 10, 15].map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setCount(c)}
-                    className={`h-10 rounded-lg text-xs font-bold transition-all duration-200 active:scale-95 ${
+                    className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       count === c
-                        ? 'bg-primary text-white shadow-md shadow-primary/20 hover:-translate-y-0.5'
-                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-on-primary-fixed-variant hover:bg-primary-fixed/40 hover:-translate-y-0.5'
+                        ? 'bg-primary text-white  '
+                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-secondary hover:bg-primary-fixed/40 '
                     }`}
                   >
                     {c}
@@ -230,14 +230,14 @@ const InterviewSetup = () => {
             </div>
 
             {/* Divider */}
-            <div className="border-t border-primary-fixed-dim/40 pt-3"></div>
+            <div className="border-t border-outline-variant pt-3"></div>
 
             {/* Generate Button */}
             <Button
               type="submit"
               variant="primary"
               disabled={generating}
-              className="w-full h-10 text-xs shadow-md shadow-primary/10"
+              className="w-full h-11 text-sm"
             >
               Generate Questions
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>

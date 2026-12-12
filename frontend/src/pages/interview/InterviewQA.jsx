@@ -98,18 +98,18 @@ const InterviewQA = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
+    <div className="space-y-5 font-sans antialiased text-on-surface">
       <PageHeader
         icon={Mic}
         title={`${session.role} · ${session.experienceLevel}`}
         subtitle={`${qas.length} questions generated · ${formatDate(session.createdAt || new Date())}`}
         action={
-          <div className="flex gap-2 select-none">
+          <div className="flex gap-2 ">
             <Button
               variant="secondary"
               onClick={() => setShowRegenConfirm(true)}
               disabled={isRegenerating}
-              className="h-9 px-4 flex items-center gap-1.5 text-xs font-semibold"
+              className="h-9 px-4 flex items-center gap-1.5 text-[13px] font-semibold"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
               Regenerate
@@ -121,8 +121,8 @@ const InterviewQA = () => {
       <div className="w-full max-w-4xl mx-auto px-4">
 
       {/* Progress Tracker */}
-      <div className="flex items-center gap-4 mb-6 select-none">
-        <span className="text-xs font-bold text-primary uppercase tracking-wider whitespace-nowrap">
+      <div className="flex items-center gap-4 mb-6 ">
+        <span className="text-[13px] font-bold text-primary  whitespace-nowrap">
           {reviewedCount} of {qas.length} reviewed
         </span>
         <div className="w-[300px] h-[6px] bg-primary-fixed rounded-full overflow-hidden">
@@ -142,25 +142,25 @@ const InterviewQA = () => {
           return (
             <article
               key={qa.id || idx}
-              className="premium-card !p-0 border border-primary-fixed-dim/60 shadow-sm overflow-hidden bg-surface/90 hover:border-primary/30 transition-all duration-200"
+              className="premium-card !p-0 border border-outline-variant shadow-sm overflow-hidden bg-surface-container-lowest hover:border-primary/30 transition-all duration-200"
             >
               {/* Accordion Trigger Header */}
               <div
-                className="flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-primary-fixed/20 transition-colors justify-between gap-3 select-none"
+                className="flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-primary-fixed/20 transition-colors justify-between gap-3 "
                 onClick={() => toggleExpanded(qa.id)}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Badge variant={getCategoryVariant(qa.category)}>
                     {qa.category || 'Q'}
                   </Badge>
-                  <h3 className="text-xs font-bold text-on-primary-fixed-variant truncate pr-1">
+                  <h3 className="text-[13px] font-bold text-secondary truncate pr-1">
                     {qa.question}
                   </h3>
                 </div>
                 
                 <div className="flex items-center gap-3 shrink-0">
                   {qa.difficulty && (
-                    <span className="text-[12px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-primary-fixed-dim/30 rounded">
+                    <span className="text-[12px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-outline-variant rounded">
                       {qa.difficulty}
                     </span>
                   )}
@@ -189,24 +189,24 @@ const InterviewQA = () => {
 
               {/* Accordion Content Panel */}
               {isExpanded && (
-                <div className="p-5 bg-primary-fixed/20 border-t border-primary-fixed-dim/40 animate-fade-up">
-                  <p className="text-xs font-bold text-on-primary-fixed-variant mb-4 leading-relaxed">
+                <div className="p-5 bg-primary-fixed/20 border-t border-outline-variant">
+                  <p className="text-[13px] font-bold text-secondary mb-4 leading-relaxed">
                     {qa.question}
                   </p>
-                  <hr className="border-t border-primary-fixed-dim/40 mb-4" />
+                  <hr className="border-t border-outline-variant mb-4" />
                   {evaluations[qa.id] ? (
                     <>
                       {evaluations[qa.id].score != null && (
-                        <p className="text-xs font-bold text-primary mb-2">
+                        <p className="text-[13px] font-bold text-primary mb-2">
                           Score: {evaluations[qa.id].score} / 10
-                          <span className="text-on-primary-fixed-variant font-semibold"> (overall match to the model answer)</span>
+                          <span className="text-secondary font-semibold"> (overall match to the model answer)</span>
                         </p>
                       )}
                       {evaluations[qa.id].rubric && (
                         <div className="flex flex-wrap gap-2 mb-3" aria-label="Score breakdown">
                           {[['coverage', 'Coverage'], ['clarity', 'Clarity'], ['depth', 'Depth']].map(([key, label]) => (
                             evaluations[qa.id].rubric[key] != null && (
-                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-primary-fixed-dim/40 text-[12px] font-bold text-primary">
+                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-outline-variant text-[12px] font-bold text-primary">
                                 {label}: {evaluations[qa.id].rubric[key]} / 10
                               </span>
                             )
@@ -214,25 +214,25 @@ const InterviewQA = () => {
                         </div>
                       )}
                       {evaluations[qa.id].feedback && (
-                        <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap mb-4 select-text">
+                        <p className="text-[13px] font-semibold text-secondary leading-relaxed max-w-3xl whitespace-pre-wrap mb-4 select-text">
                           {evaluations[qa.id].feedback}
                         </p>
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface/90 p-4">
+                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface-container-lowest p-4">
                           <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
-                          <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
+                          <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
                           </p>
                         </div>
                         <div className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4">
                           <span className="block text-[12px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
-                          <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
+                          <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].modelAnswer}
                           </p>
                         </div>
                       </div>
-                      <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-3">
+                      <p className="text-[12px] font-semibold text-secondary mt-3">
                         This question is scored once, so the model answer cannot be resubmitted. Use Regenerate for a fresh set to retry.
                       </p>
                     </>
@@ -254,14 +254,14 @@ const InterviewQA = () => {
                         onChange={(e) => setAnswers((prev) => ({ ...prev, [qa.id]: e.target.value }))}
                         rows={4}
                         maxLength={8000}
-                        className="w-full text-xs font-semibold text-on-primary-fixed-variant bg-surface/90 border border-primary-fixed-dim/60 rounded-lg p-3 mb-3"
+                        className="w-full text-[13px] font-semibold text-secondary bg-surface-container-lowest border border-outline-variant rounded-lg p-3 mb-3"
                         placeholder="Type your answer, then get AI feedback and see the model answer."
                       />
                       <Button
                         variant="primary"
                         onClick={() => handleEvaluate(qa)}
                         disabled={!!evaluating[qa.id]}
-                        className="h-9 px-4 text-xs font-semibold"
+                        className="h-9 px-4 text-[13px] font-semibold"
                       >
                         {evaluating[qa.id] ? 'Evaluating...' : 'Evaluate my answer'}
                       </Button>
