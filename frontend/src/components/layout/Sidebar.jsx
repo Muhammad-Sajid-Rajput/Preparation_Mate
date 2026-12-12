@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { NAV_SECTIONS, NAV_ITEMS } from '../../constants/nav';
 
@@ -37,9 +37,9 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
   if (collapsed) {
     return (
       <aside className="w-[60px] h-screen fixed left-0 top-0 glass-sidebar flex flex-col items-center py-6 gap-6 z-50 select-none">
-        <div className="text-white flex items-center justify-center hover:scale-110 transition-transform duration-200">
+        <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-white flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
           <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
-        </div>
+        </Link>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -76,10 +76,10 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
   return (
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
-      <div className="p-4 flex items-center gap-2">
+      <Link to="/" aria-label="Preparation Mate home" className="p-4 flex items-center gap-2 rounded-lg transition hover:opacity-85">
         <span aria-hidden="true" className="material-symbols-outlined text-white font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
         <span className="font-h1 text-[14px] font-bold text-white tracking-tight">Preparation Mate</span>
-      </div>
+      </Link>
 
 
       {/* Navigation List */}

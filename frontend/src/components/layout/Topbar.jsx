@@ -37,6 +37,10 @@ const Topbar = ({ onToggleMobileMenu }) => {
           </button>
         )}
 
+        <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-1.5 rounded-lg transition hover:opacity-80 md:hidden">
+          <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-primary">bolt</span>
+          <span className="text-[13px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
+        </Link>
         <div className="hidden sm:flex items-center gap-2 select-none" aria-hidden="true">
           <span className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
           {section && <span className="text-[13px] font-semibold text-secondary">{section}</span>}

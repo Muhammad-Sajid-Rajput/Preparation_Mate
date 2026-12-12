@@ -10,15 +10,20 @@ export const AuthProvider = ({ children }) => {
   const [user,  setUser,  removeUser]  = useLocalStorage('pm_user',  null)
   const [isLoading, setIsLoading] = useState(true)
   const [authNotice, setAuthNotice] = useState(null)
+  // verifying: session check in flight. authenticated: verified by server.
+  // unverified: saved session kept while offline, app still admits the user.
+  // unauthenticated: no session, or server said 401 (expired/invalid).
+  const [authStatus, setAuthStatus] = useState(() => (token ? 'verifying' : 'unauthenticated'))
 
   const isAuthenticated = !!token && !!user
 
   const validateToken = useCallback(async () => {
-    if (!token) { setIsLoading(false); return }
+    if (!token) { setAuthStatus('unauthenticated'); setIsLoading(false); return }
     try {
       const freshUser = await authApi.getMe()
       setUser(freshUser)
       setAuthNotice(null)
+      setAuthStatus('authenticated')
     } catch (err) {
       // Only an explicit 401 means the session is gone. Offline or a
       // server error must not log the user out; keep the stored session
@@ -26,7 +31,9 @@ export const AuthProvider = ({ children }) => {
       if (err?.response?.status === 401) {
         removeToken()
         removeUser()
+        setAuthStatus('unauthenticated')
       } else {
+        setAuthStatus('unverified')
         setAuthNotice('Could not verify your session. You may be offline. Your saved session is kept, please retry when your connection is back.')
       }
     } finally {
@@ -44,6 +51,8 @@ export const AuthProvider = ({ children }) => {
       if (!accessToken || !user) throw new Error('Login response was incomplete. Please try again.')
       setToken(accessToken)
       setUser(user)
+      setAuthStatus('authenticated')
+      setAuthNotice(null)
       return { success: true }
     } catch (err) {
       return { success: false, ...handleApiError(err) }
@@ -69,6 +78,8 @@ export const AuthProvider = ({ children }) => {
       if (signedIn) {
         setToken(res.accessToken)
         setUser(res.user)
+        setAuthStatus('authenticated')
+        setAuthNotice(null)
       }
       return { success: true, message: res?.message, signedIn }
     } catch (err) {
@@ -80,6 +91,7 @@ export const AuthProvider = ({ children }) => {
     try { await authApi.logout() } catch { /* server session already gone */ }  // clear server-side refresh token cookie
     removeToken()
     removeUser()
+    setAuthStatus('unauthenticated')
     window.location.href = '/login'
   }, [])
 
@@ -103,6 +115,7 @@ export const AuthProvider = ({ children }) => {
       setUser,
       token,
       isAuthenticated,
+      authStatus,
       isLoading,
       login,
       register,

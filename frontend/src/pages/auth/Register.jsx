@@ -152,10 +152,10 @@ const Register = () => {
   return (
     <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
-      <div className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none">
+      <Link to="/" aria-label="Preparation Mate home" className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none transition hover:opacity-80">
         <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
         <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
-      </div>
+      </Link>
 
       <div className="w-full max-w-md flex bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden relative border border-outline-variant">
         {/* Form */}

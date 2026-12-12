@@ -131,10 +131,10 @@ const ResetPassword = () => {
     <div className="min-h-screen w-full flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4">
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
-        <div className="w-full flex items-center justify-center gap-2 mb-6">
+        <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
           <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
           <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
-        </div>
+        </Link>
 
         {/* Loading State */}
         {tokenStatus === 'loading' && (

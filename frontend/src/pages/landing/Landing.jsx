@@ -267,7 +267,12 @@ const faqs = [
 ];
 
 const Landing = () => {
-  const { isAuthenticated } = useContext(AuthContext) || {};
+  const { authStatus } = useContext(AuthContext) || {};
+  // Only a server-verified session (or an offline-kept session the app
+  // itself still admits) earns Open dashboard. While verifying, show a
+  // neutral placeholder so the wrong button never flashes.
+  const authVerifying = !authStatus || authStatus === 'verifying';
+  const isAuthenticated = authStatus === 'authenticated' || authStatus === 'unverified';
   const [theme, setThemeState] = useState(() => getTheme());
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -277,9 +282,11 @@ const Landing = () => {
     return () => window.removeEventListener('pm:theme', onTheme);
   }, []);
 
-  const primaryCta = isAuthenticated
-    ? { to: '/app/dashboard', label: 'Open dashboard' }
-    : { to: '/register', label: 'Get started free' };
+  const primaryCta = authVerifying
+    ? null
+    : isAuthenticated
+      ? { to: '/app/dashboard', label: 'Open dashboard' }
+      : { to: '/register', label: 'Get started free' };
 
   const navLinks = [
     ['Features', '#features'], ['How it works', '#how-it-works'], ['Study loop', '#study-loop'],
@@ -328,7 +335,9 @@ const Landing = () => {
             >
               <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} className="text-[20px]" />
             </button>
-            {isAuthenticated ? (
+            {authVerifying ? (
+              <span aria-hidden="true" className="h-10 w-[132px] animate-pulse rounded-lg bg-surface-container" />
+            ) : isAuthenticated ? (
               <Link to="/app/dashboard" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5">
                 Open dashboard
               </Link>
@@ -361,7 +370,13 @@ const Landing = () => {
                   {label}
                 </a>
               ))}
-              {!isAuthenticated && (
+              {authVerifying ? (
+                <span aria-hidden="true" className="h-10 animate-pulse rounded-lg bg-surface-container" />
+              ) : isAuthenticated ? (
+                <Link to="/app/dashboard" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-primary">
+                  Open dashboard
+                </Link>
+              ) : (
                 <Link to="/login" className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-primary">
                   Sign in
                 </Link>
@@ -396,12 +411,16 @@ const Landing = () => {
           </Reveal>
           <Reveal delay={240}>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                to={primaryCta.to}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/35 active:scale-[0.98] sm:w-auto"
-              >
-                {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
-              </Link>
+              {primaryCta ? (
+                <Link
+                  to={primaryCta.to}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/35 active:scale-[0.98] sm:w-auto"
+                >
+                  {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
+                </Link>
+              ) : (
+                <span aria-hidden="true" className="h-[50px] w-full animate-pulse rounded-xl bg-surface-container sm:w-[196px]" />
+              )}
               <a
                 href="#how-it-works"
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface/85 px-8 py-3.5 text-sm font-extrabold text-on-surface shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary sm:w-auto"
@@ -645,12 +664,16 @@ const Landing = () => {
                 <p className="mx-auto mt-4 max-w-xl text-base font-medium leading-relaxed text-white/85">
                   Upload one PDF, take one honest quiz, and see exactly what to fix first.
                 </p>
-                <Link
-                  to={primaryCta.to}
-                  className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-extrabold text-primary shadow-2xl transition hover:-translate-y-0.5 active:scale-[0.98]"
-                >
-                  {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
-                </Link>
+                {primaryCta ? (
+                  <Link
+                    to={primaryCta.to}
+                    className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-extrabold text-primary shadow-2xl transition hover:-translate-y-0.5 active:scale-[0.98]"
+                  >
+                    {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
+                  </Link>
+                ) : (
+                  <span aria-hidden="true" className="mt-9 inline-block h-[50px] w-[196px] animate-pulse rounded-xl bg-white/25" />
+                )}
               </div>
             </div>
           </Reveal>
@@ -661,12 +684,12 @@ const Landing = () => {
       <footer className="relative border-t border-outline-variant bg-surface">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2.5">
+            <Link to="/" aria-label="Preparation Mate home" className="inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-80">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#000926] to-primary text-white">
                 <Icon name="bolt" className="text-[20px]" />
               </span>
               <span className="text-[16px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
-            </div>
+            </Link>
             <p className="mt-4 max-w-sm text-sm font-medium leading-relaxed text-secondary">
               Quizzes, knowledge gaps, spaced review, and a study planner, all built from your own notes
               and your real answers.
@@ -685,7 +708,9 @@ const Landing = () => {
             <ul className="mt-4 space-y-2.5 text-sm font-bold text-secondary">
               <li><a href="#honesty" className="transition hover:text-primary">Built honestly</a></li>
               <li><a href="#faq" className="transition hover:text-primary">FAQ</a></li>
-              {isAuthenticated ? (
+              {authVerifying ? (
+                <li aria-hidden="true"><span className="block h-5 w-28 animate-pulse rounded bg-surface-container" /></li>
+              ) : isAuthenticated ? (
                 <li><Link to="/app/dashboard" className="transition hover:text-primary">Open dashboard</Link></li>
               ) : (
                 <>
