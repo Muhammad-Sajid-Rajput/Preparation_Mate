@@ -23,10 +23,20 @@ const normalizeMessages = (backendMessages) => {
 };
 
 const parseInlineStyles = (text) => {
-  const parts = text.split(/(\*\*.*?\*\*)/g);
+  const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
   return parts.map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={index} className="font-bold text-primary">{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code key={index} className="px-1 py-0.5 rounded bg-primary-fixed/60 font-mono text-[11px]">{part.slice(1, -1)}</code>;
+    }
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (link) {
+      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">{link[1]}</a>;
     }
     return part;
   });
@@ -92,6 +102,38 @@ const renderFormattedText = (text) => {
         );
       }
 
+      // Tables: header row, separator row, body rows
+      const tableLines = para.split('\n').filter((l) => l.trim().startsWith('|'));
+      if (tableLines.length >= 2 && /^\|[\s:|-]+\|$/.test(tableLines[1].trim())) {
+        const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const head = cells(tableLines[0]);
+        const rows = tableLines.slice(2).map(cells);
+        return (
+          <div key={key} className="overflow-x-auto my-2.5">
+            <table className="w-full text-left border-collapse text-[12px]">
+              <thead><tr>{head.map((h, i) => <th key={i} className="border border-outline px-2 py-1 bg-primary-fixed/40 font-bold">{parseInlineStyles(h)}</th>)}</tr></thead>
+              <tbody>{rows.map((row, r) => (
+                <tr key={r}>{row.map((c, i) => <td key={i} className="border border-outline px-2 py-1">{parseInlineStyles(c)}</td>)}</tr>
+              ))}</tbody>
+            </table>
+          </div>
+        );
+      }
+
+      // Numbered lists
+      if (/^\d+[.)]\s/.test(trimmed)) {
+        const lines = para.split('\n').filter((l) => /^\d+[.)]\s/.test(l.trim()));
+        if (lines.length > 0) {
+          return (
+            <ol key={key} className="list-decimal pl-5 space-y-1.5 my-2.5">
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>{parseInlineStyles(line.replace(/^\d+[.)]\s+/, ''))}</li>
+              ))}
+            </ol>
+          );
+        }
+      }
+
       // Bullet lists
       if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
         const lines = para.split('\n');
@@ -118,7 +160,7 @@ const renderFormattedText = (text) => {
 const AIAssistant = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { noteId, noteTitle, topic } = location.state || {};
+  const { noteId, noteTitle, topic, draft } = location.state || {};
 
   const [sessions, setSessions] = useState([]);
   const [activeSession, setActiveSession] = useState(null);
@@ -140,6 +182,12 @@ const AIAssistant = () => {
   const textareaRef = useRef(null);
   const notePickerRef = useRef(null);
   const clickedSessionIdRef = useRef(null);
+  const abortRef = useRef(null);
+  const scrollRef = useRef(null);
+  const nearBottomRef = useRef(true);
+  const [sessionSearch, setSessionSearch] = useState('');
+  const [expandedSource, setExpandedSource] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
 
   // Close note context picker when clicking outside of it
   useEffect(() => {
@@ -200,10 +248,9 @@ const AIAssistant = () => {
 
   // Pre-populate input prompt if a topic context is provided
   useEffect(() => {
-    if (topic) {
-      setInput(`Can you explain the topic "${topic}" from my notes?`);
-    }
-  }, [topic]);
+    if (draft) setInput(draft);
+    else if (topic) setInput(`Can you explain the topic "${topic}" from my notes?`);
+  }, [topic, draft]);
 
   // The session list carries metadata and previews only; full history
   // is fetched per session when one is opened.
@@ -270,8 +317,16 @@ const AIAssistant = () => {
 
   // Scroll to bottom on new messages or error
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (nearBottomRef.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages, isStreaming, errorMessage]);
+
+  const handleMessagesScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+  };
 
   // Handle switching active sessions
   const handleSelectSession = (session) => {
@@ -285,6 +340,16 @@ const AIAssistant = () => {
     } else {
       setContextNote(null);
     }
+  };
+
+  // Changing the context note starts a fresh conversation, so answers
+  // never mix sources from two notes in one thread.
+  const changeContextNote = (note) => {
+    setContextNote(note);
+    setActiveSession(null);
+    setMessages([]);
+    setErrorMessage(null);
+    setShowNotePicker(false);
   };
 
   // Start new conversation session (client-only state reset)
@@ -389,7 +454,9 @@ const AIAssistant = () => {
     setMessages((prev) => [...prev, botMsg]);
 
     try {
-      const response = await sendMessage(sessionId, text, contextNote?.id || null);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const response = await sendMessage(sessionId, text, contextNote?.id || null, controller.signal);
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -443,9 +510,19 @@ const AIAssistant = () => {
         if (hadError) break;
       }
     } catch (err) {
-      setErrorMessage('Failed to get a response. Please try again.');
-      setMessages((prev) => prev.filter((m) => m.id !== botMsgId));
+      if (err?.name === 'AbortError') {
+        // Keep the partial answer and label it honestly.
+        setMessages((prev) => prev.map((m) => (
+          m.id === botMsgId
+            ? { ...m, text: m.text ? `${m.text}\n\n(Stopped by you. This answer is incomplete.)` : 'Stopped by you before any answer arrived.' }
+            : m
+        )));
+      } else {
+        setErrorMessage('Failed to get a response. Please try again.');
+        setMessages((prev) => prev.filter((m) => m.id !== botMsgId));
+      }
     } finally {
+      abortRef.current = null;
       setMessages((prev) =>
         prev.map((m) => (m.id === botMsgId ? { ...m, isStreaming: false } : m))
       );
@@ -492,7 +569,7 @@ const AIAssistant = () => {
         title="AI Assistant"
         subtitle="Ask questions about your notes"
       />
-      <div className="flex flex-1 min-h-0 bg-surface border border-outline rounded-xl overflow-hidden select-none shadow-[0_20px_50px_rgba(15,82,186,0.04)] animate-fade-up">
+      <div className="flex flex-1 min-h-0 bg-surface border border-outline rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(15,82,186,0.04)] animate-fade-up">
         {/* LEFT PANEL: Conversations Sidebar */}
         <aside className="w-[180px] bg-surface-container-low border-r border-outline flex flex-col shrink-0">
           <div className="p-4 flex items-center justify-between border-b border-outline select-none">
@@ -515,7 +592,16 @@ const AIAssistant = () => {
               {contextNote ? contextNote.title : 'None'}
             </p>
           </div>
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5 scrollbar-hide">
+          <div className="p-2 border-b border-outline">
+            <input
+              value={sessionSearch}
+              onChange={(e) => setSessionSearch(e.target.value)}
+              placeholder="Search chats"
+              aria-label="Search chats"
+              className="w-full h-9 px-3 rounded-lg border border-outline bg-white text-xs font-semibold outline-none focus:border-primary"
+            />
+          </div>
+          <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
             {sessionsLoading ? (
               <p className="text-xs text-secondary p-4 italic font-bold">Loading chats...</p>
             ) : sessionsError && sessions.length === 0 ? (
@@ -528,7 +614,11 @@ const AIAssistant = () => {
                 <p className="text-xs text-secondary font-bold italic">No chats right now</p>
               </div>
             ) : (
-              sessions.map((conv) => {
+              sessions.filter((conv) => {
+                const q = sessionSearch.trim().toLowerCase();
+                if (!q) return true;
+                return [conv.title, conv.noteTitle, conv.lastMessagePreview].some((v) => (v || '').toLowerCase().includes(q));
+              }).map((conv) => {
                 const lastMsgText = conv.lastMessagePreview || 'No messages yet';
                 const isActive = activeSession?.id === conv.id;
                 return (
@@ -542,7 +632,7 @@ const AIAssistant = () => {
                   >
                     <div className="flex justify-between items-start">
                       <p className="text-xs font-bold truncate flex-grow pr-2">
-                        {conv.noteTitle ? `${conv.noteTitle}` : `Session: ${conv.id.substring(0, 8)}`}
+                        {conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle ? `Q&A: ${conv.noteTitle}` : 'New conversation'}
                       </p>
                       {deletingSessionId === conv.id ? (
                         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -587,6 +677,12 @@ const AIAssistant = () => {
                     <p className={`text-[11px] truncate mt-1 font-semibold ${isActive ? 'text-white/80' : 'text-secondary'}`}>
                       {lastMsgText}
                     </p>
+                    {(conv.lastUpdated || conv.createdAt) && (
+                      <p className={`text-[10px] mt-0.5 font-semibold ${isActive ? 'text-white/60' : 'text-secondary/70'}`}>
+                        {new Date(conv.lastUpdated || conv.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        {conv.noteTitle ? ` · ${conv.noteTitle}` : ''}
+                      </p>
+                    )}
                   </div>
                 );
               })
@@ -606,7 +702,7 @@ const AIAssistant = () => {
                   <span className="max-w-[150px] truncate">{contextNote.title}</span>
                   {!isStreaming && (
                     <button
-                      onClick={() => setContextNote(null)}
+                      onClick={() => changeContextNote(null)}
                       className="hover:text-red-500 ml-1 font-bold text-[13px] leading-none"
                     >
                       ×
@@ -648,10 +744,7 @@ const AIAssistant = () => {
                           {notes.map((n) => (
                             <button
                               key={n.id}
-                              onClick={() => {
-                                setContextNote({ id: n.id, title: n.title });
-                                setShowNotePicker(false);
-                              }}
+                              onClick={() => changeContextNote({ id: n.id, title: n.title })}
                               className="w-full text-left p-1.5 text-xs font-semibold hover:bg-surface-container text-on-surface rounded transition-colors truncate"
                             >
                               {n.title}
@@ -667,7 +760,7 @@ const AIAssistant = () => {
           </div>
 
           {/* Messages Stream */}
-          <div className={`flex-1 p-6 space-y-6 scrollbar-hide ${
+          <div ref={scrollRef} onScroll={handleMessagesScroll} className={`flex-1 p-6 space-y-6 ${
             messages.length === 0 ? 'overflow-hidden flex flex-col justify-center' : 'overflow-y-auto'
           }`}>
             {messages.length === 0 ? (
@@ -737,25 +830,58 @@ const AIAssistant = () => {
                           )}
                         </div>
 
-                        {/* Sources footers */}
+                        {/* Copy + sources */}
+                        {!isUser && msg.text && !msg.isStreaming && (
+                          <button
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(msg.text);
+                                setCopiedId(msg.id);
+                                setTimeout(() => setCopiedId(null), 1500);
+                              } catch { toast.error('Copy failed. Select the text manually.'); }
+                            }}
+                            className="text-[11px] font-bold text-primary hover:underline"
+                          >
+                            {copiedId === msg.id ? 'Copied' : 'Copy answer'}
+                          </button>
+                        )}
                         {!isUser && msg.sources && msg.sources.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mt-1.5">
-                            {msg.sources.map((src, sIdx) => (
-                              <div
-                                key={sIdx}
-                                onClick={() =>
-                                  navigate(ROUTES.NOTE_DETAIL.replace(':id', src.noteId))
-                                }
-                                className="flex items-center gap-1 px-3 py-1 bg-surface-container border border-outline hover:border-primary/40 hover:bg-surface-container-high text-primary rounded-full text-[10px] w-fit font-bold cursor-pointer transition-all shadow-sm"
-                              >
-                                <span className="material-symbols-outlined text-[13px] shrink-0 text-primary">
-                                  link
-                                </span>
-                                <span className="truncate max-w-[120px]">
-                                  {src.title}{src.isSummary ? ' · summary' : (src.excerpt || src.section) ? ` · excerpt ${src.excerpt || src.section}` : ''}
-                                </span>
-                              </div>
-                            ))}
+                          <div className="space-y-1.5 mt-1.5">
+                            <p className="text-[11px] font-bold text-secondary">
+                              Sources supplied to the model for this answer:
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {msg.sources.map((src, sIdx) => {
+                                const key = `${msg.id}-${sIdx}`;
+                                const open = expandedSource === key;
+                                return (
+                                  <span key={sIdx} className="inline-flex flex-col">
+                                    <button
+                                      onClick={() => setExpandedSource(open ? null : key)}
+                                      aria-expanded={open}
+                                      className="flex items-center gap-1 px-3 py-1 bg-surface-container border border-outline hover:border-primary/40 text-primary rounded-full text-[11px] w-fit font-bold transition-all shadow-sm min-h-[32px]"
+                                    >
+                                      [{sIdx + 1}] {src.title}{src.isSummary ? ' · summary' : src.excerpt ? ` · excerpt ${src.excerpt}` : ''}
+                                    </button>
+                                    {open && (
+                                      <span className="mt-1 p-2 rounded-lg border border-outline bg-white text-[11px] font-semibold text-on-surface-variant max-w-[260px]">
+                                        {src.isSummary
+                                          ? 'From the AI summary of this note.'
+                                          : `From excerpt ${src.excerpt ?? 'unknown'} of this note, in document order. Exact page numbers are not stored.`}
+                                        {src.noteId && (
+                                          <button
+                                            onClick={() => navigate(`${ROUTES.NOTE_DETAIL.replace(':id', src.noteId)}${src.excerpt ? `?excerpt=${src.excerpt}` : ''}`)}
+                                            className="block mt-1 text-primary font-bold hover:underline"
+                                          >
+                                            Open note
+                                          </button>
+                                        )}
+                                      </span>
+                                    )}
+                                  </span>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -802,7 +928,6 @@ const AIAssistant = () => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleTextareaKeyDown}
-                disabled={isStreaming}
                 className="flex-1 py-2 px-3 bg-transparent border-none focus:ring-0 text-xs font-bold resize-none min-h-[36px] max-h-40 outline-none text-left disabled:opacity-50 overflow-y-auto"
                 placeholder={
                   contextNote
@@ -812,13 +937,24 @@ const AIAssistant = () => {
                 rows="1"
                 style={{ height: '36px' }}
               ></textarea>
+              {isStreaming ? (
+                <button
+                  type="button"
+                  onClick={() => abortRef.current?.abort()}
+                  aria-label="Stop generating"
+                  className="h-9 px-3 bg-red-600 hover:bg-red-700 text-white rounded-lg flex items-center gap-1 text-xs font-bold shrink-0"
+                >
+                  <span className="material-symbols-outlined text-white text-base">stop</span> Stop
+                </button>
+              ) : (
               <button
                 type="submit"
-                disabled={!input.trim() || isStreaming}
+                disabled={!input.trim()}
                 className="w-9 h-9 bg-primary hover:bg-primary-dark text-white rounded-lg flex items-center justify-center hover:shadow-lg active:scale-95 transition-all disabled:opacity-40 disabled:pointer-events-none shrink-0"
               >
                 <span className="material-symbols-outlined text-white text-base">send</span>
               </button>
+              )}
             </div>
           </form>
         </section>

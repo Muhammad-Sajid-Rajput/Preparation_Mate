@@ -27,7 +27,8 @@ const readToken = () => {
   }
 }
 
-const postMessage = (sessionId, text, noteId, token) => fetch(`${APP_CONFIG.apiBaseUrl}/chat/message`, {
+const postMessage = (sessionId, text, noteId, token, signal) => fetch(`${APP_CONFIG.apiBaseUrl}/chat/message`, {
+  signal,
   method: 'POST',
   credentials: 'include',
   headers: {
@@ -37,17 +38,17 @@ const postMessage = (sessionId, text, noteId, token) => fetch(`${APP_CONFIG.apiB
   body: JSON.stringify({ sessionId, text, noteId }),
 })
 
-export const sendMessage = async (sessionId, text, noteId) => {
+export const sendMessage = async (sessionId, text, noteId, signal) => {
   // Returns a Response with ReadableStream for SSE.
   // On 401, refresh once (rotating the refresh cookie) and retry.
-  let response = await postMessage(sessionId, text, noteId, readToken())
+  let response = await postMessage(sessionId, text, noteId, readToken(), signal)
   if (response.status === 401) {
     try {
       const res = await api.post('/auth/refresh')
       const token = res.data?.accessToken
       if (token) {
         localStorage.setItem('pm_token', JSON.stringify(token))
-        response = await postMessage(sessionId, text, noteId, token)
+        response = await postMessage(sessionId, text, noteId, token, signal)
       }
     } catch (refreshErr) {
       const status = refreshErr?.response?.status

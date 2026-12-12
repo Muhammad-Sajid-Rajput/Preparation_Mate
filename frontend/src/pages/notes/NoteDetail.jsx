@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import * as notesApi from '../../api/notesApi';
@@ -15,6 +15,8 @@ import PageHeader from '../../components/layout/PageHeader';
 
 const NoteDetail = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const citedExcerpt = searchParams.get('excerpt');
   const navigate = useNavigate();
 
   const [note, setNote] = useState(null);
@@ -242,6 +244,16 @@ const NoteDetail = () => {
 
         {/* RIGHT COLUMN: INSIGHTS (45%) */}
         <div className="w-full lg:w-[45%] flex flex-col gap-4">
+          {citedExcerpt && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-left">
+              <p className="text-xs font-bold text-amber-900">
+                Cited in chat: excerpt {citedExcerpt} of this note, in document order.
+              </p>
+              <p className="text-xs font-semibold text-amber-800 mt-1">
+                Exact page numbers are not stored for excerpts, so use the summary and topics below to locate it in the PDF.
+              </p>
+            </div>
+          )}
           {/* AI SUMMARY CARD */}
           <Card className="text-left !p-5">
             <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center gap-2 select-none">
