@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Brain } from 'lucide-react';
-import StatCard from '../../components/ui/StatCard';
 import * as gapsApi from '../../api/gapsApi';
 import { handleApiError } from '../../utils/handleApiError';
-import { getMasteryLevel } from '../../constants/enums';
 import { ROUTES } from '../../constants/routes';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -45,9 +43,9 @@ const KnowledgeGaps = () => {
   const renderContent = () => {
     if (loading) {
       return (
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch animate-pulse">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch animate-pulse">
           {/* Left Column Skeleton */}
-          <div className="lg:col-span-8 flex flex-col min-h-0 space-y-6">
+          <div className="lg:col-span-8 flex flex-col min-h-0 space-y-4">
             {/* Stat Card Skeletons */}
             <div className="grid grid-cols-3 gap-4 shrink-0 select-none animate-pulse">
               {Array.from({ length: 3 }).map((_, idx) => (
@@ -66,11 +64,11 @@ const KnowledgeGaps = () => {
               ))}
             </div>
             {/* Grid Skeleton */}
-            <div className="flex-1 min-h-0 bg-surface-container border border-primary-fixed-dim/40 rounded-xl" />
+            <div className="flex-1 min-h-0 bg-surface-container border border-outline-variant rounded-xl" />
           </div>
 
           {/* Right Column Skeleton */}
-          <div className="lg:col-span-4 bg-surface-container border border-primary-fixed-dim/40 rounded-xl h-full" />
+          <div className="lg:col-span-4 bg-surface-container border border-outline-variant rounded-xl h-full" />
         </div>
       );
     }
@@ -109,40 +107,18 @@ const KnowledgeGaps = () => {
     const masteredTopics = topicsList.filter((t) => (t.mastery || 0) >= 80);
 
     return (
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Mastery Map Section */}
         <section className="lg:col-span-8 text-left flex flex-col min-h-0 overflow-hidden">
           {/* Summary Stats Row */}
           {report?.summary && (
-            <div className="grid grid-cols-3 gap-4 mb-4 select-none shrink-0">
-              <StatCard
-                title="Weak topics"
-                value={report.summary.weakTopics || 0}
-                icon="warning"
-                accentColor="#BA1A1A"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
-              />
-              <StatCard
-                title="Avg mastery"
-                value={report.summary.topicCount ? `${Math.round(report.summary.avgMastery || 0)}%` : '--'}
-                icon="workspace_premium"
-                accentColor="#7C3AED"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
-              />
-              <StatCard
-                title="Topics improving"
-                value={report.summary.improving || 0}
-                trend="up"
-                trendLabel=""
-                icon="trending_up"
-                accentColor="#16A34A"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
-              />
-            </div>
+            <p className="mb-4 shrink-0 text-[13px] font-medium text-secondary">
+              {report.summary.weakTopics || 0} weak topics · {report.summary.topicCount ? `${Math.round(report.summary.avgMastery || 0)}% average mastery across ${report.summary.topicCount} topics` : 'Average mastery not available'} · {report.summary.improving || 0} improving
+            </p>
           )}
 
           <div className="flex items-center justify-between mb-4 select-none shrink-0">
-            <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Mastery Map</h2>
+            <h2 className="text-[15px] font-bold text-on-surface">Topics by mastery</h2>
           </div>
 
           <div className="flex-1 overflow-y-auto scrollbar-hide min-h-0 pr-1">
@@ -154,14 +130,15 @@ const KnowledgeGaps = () => {
                 </div>
                 <div className="space-y-2">
                   {criticalTopics.map((t, idx) => (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
                       onClick={() => setActiveTopic(t)}
-                      className={`bg-red-50/40 border border-primary-fixed-dim/30 border-l-4 border-l-red-500 p-3 rounded-lg shadow-sm hover:shadow hover:bg-red-50/80 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer ${
+                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
                         activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
                       }`}
                     >
-                      <p className="text-xs font-bold mb-1 text-on-primary-fixed-variant truncate">
+                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
@@ -174,7 +151,7 @@ const KnowledgeGaps = () => {
                           </span>
                         )}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -186,14 +163,15 @@ const KnowledgeGaps = () => {
                 </div>
                 <div className="space-y-2">
                   {needsWorkTopics.map((t, idx) => (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
                       onClick={() => setActiveTopic(t)}
-                      className={`bg-amber-50/40 border border-primary-fixed-dim/30 border-l-4 border-l-amber-500 p-3 rounded-lg shadow-sm hover:shadow hover:bg-amber-50/80 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer ${
+                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
                         activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
                       }`}
                     >
-                      <p className="text-xs font-bold mb-1 text-on-primary-fixed-variant truncate">
+                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
@@ -206,7 +184,7 @@ const KnowledgeGaps = () => {
                           </span>
                         )}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -218,14 +196,15 @@ const KnowledgeGaps = () => {
                 </div>
                 <div className="space-y-2">
                   {goodTopics.map((t, idx) => (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
                       onClick={() => setActiveTopic(t)}
-                      className={`bg-primary-fixed/20 border border-primary-fixed-dim/30 border-l-4 border-l-primary p-3 rounded-lg shadow-sm hover:shadow hover:bg-primary-fixed/40 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer ${
+                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
                         activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
                       }`}
                     >
-                      <p className="text-xs font-bold mb-1 text-on-primary-fixed-variant truncate">
+                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
@@ -233,7 +212,7 @@ const KnowledgeGaps = () => {
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -245,14 +224,15 @@ const KnowledgeGaps = () => {
                 </div>
                 <div className="space-y-2">
                   {masteredTopics.map((t, idx) => (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
                       onClick={() => setActiveTopic(t)}
-                      className={`bg-emerald-50/40 border border-primary-fixed-dim/30 border-l-4 border-l-emerald-500 p-3 rounded-lg shadow-sm hover:shadow hover:bg-emerald-50/80 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all cursor-pointer ${
+                      className={`border border-outline-variant p-3 rounded-lg   duration-200 transition-all cursor-pointer ${
                         activeTopic?.name === t.name ? 'ring-2 ring-primary bg-primary-fixed/30' : ''
                       }`}
                     >
-                      <p className="text-xs font-bold mb-1 text-on-primary-fixed-variant truncate">
+                      <p className="text-[13px] font-bold mb-1 text-secondary truncate">
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
@@ -260,7 +240,7 @@ const KnowledgeGaps = () => {
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -271,11 +251,11 @@ const KnowledgeGaps = () => {
         {/* Topic Detail Panel */}
         <aside className="lg:col-span-4 text-left flex flex-col min-h-0">
           {activeTopic && (
-            <Card className="h-full flex flex-col justify-between !p-4 border border-primary-fixed-dim/60 shadow-sm animate-fade-up">
+            <Card className="h-full flex flex-col justify-between !p-4 border border-outline-variant shadow-sm">
               {/* Header */}
               <div className="select-none shrink-0">
                 <div className="flex items-start justify-between mb-1.5 gap-2">
-                  <h2 className="text-sm font-bold text-on-primary-fixed-variant leading-tight truncate">
+                  <h2 className="text-sm font-bold text-secondary leading-tight truncate">
                     {activeTopic.name}
                   </h2>
                   <Badge
@@ -337,15 +317,15 @@ const KnowledgeGaps = () => {
                   <div className="flex justify-between mt-1 px-1 select-none">
                     <span className="text-[12px] text-secondary font-bold uppercase">Start</span>
                     <span className="text-[12px] text-primary font-bold uppercase">
-                      TODAY
+                      Latest
                     </span>
                   </div>
                 </div>
 
                 {/* AI Insights */}
                 {activeTopic.insights && (
-                  <div className="p-2.5 bg-primary-fixed/30 border border-primary-fixed-dim/40 rounded-lg select-none">
-                    <p className="text-on-primary-fixed-variant font-semibold italic leading-relaxed text-[12px]">
+                  <div className="p-2.5 bg-primary-fixed/30 border border-outline-variant rounded-lg select-none">
+                    <p className="text-secondary font-semibold italic leading-relaxed text-[12px]">
                       {activeTopic.insights}
                     </p>
                   </div>
@@ -364,7 +344,7 @@ const KnowledgeGaps = () => {
                       }
                     })
                   }
-                  className="w-full flex items-center justify-center gap-2 text-xs h-9 shadow-md shadow-primary/10 hover:!translate-y-0 hover:!shadow-md active:!scale-100"
+                  className="w-full flex items-center justify-center gap-2 text-sm h-11  hover:!translate-y-0 hover:!shadow-md active:!scale-100"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">target</span>
                   Generate targeted quiz
@@ -379,7 +359,7 @@ const KnowledgeGaps = () => {
                       }
                     })
                   }
-                  className="w-full flex items-center justify-center gap-2 text-xs h-9 hover:!translate-y-0 active:!scale-100"
+                  className="w-full flex items-center justify-center gap-2 text-sm h-11 hover:!translate-y-0 active:!scale-100"
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-base">smart_toy</span>
                   Ask AI to explain this topic
@@ -393,13 +373,13 @@ const KnowledgeGaps = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 space-y-6 font-sans antialiased text-on-surface text-left animate-fade-up">
+    <div className="flex-1 flex flex-col min-h-0 space-y-4 font-sans antialiased text-on-surface text-left">
       {/* Page Header */}
       <div className="shrink-0">
         <PageHeader
           icon={Brain}
           title="Knowledge Gaps"
-          subtitle="Your learning intelligence report"
+          subtitle="See which topics need practice, based on your quiz answers"
         />
       </div>
 
