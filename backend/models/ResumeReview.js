@@ -15,7 +15,18 @@ const resumeReviewSchema = new mongoose.Schema({
   length:          { type: String, enum: ['Optimal', 'Too long', 'Too short', null], default: null },
   strengths:       [String],
   weaknesses:      [String],
-  missingKeywords: [{ keyword: String, priority: { type: String, enum: ['high','medium'] } }],
+  missingKeywords: [{ keyword: String, priority: { type: String, enum: ['high','medium'] }, placement: { type: String, enum: ['skills','experience','summary','projects', null], default: null } }],
+  // What the parser actually extracted, so the UI can show a parse
+  // preview without storing resume text or contact values.
+  parsedPreview: {
+    pageCount: Number,
+    extractedChars: Number,
+    sectionsDetected: [String],
+    hasEmail: Boolean,
+    hasPhone: Boolean,
+    hasLinkedIn: Boolean,
+    hasGitHub: Boolean,
+  },
   recommendations: [{ before: String, after: String }],
   reviewVersion:   { type: Number, default: 1 },
 }, { timestamps: true })

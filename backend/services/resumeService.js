@@ -11,7 +11,7 @@ exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDesc
   // 1. Extract text first, so failures never leave an uploaded orphan.
   // A resume is a few pages; cap parse work and extracted text well
   // below the note limits. The prompt only uses the first 10000 chars.
-  const { text } = await pdfParser.extractText(fileBuffer, {
+  const { text, pageCount } = await pdfParser.extractText(fileBuffer, {
     maxBytes: 5 * 1024 * 1024, maxPages: 20, maxTextChars: 50000, timeoutMs: 10000,
   })
 
@@ -35,7 +35,7 @@ Return ONLY a valid JSON object matching this exact structure:
   "length": "Optimal" | "Too long" | "Too short",
   "strengths": string[], // top 3 strengths
   "weaknesses": string[], // top 3 weaknesses
-  "missingKeywords": Array<{ keyword: string, priority: 'high' | 'medium' }>,
+  "missingKeywords": Array<{ keyword: string, priority: 'high' | 'medium', placement: 'skills' | 'experience' | 'summary' | 'projects' }>,
   "recommendations": Array<{ before: string, after: string }>
 }
 
@@ -76,7 +76,7 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
     analysis.weaknesses = strArray(analysis.weaknesses)
     analysis.missingKeywords = (Array.isArray(analysis.missingKeywords) ? analysis.missingKeywords : [])
       .filter((k) => typeof k?.keyword === 'string').slice(0, 20)
-      .map((k) => ({ keyword: k.keyword.slice(0, 100), priority: k.priority === 'high' ? 'high' : 'medium' }))
+      .map((k) => ({ keyword: k.keyword.slice(0, 100), priority: k.priority === 'high' ? 'high' : 'medium', placement: ['skills','experience','summary','projects'].includes(k.placement) ? k.placement : null }))
     analysis.recommendations = (Array.isArray(analysis.recommendations) ? analysis.recommendations : [])
       .filter((r) => typeof r?.before === 'string' && typeof r?.after === 'string').slice(0, 10)
       .map((r) => ({ before: r.before.slice(0, 1000), after: r.after.slice(0, 1000) }))
@@ -87,6 +87,10 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
       { statusCode: 502 }
     )
   }
+
+  const parsedPreview = exports.buildParsedPreview(text, pageCount)
+  const previous = await ResumeReview.findOne({ userId })
+    .sort({ createdAt: -1 }).select('atsScore keywordMatch targetRole createdAt').lean().catch(() => null)
 
   // Upload only after analysis succeeds (private, authenticated delivery).
   const uploaded = await fileUploader.uploadFile(fileBuffer, 'resumes', fileName)
@@ -107,6 +111,7 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
     weaknesses: analysis.weaknesses,
     missingKeywords: analysis.missingKeywords,
     recommendations: analysis.recommendations,
+    parsedPreview,
     reviewVersion: 1
     })
   } catch (err) {
@@ -118,10 +123,41 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
   const reviewObj = review.toObject()
   reviewObj.id = reviewObj._id.toString()
   reviewObj.fileName = fileName
+  reviewObj.role = targetRole
+  reviewObj.jobDescriptionProvided = Boolean(jobDescription)
+  reviewObj.previous = previous ? {
+    atsScore: previous.atsScore ?? null,
+    keywordMatch: previous.keywordMatch ?? null,
+    targetRole: previous.targetRole,
+    createdAt: previous.createdAt,
+  } : null
   reviewObj.createdAt = review.createdAt
 
   // Increment user's resume count limit & streak using centralized model method
   await ResumeReview.db.model('User').recordActivityFor(userId).catch(() => {})
 
   return reviewObj
+}
+
+// Real parser facts only: counts, detected section headings, and
+// presence flags. Contact values themselves are never stored here.
+exports.buildParsedPreview = (text, pageCount) => {
+  const body = typeof text === 'string' ? text : ''
+  const sectionPatterns = [
+    ['Summary', /\b(summary|objective|profile)\b/i],
+    ['Experience', /\b(experience|employment|work history)\b/i],
+    ['Education', /\beducation\b/i],
+    ['Skills', /\b(skills|technologies|tech stack)\b/i],
+    ['Projects', /\bprojects?\b/i],
+    ['Certifications', /\b(certifications?|certificates?)\b/i],
+  ]
+  return {
+    pageCount: typeof pageCount === 'number' ? pageCount : null,
+    extractedChars: body.length,
+    sectionsDetected: sectionPatterns.filter(([, re]) => re.test(body)).map(([name]) => name),
+    hasEmail: /[^\s@]+@[^\s@]+\.[^\s@]+/.test(body),
+    hasPhone: /(?:\+?\d[\d\s-]{7,}\d)/.test(body),
+    hasLinkedIn: /linkedin\.com/i.test(body),
+    hasGitHub: /github\.com/i.test(body),
+  }
 }

@@ -14,6 +14,11 @@ const interviewSessionSchema = new mongoose.Schema({
     userAnswer:  String,
     feedback:    String,
     score:       Number,
+    rubric: {
+      coverage: Number,
+      clarity: Number,
+      depth: Number,
+    },
   }],
 }, { timestamps: true })
 

@@ -122,6 +122,21 @@ const InterviewHistory = () => {
           <p className="text-xs text-primary-fixed-dim font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
         </div>
 
+        {(() => {
+          const avgs = history.map((item) => {
+            const scored = (item.qas || []).filter((q) => typeof q.score === 'number');
+            return scored.length ? scored.reduce((s, q) => s + q.score, 0) / scored.length : null;
+          }).filter((v) => v !== null);
+          if (avgs.length < 2) return null;
+          const latest = avgs[0];
+          const previous = avgs[1];
+          const delta = latest - previous;
+          return (
+            <p className="text-xs font-bold text-on-primary-fixed-variant text-left">
+              Latest session average {latest.toFixed(1)} / 10, {delta === 0 ? 'same as' : `${delta > 0 ? 'up' : 'down'} ${Math.abs(delta).toFixed(1)} from`} the previous scored session ({previous.toFixed(1)} / 10).
+            </p>
+          );
+        })()}
         <div className="divide-y divide-primary-fixed-dim/30 text-left">
           {history.map((item) => (
             <div
@@ -140,6 +155,15 @@ const InterviewHistory = () => {
                   </span>
                   <span>•</span>
                   <span>{item.qas?.length || 0} Questions</span>
+                  <span>•</span>
+                  <span>
+                    {(() => {
+                      const scored = (item.qas || []).filter((q) => typeof q.score === 'number');
+                      return scored.length
+                        ? `Avg ${(scored.reduce((s, q) => s + q.score, 0) / scored.length).toFixed(1)} / 10 across ${scored.length} answered`
+                        : 'No answers scored yet';
+                    })()}
+                  </span>
                   <span>•</span>
                   <Badge variant="brand" className="scale-90 origin-left">
                     {item.experienceLevel || 'Mid-level'}

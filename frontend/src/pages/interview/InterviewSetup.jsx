@@ -17,6 +17,7 @@ const InterviewSetup = () => {
   const [level, setLevel] = useState(EXPERIENCE_LEVEL.MID);
   const [specialization, setSpecialization] = useState('React.js, Node.js, REST APIs');
   const [count, setCount] = useState(10);
+  const [jobDescription, setJobDescription] = useState('');
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState(null);
 
@@ -50,7 +51,8 @@ const InterviewSetup = () => {
         role,
         experienceLevel: level,
         specialization,
-        count
+        count,
+        jobDescription: jobDescription.trim() || undefined
       });
       navigate(ROUTES.INTERVIEW_QA.replace(':id', session.id), {
         state: { session }
@@ -189,6 +191,21 @@ const InterviewSetup = () => {
                 <span className="material-symbols-outlined text-[14px]">info</span>
                 Helps tailor questions to your tech stack
               </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-primary uppercase tracking-wider mb-2" htmlFor="interview-jd">
+                Job description (optional)
+              </label>
+              <textarea
+                id="interview-jd"
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                rows={4}
+                maxLength={10000}
+                className="w-full px-4 py-3 bg-white/75 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-semibold transition-all"
+                placeholder="Paste the job description and questions will be tailored to it."
+              />
             </div>
 
             {/* Field 4: Number of Questions */}

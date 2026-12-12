@@ -31,7 +31,7 @@ const InterviewQA = () => {
   const [answers, setAnswers] = useState(restored?.answers || {});
   const [evaluations, setEvaluations] = useState(() => restored?.evaluations ||
     Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id,
-      { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer }])));
+      { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer, rubric: q.rubric, userAnswer: q.userAnswer }])));
 
   useEffect(() => {
     if (session) saveSessionState(`pm_interview_${id}`, { session, reviewed, answers, evaluations });
@@ -53,6 +53,7 @@ const InterviewQA = () => {
     setEvaluating((prev) => ({ ...prev, [qa.id]: true }));
     try {
       const result = await evaluateAnswer({ sessionId: session.id, questionId: qa.id, answerText });
+      result.userAnswer = result.userAnswer || answerText;
       setEvaluations((prev) => ({ ...prev, [qa.id]: result }));
       setReviewed((prev) => ({ ...prev, [qa.id]: true }));
     } catch (err) {
@@ -116,7 +117,7 @@ const InterviewQA = () => {
         }
       />
 
-      <div className="w-full max-w-4xl mx-auto px-4 select-none">
+      <div className="w-full max-w-4xl mx-auto px-4">
 
       {/* Progress Tracker */}
       <div className="flex items-center gap-4 mb-6 select-none">
@@ -195,18 +196,43 @@ const InterviewQA = () => {
                   {evaluations[qa.id] ? (
                     <>
                       {evaluations[qa.id].score != null && (
-                        <p className="text-xs font-bold text-primary mb-2">Score: {evaluations[qa.id].score} / 10</p>
+                        <p className="text-xs font-bold text-primary mb-2">
+                          Score: {evaluations[qa.id].score} / 10
+                          <span className="text-on-primary-fixed-variant font-semibold"> (overall match to the model answer)</span>
+                        </p>
+                      )}
+                      {evaluations[qa.id].rubric && (
+                        <div className="flex flex-wrap gap-2 mb-3" aria-label="Score breakdown">
+                          {[['coverage', 'Coverage'], ['clarity', 'Clarity'], ['depth', 'Depth']].map(([key, label]) => (
+                            evaluations[qa.id].rubric[key] != null && (
+                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-primary-fixed-dim/40 text-[11px] font-bold text-primary">
+                                {label}: {evaluations[qa.id].rubric[key]} / 10
+                              </span>
+                            )
+                          ))}
+                        </div>
                       )}
                       {evaluations[qa.id].feedback && (
-                        <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap mb-4">
+                        <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap mb-4 select-text">
                           {evaluations[qa.id].feedback}
                         </p>
                       )}
-                      <span className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2 select-none">
-                        MODEL ANSWER
-                      </span>
-                      <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed max-w-3xl whitespace-pre-wrap">
-                        {evaluations[qa.id].modelAnswer}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-white/80 p-4">
+                          <span className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
+                          <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
+                            {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
+                          </p>
+                        </div>
+                        <div className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4">
+                          <span className="block text-[10px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
+                          <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
+                            {evaluations[qa.id].modelAnswer}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-3">
+                        This question is scored once, so the model answer cannot be resubmitted. Use Regenerate for a fresh set to retry.
                       </p>
                     </>
                   ) : (

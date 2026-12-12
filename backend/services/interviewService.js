@@ -48,18 +48,20 @@ exports.validateSetupInput = (data) => {
     count = Math.min(20, Math.max(1, Math.trunc(parsed)))
   }
 
-  return { role, experienceLevel, specialization: specialization || 'General', count }
+  const jobDescription = typeof data?.jobDescription === 'string'
+    ? data.jobDescription.trim().slice(0, 10000) : ''
+  return { role, experienceLevel, specialization: specialization || 'General', count, jobDescription }
 }
 
 exports.setupInterview = async (userId, data) => {
-  const { role, experienceLevel, specialization, count } = exports.validateSetupInput(data)
+  const { role, experienceLevel, specialization, count, jobDescription } = exports.validateSetupInput(data)
 
   let qas = []
 
   try {
     const prompt = `Generate exactly ${count} interview questions and model answers for a candidate applying for the role described in the data block. Experience level: ${experienceLevel}. ${DATA_ONLY_INSTRUCTION}
 
-${delimitUntrusted('role and specialization', `Role: ${role}\nSpecialization: ${specialization || 'General'}`)}
+${delimitUntrusted('role and specialization', `Role: ${role}\nSpecialization: ${specialization || 'General'}`)}\n\n${jobDescription ? delimitUntrusted('job description', jobDescription) : ''}
 
 Return ONLY a valid JSON array matching this exact typescript signature:
 Array<{
@@ -153,6 +155,7 @@ exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
 
   let feedback
   let score
+  let rubric = null
 
   try {
     // Score-bearing prompt: the candidate answer (and the stored
@@ -170,7 +173,12 @@ ${delimitUntrusted('candidate answer', answerText)}
 Return ONLY a valid JSON object matching this structure:
 {
   "feedback": "constructive feedback text",
-  "score": number // 1 to 10 scale
+  "score": number, // 1 to 10 scale, overall match to the model answer
+  "rubric": {
+    "coverage": number, // 1 to 10, key points from the model answer covered
+    "clarity": number, // 1 to 10, structure and clarity of the answer
+    "depth": number // 1 to 10, detail and examples beyond the basics
+  }
 }`
 
     const { text: responseTextRaw } = await generateWithFallback(prompt, {
@@ -187,6 +195,7 @@ Return ONLY a valid JSON object matching this structure:
     const parsed = JSON.parse(responseText)
     feedback = parsed.feedback
     score = parsed.score
+    rubric = exports.normalizeRubric(parsed.rubric)
   } catch (err) {
     console.error('Answer evaluation failed:', err.message)
     throw Object.assign(
@@ -216,6 +225,7 @@ Return ONLY a valid JSON object matching this structure:
       'qas.$.userAnswer': answerText.slice(0, 8000),
       'qas.$.feedback': feedback.slice(0, 5000),
       'qas.$.score': Math.min(10, Math.max(1, Math.round(score))),
+      ...(rubric ? { 'qas.$.rubric': rubric } : {}),
     } },
     { new: true }
   )
@@ -230,6 +240,21 @@ Return ONLY a valid JSON object matching this structure:
     questionId,
     feedback: feedback.slice(0, 5000),
     score: Math.min(10, Math.max(1, Math.round(score))),
+    rubric,
+    userAnswer: answerText.slice(0, 8000),
     modelAnswer: qa.modelAnswer
   }
+}
+
+// Rubric subscores are optional model output: keep only finite 1-10
+// values, rounded. Anything else becomes null rather than a fake score.
+exports.normalizeRubric = (rubric) => {
+  if (!rubric || typeof rubric !== 'object') return null
+  const out = {}
+  for (const key of ['coverage', 'clarity', 'depth']) {
+    const v = rubric[key]
+    out[key] = typeof v === 'number' && Number.isFinite(v)
+      ? Math.min(10, Math.max(1, Math.round(v))) : null
+  }
+  return Object.values(out).some((v) => v !== null) ? out : null
 }

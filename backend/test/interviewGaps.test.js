@@ -66,7 +66,7 @@ test('setup input validation rejects bad role/count/specialization with 400', ()
   const ok = interviewService.validateSetupInput(
     { role: ' Dev ', experienceLevel: 'Entry', count: 99 })
   assert.deepStrictEqual(ok, {
-    role: 'Dev', experienceLevel: 'entry', specialization: 'General', count: 20,
+    role: 'Dev', experienceLevel: 'entry', specialization: 'General', count: 20, jobDescription: '',
   })
 })
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FileCheck } from 'lucide-react';
 import { formatDate } from '../../utils/formatDate';
@@ -8,6 +8,7 @@ import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
+import { getResumeHistory } from '../../api/careerApi';
 
 const ResumeAnalysis = () => {
   const location = useLocation();
@@ -19,6 +20,11 @@ const ResumeAnalysis = () => {
     if (analysis) saveSessionState(`pm_resume_${id}`, analysis);
   }, [analysis, id]);
 
+  const [history, setHistory] = useState([]);
+  useEffect(() => {
+    getResumeHistory().then((data) => setHistory(Array.isArray(data) ? data : [])).catch(() => setHistory([]));
+  }, []);
+
   // Redirect guard if no analysis and nothing restorable after a refresh
   useEffect(() => {
     if (!analysis) {
@@ -29,6 +35,7 @@ const ResumeAnalysis = () => {
   if (!analysis) return null;
 
   const handleDownload = () => {
+    // Print stylesheet below isolates the report card area.
     window.print();
   };
 
@@ -48,7 +55,8 @@ const ResumeAnalysis = () => {
   });
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
+    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up pm-resume-report">
+      <style>{`@media print { body * { visibility: hidden; } .pm-resume-report, .pm-resume-report * { visibility: visible; } .pm-resume-report { position: absolute; inset: 0; } .pm-resume-report .print\\:hidden { display: none !important; } }`}</style>
       <PageHeader
         icon={FileCheck}
         title={analysis.fileName || 'Resume Report'}
@@ -139,6 +147,43 @@ const ResumeAnalysis = () => {
           </div>
         </Card>
 
+        {analysis.previous && typeof analysis.previous.atsScore === 'number' && (
+          <Card className="!p-5 text-left">
+            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">Compared with your previous review</h3>
+            <p className="text-xs font-semibold text-on-primary-fixed-variant">
+              Previous score {analysis.previous.atsScore} / 100 for {analysis.previous.targetRole}
+              {analysis.previous.createdAt ? ` on ${formatDate(analysis.previous.createdAt)}` : ''}.
+              {' '}This review is {scorePercent - analysis.previous.atsScore === 0
+                ? 'the same'
+                : `${Math.abs(scorePercent - analysis.previous.atsScore)} points ${scorePercent > analysis.previous.atsScore ? 'higher' : 'lower'}`}.
+              {' '}Scores are estimates and can vary between runs, so treat small changes as noise.
+            </p>
+          </Card>
+        )}
+
+        {analysis.parsedPreview && (
+          <Card className="!p-5 text-left">
+            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">What the parser extracted</h3>
+            <p className="text-xs font-semibold text-on-primary-fixed-variant">
+              {analysis.parsedPreview.pageCount ? `${analysis.parsedPreview.pageCount} page${analysis.parsedPreview.pageCount === 1 ? '' : 's'}, ` : ''}
+              {analysis.parsedPreview.extractedChars?.toLocaleString()} characters of text.
+              {analysis.parsedPreview.sectionsDetected?.length
+                ? ` Sections detected: ${analysis.parsedPreview.sectionsDetected.join(', ')}.`
+                : ' No standard section headings detected, which can hurt parsing.'}
+            </p>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {[['hasEmail', 'Email'], ['hasPhone', 'Phone'], ['hasLinkedIn', 'LinkedIn'], ['hasGitHub', 'GitHub']].map(([key, label]) => (
+                <span key={key} className={`px-2.5 py-1 rounded-full border text-[11px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                  {label}: {analysis.parsedPreview[key] ? 'found' : 'not found'}
+                </span>
+              ))}
+            </div>
+            <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-2">
+              Presence only. Contact values are not stored in this preview.
+            </p>
+          </Card>
+        )}
+
         {/* 3-Column Grid: Strengths, Weaknesses, Keywords */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Strengths */}
@@ -225,6 +270,7 @@ const ResumeAnalysis = () => {
                         className="normal-case text-[10px] font-bold"
                       >
                         {kw.keyword}
+                        {kw.placement ? ` · add to ${kw.placement}` : ''}
                       </Badge>
                     );
                   })
@@ -232,6 +278,11 @@ const ResumeAnalysis = () => {
                   <p className="text-xs text-primary-fixed-dim font-bold italic">No missing keywords identified.</p>
                 )}
               </div>
+              {missingKeywordsSorted.length > 0 && (
+                <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-3">
+                  Add a keyword only where it is true for you, ideally inside a bullet that shows the work, not as a bare list.
+                </p>
+              )}
             </div>
           </Card>
         </div>
@@ -274,6 +325,20 @@ const ResumeAnalysis = () => {
                 </div>
               ))}
             </div>
+          </Card>
+        )}
+
+        {history.length > 1 && (
+          <Card className="!p-5 text-left print:hidden">
+            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-3">Your past reviews</h3>
+            <ul className="space-y-2">
+              {history.map((h) => (
+                <li key={h.id} className="flex items-center justify-between gap-3 text-xs font-semibold text-on-primary-fixed-variant">
+                  <span>{formatDate(h.createdAt)} · {h.targetRole}</span>
+                  <span className="font-bold text-primary">{typeof h.atsScore === 'number' ? `${h.atsScore} / 100` : 'No score'}</span>
+                </li>
+              ))}
+            </ul>
           </Card>
         )}
       </div>

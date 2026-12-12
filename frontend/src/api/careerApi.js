@@ -29,3 +29,8 @@ export const getInterviewHistory = async (page = 1, limit = 50) => {
   const res = await api.get('/career/interview/history', { params: { page, limit } })
   return res.data
 }
+
+export const getResumeHistory = async () => {
+  const res = await api.get('/career/resume/history')
+  return res.data
+}

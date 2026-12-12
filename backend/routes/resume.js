@@ -43,6 +43,17 @@ router.post('/analyze', uploadLimiter, rejectOversizeUpload('resume'), quotaGuar
   }
 })
 
+// GET /api/career/resume/history - own past reviews, summary fields only
+router.get('/history', async (req, res, next) => {
+  try {
+    const reviews = await ResumeReview.find({ userId: req.user._id })
+      .sort({ createdAt: -1 }).limit(50)
+      .select('targetRole atsScore keywordMatch format length parsedPreview createdAt')
+      .lean()
+    res.json({ success: true, data: reviews.map((r) => ({ ...r, id: r._id.toString() })) })
+  } catch (err) { next(err) }
+})
+
 // DELETE /api/career/resume/:id
 router.delete('/:id', async (req, res, next) => {
   try {
