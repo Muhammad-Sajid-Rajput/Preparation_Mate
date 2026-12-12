@@ -63,13 +63,14 @@ export const AuthProvider = ({ children }) => {
   const verifyEmail = useCallback(async (email, otp) => {
     try {
       const res = await authApi.verifyEmail(email, otp)
-      // Backend returns only a message; no token is issued on verification.
-      // Only store a session if the payload actually contains one.
-      if (res?.accessToken && res?.user) {
+      // Verification issues a full session (auto-login). Only store it
+      // if the payload actually contains one.
+      const signedIn = Boolean(res?.accessToken && res?.user)
+      if (signedIn) {
         setToken(res.accessToken)
         setUser(res.user)
       }
-      return { success: true, message: res?.message }
+      return { success: true, message: res?.message, signedIn }
     } catch (err) {
       return { success: false, ...handleApiError(err) }
     }

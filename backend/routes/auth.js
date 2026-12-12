@@ -11,6 +11,8 @@ const {
   digestToken, tokenMatchesDigest, classifyRefreshToken,
 } = require('../utils/credentials')
 const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
+const { issueSession } = require('../utils/session')
+const sessionDeps = () => ({ signAccess, signRefresh, digestToken, cookieOptions: refreshCookieOptions })
 const router   = express.Router()
 
 // Inline input validators
@@ -174,13 +176,19 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
 
     // Only clear the OTP that was actually verified; a resend racing this
     // request must not be wiped.
-    await User.findOneAndUpdate(
+    const verifiedUser = await User.findOneAndUpdate(
       { _id: user._id, otpHash: user.otpHash },
       { $set: { isVerified: true, otpAttempts: 0 },
-        $unset: { otpHash: '', otpExpiresAt: '' } }
+        $unset: { otpHash: '', otpExpiresAt: '' } },
+      { new: true }
     )
+    if (!verifiedUser)
+      return res.status(400).json({ success: false, error: 'Invalid request' })
 
-    res.json({ success: true, data: { message: 'Email verified successfully. Please log in.' } })
+    // Auto-login: verification proves mailbox ownership, so issue the
+    // same session a login would instead of bouncing to the login page.
+    const session = await issueSession(res, verifiedUser, sessionDeps())
+    res.json({ success: true, data: { message: 'Email verified successfully.', ...session } })
   } catch (err) { next(err) }
 })
 
@@ -206,23 +214,8 @@ router.post('/login', authLimiter, async (req, res, next) => {
     if (!user.isVerified)
       return res.status(403).json({ success: false, error: 'Please verify your email before logging in.' })
 
-    const refreshToken    = signRefresh(user._id, user.tokenVersion ?? 0)
-    user.prevRefreshTokenHash = undefined
-    user.refreshTokenHash = digestToken(refreshToken)
-    await user.save()
-
-    res.cookie('refreshToken', refreshToken, refreshCookieOptions())
-    const userPayload = user.toObject()
-    delete userPayload.passwordHash
-    delete userPayload.refreshTokenHash
-    delete userPayload.prevRefreshTokenHash
-    delete userPayload.tokenVersion
-    delete userPayload.otpHash
-    delete userPayload.otpAttempts
-    res.json({ success: true, data: {
-      accessToken: signAccess(user._id, user.role, user.tokenVersion ?? 0),
-      user: userPayload,
-    }})
+    const session = await issueSession(res, user, sessionDeps())
+    res.json({ success: true, data: session })
   } catch (err) { next(err) }
 })
 

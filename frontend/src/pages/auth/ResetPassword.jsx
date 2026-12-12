@@ -185,6 +185,7 @@ const ResetPassword = () => {
                 <div className="relative">
                   <input
                     id="new-password"
+                    autoComplete="new-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     placeholder="••••••••"
@@ -268,6 +269,7 @@ const ResetPassword = () => {
                 <div className="relative">
                   <input
                     id="confirm-password"
+                    autoComplete="new-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     required
                     placeholder="••••••••"

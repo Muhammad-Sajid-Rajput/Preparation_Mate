@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { validateEmail, validatePassword } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
@@ -14,12 +14,15 @@ const Login = () => {
   const [apiError, setApiError] = useState(null);
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/app')
+    ? location.state.from : ROUTES.DASHBOARD;
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, from]);
 
   const validate = () => {
     const errs = {};
@@ -61,7 +64,7 @@ const Login = () => {
     const result = await login(email, password);
     setLoading(false);
     if (result.success) {
-      navigate(ROUTES.DASHBOARD, { replace: true });
+      navigate(from, { replace: true });
     } else {
       setApiError(result.message);
     }
@@ -110,6 +113,8 @@ const Login = () => {
                 <input
                   id="email"
                   type="email"
+                  autoComplete="email"
+                  autoFocus
                   required
                   placeholder="you@example.com"
                   value={email}
@@ -135,6 +140,7 @@ const Login = () => {
                 <div className="relative">
                   <input
                     id="password"
+                    autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     placeholder="••••••••"
@@ -146,6 +152,7 @@ const Login = () => {
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors flex items-center justify-center"
                     type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     <span className="material-symbols-outlined text-[20px]">

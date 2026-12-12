@@ -66,6 +66,8 @@ const ForgotPassword = () => {
                   <input
                     id="email"
                     type="email"
+                    autoComplete="email"
+                    autoFocus
                     required
                     placeholder="you@example.com"
                     value={email}

@@ -23,12 +23,14 @@ const Register = () => {
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState('');
 
-  // Strength meter (0-4 segments filled) computed on render
-  let strength = 0;
-  if (password.length > 0) strength = 1;
-  if (password.length > 3) strength = 2;
-  if (password.length > 7) strength = 3;
-  if (password.length > 10 && /\d/.test(password)) strength = 4;
+  // Strength meter counts the actual password rules met (0-4 segments).
+  const ruleChecks = [
+    password.length >= 8,
+    /[A-Z]/.test(password) && /[a-z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ];
+  const strength = ruleChecks.filter(Boolean).length;
 
   const validateStep1 = () => {
     const errs = {};
@@ -116,7 +118,7 @@ const Register = () => {
       const result = await verifyEmail(email, confirmationCode);
       setLoading(false);
       if (result.success) {
-        navigate(ROUTES.LOGIN, { replace: true });
+        navigate(result.signedIn ? ROUTES.DASHBOARD : ROUTES.LOGIN, { replace: true });
       } else {
         setApiError(result.message || 'Invalid or expired code. Please try again.');
       }
@@ -196,8 +198,10 @@ const Register = () => {
                     <input
                       id="fullName"
                       type="text"
+                      autoComplete="name"
+                      autoFocus
                       required
-                      placeholder="Muhammad Sajid"
+                      placeholder="Your full name"
                       value={fullName}
                       onChange={handleFieldChange(setFullName, 'name')}
                       className={`w-full h-10 px-3 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
@@ -216,6 +220,8 @@ const Register = () => {
                     <input
                       id="email"
                       type="email"
+                      autoComplete="email"
+                      inputMode="email"
                       required
                       placeholder="you@example.com"
                       value={email}
@@ -264,6 +270,7 @@ const Register = () => {
                     <div className="relative">
                       <input
                         id="password"
+                        autoComplete="new-password"
                         type={showPassword ? 'text' : 'password'}
                         required
                         placeholder="••••••••"
@@ -275,7 +282,8 @@ const Register = () => {
                       <button
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors flex items-center justify-center"
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword(!showPassword)}
                       >
                         <span className="material-symbols-outlined text-[20px]">
                           {showPassword ? 'visibility_off' : 'visibility'}
@@ -313,7 +321,7 @@ const Register = () => {
                             }`}
                         ></div>
                       </div>
-                      <span className="text-[11px] text-[#5B6775] font-semibold">Must be 8+ characters with a number</span>
+                      <span className="text-[11px] text-[#5B6775] font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
                     </div>
                     {fieldErrors.password && (
                       <p className="text-xs text-red-500 font-bold">{fieldErrors.password}</p>
@@ -327,6 +335,7 @@ const Register = () => {
                     </label>
                     <input
                       id="confirmPassword"
+                      autoComplete="new-password"
                       type="password"
                       required
                       placeholder="••••••••"
@@ -381,11 +390,27 @@ const Register = () => {
                     <input
                       id="confirmationCode"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
                       maxLength={6}
                       required
+                      autoFocus
                       placeholder="123456"
                       value={confirmationCode}
-                      onChange={handleFieldChange(setConfirmationCode, 'code')}
+                      onPaste={(e) => {
+                        const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                        if (pasted) { e.preventDefault(); setConfirmationCode(pasted); }
+                      }}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        setConfirmationCode(digits);
+                        if (fieldErrors.code) setFieldErrors((prev) => { const next = { ...prev }; delete next.code; return next; });
+                        if (digits.length === 6 && !loading) {
+                          // Auto-submit once the full code is in.
+                          setTimeout(() => e.target.form?.requestSubmit(), 0);
+                        }
+                      }}
                       className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-white/70 border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
@@ -396,9 +421,10 @@ const Register = () => {
 
                   <button
                     type="submit"
-                    className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300 active:scale-[0.98] text-sm mt-4"
+                    disabled={loading}
+                    className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300 active:scale-[0.98] text-sm mt-4 disabled:opacity-50"
                   >
-                    Verify
+                    {loading ? 'Verifying...' : 'Verify and continue'}
                   </button>
                 </form>
 
