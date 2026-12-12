@@ -28,3 +28,8 @@ export const updateTask = async (taskId, completed, confidenceBefore = null, con
   const res = await api.patch(`/planner/tasks/${taskId}`, { completed, confidenceBefore, confidenceAfter })
   return res.data
 }
+
+export const moveTask = async (taskId, date, today) => {
+  const res = await api.patch(`/planner/tasks/${taskId}/move`, { date, today })
+  return res.data
+}

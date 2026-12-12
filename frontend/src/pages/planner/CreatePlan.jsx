@@ -16,14 +16,14 @@ const CreatePlan = () => {
   const handedOff = location.state || {};
 
   const [step, setStep] = useState(1);
-  const [examName, setExamName] = useState('');
-  const [examDate, setExamDate] = useState('');
-  const [dailyHours, setDailyHours] = useState(3);
+  const [examName, setExamName] = useState(handedOff.editPlan?.examName || '');
+  const [examDate, setExamDate] = useState(handedOff.editPlan?.examDate || '');
+  const [dailyHours, setDailyHours] = useState(handedOff.editPlan?.dailyHours || 3);
   
   // Weekend hours split states
-  const [differentWeekendHours, setDifferentWeekendHours] = useState(false);
-  const [weekdayHours, setWeekdayHours] = useState(3);
-  const [weekendHours, setWeekendHours] = useState(4);
+  const [differentWeekendHours, setDifferentWeekendHours] = useState(Boolean(handedOff.editPlan?.weekdayHours || handedOff.editPlan?.weekendHours));
+  const [weekdayHours, setWeekdayHours] = useState(handedOff.editPlan?.weekdayHours || handedOff.editPlan?.dailyHours || 3);
+  const [weekendHours, setWeekendHours] = useState(handedOff.editPlan?.weekendHours || 4);
 
   // Selected note IDs
   const [selectedNotes, setSelectedNotes] = useState(new Set());
@@ -73,20 +73,7 @@ const CreatePlan = () => {
         const list = data || [];
         setSuggestedTopics(list);
         
-        // Auto-include weak topics from knowledge gaps on load
-        const weakGaps = list.filter(t => t.isWeak);
-        const newTopics = weakGaps.map(gap => ({
-          topic: gap.topic,
-          source: 'Knowledge Gaps',
-          sourceId: null,
-          priority: 'High',
-          hours: 2
-        }));
-        setTopics(prev => {
-          const existingNames = new Set(prev.map(p => p.topic.toLowerCase()));
-          const uniqueNew = newTopics.filter(t => !existingNames.has(t.topic.toLowerCase()));
-          return [...prev, ...uniqueNew];
-        });
+        // Weak topics are shown for review in step 2, never added silently.
       })
       .catch(() => setNotesError((prev) => prev || 'Could not load suggested topics. You can still add topics manually.'));
   }, []);
@@ -267,26 +254,7 @@ const CreatePlan = () => {
     setSelectedNotes(updated);
   };
 
-  const handleToggleKnowledgeGaps = (checked) => {
-    setSourceKnowledgeGaps(checked);
-    if (checked) {
-      const weakGaps = suggestedTopics.filter(t => t.isWeak);
-      const newTopics = weakGaps.map(gap => ({
-        topic: gap.topic,
-        source: 'Knowledge Gaps',
-        sourceId: null,
-        priority: 'High',
-        hours: 2
-      }));
-      setTopics(prev => {
-        const existingNames = new Set(prev.map(p => p.topic.toLowerCase()));
-        const uniqueNew = newTopics.filter(t => !existingNames.has(t.topic.toLowerCase()));
-        return [...prev, ...uniqueNew];
-      });
-    } else {
-      setTopics(prev => prev.filter(t => t.source !== 'Knowledge Gaps'));
-    }
-  };
+  const handleToggleKnowledgeGaps = (checked) => setSourceKnowledgeGaps(checked);
 
   const handleAddManualTopic = (e) => {
     e.preventDefault();
@@ -328,7 +296,7 @@ const CreatePlan = () => {
     <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
       <PageHeader
         icon={CalendarIcon}
-        title="Create Study Plan"
+        title={handedOff.editPlan ? 'Edit Study Plan' : 'Create Study Plan'}
         subtitle="Your day-by-day revision schedule"
         action={
           <Link
@@ -375,6 +343,15 @@ const CreatePlan = () => {
           </div>
         </div>
       </div>
+
+            {handedOff.editPlan && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-left">
+          <p className="text-xs font-bold text-amber-900">Editing replaces your current plan.</p>
+          <p className="text-xs font-semibold text-amber-800 mt-0.5">
+            Your exam name, date, and hours are prefilled. Generating a new plan replaces the current schedule and its tasks. Completed task history in the old plan will not carry over.
+          </p>
+        </div>
+      )}
 
       {error && !creating && (
         <div className="mb-4">
@@ -565,7 +542,35 @@ const CreatePlan = () => {
               </div>
             )}
 
-            {/* COLLAPSIBLE SECTION B removed - Knowledge Gaps automatically included when checked above */}
+            {sourceKnowledgeGaps && (
+              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-white/70">
+                <div className="px-4 py-2.5 bg-primary-fixed/20 text-xs font-bold text-primary">
+                  Weak topics from Knowledge Gaps (review and add)
+                </div>
+                <div className="p-3 space-y-2 max-h-[180px] overflow-y-auto">
+                  {suggestedTopics.filter((s) => s.isWeak).length === 0 ? (
+                    <p className="text-[11px] text-primary-fixed-dim italic">No weak topics measured yet. Take a quiz first, or add topics manually below.</p>
+                  ) : suggestedTopics.filter((s) => s.isWeak).map((s) => {
+                    const added = topics.some((x) => x.topic.toLowerCase() === s.topic.toLowerCase());
+                    return (
+                      <div key={s.topic} className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-on-surface truncate">{s.topic}</p>
+                          <p className="text-[11px] font-semibold text-primary-fixed-dim">
+                            {typeof s.mastery === 'number' ? `${Math.round(s.mastery)}% mastery` : 'Weak topic'}
+                          </p>
+                        </div>
+                        <button type="button" disabled={added}
+                          onClick={() => setTopics((prev) => [...prev, { topic: s.topic, source: 'Knowledge Gaps', sourceId: null, priority: 'High', hours: 2 }])}
+                          className="px-3 h-9 rounded-lg bg-primary text-white text-xs font-bold disabled:opacity-50 shrink-0">
+                          {added ? 'Added' : 'Add'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* COLLAPSIBLE SECTION C - Add Manual Topics */}
             {sourceManualTopics && (
@@ -620,7 +625,26 @@ const CreatePlan = () => {
                           Source: {t.source}
                         </span>
                       </div>
-                      <div className="flex items-center shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
+                        <label className="flex items-center gap-1 text-[11px] font-bold text-on-primary-fixed-variant">
+                          Hours
+                          <input
+                            type="number" min="1" max="40" value={t.hours}
+                            aria-label={`Hours for ${t.topic}`}
+                            onChange={(e) => handleHoursChange(t.topic, e.target.value)}
+                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold"
+                          />
+                        </label>
+                        <select
+                          value={t.priority}
+                          aria-label={`Priority for ${t.topic}`}
+                          onChange={(e) => handlePriorityChange(t.topic, e.target.value)}
+                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold"
+                        >
+                          <option>High</option>
+                          <option>Medium</option>
+                          <option>Low</option>
+                        </select>
                         {/* Remove */}
                         <button
                           type="button"

@@ -102,6 +102,15 @@ router.post('/recalculate', aiRoutes, requireRecalculablePlan, quotaGuard('plann
   }
 })
 
+// PATCH /api/planner/tasks/:taskId/move - move an incomplete task to a day
+router.patch('/tasks/:taskId/move', async (req, res, next) => {
+  try {
+    const task = await plannerService.moveTask(
+      req.params.taskId, req.user._id, req.body?.date, req.body?.today)
+    res.json({ success: true, data: task })
+  } catch (err) { next(err) }
+})
+
 // PATCH /api/planner/tasks/:taskId
 router.patch('/tasks/:taskId', async (req, res, next) => {
   try {

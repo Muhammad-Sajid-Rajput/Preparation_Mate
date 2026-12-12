@@ -30,8 +30,8 @@ const ActivePlan = () => {
   // Subjective confidence modal states
   const [showConfidenceModal, setShowConfidenceModal] = useState(false);
   const [confidenceTask, setConfidenceTask] = useState(null);
-  const [confidenceBefore, setConfidenceBefore] = useState(3);
-  const [confidenceAfter, setConfidenceAfter] = useState(4);
+  const [confidenceBefore, setConfidenceBefore] = useState(null);
+  const [confidenceAfter, setConfidenceAfter] = useState(null);
 
   const fetchPlan = useCallback(async (isInitial = false) => {
     try {
@@ -81,8 +81,8 @@ const ActivePlan = () => {
     if (isExpiredPlan(plan)) return;
     if (!task.completed) {
       setConfidenceTask(task);
-      setConfidenceBefore(task.confidenceBefore || 3);
-      setConfidenceAfter(task.confidenceAfter || 4);
+      setConfidenceBefore(task.confidenceBefore ?? null);
+      setConfidenceAfter(task.confidenceAfter ?? null);
       setShowConfidenceModal(true);
     } else {
       await performToggleTask(task, false, null, null);
@@ -124,6 +124,16 @@ const ActivePlan = () => {
         };
       });
       toast.error('Could not update task.');
+    }
+  };
+
+  const handleMoveToToday = async (task) => {
+    try {
+      await plannerApi.moveTask(task.id, toLocalDateString(), toLocalDateString());
+      toast.success('Moved to today');
+      await fetchPlan(false);
+    } catch (err) {
+      toast.error(handleApiError(err).message || 'Could not move task');
     }
   };
 
@@ -310,6 +320,13 @@ const ActivePlan = () => {
   const dayAfterMins = dayAfterTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
 
   const readinessScore = typeof plan.readinessScore === 'number' ? plan.readinessScore : null;
+  const overdueList = tasksList
+    .filter((task) => !task.completed && task.dateAssigned && formatDateString(task.dateAssigned) < todayStr)
+    .sort((a, b) => String(a.dateAssigned).localeCompare(String(b.dateAssigned)));
+  const ratedTasks = tasksList.filter((task) => typeof task.confidenceGain === 'number');
+  const avgConfidenceGain = ratedTasks.length
+    ? (ratedTasks.reduce((s, task) => s + task.confidenceGain, 0) / ratedTasks.length)
+    : null;
 
   return (
     <div className="space-y-4 text-left select-none relative -mt-4 font-sans">
@@ -368,11 +385,18 @@ const ActivePlan = () => {
                       {recalculating ? 'Recalculating...' : 'Recalculate'}
                     </button>
                   )}
-                  <Link to={ROUTES.PLANNER_CREATE}>
-                    <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200">
-                      Edit Parameters
-                    </button>
-                  </Link>
+                  <button
+                    onClick={() => navigate(ROUTES.PLANNER_CREATE, { state: { editPlan: {
+                      examName: plan.examName,
+                      examDate: examDateStr,
+                      dailyHours: plan.dailyTargetHours,
+                      weekdayHours: plan.weekdayHours,
+                      weekendHours: plan.weekendHours,
+                    } } })}
+                    className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px] active:scale-95 duration-200"
+                  >
+                    Edit Parameters
+                  </button>
                 </>
               )}
             </div>
@@ -532,6 +556,37 @@ const ActivePlan = () => {
         </div>
       )}
 
+      {!expired && overdueList.length > 0 && (
+        <section aria-label="Overdue tasks" className="premium-card p-4 text-left border-red-300">
+          <h3 className="text-[13px] font-bold text-red-700">Overdue tasks ({overdueList.length})</h3>
+          <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-1">
+            Move a task to today, or recalculate the whole plan. Nothing moves on its own.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {overdueList.map((task) => (
+              <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-primary-fixed-dim/40 bg-white/80">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-[#000926] truncate">{task.title}</p>
+                  <p className="text-[11px] font-semibold text-on-primary-fixed-variant">
+                    Was due {formatDate(task.dateAssigned)} · {task.estimatedMins || 30} min planned
+                  </p>
+                </div>
+                <button onClick={() => handleMoveToToday(task)}
+                  className="px-4 h-10 bg-primary text-white rounded-lg text-[12px] font-bold shrink-0">
+                  Move to today
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {avgConfidenceGain !== null && (
+        <p className="text-[12px] font-semibold text-on-primary-fixed-variant text-left">
+          Confidence change across {ratedTasks.length} rated {ratedTasks.length === 1 ? 'task' : 'tasks'}: {avgConfidenceGain > 0 ? '+' : ''}{avgConfidenceGain.toFixed(1)} points on your own 1 to 5 ratings.
+        </p>
+      )}
+
       {/* MAIN GRID */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* LEFT COLUMN - Calendar */}
@@ -640,8 +695,22 @@ const ActivePlan = () => {
                 );
               })}
             </div>
-            <div className="mt-8 text-center border-t border-primary-fixed-dim/50 pt-4">
-              <p className="text-[11px] text-on-primary-fixed-variant/70 font-medium">Click any date to view tasks</p>
+            <div className="mt-8 border-t border-primary-fixed-dim/50 pt-4 space-y-3">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[11px] font-semibold text-on-primary-fixed-variant">
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" /> All done</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Partly done</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0F52BA]" /> Upcoming</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#BA1A1A]" /> Overdue</span>
+              </div>
+              <div className="text-center">
+                <button
+                  onClick={() => { setSelectedDate(todayStr); setCurrentMonthDate(new Date()); }}
+                  className="px-4 h-10 rounded-lg border border-primary-fixed-dim text-[12px] font-bold text-primary hover:border-primary transition-all"
+                >
+                  Jump to today
+                </button>
+                <p className="text-[11px] text-on-primary-fixed-variant/70 font-medium mt-2">Click any date to view tasks</p>
+              </div>
             </div>
           </div>
         </div>
@@ -734,6 +803,11 @@ const ActivePlan = () => {
                             <span className="material-symbols-outlined text-[10px] align-middle">schedule</span>
                             {task.estimatedMins || 30} min
                           </span>
+                          {typeof task.confidenceGain === 'number' && (
+                            <span className="text-[11px] font-bold text-primary">
+                              Confidence {task.confidenceBefore} to {task.confidenceAfter} ({task.confidenceGain > 0 ? '+' : ''}{task.confidenceGain})
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -831,7 +905,7 @@ const ActivePlan = () => {
           <div className="bg-white rounded-xl shadow-2xl p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider mb-2">Subjective Confidence</h3>
             <p className="text-xs text-primary-fixed-dim font-bold mb-4">
-              Rate how confident you felt about "{confidenceTask.title}" before vs. after completing it.
+              Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
             </p>
             
             {/* Confidence Before Rating */}
@@ -879,12 +953,13 @@ const ActivePlan = () => {
             <div className="flex justify-end gap-3 border-t border-primary-fixed-dim/20 pt-3">
               <button
                 onClick={() => {
+                  performToggleTask(confidenceTask, true, null, null);
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
                 className="px-4 h-btn_height_default text-[11px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-white/50 hover:bg-white rounded-lg transition-all"
               >
-                Cancel
+                Skip rating, complete
               </button>
               <button
                 onClick={() => {

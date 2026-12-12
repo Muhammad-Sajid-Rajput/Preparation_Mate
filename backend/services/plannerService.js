@@ -864,6 +864,10 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
 
   const updateFields = { completed, completedAt: completed ? new Date() : null };
 
+  for (const v of [confidenceBefore, confidenceAfter]) {
+    if (v !== null && v !== undefined && (!Number.isInteger(Number(v)) || Number(v) < 1 || Number(v) > 5))
+      throw httpError('Confidence must be a whole number from 1 to 5', 400)
+  }
   if (confidenceBefore !== null && confidenceBefore !== undefined) {
     updateFields.confidenceBefore = Number(confidenceBefore);
   }
@@ -871,8 +875,9 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
     updateFields.confidenceAfter = Number(confidenceAfter);
     const beforeVal = (confidenceBefore !== null && confidenceBefore !== undefined)
       ? Number(confidenceBefore)
-      : (currentTask?.confidenceBefore || 3);
-    updateFields.confidenceGain = Number(confidenceAfter) - beforeVal;
+      : currentTask?.confidenceBefore;
+    updateFields.confidenceGain = typeof beforeVal === 'number'
+      ? Number(confidenceAfter) - beforeVal : null;
   }
 
   const task = await Task.findOneAndUpdate(
@@ -949,4 +954,34 @@ exports._test = {
   dateStrOf, isExamDatePast, isPlanExpired, isExamToday, getDaysUntilExam,
   validatePlanInput, validateAITasks, sanitizeTaskMetadata,
   sortTasksByPriority, computeReadiness,
+}
+
+// Move one incomplete task to a chosen day (overdue rescue). Dates are
+// local YYYY-MM-DD strings from the client; stored at UTC midnight like
+// generated tasks. Never into the past, never past the exam date.
+exports.validateMoveDate = (dateStr, todayStr, examDateStr) => {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return 'Date must be YYYY-MM-DD'
+  const d = new Date(`${dateStr}T00:00:00.000Z`)
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dateStr) return 'Invalid date'
+  if (todayStr && dateStr < todayStr) return 'Cannot move a task into the past'
+  if (examDateStr && dateStr > examDateStr) return 'Cannot move a task past the exam date'
+  return null
+}
+
+exports.moveTask = async (taskId, userId, dateStr, todayStr) => {
+  const task = await Task.findOne({ _id: taskId, userId })
+  if (!task) throw httpError('Task not found.', 404)
+  if (task.completed) throw httpError('A completed task cannot be moved.', 400)
+  const plan = await StudyPlan.findOne({ _id: task.planId, userId })
+  if (isPlanExpired(plan)) throw httpError('This plan has ended. Its tasks can no longer be changed.', 400)
+  const examDateStr = plan?.examDate ? new Date(plan.examDate).toISOString().slice(0, 10) : null
+  const err = exports.validateMoveDate(dateStr, todayStr, examDateStr)
+  if (err) throw httpError(err, 400)
+  const updated = await Task.findOneAndUpdate(
+    { _id: taskId, userId, completed: false },
+    { $set: { dateAssigned: new Date(`${dateStr}T00:00:00.000Z`) } },
+    { new: true }
+  )
+  if (!updated) throw httpError('Task not found.', 404)
+  return { ...updated.toObject(), id: updated._id.toString(), date: updated.dateAssigned }
 }
