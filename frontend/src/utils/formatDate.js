@@ -34,12 +34,6 @@ export const formatDate = (iso) => {
   })
 }
 
-export const formatShortDate = (iso) => {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric'
-  })
-}
-
 export const formatTime = (iso) => {
   return new Date(iso).toLocaleTimeString('en-US', {
     hour: '2-digit', minute: '2-digit'

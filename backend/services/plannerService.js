@@ -174,14 +174,6 @@ const validateAITasks = (taskData, { fromStr = null, toStr = null } = {}) => {
   }))
 }
 
-const getAvailableHoursForDate = (plan, dateStr) => {
-  const day = new Date(dateStr).getDay() // 0=Sun, 6=Sat
-  const isWeekend = day === 0 || day === 6
-  if (isWeekend && plan.weekendHours != null) return plan.weekendHours
-  if (!isWeekend && plan.weekdayHours != null) return plan.weekdayHours
-  return plan.dailyTargetHours
-}
-
 // ─── GET SUGGESTED TOPICS ───────────────────────────────
 
 exports.getSuggestedTopics = async (userId) => {
@@ -313,11 +305,10 @@ Rules:
 - Never invent percentages, exam weights, mastery scores, or readiness gains; the app computes real progress from completed tasks
 `
 
-  const start = Date.now()
   let taskData = []
 
   try {
-    const { text: raw, modelUsed } = await generateWithFallback(
+    const { text: raw } = await generateWithFallback(
       prompt, {
         modelOverride: PLANNER_MODEL,
         maxOutputTokens: 8192,
@@ -764,7 +755,6 @@ Rules:
 - Never invent percentages, exam weights, mastery scores, or readiness gains
 `
 
-  const start = Date.now()
   let newTaskData = []
 
   try {

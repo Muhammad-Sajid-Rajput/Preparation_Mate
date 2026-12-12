@@ -1,6 +1,6 @@
 import api from './axiosInstance'
 
-export const getNotes = async (page = 1, limit = 50, options = {}) => {
+const getNotes = async (page = 1, limit = 50, options = {}) => {
   const res = await api.get('/notes', { params: { page, limit }, forceFresh: Boolean(options.forceFresh) })
   return res.data
 }

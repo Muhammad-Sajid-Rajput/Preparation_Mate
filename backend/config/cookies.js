@@ -37,7 +37,6 @@ const clearRefreshCookieOptions = (env = process.env) => {
 
 module.exports = {
   VALID_SAMESITE,
-  resolveSameSite,
   refreshCookieOptions,
   clearRefreshCookieOptions,
 }

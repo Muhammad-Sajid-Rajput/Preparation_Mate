@@ -148,6 +148,5 @@ const validateUpload = (type) => {
 module.exports = {
   validateUpload,
   rejectOversizeUpload,
-  getSafeFilename,
   ALLOWED_MAPPING
 };

@@ -129,7 +129,6 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
   try {
     const { embedText } = require('./ai/embeddingService')
-    const NoteChunk = require('../models/NoteChunk')
     const Note = require('../models/Note')
 
     // ── 1. Get context note info ──────────────────────────

@@ -297,7 +297,7 @@ router.post('/logout', logoutLimiter, async (req, res, next) => {
             $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' }
           })
         }
-      } catch (err) {}
+      } catch {}
     }
     res.clearCookie('refreshToken', clearRefreshCookieOptions())
     res.json({ success: true })

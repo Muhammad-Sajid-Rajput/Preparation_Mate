@@ -18,7 +18,7 @@ const verifyToken = async (req, res, next) => {
 
     req.user = user
     next()
-  } catch (err) {
+  } catch {
     return res.status(401).json({ success: false, error: 'Invalid or expired token' })
   }
 }

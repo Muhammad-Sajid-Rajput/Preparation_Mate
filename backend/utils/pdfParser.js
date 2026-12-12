@@ -73,4 +73,3 @@ exports.extractText = async (buffer, options = {}, parseFn = pdfParse) => {
 }
 
 exports.hasPdfMagic = hasPdfMagic
-exports.PDF_LIMITS = DEFAULTS

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Calendar as CalendarIcon, BookOpen, ClipboardList, RefreshCw, CheckSquare, Target } from 'lucide-react';
+import { Calendar as CalendarIcon, BookOpen, ClipboardList, RefreshCw, CheckSquare } from 'lucide-react';
 import * as plannerApi from '../../api/plannerApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { formatDate, daysFromNow, toLocalDateString, localDateStringPlusDays } from '../../utils/formatDate';
@@ -112,7 +112,7 @@ const ActivePlan = () => {
       refreshUser().catch(() => {});
       // Refresh backend state to update progress bar and other metadata
       await fetchPlan(false);
-    } catch (err) {
+    } catch {
       // Rollback on failure
       setPlan((prev) => {
         if (!prev) return prev;

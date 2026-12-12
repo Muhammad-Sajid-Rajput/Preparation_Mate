@@ -130,13 +130,6 @@ const getNextGroqKey = () => {
   return key
 }
 
-const isQuotaError = (err) =>
-  err?.status === 429 ||
-  err?.message?.toLowerCase().includes('quota') ||
-  err?.message?.toLowerCase().includes('rate limit') ||
-  err?.message?.toLowerCase().includes('resource exhausted') ||
-  err?.message?.toLowerCase().includes('429')
-
 module.exports = {
   GEMINI_KEYS,
   GROQ_KEYS,
@@ -150,7 +143,6 @@ module.exports = {
   GROQ_FALLBACK_MODEL,
   getNextGeminiKey,
   getNextGroqKey,
-  isQuotaError,
   parsePositiveInt,
   AI_CALL_TIMEOUT_MS,
   AI_MAX_ATTEMPTS_PER_REQUEST,

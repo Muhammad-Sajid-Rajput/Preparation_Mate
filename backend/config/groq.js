@@ -226,4 +226,4 @@ const createChatCompletion = async (messages, opts = {}) => {
   }
 }
 
-module.exports = { getClient, createChatCompletion, capMessages, flattenMessagesForGemini, MODEL, MAIN_MODEL, FALLBACK_MODEL, isGroqQuotaError }
+module.exports = { createChatCompletion, capMessages, flattenMessagesForGemini, MODEL }

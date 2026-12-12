@@ -18,4 +18,4 @@ const withActivity = (payload) => ({
   last7Days: lastSevenDays(payload.activityDays),
 })
 
-module.exports = { utcDateString, lastSevenDays, withActivity }
+module.exports = { lastSevenDays, withActivity }

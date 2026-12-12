@@ -126,5 +126,3 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
   return chunks;
 };
 
-exports.MIN_ATLAS_SCORE = MIN_ATLAS_SCORE;
-exports.MIN_COSINE_SCORE = MIN_COSINE_SCORE;

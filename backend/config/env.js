@@ -94,4 +94,4 @@ const validateEnv = (env = process.env) => {
   return true
 }
 
-module.exports = { validateEnv, REQUIRED, parseTrustProxy }
+module.exports = { validateEnv, parseTrustProxy }

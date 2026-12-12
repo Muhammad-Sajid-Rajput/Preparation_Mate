@@ -469,7 +469,7 @@ const AIAssistant = () => {
                 hadError = true;
                 break;
               }
-            } catch (err) {
+            } catch {
               /* ignore malformed JSON chunks */
             }
           }

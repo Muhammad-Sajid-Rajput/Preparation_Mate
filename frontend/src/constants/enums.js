@@ -18,7 +18,7 @@ export const EXPERIENCE_LEVEL_LABEL = {
   senior: 'Senior',
 }
 
-export const MASTERY_LEVEL = {
+const MASTERY_LEVEL = {
   CRITICAL:    { label: 'Critical',    max: 40,  color: '#DC2626' },
   NEEDS_WORK:  { label: 'Needs work',  max: 60,  color: '#D97706' },
   GOOD:        { label: 'Good',        max: 80,  color: '#0E2F76' },
@@ -38,14 +38,3 @@ export const SCORE_COLOR = (score) => {
   return '#DC2626'
 }
 
-export const ACTIVITY_TYPE = {
-  QUIZ:   'quiz',
-  NOTE:   'note',
-  CHAT:   'chat',
-  PLAN:   'plan',
-}
-
-export const FILE_TYPE = {
-  PDF:  'application/pdf',
-  DOCX: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { Calendar as CalendarIcon, ChevronDown, ChevronUp, BookOpen, Edit3, ClipboardList } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronDown, ChevronUp, BookOpen, Edit3 } from 'lucide-react';
 import { createPlan, getSuggestedTopics } from '../../api/plannerApi';
 import { getAllNotes } from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
@@ -44,7 +44,6 @@ const CreatePlan = () => {
   const [sourceUploadedNotes, setSourceUploadedNotes] = useState(true);
   const [sourceKnowledgeGaps, setSourceKnowledgeGaps] = useState(true);
   const [sourceManualTopics, setSourceManualTopics] = useState(true);
-  const [gapsCollapsed, setGapsCollapsed] = useState(false);
 
   const [newTopicName, setNewTopicName] = useState('');
   const [creating, setCreating] = useState(false);

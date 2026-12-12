@@ -1,8 +1,5 @@
 import { SCORE_COLOR } from '../constants/enums'
 
-export const formatPercent = (value) =>
-  `${Math.round(value)}%`
-
 export const getScoreLabel = (score) => {
   if (score >= 80) return 'Excellent'
   if (score >= 60) return 'Needs improvement'

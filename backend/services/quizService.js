@@ -1,6 +1,5 @@
 const Quiz = require('../models/Quiz')
 const QuizResult = require('../models/QuizResult')
-const Note = require('../models/Note')
 const TopicMastery = require('../models/TopicMastery')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 
@@ -238,7 +237,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     questions = JSON.parse(clean)
     if (!Array.isArray(questions)) throw new Error('Not an array')
     if (questions.length < 1) throw new Error('Empty array')
-  } catch (parseErr) {
+  } catch {
     throw Object.assign(
       new Error('Quiz generation produced an invalid format. Please try again.'),
       { statusCode: 500 }

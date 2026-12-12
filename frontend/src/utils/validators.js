@@ -18,11 +18,6 @@ export const validatePassword = (password) => {
   return null
 }
 
-export const validatePasswordMatch = (password, confirm) => {
-  if (password !== confirm) return 'Passwords do not match'
-  return null
-}
-
 export const validateFile = (file, type = 'notes') => {
   const maxSize = type === 'resume'
     ? APP_CONFIG.maxFileSizeResume

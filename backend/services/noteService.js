@@ -19,7 +19,6 @@ const stalePendingFilter = (now = new Date()) => ({
   processingStatus: 'pending',
   updatedAt: { $lt: new Date(now.getTime() - STALE_PENDING_MS) },
 })
-exports.stalePendingFilter = stalePendingFilter
 
 // Mark stale pending notes failed and delete any chunks they managed to
 // write, so orphan chunks from a dead pipeline are never retrieved.
@@ -158,7 +157,7 @@ async function processNoteInBackground(note, text) {
     try {
       const cleanedText = topicsRaw.replace(/```json/g, '').replace(/```/g, '').trim()
       topics = JSON.parse(cleanedText)
-    } catch (e) {
+    } catch {
       topics = topicsRaw.split(',').map(t => t.trim()).filter(Boolean)
     }
 

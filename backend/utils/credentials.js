@@ -76,7 +76,6 @@ const redactSensitiveUrl = (url) => {
 }
 
 module.exports = {
-  MAX_PASSWORD_BYTES,
   PASSWORD_POLICY_ERROR,
   isValidPassword,
   hashPassword,

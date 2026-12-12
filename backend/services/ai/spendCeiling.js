@@ -115,15 +115,8 @@ const assertWithinDailySpendCeiling = async (opts = {}) => {
   return result
 }
 
-const _resetCacheForTests = () => {
-  cache = { checkedAt: 0, dayKey: null, result: null }
-  warnedMissingRate = false
-}
-
 module.exports = {
   assertWithinDailySpendCeiling,
   evaluateSpend,
-  parseConfig,
   utcDayStart,
-  _resetCacheForTests,
 }
