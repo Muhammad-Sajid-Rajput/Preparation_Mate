@@ -232,7 +232,7 @@ const Profile = () => {
               </span>
             </div>
 
-            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${(user?.studyStreak || 0) > 0 ? '' : 'opacity-50'}`}>
+            <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${(user?.studyStreak || 0) >= 7 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-2 shadow-sm">
                 <span aria-hidden="true"
                   className="material-symbols-outlined text-orange-600 text-[24px]"
@@ -243,7 +243,7 @@ const Profile = () => {
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">Daily Habit</span>
               <span className="text-[12px] text-secondary font-bold mt-0.5">
-                {(user?.studyStreak || 0) > 0 ? `${user.studyStreak} Day Streak` : 'No streak yet'}
+                {(user?.studyStreak || 0) >= 7 ? `Unlocked at ${user.studyStreak} day streak` : `${Math.min(user?.studyStreak || 0, 7)} of 7 streak days`}
               </span>
             </div>
 

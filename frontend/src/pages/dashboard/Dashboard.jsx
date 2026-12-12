@@ -193,10 +193,12 @@ const Dashboard = () => {
   const displayName = user?.name?.split(' ')[0] || 'there';
   const streak = user?.studyStreak ?? 0;
 
-  // Build 7-day dot row (today = last dot)
-  const today = new Date().getDay(); // 0=Sun … 6=Sat, we want Mon=0
-  const todayIdx = (today + 6) % 7; // shift so Mon=0, Sun=6
-  const filledDots = Math.min(streak, 7);
+  // Last 7 UTC days from real recorded activity. Today fills only
+  // after a qualifying activity, never by assumption.
+  const last7Days = Array.isArray(user?.last7Days) && user.last7Days.length === 7
+    ? user.last7Days
+    : Array.from({ length: 7 }, () => ({ date: null, active: false }));
+  const nextMilestone = streak < 7 ? 7 : streak < 30 ? 30 : null;
 
   const daysLeft = plan?.examDate ? Math.max(0, Math.ceil((new Date(plan.examDate) - new Date()) / (1000 * 60 * 60 * 24))) : 0;
   const planExpired = Boolean(plan) && (plan.expired || plan.meta?.expired || plan.status === 'expired');
@@ -242,24 +244,26 @@ const Dashboard = () => {
             </div>
             <div className="flex flex-col gap-1.5">
               <div className="flex gap-1.5">
-                {DAY_LABELS.map((day, i) => {
-                  const isFilled = i <= todayIdx && (todayIdx - i) < filledDots;
-                  const isToday = i === todayIdx;
+                {last7Days.map((day, i) => {
+                  const isToday = i === 6;
+                  const label = day.date
+                    ? new Date(`${day.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' })
+                    : DAY_LABELS[i];
                   return (
-                    <div key={i} className="flex flex-col items-center gap-1">
+                    <div key={day.date || i} className="flex flex-col items-center gap-1"
+                      title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}>
                       <div
-                        className={`w-3 h-3 rounded-full transition-all ${isToday
-                            ? 'ring-2 ring-[#0F52BA] ring-offset-1 bg-amber-500'
-                            : isFilled
-                              ? 'bg-amber-500'
-                              : 'bg-primary-fixed'
-                          }`}
+                        className={`w-3 h-3 rounded-full transition-all ${isToday ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-amber-500' : 'bg-primary-fixed'}`}
                       />
-                      <span className="text-[12px] font-bold text-on-primary-fixed-variant/50">{day}</span>
+                      <span className="text-[12px] font-bold text-on-primary-fixed-variant/50">{label}</span>
                     </div>
                   );
                 })}
               </div>
+              <p className="text-[12px] font-semibold text-on-primary-fixed-variant/70 max-w-[240px]">
+                Counts note uploads, quizzes, chat, planner tasks, interview answers, and resume reviews. Days run on UTC.
+                {nextMilestone ? ` Next milestone: ${streak} of ${nextMilestone} days.` : ''}
+              </p>
             </div>
           </div>
         </div>

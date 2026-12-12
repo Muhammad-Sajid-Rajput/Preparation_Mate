@@ -7,6 +7,7 @@ const {
 const User     = require('../models/User')
 const { deleteAccountCascade } = require('../services/accountService')
 const { clearRefreshCookieOptions } = require('../config/cookies')
+const { withActivity } = require('../utils/activity')
 const router   = express.Router()
 
 router.use(verifyToken)
@@ -20,7 +21,7 @@ router.get('/me', (req, res) => {
   delete u.tokenVersion
   delete u.otpHash
   delete u.otpAttempts
-  res.json({ success: true, data: u })
+  res.json({ success: true, data: withActivity(u) })
 })
 
 // PATCH /api/users/me

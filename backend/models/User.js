@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema({
   goalPreference:   { type: String, enum: ['exam', 'interview', 'both'], default: 'exam' },
   studyStreak:      { type: Number, default: 0 },
   lastActiveDate:   Date,
+  // UTC dates (YYYY-MM-DD) with real study activity, newest last, capped.
+  activityDays:     { type: [String], default: [] },
   usageStats: {
     date:         Date,
     chatCount:    { type: Number, default: 0 },
@@ -48,16 +50,20 @@ userSchema.methods.recordActivity = function() {
   }
 
   this.lastActiveDate = now
+  const todayStr = today.toISOString().split('T')[0]
+  const days = Array.isArray(this.activityDays) ? [...this.activityDays] : []
+  if (!days.includes(todayStr)) days.push(todayStr)
+  this.activityDays = days.sort().slice(-60)
 }
 
 // Targeted streak update: $set only streak fields so a stale document can
 // never overwrite quota counters reserved atomically by quotaGuard.
 userSchema.statics.recordActivityFor = async function (userId) {
-  const user = await this.findById(userId).select('studyStreak lastActiveDate')
+  const user = await this.findById(userId).select('studyStreak lastActiveDate activityDays')
   if (!user) return null
   user.recordActivity()
   return this.findByIdAndUpdate(userId,
-    { $set: { studyStreak: user.studyStreak, lastActiveDate: user.lastActiveDate } },
+    { $set: { studyStreak: user.studyStreak, lastActiveDate: user.lastActiveDate, activityDays: user.activityDays } },
     { new: true })
 }
 

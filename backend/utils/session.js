@@ -1,3 +1,5 @@
+const { withActivity } = require('./activity')
+
 // Shared session issuing for login and email verification, so a newly
 // verified user is signed in with exactly the same cookie, refresh-token
 // digest storage, and sanitized payload as a normal login.
@@ -10,7 +12,7 @@ const sanitizeUser = (user) => {
   delete payload.otpHash
   delete payload.otpExpiresAt
   delete payload.otpAttempts
-  return payload
+  return withActivity(payload)
 }
 
 const issueSession = async (res, user, { signAccess, signRefresh, digestToken, cookieOptions }) => {

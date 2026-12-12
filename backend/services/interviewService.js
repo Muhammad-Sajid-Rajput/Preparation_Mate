@@ -236,6 +236,9 @@ Return ONLY a valid JSON object matching this structure:
     )
   }
 
+  // Interview practice counts toward the study streak.
+  await InterviewSession.db?.model('User')?.recordActivityFor(userId).catch(() => {})
+
   return {
     questionId,
     feedback: feedback.slice(0, 5000),

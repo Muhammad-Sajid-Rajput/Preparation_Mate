@@ -889,25 +889,10 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
     new Error('Task not found.'), { statusCode: 404 }
   )
 
-  // Update study streak on completion
+  // Update study streak and activity days on completion.
   if (completed) {
     const User = require('../models/User')
-    const user = await User.findById(userId)
-    if (user) {
-      const todayStr = new Date().toISOString().split('T')[0]
-      const lastStr  = user.lastActiveDate?.toISOString().split('T')[0]
-
-      if (lastStr !== todayStr) {
-        const yesterday = new Date()
-        yesterday.setDate(yesterday.getDate() - 1)
-        const yesterdayStr = yesterday.toISOString().split('T')[0]
-        const wasYesterday = lastStr === yesterdayStr
-        await User.findByIdAndUpdate(userId, {
-          lastActiveDate: new Date(),
-          studyStreak: wasYesterday ? (user.studyStreak || 0) + 1 : 1,
-        })
-      }
-    }
+    await User.recordActivityFor(userId).catch(() => {})
   }
 
   // Return task formatted with id and date
