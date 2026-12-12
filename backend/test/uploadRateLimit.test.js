@@ -23,12 +23,13 @@ Module._load = function (request, ...rest) {
 const pdfParser = require('../utils/pdfParser')
 const { validateUpload, rejectOversizeUpload, ALLOWED_MAPPING } =
   require('../middleware/uploadValidation')
-const { makeLimiter, standard, ipKey, userOrIpKey } = require('../middleware/rateLimiter')
+const { makeLimiter, readLimiter, writeLimiter, ipKey, userOrIpKey, verifiedUserOrIpKey } = require('../middleware/rateLimiter')
 const errorHandler = require('../middleware/errorHandler')
 
 const mockRes = (resolve) => ({
   statusCode: null,
   setHeader() {},
+  set() {},
   getHeader() {},
   status(code) { this.statusCode = code; return this },
   json(body) { resolve({ status: this.statusCode, body }); return this },
@@ -198,13 +199,18 @@ test('limiter returns 429 past the ceiling and keys by account first', async () 
   assert.strictEqual(ipKey({ ip: '2001:db8:1:2:3:4:5:6' }), 'ip:2001:db8:1:2::/64')
 })
 
-test('standard limiter exempts health checks', async () => {
-  const hit = () => new Promise((resolve) => {
+test('read limiter exempts health checks and ignores writes; write limiter ignores reads', async () => {
+  const hit = (limiter, req) => new Promise((resolve) => {
     const res = mockRes((out) => resolve(out))
-    standard({ ip: '5.5.5.5', headers: {}, path: '/health' }, res,
-      () => resolve({ next: true }))
+    limiter(req, res, () => resolve({ next: true }))
   })
-  for (let i = 0; i < 5; i++) assert.strictEqual((await hit()).next, true)
+  for (let i = 0; i < 5; i++) {
+    assert.strictEqual((await hit(readLimiter, { ip: '5.5.5.5', headers: {}, path: '/health', method: 'GET' })).next, true)
+  }
+  assert.strictEqual((await hit(readLimiter, { ip: '5.5.5.5', headers: {}, path: '/notes', method: 'POST' })).next, true)
+  assert.strictEqual((await hit(writeLimiter, { ip: '5.5.5.5', headers: {}, path: '/notes', method: 'GET' })).next, true)
+  // Unverified/absent token buckets by IP, never by a forged claim.
+  assert.strictEqual(verifiedUserOrIpKey({ ip: '1.2.3.4', headers: { authorization: 'Bearer forged' } }), 'ip:1.2.3.4')
 })
 
 test('oversize JSON body maps to 413, not a masked 500', async () => {

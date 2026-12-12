@@ -1,4 +1,5 @@
 const rateLimit = require('express-rate-limit')
+const jwt = require('jsonwebtoken')
 
 // Key by account when the route is authenticated (verifyToken ran first),
 // so one user cannot dodge a limit by rotating IPs and users behind a
@@ -14,26 +15,67 @@ const ipKey = (req) => {
 }
 const userOrIpKey = (req) => (req.user?._id ? `user:${req.user._id}` : ipKey(req))
 
-const makeLimiter = ({ windowMs, max, message, keyByUser = false, skip }) => rateLimit({
+const makeLimiter = ({ windowMs, max, message, keyByUser = false, skip, keyGenerator, skipNotModified = false }) => rateLimit({
   windowMs,
   max,
-  message: { success: false, error: message },
   standardHeaders: true,
   legacyHeaders: false,
-  ...(keyByUser ? { keyGenerator: userOrIpKey } : {}),
+  // 304s cost almost nothing (ETag hit, no body); do not count them
+  // against the read budget or normal revalidation throttles itself.
+  ...(skipNotModified ? {
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (_req, res) => res.statusCode === 304,
+  } : {}),
+  handler: (req, res) => {
+    const reset = req.rateLimit?.resetTime
+    const retryAfter = reset ? Math.max(1, Math.ceil((new Date(reset) - Date.now()) / 1000)) : Math.ceil(windowMs / 1000)
+    res.set('Retry-After', String(retryAfter))
+    res.status(429).json({ success: false, error: message, retryAfterSeconds: retryAfter })
+  },
+  ...(keyGenerator ? { keyGenerator } : keyByUser ? { keyGenerator: userOrIpKey } : {}),
   ...(skip ? { skip } : {}),
 })
+
+// Global limiters mount before route auth, so req.user is not set yet.
+// Verify the access token signature (no DB hit) purely to bucket by
+// account: shared-NAT users stop throttling each other, and one account
+// cannot dodge by rotating IPs. Invalid/absent token falls back to IP.
+const verifiedUserOrIpKey = (req) => {
+  if (req.user?._id) return `user:${req.user._id}`
+  const header = req.headers?.authorization
+  if (header?.startsWith('Bearer ') && process.env.JWT_ACCESS_SECRET) {
+    try {
+      const decoded = jwt.verify(header.split(' ')[1], process.env.JWT_ACCESS_SECRET)
+      if (decoded?._id) return `user:${decoded._id}`
+    } catch { /* fall through to IP */ }
+  }
+  return ipKey(req)
+}
 
 // Global ceiling for every /api route (mounted in app.js). Generous
 // enough for dashboard bursts and shared IPs; it exists to cap scraping
 // and runaway clients, not normal use. Health checks are exempt so a
 // platform probe can never throttle itself into a restart loop.
-const standard = makeLimiter({
+// Reads and writes get separate budgets. One dashboard load is ~8 GETs
+// and normal navigation/HMR bursts far exceed a write-safe ceiling, so
+// reads are generous (600/min/account) while writes keep 300/min.
+// Auth/OTP/AI/upload routes keep their own strict limiters below.
+const readLimiter = makeLimiter({
+  windowMs: 60 * 1000,
+  max: 600,
+  message: 'Too many requests. Please slow down and try again shortly.',
+  keyGenerator: verifiedUserOrIpKey,
+  skipNotModified: true,
+  skip: (req) => req.path === '/health' || !['GET', 'HEAD'].includes(req.method),
+})
+const writeLimiter = makeLimiter({
   windowMs: 60 * 1000,
   max: 300,
   message: 'Too many requests. Please slow down and try again shortly.',
-  skip: (req) => req.path === '/health',
+  keyGenerator: verifiedUserOrIpKey,
+  skip: (req) => ['GET', 'HEAD'].includes(req.method),
 })
+const standard = [readLimiter, writeLimiter]
 
 // AI-generating routes (planner, quiz generate, interview). Daily quota
 // is the real budget guard; this caps burst rate per account.
@@ -122,9 +164,9 @@ const resetTokenLimiter = makeLimiter({
 })
 
 module.exports = {
-  standard, aiRoutes, chatLimiter, quizSubmitLimiter, uploadLimiter,
+  standard, readLimiter, writeLimiter, aiRoutes, chatLimiter, quizSubmitLimiter, uploadLimiter,
   refreshLimiter, logoutLimiter, authLimiter, forgotPasswordLimiter,
   otpLimiter, passwordChangeLimiter, resetTokenLimiter,
   // Exported for tests.
-  makeLimiter, userOrIpKey, ipKey,
+  makeLimiter, userOrIpKey, ipKey, verifiedUserOrIpKey,
 }
