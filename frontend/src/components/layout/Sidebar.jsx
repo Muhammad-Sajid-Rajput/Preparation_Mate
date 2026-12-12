@@ -48,7 +48,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
               onMouseEnter={() => preloadMap[item.path]?.()}
               onFocus={() => preloadMap[item.path]?.()}
               className={({ isActive }) =>
-                `w-10 h-10 flex items-center justify-center rounded-lg transition-all active:scale-95 hover:scale-105 duration-200 ${isActive
+                `w-10 h-10 flex items-center justify-center rounded-lg transition-all  hover:scale-105 duration-200 ${isActive
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-white/70 hover:bg-white/10 hover:text-white'
                 }`
@@ -62,7 +62,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
         <div className="flex flex-col gap-4 pb-4 w-full px-2">
           <button
             onClick={() => logout()}
-            className="w-10 h-10 flex items-center justify-center rounded-lg transition-all active:scale-95 hover:scale-105 duration-200 text-white/70 hover:bg-white/10 hover:text-white"
+            className="w-10 h-10 flex items-center justify-center rounded-lg transition-all  hover:scale-105 duration-200 text-white/70 hover:bg-white/10 hover:text-white"
             title="Sign out"
             aria-label="Sign out"
           >
@@ -95,8 +95,8 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                   onMouseEnter={() => preloadMap[item.path]?.()}
                   onFocus={() => preloadMap[item.path]?.()}
                   className={({ isActive }) =>
-                    `flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all active:scale-95 hover:translate-x-0.5 duration-200 ${isActive
-                      ? 'bg-primary text-white font-bold shadow-md shadow-primary/20'
+                    `flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all   duration-200 ${isActive
+                      ? 'bg-primary text-white font-bold '
                       : 'text-white/80 hover:bg-white/10 hover:text-white font-semibold'
                     }`
                   }

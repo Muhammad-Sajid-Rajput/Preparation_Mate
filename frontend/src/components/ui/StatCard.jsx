@@ -11,16 +11,9 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
       aria-label={onClick ? `${title}: ${value}. Open.` : undefined}
       className={`premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 text-left w-full ${onClick ? 'cursor-pointer hover:border-primary/50 transition-all' : ''} ${className || ''}`}
     >
-      {/* Top accent bar */}
-      {accentColor && (
-        <div
-          className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
-          style={{ background: accentColor }}
-        />
-      )}
 
       <div className="flex items-center justify-between mb-1 select-none">
-        <span className="text-[12px] uppercase tracking-wider text-on-primary-fixed-variant/80 font-bold">
+        <span className="text-[13px] text-secondary font-semibold">
           {title}
         </span>
         {icon && (
@@ -31,7 +24,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
       </div>
 
       <div className="flex items-baseline justify-between mt-0.5">
-        <span className="font-data-mono text-[22px] font-extrabold tabular-nums tracking-tight text-on-primary-fixed leading-none">
+        <span className="text-[24px] font-bold tabular-nums tracking-tight text-on-surface leading-none">
           {value}
         </span>
         {trend !== 'none' && (

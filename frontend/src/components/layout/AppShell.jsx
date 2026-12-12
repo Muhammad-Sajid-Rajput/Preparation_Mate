@@ -78,10 +78,10 @@ const AppShell = () => {
         {authNotice && <ErrorBanner message={authNotice} onRetry={retryAuthCheck} />}
 
       {/* Page Canvas */}
-        <main className={`flex-1 overflow-x-hidden pb-topbar_height md:pb-0 px-4 md:px-6 relative ${
+        <main className={`flex-1 overflow-x-hidden pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 px-4 md:px-6 relative ${
           isQuizHistoryOrTakingOrGaps ? 'overflow-y-hidden flex flex-col' : 'overflow-y-auto'
         }`}>
-          <div key={location.pathname} className={`mx-auto w-full animate-fade-up max-w-6xl ${
+          <div key={location.pathname} className={`mx-auto w-full max-w-6xl ${
             isQuizHistoryOrTakingOrGaps
               ? `flex-1 flex flex-col min-h-0 ${isQuizTaking ? 'py-2' : 'py-4'}`
               : 'py-6'

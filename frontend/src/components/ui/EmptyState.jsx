@@ -10,16 +10,16 @@ const EmptyState = ({
   className = ''
 }) => {
   return (
-    <div className={`flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-primary-fixed-dim/60 rounded-2xl bg-surface/90 backdrop-blur-md shadow-sm ${className}`}>
+    <div className={`flex flex-col items-center justify-center text-center p-8 border border-dashed border-outline-variant rounded-xl bg-surface-container-lowest ${className}`}>
       {Icon && (
-        <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary-fixed/40 text-primary mb-4 border border-primary-fixed-dim/30">
+        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary-fixed/40 text-primary mb-4 border border-outline-variant">
           <Icon size={28} />
         </div>
       )}
-      <h3 className="text-base font-extrabold text-on-surface mb-1">
+      <h3 className="text-base font-bold text-on-surface mb-1">
         {heading}
       </h3>
-      <p className="text-xs text-secondary font-bold max-w-sm mb-6 leading-relaxed">
+      <p className="text-[13px] text-secondary font-bold max-w-sm mb-6 leading-relaxed">
         {description}
       </p>
       {actionLabel && onAction && (

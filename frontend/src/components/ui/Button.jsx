@@ -14,16 +14,16 @@ const Button = ({
   const baseStyle = 'inline-flex items-center justify-center font-semibold rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
-    primary: 'bg-primary text-white premium-btn-primary hover:shadow-lg hover:shadow-primary/25 active:scale-95 duration-200 transition-all',
-    secondary: 'bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed-variant border border-primary-fixed-dim/60 hover:-translate-y-0.5 active:scale-95 duration-200 transition-all',
-    ghost: 'bg-transparent hover:bg-primary-fixed/30 text-on-primary-fixed-variant active:scale-95 duration-200 transition-all',
-    danger: 'bg-danger hover:bg-[#b22218] text-white hover:shadow-lg hover:shadow-danger/25 active:scale-95 duration-200 transition-all',
+    primary: 'bg-primary text-white hover:bg-primary/90 transition-colors',
+    secondary: 'bg-surface-container-lowest hover:bg-surface-container-low text-primary border border-outline-variant transition-colors',
+    ghost: 'bg-transparent hover:bg-surface-container-low text-primary transition-colors',
+    danger: 'bg-danger hover:bg-danger/90 text-white transition-colors',
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-base',
+    sm: 'min-h-[40px] px-3.5 py-2 text-[13px]',
+    md: 'min-h-[44px] px-4 py-2.5 text-sm',
+    lg: 'min-h-[48px] px-5 py-3 text-base',
   };
 
   const widthStyle = fullWidth ? 'w-full' : '';

@@ -9,7 +9,7 @@ const Topbar = ({ onToggleMobileMenu }) => {
   const location = useLocation();
   const { user } = useContext(AuthContext);
 
-  const { section, label, icon } = routeInfoForPath(location.pathname);
+  const { section, icon } = routeInfoForPath(location.pathname);
   const [theme, setThemeState] = React.useState(() => getTheme());
   React.useEffect(() => {
     const onTheme = (e) => setThemeState(e.detail);
@@ -25,7 +25,7 @@ const Topbar = ({ onToggleMobileMenu }) => {
   const isAdmin = location.pathname.includes('/admin/');
 
   return (
-    <header className="h-topbar_height glass-nav flex items-center justify-between px-6 z-45 shrink-0">
+    <header className="h-topbar_height glass-nav flex items-center justify-between px-4 md:px-6 z-45 shrink-0">
       {/* LEFT: Mobile menu + Breadcrumb */}
       <div className="flex items-center gap-3">
         {onToggleMobileMenu && (
@@ -37,28 +37,10 @@ const Topbar = ({ onToggleMobileMenu }) => {
           </button>
         )}
 
-        {/* Breadcrumb row */}
-        <div className="flex items-center gap-2 select-none">
-          <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
-
-          {section && (
-            <>
-              <span className="text-[12px] font-semibold text-secondary hidden sm:inline">{section}</span>
-              <span className="text-[12px] text-secondary hidden sm:inline">/</span>
-            </>
-          )}
-
-          <h1 className="text-[14px] font-semibold text-on-surface tracking-tight leading-none">
-            {label}
-          </h1>
-
-          {isAdmin && (
-            <div className="flex items-center gap-2 ml-2 flex-wrap">
-              <span className="text-[12px] font-semibold uppercase tracking-widest bg-red-500 text-white px-2 py-0.5 rounded-full">
-                Admin mode
-              </span>
-            </div>
-          )}
+        <div className="hidden sm:flex items-center gap-2 select-none" aria-hidden="true">
+          <span className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
+          {section && <span className="text-[13px] font-semibold text-secondary">{section}</span>}
+          {isAdmin && <span className="text-[12px] font-semibold bg-danger text-white px-2 py-0.5 rounded-full">Admin mode</span>}
         </div>
       </div>
 
