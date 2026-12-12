@@ -28,8 +28,9 @@ export const getNoteById = async (id) => {
   const res = await api.get(`/notes/${id}`)
   return res.data
 }
-export const uploadNote = async (formData, onProgress) => {
+export const uploadNote = async (formData, onProgress, signal) => {
   const res = await api.post('/notes/upload', formData, {
+    signal,
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress: (e) => {
       if (onProgress) {
@@ -41,5 +42,10 @@ export const uploadNote = async (formData, onProgress) => {
 }
 export const deleteNote = async (id) => {
   const res = await api.delete(`/notes/${id}`)
+  return res.data
+}
+
+export const reprocessNote = async (id) => {
+  const res = await api.post(`/notes/${id}/reprocess`)
   return res.data
 }

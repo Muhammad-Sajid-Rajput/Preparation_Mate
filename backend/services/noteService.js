@@ -228,3 +228,18 @@ exports.deleteNote = async (noteId, userId) => {
   await Note.deleteOne({ _id: noteId })
   return note
 }
+
+// Reprocess a failed note from its stored extracted text. The flip to
+// pending is conditional on failed, so double clicks cannot run twice.
+exports.reprocessNote = async (noteId, userId) => {
+  const note = await Note.findOneAndUpdate(
+    { _id: noteId, userId, processingStatus: 'failed' },
+    { $set: { processingStatus: 'pending' } },
+    { new: true }
+  )
+  if (!note) return null
+  processNoteInBackground(note, note.extractedText || '').catch(err => {
+    console.error(`Error reprocessing note ${note._id} in background:`, err)
+  })
+  return note
+}

@@ -46,6 +46,28 @@ const NoteDetail = () => {
     fetchNote();
   }, [fetchNote]);
 
+  // Poll while processing so the summary appears without a manual refresh.
+  useEffect(() => {
+    if (note?.processingStatus !== 'pending') return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const data = await notesApi.getNoteById(id);
+        setNote(data);
+      } catch { /* keep polling quietly */ }
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [note?.processingStatus, id]);
+
+  const handleRetryProcessing = async () => {
+    try {
+      const updated = await notesApi.reprocessNote(id);
+      setNote((prev) => ({ ...prev, ...updated, processingStatus: 'pending' }));
+      toast.success('Processing restarted');
+    } catch (err) {
+      toast.error(handleApiError(err).message || 'Could not restart processing');
+    }
+  };
+
   const handleDeleteConfirm = async () => {
     setIsDeleting(true);
     setShowConfirm(false);
@@ -240,6 +262,14 @@ const NoteDetail = () => {
                       : 'No summary available for this note.'}
                 </p>
               )}
+              {note.processingStatus === 'failed' && (
+                <button onClick={handleRetryProcessing} className="mt-2 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold hover:bg-[#0d47a1] transition-all">
+                  Retry processing
+                </button>
+              )}
+              {note.processingStatus === 'pending' && (
+                <p className="text-xs font-semibold text-amber-700">Processing is still running. This page updates on its own.</p>
+              )}
             </div>
           </Card>
 
@@ -263,10 +293,10 @@ const NoteDetail = () => {
                     key={i}
                     onClick={() =>
                       navigate(ROUTES.QUIZ_GENERATE, {
-                        state: { noteId: note.id, noteTitle: note.title }
+                        state: { noteId: note.id, noteTitle: note.title, topic }
                       })
                     }
-                    title={topic}
+                    title={`Generate a quiz on ${topic}`}
                     className="px-3 py-1.5 bg-primary-fixed/40 hover:bg-primary-fixed text-on-primary-fixed-variant rounded-full text-xs border border-primary-fixed-dim/40 hover:border-primary/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 select-none font-semibold shadow-sm"
                   >
                     {topic}
@@ -284,6 +314,7 @@ const NoteDetail = () => {
             <div className="flex flex-col gap-2">
               <Button
                 variant="primary"
+                disabled={Boolean(note.processingStatus && note.processingStatus !== 'ready')}
                 onClick={() =>
                   navigate(ROUTES.QUIZ_GENERATE, {
                     state: { noteId: note.id, noteTitle: note.title }

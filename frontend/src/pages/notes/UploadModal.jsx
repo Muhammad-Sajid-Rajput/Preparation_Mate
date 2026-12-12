@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../../constants/routes';
 import * as notesApi from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { validateFile } from '../../utils/validators';
@@ -6,6 +8,9 @@ import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
 
 const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
+  const navigate = useNavigate();
+  const abortRef = useRef(null);
+  const [uploadedNote, setUploadedNote] = useState(null);
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
@@ -16,6 +21,19 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
 
   // Drag state
   const [dragOver, setDragOver] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || uploadState !== 'success' || !uploadedNote?.id) return undefined;
+    if (uploadedNote.processingStatus && uploadedNote.processingStatus !== 'pending') return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const fresh = await notesApi.getNoteById(uploadedNote.id);
+        setUploadedNote(fresh);
+        if (fresh.processingStatus !== 'pending') onUploadSuccess();
+      } catch { /* keep polling */ }
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isOpen, uploadState, uploadedNote?.id, uploadedNote?.processingStatus, onUploadSuccess]);
 
   if (!isOpen) return null;
 
@@ -77,22 +95,29 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
     setUploadState('uploading');
     setError(null);
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      await notesApi.uploadNote(formData, (pct) => {
+      const note = await notesApi.uploadNote(formData, (pct) => {
         setProgress(pct);
         if (pct === 100) {
           setUploadState('processing');
         }
-      });
+      }, controller.signal);
+      setUploadedNote(note);
       setUploadState('success');
-      setTimeout(() => {
-        onUploadSuccess();
-        onClose();
-        resetModal();
-      }, 1500);
+      onUploadSuccess();
     } catch (err) {
+      if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError' || controller.signal.aborted) {
+        setUploadState('idle');
+        setProgress(0);
+        setError('Upload cancelled. The file was not sent.');
+        return;
+      }
       setUploadState('error');
       setError(handleApiError(err).message);
+    } finally {
+      abortRef.current = null;
     }
   };
 
@@ -103,6 +128,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
     setProgress(0);
     setUploadState('idle');
     setError(null);
+    setUploadedNote(null);
   };
 
   const handleModalClose = () => {
@@ -282,10 +308,10 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </p>
                 <button
-                  onClick={resetModal}
+                  onClick={() => abortRef.current?.abort()}
                   className="text-primary text-xs font-bold hover:underline"
                 >
-                  Cancel
+                  Cancel upload
                 </button>
               </div>
             </div>
@@ -303,7 +329,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
             <p className="text-sm font-bold text-on-primary-fixed-variant mb-1">
               AI is analyzing your notes...
             </p>
-            <p className="text-xs text-primary-fixed-dim font-medium">This usually takes 10–30 seconds.</p>
+            <p className="text-xs text-primary-fixed-dim font-medium">The file is uploaded. The server is reading it now, which usually takes 10 to 30 seconds. This step cannot be cancelled.</p>
           </div>
         )}
 
@@ -316,8 +342,27 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </span>
             </div>
             <p className="text-sm font-bold text-on-primary-fixed-variant mb-1">
-              Note ready. Processing complete.
+              {uploadedNote?.processingStatus === 'failed'
+                ? 'Uploaded, but processing failed. Open the note to retry.'
+                : uploadedNote?.processingStatus === 'pending'
+                  ? 'Uploaded. Processing is still running.'
+                  : 'Note ready. Processing complete.'}
             </p>
+            <p className="text-xs text-on-primary-fixed-variant font-semibold mb-4">
+              {uploadedNote?.title || title || file?.name}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="primary" disabled={Boolean(uploadedNote?.processingStatus && uploadedNote.processingStatus !== 'ready')}
+                onClick={() => { onClose(); resetModal(); navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: uploadedNote.id, noteTitle: uploadedNote.title } }); }}
+                className="px-4">Generate quiz</Button>
+              <Button variant="secondary"
+                onClick={() => { onClose(); resetModal(); navigate(ROUTES.CHAT, { state: { noteId: uploadedNote.id, noteTitle: uploadedNote.title } }); }}
+                className="px-4">Ask AI</Button>
+              <Button variant="secondary"
+                onClick={() => { onClose(); resetModal(); navigate(`/app/notes/${uploadedNote.id}`); }}
+                className="px-4">View note</Button>
+              <Button variant="secondary" onClick={handleModalClose} className="px-4">Done</Button>
+            </div>
           </div>
         )}
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FileText } from 'lucide-react';
@@ -28,6 +28,14 @@ const NotesList = () => {
   const [noteToDelete, setNoteToDelete] = useState(null);
 
   const debouncedSearch = useDebounce(search, 300);
+
+  // Poll while any note is still processing so badges settle on their own.
+  const hasPending = notes.some((n) => n.processingStatus === 'pending');
+  useEffect(() => {
+    if (!hasPending) return undefined;
+    const id = setInterval(() => { fetchNotes(); }, 5000);
+    return () => clearInterval(id);
+  }, [hasPending, fetchNotes]);
 
   const handleDeleteClick = (note) => {
     setNoteToDelete(note);
@@ -155,6 +163,15 @@ const NotesList = () => {
                     {note.pageCount ? `${note.pageCount} pages` : 'PDF document'}
                     {topicsCount > 0 ? ` · ${topicsCount} topics` : ''}
                   </span>
+                  {note.processingStatus === 'pending' && (
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 text-[11px] font-bold">Processing</span>
+                  )}
+                  {note.processingStatus === 'failed' && (
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 text-[11px] font-bold">Processing failed</span>
+                  )}
+                  {note.processingStatus === 'ready' && (
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold">Ready</span>
+                  )}
                 </div>
 
                 {/* Delete button */}
@@ -178,14 +195,16 @@ const NotesList = () => {
                   View
                 </button>
                 <button
+                  disabled={note.processingStatus && note.processingStatus !== 'ready'}
+                  title={note.processingStatus === 'pending' ? 'Wait for processing to finish' : note.processingStatus === 'failed' ? 'Open the note to retry processing' : undefined}
                   onClick={() =>
                     navigate(ROUTES.QUIZ_GENERATE, {
                       state: { noteId: note.id, noteTitle: note.title }
                     })
                   }
-                  className="flex-grow flex-1 h-[30px] bg-primary text-white rounded-lg text-[12px] font-bold hover:bg-[#0d47a1] hover:shadow-md hover:shadow-primary/20 active:scale-[0.98] duration-200 transition-all shadow-sm"
+                  className="flex-grow flex-1 h-[30px] bg-primary text-white rounded-lg text-[12px] font-bold hover:bg-[#0d47a1] hover:shadow-md hover:shadow-primary/20 active:scale-[0.98] duration-200 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Generate Quiz
+                  {note.processingStatus === 'pending' ? 'Processing...' : note.processingStatus === 'failed' ? 'Needs retry' : 'Generate Quiz'}
                 </button>
               </div>
             </div>

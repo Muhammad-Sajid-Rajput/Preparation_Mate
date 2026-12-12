@@ -66,6 +66,33 @@ router.post('/upload', uploadLimiter, rejectOversizeUpload('pdf'), quotaGuard('p
   }
 })
 
+// POST /api/notes/:id/reprocess - retry AI processing for a failed note.
+// Validity is checked before quota is reserved.
+const validateReprocess = async (req, res, next) => {
+  try {
+    const note = await Note.findOne({ _id: req.params.id, userId: req.user._id }).select('processingStatus extractedText')
+    if (!note) return res.status(404).json({ success: false, error: 'Note not found' })
+    if (note.processingStatus !== 'failed')
+      return res.status(409).json({ success: false, error: 'Only a failed note can be reprocessed.' })
+    if (!note.extractedText)
+      return res.status(409).json({ success: false, error: 'This note has no extracted text to reprocess. Please upload it again.' })
+    next()
+  } catch (err) { next(err) }
+}
+router.post('/:id/reprocess', uploadLimiter, validateReprocess, quotaGuard('pdf'), async (req, res, next) => {
+  try {
+    const note = await noteService.reprocessNote(req.params.id, req.user._id)
+    if (!note) {
+      await quotaGuard.refund(req)
+      return res.status(409).json({ success: false, error: 'This note is no longer in a failed state.' })
+    }
+    res.json({ success: true, data: withSignedFileUrl(note) })
+  } catch (err) {
+    await quotaGuard.refundIfEarly(req, err)
+    next(err)
+  }
+})
+
 // DELETE /api/notes/:id
 router.delete('/:id', async (req, res, next) => {
   try {
