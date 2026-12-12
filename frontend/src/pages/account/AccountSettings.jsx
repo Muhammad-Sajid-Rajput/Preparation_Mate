@@ -106,7 +106,7 @@ const AccountSettings = () => {
   };
 
   return (
-    <div className="flex flex-col items-center w-full py-4 text-left animate-fade-up">
+    <div className="flex flex-col items-center w-full py-4 text-left">
 
       <div className="w-full max-w-[560px] flex flex-col gap-6">
         {/* Header Section */}
@@ -118,8 +118,8 @@ const AccountSettings = () => {
 
         {/* SECURITY SECTION */}
         <Card className="!p-6 flex flex-col gap-4">
-          <header className="flex flex-col gap-1 border-b border-primary-fixed-dim/40 pb-2 select-none">
-            <span className="text-xs font-bold text-primary uppercase tracking-wider">
+          <header className="flex flex-col gap-1 border-b border-outline-variant pb-2 ">
+            <span className="text-[13px] font-bold text-primary ">
               Security
             </span>
           </header>
@@ -129,7 +129,7 @@ const AccountSettings = () => {
           <form onSubmit={handleUpdatePassword} className="space-y-4">
             {/* Current Password */}
             <div className="space-y-1.5 text-left">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">
+              <label className="text-[13px] font-bold text-primary  block">
                 Current password
               </label>
               <div className="relative flex items-center">
@@ -139,7 +139,7 @@ const AccountSettings = () => {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -157,7 +157,7 @@ const AccountSettings = () => {
 
             {/* New Password */}
             <div className="space-y-1.5 text-left">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">
+              <label className="text-[13px] font-bold text-primary  block">
                 New password
               </label>
               <div className="relative flex items-center">
@@ -167,7 +167,7 @@ const AccountSettings = () => {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -185,7 +185,7 @@ const AccountSettings = () => {
 
             {/* Confirm Password */}
             <div className="space-y-1.5 text-left">
-              <label className="text-xs font-bold text-primary uppercase tracking-wider block">
+              <label className="text-[13px] font-bold text-primary  block">
                 Confirm new password
               </label>
               <div className="relative flex items-center">
@@ -195,7 +195,7 @@ const AccountSettings = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -216,7 +216,7 @@ const AccountSettings = () => {
                 type="submit"
                 variant="primary"
                 disabled={pwLoading}
-                className="h-10 px-6 text-xs shadow-md shadow-primary/10"
+                className="h-10 px-6 text-[13px]"
               >
                 Update password
               </Button>
@@ -226,12 +226,12 @@ const AccountSettings = () => {
 
         {/* DATA SECTION */}
         <Card className="!p-6 flex flex-col gap-4">
-          <span className="text-xs font-bold text-primary uppercase tracking-wider border-b border-primary-fixed-dim/40 pb-2 select-none text-left">
+          <span className="text-[13px] font-bold text-primary  border-b border-outline-variant pb-2  text-left">
             Data
           </span>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
-              <h3 className="text-xs font-bold text-on-primary-fixed-variant">Download my data</h3>
+              <h3 className="text-[13px] font-bold text-secondary">Download my data</h3>
               <p className="text-[12px] text-secondary font-bold">
                 Get a copy of your personal data in a JSON file.
               </p>
@@ -240,7 +240,7 @@ const AccountSettings = () => {
               variant="secondary"
               size="sm"
               onClick={handleDownloadExport}
-              className="px-4 text-xs font-bold"
+              className="px-4 text-[13px] font-bold"
             >
               Download export
             </Button>
@@ -249,12 +249,12 @@ const AccountSettings = () => {
 
         {/* LOGOUT SECTION */}
         <Card className="!p-6 flex flex-col gap-4">
-          <span className="text-xs font-bold text-primary uppercase tracking-wider border-b border-primary-fixed-dim/40 pb-2 select-none text-left">
+          <span className="text-[13px] font-bold text-primary  border-b border-outline-variant pb-2  text-left">
             Session
           </span>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
-              <h3 className="text-xs font-bold text-on-primary-fixed-variant">Sign out</h3>
+              <h3 className="text-[13px] font-bold text-secondary">Sign out</h3>
               <p className="text-[12px] text-secondary font-bold">
                 End your current session. You can sign back in at any time.
               </p>
@@ -264,7 +264,7 @@ const AccountSettings = () => {
               size="sm"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="px-4 text-xs font-bold flex items-center gap-1.5"
+              className="px-4 text-[13px] font-bold flex items-center gap-1.5"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">logout</span>
               {loggingOut ? 'Signing out...' : 'Sign out'}
@@ -274,12 +274,12 @@ const AccountSettings = () => {
 
         {/* DANGER ZONE SECTION */}
         <Card className="!p-6 flex flex-col gap-4 border border-red-200/60 bg-red-50/15">
-          <span className="text-xs font-bold text-red-500 uppercase tracking-wider border-b border-red-200/50 pb-2 select-none text-left">
+          <span className="text-[13px] font-bold text-red-500  border-b border-red-200/50 pb-2  text-left">
             Danger zone
           </span>
           <div className="bg-red-100/50 border border-red-200/50 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
-              <h3 className="text-xs font-bold text-red-950">Delete account</h3>
+              <h3 className="text-[13px] font-bold text-red-950">Delete account</h3>
               <p className="text-[12px] text-red-900 font-bold leading-relaxed">
                 This action is permanent and cannot be undone. All study progress will be lost.
               </p>
@@ -290,14 +290,14 @@ const AccountSettings = () => {
               onChange={(e) => setDeletePassword(e.target.value)}
               placeholder="Enter your password to confirm"
               aria-label="Password confirmation for account deletion"
-              className="px-3 py-2 text-xs border border-red-300 rounded-lg bg-surface-container-lowest"
+              className="px-3 py-2 text-[13px] border border-red-300 rounded-lg bg-surface-container-lowest"
             />
             <Button
               variant="danger"
               size="sm"
               disabled={!deletePassword}
               onClick={() => setShowDeleteConfirm(true)}
-              className="px-4 text-xs font-bold border border-red-600/20"
+              className="px-4 text-[13px] font-bold border border-red-600/20"
             >
               Delete account
             </Button>
@@ -305,7 +305,7 @@ const AccountSettings = () => {
         </Card>
 
         {/* Footer Meta */}
-        <footer className="pt-6 pb-8 border-t border-primary-fixed-dim/30 flex justify-between items-center text-[12px] font-bold text-secondary select-none uppercase tracking-wider">
+        <footer className="pt-6 pb-8 border-t border-outline-variant flex justify-between items-center text-[12px] font-bold text-secondary  ">
           <p>© 2026 Preparation Mate Inc.</p>
           <div className="flex gap-4">
             <a className="hover:text-primary" href="#">Privacy Policy</a>
@@ -318,7 +318,7 @@ const AccountSettings = () => {
         open={showDeleteConfirm}
         title="Delete your account?"
         body="This permanently deletes all your notes, quizzes, plans, and data. This action cannot be undone."
-        confirmLabel={deleting ? "Deleting..." : "Delete my account"}
+        confirmLabel={deleting ?"Deleting..." :"Delete my account"}
         danger={true}
         onConfirm={handleDeleteAccount}
         onCancel={() => !deleting && setShowDeleteConfirm(false)}

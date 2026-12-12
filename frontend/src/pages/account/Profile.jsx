@@ -93,7 +93,7 @@ const Profile = () => {
   };
 
   return (
-    <div className="space-y-6 text-left animate-fade-up">
+    <div className="space-y-5 text-left">
 
       {/* Page Header */}
       <PageHeader
@@ -103,14 +103,14 @@ const Profile = () => {
       />
 
       {/* PROFILE HEADER CARD */}
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !p-6 shadow-sm select-none">
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 !p-6 shadow-sm ">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold shadow-md shadow-primary/20">
+          <div className="w-16 h-16 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold">
             {getInitials(user?.name)}
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-bold text-on-primary-fixed-variant leading-tight">
+              <h1 className="text-lg font-bold text-secondary leading-tight">
                 {user?.name || 'User Profile'}
               </h1>
               {user?.studyStreak > 0 && (
@@ -122,7 +122,7 @@ const Profile = () => {
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-secondary font-bold">{user?.email}</p>
+            <p className="text-[13px] text-secondary font-bold">{user?.email}</p>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-[12px] font-bold text-primary">
               <span className="flex items-center gap-1">
                 <span aria-hidden="true" className="material-symbols-outlined !text-sm">flag</span>
@@ -145,7 +145,7 @@ const Profile = () => {
             setError(null);
             setEditing(true);
           }}
-          className="h-9 px-4 text-xs font-semibold"
+          className="h-9 px-4 text-[13px] font-semibold"
         >
           Edit profile
         </Button>
@@ -194,12 +194,12 @@ const Profile = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* LEARNING GOALS */}
         <Card className="md:col-span-1 flex flex-col gap-4 !p-5">
-          <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/40 select-none">
-            <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Learning Goal</h2>
+          <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
+            <h2 className="text-[13px] font-bold text-primary ">Learning Goal</h2>
             <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">flag</span>
           </div>
 
-          <div className="flex flex-wrap gap-2 select-none">
+          <div className="flex flex-wrap gap-2 ">
             <Badge variant="brand">
               {displayGoal(user?.goalPreference)}
             </Badge>
@@ -211,8 +211,8 @@ const Profile = () => {
 
         {/* ACHIEVEMENTS */}
         <Card className="md:col-span-2 flex flex-col gap-4 !p-5">
-          <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/40 select-none">
-            <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Achievements</h2>
+          <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
+            <h2 className="text-[13px] font-bold text-primary ">Achievements</h2>
             <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">emoji_events</span>
           </div>
 
@@ -221,12 +221,12 @@ const Profile = () => {
               <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-2 shadow-sm">
                 <span aria-hidden="true"
                   className="material-symbols-outlined text-yellow-600 text-[24px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
+                  style={{ fontVariationSettings:"'FILL' 1" }}
                 >
                   emoji_events
                 </span>
               </div>
-              <span className="text-xs font-bold text-on-primary-fixed-variant">First Quiz</span>
+              <span className="text-[13px] font-bold text-secondary">First Quiz</span>
               <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {statsLoading ? 'Checking...' : stats?.quizCount > 0 ? 'Completed' : 'Not yet completed'}
               </span>
@@ -236,12 +236,12 @@ const Profile = () => {
               <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-2 shadow-sm">
                 <span aria-hidden="true"
                   className="material-symbols-outlined text-orange-600 text-[24px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
+                  style={{ fontVariationSettings:"'FILL' 1" }}
                 >
                   calendar_month
                 </span>
               </div>
-              <span className="text-xs font-bold text-on-primary-fixed-variant">Daily Habit</span>
+              <span className="text-[13px] font-bold text-secondary">Daily Habit</span>
               <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {(user?.studyStreak || 0) >= 7 ? `Unlocked at ${user.studyStreak} day streak` : `${Math.min(user?.studyStreak || 0, 7)} of 7 streak days`}
               </span>
@@ -251,12 +251,12 @@ const Profile = () => {
               <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2 shadow-sm">
                 <span aria-hidden="true"
                   className="material-symbols-outlined text-blue-600 text-[24px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
+                  style={{ fontVariationSettings:"'FILL' 1" }}
                 >
                   target
                 </span>
               </div>
-              <span className="text-xs font-bold text-on-primary-fixed-variant">High Scorer</span>
+              <span className="text-[13px] font-bold text-secondary">High Scorer</span>
               <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {statsLoading
                   ? 'Checking...'
@@ -272,9 +272,9 @@ const Profile = () => {
       {/* EDIT PROFILE MODAL */}
       {editing && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-primary-fixed/95 border border-primary-fixed-dim w-full max-w-md p-6 space-y-4 rounded-xl shadow-[0_20px_50px_rgba(91,106,248,0.15)] animate-fade-up">
-            <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/60 select-none">
-              <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Edit Profile Details</h3>
+          <div className="bg-primary-fixed/95 border border-primary-fixed-dim w-full max-w-md p-6 space-y-4 rounded-xl shadow-[0_20px_50px_rgba(91,106,248,0.15)]">
+            <div className="flex items-center justify-between pb-2 border-b border-outline-variant ">
+              <h3 className="text-[13px] font-bold text-primary ">Edit Profile Details</h3>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
@@ -289,7 +289,7 @@ const Profile = () => {
 
             <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-primary uppercase tracking-wider block text-left">
+                <label className="text-[13px] font-bold text-primary  block text-left">
                   Full Name
                 </label>
                 <input
@@ -297,13 +297,13 @@ const Profile = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={saving}
-                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   required
                 />
               </div>
 
-              <div className="space-y-2 select-none">
-                <label className="text-xs font-bold text-primary uppercase tracking-wider block text-left">
+              <div className="space-y-2 ">
+                <label className="text-[13px] font-bold text-primary  block text-left">
                   Goal Preference
                 </label>
                 <div className="flex gap-2">
@@ -321,10 +321,10 @@ const Profile = () => {
                         type="button"
                         onClick={() => setGoal(opt)}
                         disabled={saving}
-                        className={`h-8 px-3.5 rounded-full text-xs font-bold transition-all duration-200 active:scale-95 ${
+                        className={`h-8 px-3.5 rounded-full text-[13px] font-bold transition-all duration-200  ${
                           isSelected
                             ? 'bg-primary text-white border border-primary shadow-sm'
-                            : 'border border-primary-fixed-dim/60 text-on-primary-fixed-variant bg-primary-fixed/25 hover:bg-primary-fixed/50'
+                            : 'border border-outline-variant text-secondary bg-primary-fixed/25 hover:bg-primary-fixed/50'
                         }`}
                       >
                         {label}
@@ -334,12 +334,12 @@ const Profile = () => {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-primary-fixed-dim/40 select-none">
+              <div className="flex justify-end gap-2 pt-3 border-t border-outline-variant ">
                 <Button
                   variant="secondary"
                   onClick={() => setEditing(false)}
                   disabled={saving}
-                  className="h-9 px-4 text-xs font-semibold"
+                  className="h-9 px-4 text-[13px] font-semibold"
                 >
                   Cancel
                 </Button>
@@ -347,7 +347,7 @@ const Profile = () => {
                   type="submit"
                   variant="primary"
                   disabled={saving}
-                  className="h-9 px-5 text-xs shadow-md shadow-primary/10"
+                  className="h-9 px-5 text-[13px]"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </Button>
