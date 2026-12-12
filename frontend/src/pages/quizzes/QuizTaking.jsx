@@ -1,13 +1,23 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Flag } from 'lucide-react';
 import * as quizzesApi from '../../api/quizzesApi';
 import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
-import Button from '../../components/ui/Button';
 import { useAuth } from '../../hooks/useAuth';
-import { saveSessionState, loadSessionState } from '../../utils/sessionState';
+import { saveSessionState, loadSessionState, clearSessionState } from '../../utils/sessionState';
+
+const normalizeQuestion = (raw, index) => ({
+  ...raw,
+  id: raw?.id || raw?._id ? String(raw.id || raw._id) : String(index),
+  questionText: raw?.questionText || raw?.text || '',
+  options: (raw?.options || []).map((opt, idx) => (
+    typeof opt === 'string'
+      ? { id: String(idx), text: opt }
+      : { id: opt.id !== undefined && opt.id !== null ? String(opt.id) : String(idx), text: opt.text || '' }
+  )),
+});
 
 const QuizTaking = () => {
   const location = useLocation();
@@ -17,94 +27,103 @@ const QuizTaking = () => {
   const quiz = location.state?.quiz || restored?.quiz || null;
   const { refreshUser } = useAuth();
 
-  // Redirect guard if no quiz state and nothing restorable after a refresh
-  useEffect(() => {
-    if (!quiz) {
-      navigate('/app/quizzes', { replace: true });
-    }
-  }, [quiz, navigate]);
-
   const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex || 0);
   const [answers, setAnswers] = useState(restored?.answers || {});
-
-  useEffect(() => {
-    if (quiz) saveSessionState(`pm_quiz_taking_${id}`, { quiz, answers, currentIndex });
-  }, [quiz, answers, currentIndex, id]);
+  const [flagged, setFlagged] = useState(restored?.flagged || {});
+  const [startedAt] = useState(restored?.startedAt || Date.now());
+  const [elapsed, setElapsed] = useState(() => Math.floor((Date.now() - (restored?.startedAt || Date.now())) / 1000));
   const [submitting, setSubmitting] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [shakeActive, setShakeActive] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+
+  useEffect(() => {
+    if (!quiz) navigate('/app/quizzes', { replace: true });
+  }, [quiz, navigate]);
+
+  useEffect(() => {
+    if (quiz) saveSessionState(`pm_quiz_taking_${id}`, { quiz, answers, flagged, currentIndex, startedAt });
+  }, [quiz, answers, flagged, currentIndex, startedAt, id]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+
+  const questions = useMemo(
+    () => (quiz?.questions || []).map((q, i) => normalizeQuestion(q, i)),
+    [quiz]
+  );
+  const totalQuestions = questions.length;
+  const currentQuestion = questions[currentIndex] || null;
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
+  const progress = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
+  const flaggedCount = questions.filter((q) => flagged[q.id]).length;
+
+  const goTo = useCallback((index) => {
+    setReviewing(false);
+    setCurrentIndex(Math.min(Math.max(index, 0), Math.max(totalQuestions - 1, 0)));
+  }, [totalQuestions]);
+
+  const handleNext = useCallback(() => {
+    if (currentIndex < totalQuestions - 1) goTo(currentIndex + 1);
+    else setReviewing(true);
+  }, [currentIndex, totalQuestions, goTo]);
+
+  const handlePrev = useCallback(() => goTo(currentIndex - 1), [currentIndex, goTo]);
+
+  const selectOption = useCallback((optionId) => {
+    if (!currentQuestion) return;
+    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionId }));
+  }, [currentQuestion]);
+
+  const toggleFlag = useCallback(() => {
+    if (!currentQuestion) return;
+    setFlagged((prev) => ({ ...prev, [currentQuestion.id]: !prev[currentQuestion.id] }));
+  }, [currentQuestion]);
+
+  // Keyboard: A-D or 1-4 select, arrows move, F flags, Enter next/review.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (submitting || showExitConfirm) return;
+      if (e.target?.closest?.('input, textarea, select')) return;
+      const key = e.key.toLowerCase();
+      if (reviewing) {
+        if (key === 'escape') setReviewing(false);
+        return;
+      }
+      if (!currentQuestion) return;
+      const letterIndex = ['a', 'b', 'c', 'd', 'e'].indexOf(key);
+      const numberIndex = ['1', '2', '3', '4', '5'].indexOf(key);
+      const optionIndex = letterIndex >= 0 ? letterIndex : numberIndex;
+      if (optionIndex >= 0 && currentQuestion.options[optionIndex]) {
+        selectOption(currentQuestion.options[optionIndex].id);
+      } else if (key === 'arrowright' || key === 'enter') {
+        e.preventDefault();
+        handleNext();
+      } else if (key === 'arrowleft') {
+        handlePrev();
+      } else if (key === 'f') {
+        toggleFlag();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [currentQuestion, handleNext, handlePrev, selectOption, toggleFlag, submitting, showExitConfirm, reviewing]);
 
   if (!quiz) return null;
 
-  const questions = quiz.questions || [];
-  const rawQuestion = questions[currentIndex];
-  
-  // Defensive normalization to support both legacy string arrays and modern option objects
-  const currentQuestion = rawQuestion ? {
-    ...rawQuestion,
-    id: rawQuestion.id || rawQuestion._id ? String(rawQuestion.id || rawQuestion._id) : String(currentIndex),
-    questionText: rawQuestion.questionText || rawQuestion.text || '',
-    options: (rawQuestion.options || []).map((opt, idx) => {
-      if (typeof opt === 'string') {
-        return { id: String(idx), text: opt };
-      }
-      return {
-        id: opt.id !== undefined && opt.id !== null ? String(opt.id) : String(idx),
-        text: opt.text || ''
-      };
-    }),
-  } : null;
-
-  const totalQuestions = questions.length;
-  const progress = totalQuestions > 0 ? ((currentIndex + 1) / totalQuestions) * 100 : 0;
-  const currentAnswered = currentQuestion ? answers[currentQuestion.id] !== undefined : false;
-
-  const handleSelectOption = useCallback((questionId, optionId) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
-  }, []);
-
-  const triggerShake = () => {
-    setShakeActive(true);
-    toast.error('Select an answer to continue');
-    setTimeout(() => {
-      setShakeActive(false);
-    }, 400);
-  };
-
-  const handleNext = () => {
-    if (!currentQuestion) return;
-    if (answers[currentQuestion.id] === undefined) {
-      triggerShake();
-      return;
-    }
-
-    if (currentIndex < totalQuestions - 1) {
-      setCurrentIndex(currentIndex + 1);
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-    }
-  };
+  const formatElapsed = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
   const handleSubmit = async () => {
-    if (!currentQuestion) return;
-    if (answers[currentQuestion.id] === undefined) {
-      triggerShake();
-      return;
-    }
-
     setSubmitting(true);
     try {
       const results = await quizzesApi.submitQuiz(quiz.id, answers);
+      clearSessionState(`pm_quiz_taking_${id}`);
       refreshUser().catch(() => {});
-      navigate(ROUTES.QUIZ_RESULTS.replace(':id', quiz.id), {
-        state: { results, quiz }
-      });
+      navigate(ROUTES.QUIZ_RESULTS.replace(':id', quiz.id), { state: { results, quiz } });
     } catch (err) {
       if (err?.response?.status === 409) {
+        clearSessionState(`pm_quiz_taking_${id}`);
         toast.error('This quiz was already submitted and cannot be submitted again. Generate a new quiz to practise.');
         navigate(ROUTES.QUIZZES, { replace: true });
       } else {
@@ -114,136 +133,176 @@ const QuizTaking = () => {
     }
   };
 
+  const paletteButton = (q, i) => {
+    const answered = answers[q.id] !== undefined;
+    const isFlagged = Boolean(flagged[q.id]);
+    const isCurrent = i === currentIndex && !reviewing;
+    return (
+      <button
+        key={q.id}
+        onClick={() => goTo(i)}
+        aria-label={`Question ${i + 1}${answered ? ', answered' : ', not answered'}${isFlagged ? ', flagged' : ''}`}
+        aria-current={isCurrent ? 'true' : undefined}
+        className={`relative w-10 h-10 rounded-lg border text-[13px] font-bold transition-all ${
+          isCurrent
+            ? 'bg-[#0F52BA] text-white border-[#0F52BA]'
+            : answered
+              ? 'bg-[#D6E6F3] text-[#0F52BA] border-[#0F52BA]/50'
+              : 'bg-white text-[#5B6775] border-[#A6C5D7] hover:border-[#0F52BA]'
+        }`}
+      >
+        {i + 1}
+        {isFlagged && <span aria-hidden="true" className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" />}
+      </button>
+    );
+  };
+
   return (
     <div className="bg-[#F7FAFC] w-full py-1 px-4 flex flex-col justify-start">
-      <div className="mx-auto w-full max-w-[780px] select-none text-left animate-fade-up">
-        {/* QUIZ CARD */}
+      <div className="mx-auto w-full max-w-[780px] text-left animate-fade-up">
         <div className="bg-white border border-[#A6C5D7] rounded-[16px] overflow-hidden flex flex-col">
-          
-          {/* CARD HEADER ZONE */}
-          <div className="bg-white px-6 py-3 border-b border-[#A6C5D7] flex items-center justify-between">
-            <div className="flex flex-col justify-center text-left">
-              <span className="text-[14px] font-semibold text-[#0F52BA] uppercase tracking-wider truncate max-w-[400px]" style={{ fontFamily: "'Sora', sans-serif" }}>
+          <div className="bg-white px-6 py-3 border-b border-[#A6C5D7] flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex flex-col justify-center text-left min-w-0">
+              <span className="text-[14px] font-semibold text-[#0F52BA] uppercase tracking-wider truncate max-w-[400px]">
                 {quiz.title || quiz.subject || 'Quiz'}
               </span>
-              <span className="text-[12px] text-[#5B6775] mt-0.5" style={{ fontFamily: "'Inter', sans-serif" }}>
-                Question {currentIndex + 1} of {totalQuestions}
+              <span className="text-[12px] text-[#5B6775] mt-0.5">
+                {reviewing ? 'Review before submitting' : `Question ${currentIndex + 1} of ${totalQuestions}`}
+                {' · '}{answeredCount} of {totalQuestions} answered
+                {flaggedCount > 0 ? ` · ${flaggedCount} flagged` : ''}
+                {' · '}{formatElapsed(elapsed)}
               </span>
             </div>
             <button
               onClick={() => setShowExitConfirm(true)}
               className="bg-white border border-[#A6C5D7] text-[#5B6775] rounded-[8px] px-[14px] py-[6px] text-[12px] font-medium transition-colors hover:border-[#BA1A1A] hover:text-[#BA1A1A]"
-              style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Exit Quiz
             </button>
           </div>
 
-          {/* PROGRESS BAR */}
-          <div className="w-full h-[4px] bg-[#E8F0F6] flex">
-            <div
-              className="h-full bg-[#0F52BA] rounded-r-[2px] transition-all duration-300 ease-out"
-              style={{ width: `${progress}%` }}
-            ></div>
+          <div className="w-full h-[4px] bg-[#E8F0F6] flex" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0} aria-valuemax={totalQuestions} aria-label="Questions answered">
+            <div className="h-full bg-[#0F52BA] rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
           </div>
 
-          {/* QUESTION BODY */}
-          {currentQuestion && (
+          {/* Question palette */}
+          <div className="px-5 pt-4 flex flex-wrap gap-2" aria-label="Question palette">
+            {questions.map(paletteButton)}
+          </div>
+          <p className="px-5 pt-2 text-[12px] text-[#5B6775] font-medium">
+            Keys: A to D or 1 to 4 to answer, arrow keys to move, F to flag. You can skip a question and come back.
+          </p>
+
+          {reviewing ? (
+            <div className="px-5 py-5">
+              <h2 className="text-[16px] font-semibold text-[#000926]">Ready to submit?</h2>
+              <p className="text-[13px] text-[#5B6775] font-medium mt-1">
+                {answeredCount} of {totalQuestions} answered.
+                {totalQuestions - answeredCount > 0
+                  ? ` ${totalQuestions - answeredCount} unanswered will count as skipped.`
+                  : ' Every question is answered.'}
+                {flaggedCount > 0 ? ` ${flaggedCount} flagged for review.` : ''}
+                {' '}Each quiz can be submitted once.
+              </p>
+              <ul className="mt-4 space-y-2">
+                {questions.map((q, i) => (
+                  <li key={q.id}>
+                    <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-[#A6C5D7] hover:border-[#0F52BA] transition-all">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-[#D6E6F3] text-[#0F52BA]' : 'bg-amber-100 text-amber-800'}`}>
+                        {i + 1}
+                      </span>
+                      <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#000926]">{q.questionText}</span>
+                      <span className="text-[12px] font-bold text-[#5B6775] shrink-0">
+                        {answers[q.id] !== undefined ? 'Answered' : 'Skipped'}{flagged[q.id] ? ' · Flagged' : ''}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : currentQuestion && (
             <div className="bg-white">
-              
-              {/* QUESTION ZONE */}
               <div className="px-5 pt-5 pb-3">
-                <span className="inline-block bg-[#E8F0F6] text-[#0F52BA] border border-[#A6C5D7] rounded-[6px] px-2.5 py-[3px] text-[11px] font-medium" style={{ fontFamily: "'Inter', sans-serif" }}>
-                  {currentQuestion.topic || 'General Topic'}
-                </span>
-                <h2 className="mt-2.5 text-[16px] font-semibold text-[#000926] leading-[1.5]" style={{ fontFamily: "'Sora', sans-serif" }}>
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <span className="inline-block bg-[#E8F0F6] text-[#0F52BA] border border-[#A6C5D7] rounded-[6px] px-2.5 py-[3px] text-[11px] font-medium">
+                    {currentQuestion.topic || 'General Topic'}
+                  </span>
+                  <button
+                    onClick={toggleFlag}
+                    aria-pressed={Boolean(flagged[currentQuestion.id])}
+                    className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border text-[12px] font-bold transition-all ${
+                      flagged[currentQuestion.id]
+                        ? 'bg-amber-100 border-amber-400 text-amber-800'
+                        : 'bg-white border-[#A6C5D7] text-[#5B6775] hover:border-amber-400 hover:text-amber-700'
+                    }`}
+                  >
+                    <Flag size={14} /> {flagged[currentQuestion.id] ? 'Flagged' : 'Flag for review'}
+                  </button>
+                </div>
+                <h2 className="mt-2.5 text-[16px] font-semibold text-[#000926] leading-[1.5] select-text">
                   {currentQuestion.questionText}
                 </h2>
               </div>
 
-              {/* OPTIONS ZONE */}
-              <div className={`px-5 pb-5 flex flex-col gap-2 ${shakeActive ? 'shake' : ''}`}>
-                {(currentQuestion.options ?? []).map((option, idx) => {
+              <div className="px-5 pb-5 flex flex-col gap-2" role="radiogroup" aria-label="Answer options">
+                {currentQuestion.options.map((option, idx) => {
                   const userSelected = answers[currentQuestion.id] === option.id;
                   const letter = String.fromCharCode(65 + idx);
-
-                  let optionClass = 'bg-[#F7FAFC] border-[#A6C5D7] hover:bg-[#E8F0F6] hover:border-[#A6C5D7]';
-                  let letterClass = 'bg-[#E8F0F6] text-[#5B6775]';
-                  let textClass = 'text-[#000926] font-normal';
-
-                  if (userSelected) {
-                    optionClass = 'bg-[#D6E6F3] border-[#0F52BA]';
-                    letterClass = 'bg-[#0F52BA] text-white';
-                  }
-
                   return (
                     <button
                       key={option.id}
-                      onClick={() => handleSelectOption(currentQuestion.id, option.id)}
+                      role="radio"
+                      aria-checked={userSelected}
+                      onClick={() => selectOption(option.id)}
                       disabled={submitting}
-                      className={`w-full text-left flex items-center gap-3 p-2 px-3 border-[1.5px] rounded-[10px] transition-all duration-150 select-none ${
-                        'active:scale-[0.99] cursor-pointer'
-                      } ${optionClass}`}
+                      className={`w-full text-left flex items-center gap-3 p-2 px-3 border-[1.5px] rounded-[10px] transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[44px] ${
+                        userSelected ? 'bg-[#D6E6F3] border-[#0F52BA]' : 'bg-[#F7FAFC] border-[#A6C5D7] hover:bg-[#E8F0F6]'
+                      }`}
                     >
-                      <div
-                        className="w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 transition-colors"
-                        style={{ fontFamily: "'Inter', sans-serif" }}
-                      >
+                      <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-[#0F52BA] text-white' : 'bg-[#E8F0F6] text-[#5B6775]'}`}>
                         {letter}
-                      </div>
-                      <span className={`text-[13px] ${textClass}`} style={{ fontFamily: "'Inter', sans-serif" }}>
-                        {option.text}
                       </span>
+                      <span className="text-[13px] text-[#000926] select-text">{option.text}</span>
                     </button>
                   );
                 })}
               </div>
-
             </div>
           )}
 
-          {/* QUIZ FOOTER */}
-          <footer className="border-t border-[#A6C5D7] px-6 py-4 flex items-center justify-between bg-white">
+          <footer className="border-t border-[#A6C5D7] px-6 py-4 flex items-center justify-between bg-white gap-3 flex-wrap">
             <button
-              onClick={handlePrev}
-              disabled={currentIndex === 0 || submitting}
-              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-[#5B6775] transition-colors hover:text-[#0F52BA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-              style={{ fontFamily: "'Inter', sans-serif" }}
+              onClick={reviewing ? () => setReviewing(false) : handlePrev}
+              disabled={(!reviewing && currentIndex === 0) || submitting}
+              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-[#5B6775] transition-colors hover:text-[#0F52BA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer min-h-[44px]"
             >
-              <ArrowLeft size={16} />
-              Previous
+              <ArrowLeft size={16} /> {reviewing ? 'Back to questions' : 'Previous'}
             </button>
 
-            {currentIndex === totalQuestions - 1 ? (
-              <button
-                onClick={handleSubmit}
-                disabled={submitting}
-                className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                {submitting ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    Submit Quiz
-                    <ArrowRight size={16} />
-                  </>
-                )}
-              </button>
-            ) : (
-              <button
-                onClick={handleNext}
-                disabled={submitting}
-                className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                Next
-                <ArrowRight size={16} />
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {!reviewing && currentQuestion && answers[currentQuestion.id] === undefined && (
+                <button onClick={handleNext} disabled={submitting} className="px-4 py-2.5 text-[14px] font-semibold text-[#5B6775] hover:text-[#0F52BA] min-h-[44px]">
+                  Skip
+                </button>
+              )}
+              {reviewing ? (
+                <button
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                  className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                >
+                  {submitting ? 'Submitting...' : 'Submit Quiz'} <ArrowRight size={16} />
+                </button>
+              ) : (
+                <button
+                  onClick={handleNext}
+                  disabled={submitting}
+                  className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                >
+                  {currentIndex === totalQuestions - 1 ? 'Review answers' : 'Next'} <ArrowRight size={16} />
+                </button>
+              )}
+            </div>
           </footer>
         </div>
       </div>

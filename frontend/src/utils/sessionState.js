@@ -11,3 +11,6 @@ export const loadSessionState = (key) => {
     return raw ? JSON.parse(raw) : null
   } catch { return null }
 }
+export const clearSessionState = (key) => {
+  try { sessionStorage.removeItem(key) } catch { /* blocked */ }
+}

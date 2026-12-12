@@ -30,6 +30,7 @@ const QuizResults = () => {
   }, [results, quiz, navigate]);
 
   const [expandedIdx, setExpandedIdx] = useState(null);
+  const [wrongOnly, setWrongOnly] = useState(false);
 
   if (!results || !quiz) return null;
 
@@ -206,11 +207,28 @@ const QuizResults = () => {
       {/* Detailed Review Section */}
       {results.questionReview && results.questionReview.length > 0 && (
         <div className="mt-8 space-y-4">
-          <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider pl-2 border-l-2 border-primary">
-            Detailed Answers Review
-          </h3>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider pl-2 border-l-2 border-primary">
+              Detailed Answers Review
+            </h3>
+            <div className="flex gap-2">
+              <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
+                className={`px-3 h-9 rounded-lg border text-xs font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-white border-primary-fixed-dim text-on-primary-fixed-variant'}`}>
+                Wrong only ({results.questionReview.filter((q) => !q.isCorrect).length})
+              </button>
+              {quiz.noteId && (
+                <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
+                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold text-on-primary-fixed-variant">
+                  Open source note
+                </button>
+              )}
+            </div>
+          </div>
+          {wrongOnly && results.questionReview.every((q) => q.isCorrect) && (
+            <p className="text-xs font-semibold text-emerald-700">No wrong answers in this quiz.</p>
+          )}
 
-          {results.questionReview.map((item, idx) => {
+          {results.questionReview.map((item, idx) => { if (wrongOnly && item.isCorrect) return null;
             const isExpanded = expandedIdx === idx;
             // Lookup original options from quiz object questions list
             const originalQuestion =
@@ -282,6 +300,12 @@ const QuizResults = () => {
                       })}
                     </div>
 
+                    <button
+                      onClick={() => navigate(ROUTES.CHAT, { state: { noteId: quiz.noteId, noteTitle: quiz.title || quiz.subject, draft: `Explain this quiz question to me: ${item.question}` } })}
+                      className="mt-3 px-3 h-9 rounded-lg bg-primary text-white text-xs font-bold"
+                    >
+                      Ask AI about this question
+                    </button>
                     {item.explanation && (
                       <div className="p-3.5 rounded-lg bg-primary-fixed/40 border-l-2 border-primary flex gap-2 mt-3 text-xs font-semibold">
                         <div className="text-on-primary-fixed-variant leading-relaxed">

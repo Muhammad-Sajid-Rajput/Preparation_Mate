@@ -9,6 +9,7 @@ import { ROUTES } from '../../constants/routes';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import PageHeader from '../../components/layout/PageHeader';
+import { loadSessionState, clearSessionState } from '../../utils/sessionState';
 import StatCard from '../../components/ui/StatCard';
 
 const QuizHistory = () => {
@@ -19,6 +20,14 @@ const QuizHistory = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [unfinished, setUnfinished] = useState(() => {
+    try {
+      return Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('pm_quiz_taking_'))
+        .map((k) => ({ key: k, id: k.replace('pm_quiz_taking_', ''), saved: loadSessionState(k) }))
+        .filter((x) => x.saved?.quiz);
+    } catch { return []; }
+  });
 
   const fetchHistory = useCallback(async () => {
     try {
@@ -267,6 +276,29 @@ const QuizHistory = () => {
           }
         />
       </div>
+
+      {unfinished.length > 0 && (
+        <div className="shrink-0 space-y-2">
+          {unfinished.map(({ key, id, saved }) => {
+            const total = saved.quiz.questions?.length || 0;
+            const answered = Object.keys(saved.answers || {}).length;
+            return (
+              <div key={key} className="premium-card !p-4 flex items-center justify-between gap-3 flex-wrap text-left border-amber-300">
+                <div>
+                  <p className="text-[13px] font-bold text-on-primary-fixed">Unfinished quiz: {saved.quiz.title || saved.quiz.subject || 'Quiz'}</p>
+                  <p className="text-[12px] text-on-primary-fixed-variant font-semibold">{answered} of {total} answered in this browser tab session.</p>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => navigate(`/app/quizzes/${id}`, { state: { quiz: saved.quiz } })}
+                    className="px-4 h-10 bg-primary text-white rounded-lg text-[13px] font-bold">Resume</button>
+                  <button onClick={() => { clearSessionState(key); setUnfinished((prev) => prev.filter((x) => x.key !== key)); }}
+                    className="px-4 h-10 border border-primary-fixed-dim rounded-lg text-[13px] font-bold text-on-primary-fixed-variant">Discard</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Summary stats — show skeleton when loading, or real cards when loaded */}
       {loading ? (
