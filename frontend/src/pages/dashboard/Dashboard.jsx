@@ -8,6 +8,7 @@ import { getGapsReport } from '../../api/gapsApi';
 import * as quizzesApi from '../../api/quizzesApi';
 import * as plannerApi from '../../api/plannerApi';
 import TodaysMission from '../../components/planner/TodaysMission';
+import FirstRunChecklist from '../../components/dashboard/FirstRunChecklist';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 
 // Derives a synthetic activity feed from real notes + quiz data
@@ -49,7 +50,7 @@ const GapSkeleton = () => (
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { user, refreshUser } = useContext(AuthContext);
+  const { user, refreshUser, updateUser } = useContext(AuthContext);
   const { notes, notesError, fetchNotes } = useOutletContext();
 
   // Real stats state with "--" defaults
@@ -218,6 +219,14 @@ const Dashboard = () => {
           onRetry={() => { fetchNotes(); setReloadKey((k) => k + 1); }}
         />
       )}
+
+      <FirstRunChecklist
+        user={user}
+        notesCount={notesCount}
+        quizCount={quizCount}
+        hasPlan={Boolean(plan) && !planExpired}
+        onGoalSaved={(updated) => updateUser?.(updated)}
+      />
 
       {/* ROW 1: WELCOME + STREAK */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
