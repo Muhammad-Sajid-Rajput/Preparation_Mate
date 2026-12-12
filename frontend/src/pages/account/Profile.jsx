@@ -115,22 +115,22 @@ const Profile = () => {
               </h1>
               {user?.studyStreak > 0 && (
                 <Badge variant="warning" className="flex items-center gap-0.5">
-                  <span className="material-symbols-outlined !text-[12px] fill-amber-700">
+                  <span aria-hidden="true" className="material-symbols-outlined !text-[12px] fill-amber-700">
                     local_fire_department
                   </span>
                   {user.studyStreak}d streak
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-primary-fixed-dim font-bold">{user?.email}</p>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-[11px] font-bold text-primary">
+            <p className="text-xs text-secondary font-bold">{user?.email}</p>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1 text-[12px] font-bold text-primary">
               <span className="flex items-center gap-1">
-                <span className="material-symbols-outlined !text-sm">flag</span>
+                <span aria-hidden="true" className="material-symbols-outlined !text-sm">flag</span>
                 Goal: {displayGoal(user?.goalPreference)}
               </span>
               <span className="hidden sm:inline w-1 h-1 rounded-full bg-primary-fixed-dim/40"></span>
-              <span className="flex items-center gap-1 text-primary-fixed-dim">
-                <span className="material-symbols-outlined !text-sm">calendar_today</span>
+              <span className="flex items-center gap-1 text-secondary">
+                <span aria-hidden="true" className="material-symbols-outlined !text-sm">calendar_today</span>
                 {user?.createdAt ? `Joined ${formatDate(user.createdAt)}` : 'Joined date unavailable'}
               </span>
             </div>
@@ -196,7 +196,7 @@ const Profile = () => {
         <Card className="md:col-span-1 flex flex-col gap-4 !p-5">
           <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/40 select-none">
             <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Learning Goal</h2>
-            <span className="material-symbols-outlined text-primary text-base">flag</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">flag</span>
           </div>
 
           <div className="flex flex-wrap gap-2 select-none">
@@ -204,7 +204,7 @@ const Profile = () => {
               {displayGoal(user?.goalPreference)}
             </Badge>
           </div>
-          <p className="text-[10px] text-primary-fixed-dim font-semibold mt-1 leading-relaxed text-left">
+          <p className="text-[12px] text-secondary font-semibold mt-1 leading-relaxed text-left">
             You can modify your primary preparation goal in profile settings.
           </p>
         </Card>
@@ -213,13 +213,13 @@ const Profile = () => {
         <Card className="md:col-span-2 flex flex-col gap-4 !p-5">
           <div className="flex items-center justify-between pb-2 border-b border-primary-fixed-dim/40 select-none">
             <h2 className="text-xs font-bold text-primary uppercase tracking-wider">Achievements</h2>
-            <span className="material-symbols-outlined text-primary text-base">emoji_events</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">emoji_events</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.quizCount > 0 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-2 shadow-sm">
-                <span
+                <span aria-hidden="true"
                   className="material-symbols-outlined text-yellow-600 text-[24px]"
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 >
@@ -227,14 +227,14 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">First Quiz</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+              <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {statsLoading ? 'Checking...' : stats?.quizCount > 0 ? 'Completed' : 'Not yet completed'}
               </span>
             </div>
 
             <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${(user?.studyStreak || 0) > 0 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-2 shadow-sm">
-                <span
+                <span aria-hidden="true"
                   className="material-symbols-outlined text-orange-600 text-[24px]"
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 >
@@ -242,14 +242,14 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">Daily Habit</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+              <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {(user?.studyStreak || 0) > 0 ? `${user.studyStreak} Day Streak` : 'No streak yet'}
               </span>
             </div>
 
             <div className={`flex flex-col items-center text-center p-3 rounded-lg bg-primary-fixed/20 border border-primary-fixed-dim/20 duration-200 transition-all ${stats?.bestScore >= 90 ? '' : 'opacity-50'}`}>
               <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2 shadow-sm">
-                <span
+                <span aria-hidden="true"
                   className="material-symbols-outlined text-blue-600 text-[24px]"
                   style={{ fontVariationSettings: "'FILL' 1" }}
                 >
@@ -257,7 +257,7 @@ const Profile = () => {
                 </span>
               </div>
               <span className="text-xs font-bold text-on-primary-fixed-variant">High Scorer</span>
-              <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">
+              <span className="text-[12px] text-secondary font-bold mt-0.5">
                 {statsLoading
                   ? 'Checking...'
                   : stats?.bestScore >= 90

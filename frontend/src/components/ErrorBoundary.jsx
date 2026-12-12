@@ -27,7 +27,7 @@ class ErrorBoundary extends React.Component {
           <div className="max-w-md w-full text-center space-y-6">
             {/* Icon */}
             <div className="w-20 h-20 mx-auto rounded-full bg-error-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-error text-[40px]">error</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-error text-[40px]">error</span>
             </div>
 
             {/* Heading */}

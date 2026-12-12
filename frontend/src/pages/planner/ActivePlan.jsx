@@ -348,7 +348,7 @@ const ActivePlan = () => {
               </span>
             </div>
             {plan.examDate && (
-              <p className="text-tiny text-on-primary-fixed-variant/70 mt-0.5">
+              <p className="text-[12px] text-on-primary-fixed-variant/70 mt-0.5">
                 Target date: {formatDate(plan.examDate)}
               </p>
             )}
@@ -357,7 +357,7 @@ const ActivePlan = () => {
           <div className="flex items-center gap-4 shrink-0 self-end sm:self-auto">
             {/* Readiness score badge */}
             <div className="flex flex-col items-center justify-center p-2.5 bg-white/70 border border-primary-fixed-dim/30 rounded-xl min-w-[100px] text-center select-none shadow-sm">
-              <span className="text-[9px] font-bold text-primary-fixed-dim uppercase tracking-wider">Readiness</span>
+              <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">Readiness</span>
               <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-xs ${
                 readinessScore >= 70 ? 'border-emerald-500 text-emerald-600 bg-emerald-50'
                 : readinessScore >= 40 ? 'border-amber-500 text-amber-600 bg-amber-50'
@@ -432,7 +432,7 @@ const ActivePlan = () => {
         <div className="bg-white/70 border border-primary-fixed-dim/40 border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
           <div className="flex-1">
             <span className="text-[13px] font-bold text-on-primary-fixed flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px] align-middle">event_available</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] align-middle">event_available</span>
               Plan ended
             </span>
             <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1">
@@ -462,7 +462,7 @@ const ActivePlan = () => {
         }}>
           <div className="flex items-center justify-between">
             <span style={{ fontSize: 13, color: '#7E22CE', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span className="material-symbols-outlined text-[18px] align-middle">build_circle</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px] align-middle">build_circle</span>
               Recovery Mode Active
             </span>
             <button 
@@ -497,7 +497,7 @@ const ActivePlan = () => {
           gap: 10,
         }}>
           <span style={{ flex: 1, fontSize: 13, color: '#92400E', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="material-symbols-outlined text-[18px] text-amber-600 align-middle">warning</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-amber-600 align-middle">warning</span>
             Falling behind. You have {meta.overdueTasks} overdue tasks. Recalculate to get back on track.
           </span>
           <button 
@@ -528,7 +528,7 @@ const ActivePlan = () => {
           gap: 10,
         }}>
           <span style={{ flex: 1, fontSize: 13, color: '#991B1B', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span className="material-symbols-outlined text-[18px] text-red-600 align-middle">error</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-red-600 align-middle">error</span>
             Plan needs recalculation. You have {meta.overdueTasks} overdue tasks.
           </span>
           <button 
@@ -550,7 +550,7 @@ const ActivePlan = () => {
       {showAutoRecalcBanner && (
         <div className="bg-emerald-50 border border-emerald-500 border-l-[4px] rounded-r-lg p-3.5 flex items-center justify-between transition-all animate-fade-in mb-4">
           <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
             We automatically adjusted your schedule to keep you on track.
           </span>
         </div>
@@ -566,8 +566,8 @@ const ActivePlan = () => {
             {overdueList.map((task) => (
               <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-primary-fixed-dim/40 bg-white/80">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[#000926] truncate">{task.title}</p>
-                  <p className="text-[11px] font-semibold text-on-primary-fixed-variant">
+                  <p className="text-[13px] font-bold text-on-surface truncate">{task.title}</p>
+                  <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
                     Was due {formatDate(task.dateAssigned)} · {task.estimatedMins || 30} min planned
                   </p>
                 </div>
@@ -614,7 +614,7 @@ const ActivePlan = () => {
               {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((h) => (
                 <div
                   key={h}
-                  className="text-[11px] font-bold text-on-primary-fixed-variant/70 uppercase tracking-wider"
+                  className="text-[12px] font-bold text-on-primary-fixed-variant/70 uppercase tracking-wider"
                 >
                   {h}
                 </div>
@@ -650,7 +650,7 @@ const ActivePlan = () => {
                         title="Exam Target"
                       >
                         {cell.dayNum}
-                        <span className="absolute -bottom-2.5 text-[8px] font-extrabold text-danger uppercase tracking-tighter">Exam</span>
+                        <span className="absolute -bottom-2.5 text-[12px] font-extrabold text-danger uppercase tracking-tighter">Exam</span>
                       </div>
                     ) : isToday ? (
                       <div
@@ -696,11 +696,11 @@ const ActivePlan = () => {
               })}
             </div>
             <div className="mt-8 border-t border-primary-fixed-dim/50 pt-4 space-y-3">
-              <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[11px] font-semibold text-on-primary-fixed-variant">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[12px] font-semibold text-on-primary-fixed-variant">
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" /> All done</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Partly done</span>
-                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0F52BA]" /> Upcoming</span>
-                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#BA1A1A]" /> Overdue</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary" /> Upcoming</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-error" /> Overdue</span>
               </div>
               <div className="text-center">
                 <button
@@ -709,7 +709,7 @@ const ActivePlan = () => {
                 >
                   Jump to today
                 </button>
-                <p className="text-[11px] text-on-primary-fixed-variant/70 font-medium mt-2">Click any date to view tasks</p>
+                <p className="text-[12px] text-on-primary-fixed-variant/70 font-medium mt-2">Click any date to view tasks</p>
               </div>
             </div>
           </div>
@@ -760,8 +760,8 @@ const ActivePlan = () => {
                         }`}
                       >
                         {task.completed && (
-                          <span
-                            className="material-symbols-outlined text-white text-[10px] font-bold"
+                          <span aria-hidden="true"
+                            className="material-symbols-outlined text-white text-[12px] font-bold"
                             style={{ fontVariationSettings: "'FILL' 1" }}
                           >
                             check
@@ -775,36 +775,36 @@ const ActivePlan = () => {
                                    : task.type === 'quiz' ? ClipboardList
                                    : task.type === 'review' ? RefreshCw
                                    : CheckSquare;
-                        const colorClass = task.type === 'read' ? 'text-[#0F52BA]'
+                        const colorClass = task.type === 'read' ? 'text-primary'
                                          : task.type === 'quiz' ? 'text-[#7C3AED]'
                                          : task.type === 'review' ? 'text-[#D97706]'
-                                         : 'text-[#5B6775]';
+                                         : 'text-secondary';
                         return <Icon className={`w-4 h-4 shrink-0 ${colorClass}`} />;
                       })()}
 
                       {/* Title & metadata */}
                       <div className="flex flex-col truncate">
-                        <span className={`text-[13px] font-bold text-[#000926] truncate ${task.completed ? 'line-through opacity-60' : ''}`}>
+                        <span className={`text-[13px] font-bold text-on-surface truncate ${task.completed ? 'line-through opacity-60' : ''}`}>
                           {task.title}
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                           {task.sourceNoteTitle && (
-                            <span className="px-1.5 py-0.5 bg-primary/10 border border-primary-fixed-dim/20 text-primary text-[9px] rounded font-bold truncate max-w-[120px]" title={task.sourceNoteTitle}>
+                            <span className="px-1.5 py-0.5 bg-primary/10 border border-primary-fixed-dim/20 text-primary text-[12px] rounded font-bold truncate max-w-[120px]" title={task.sourceNoteTitle}>
                               {task.sourceNoteTitle}
                             </span>
                           )}
                           {task.metadata?.suggestedPages && (
-                            <span className="text-[9px] font-bold text-primary-fixed-dim flex items-center gap-0.5">
-                              <span className="material-symbols-outlined text-[10px] align-middle">book</span>
+                            <span className="text-[12px] font-bold text-secondary flex items-center gap-0.5">
+                              <span aria-hidden="true" className="material-symbols-outlined text-[12px] align-middle">book</span>
                               {task.metadata.suggestedPages}
                             </span>
                           )}
-                          <span className="text-[9px] font-bold text-primary-fixed-dim flex items-center gap-0.5">
-                            <span className="material-symbols-outlined text-[10px] align-middle">schedule</span>
+                          <span className="text-[12px] font-bold text-secondary flex items-center gap-0.5">
+                            <span aria-hidden="true" className="material-symbols-outlined text-[12px] align-middle">schedule</span>
                             {task.estimatedMins || 30} min
                           </span>
                           {typeof task.confidenceGain === 'number' && (
-                            <span className="text-[11px] font-bold text-primary">
+                            <span className="text-[12px] font-bold text-primary">
                               Confidence {task.confidenceBefore} to {task.confidenceAfter} ({task.confidenceGain > 0 ? '+' : ''}{task.confidenceGain})
                             </span>
                           )}
@@ -815,11 +815,11 @@ const ActivePlan = () => {
                     {/* Right badges & actions */}
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="flex flex-col items-end gap-1 select-none">
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                          task.type === 'read' ? 'bg-[#0F52BA]/10 text-[#0F52BA]'
+                        <span className={`px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${
+                          task.type === 'read' ? 'bg-primary/10 text-primary'
                           : task.type === 'quiz' ? 'bg-[#7C3AED]/10 text-[#7C3AED]'
                           : task.type === 'review' ? 'bg-[#D97706]/10 text-[#D97706]'
-                          : 'bg-[#5B6775]/10 text-[#5B6775]'
+                          : 'bg-secondary/10 text-secondary'
                         }`}>
                           {task.type}
                         </span>
@@ -829,7 +829,7 @@ const ActivePlan = () => {
                             : task.priority === 'medium' ? 'bg-amber-500'
                             : 'bg-green-500'
                           }`} />
-                          <span className="text-[9px] font-bold text-primary-fixed-dim uppercase tracking-wider">{task.priority}</span>
+                          <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">{task.priority}</span>
                         </div>
                       </div>
 
@@ -839,7 +839,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: task.sourceNoteId, topic: task.topic } })}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
                             >
                               Start Quiz
                             </button>
@@ -849,7 +849,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(buildRoute(ROUTES.NOTE_DETAIL, { id: task.sourceNoteId }))}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
                             >
                               Open Note
                             </button>
@@ -859,7 +859,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.GAPS)}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[11px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
+                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all active:scale-95 shadow-sm"
                             >
                               Review Gaps
                             </button>
@@ -877,21 +877,21 @@ const ActivePlan = () => {
           {/* Upcoming Schedule Previews */}
           {!expired && selectedDate === todayStr && (
             <div className="border-t border-primary-fixed-dim/20 pt-4 text-left">
-              <h4 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">Upcoming Schedule</h4>
+              <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Upcoming Schedule</h4>
               <div className="space-y-2">
                 <div 
                   onClick={() => setSelectedDate(tomorrowStr)}
-                  className="p-3 bg-white/60 hover:bg-[#D6E6F3]/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-white/60 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
                 >
                   <span className="text-on-primary-fixed">Tomorrow</span>
-                  <span className="text-primary-fixed-dim font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
+                  <span className="text-secondary font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
                 </div>
                 <div 
                   onClick={() => setSelectedDate(dayAfterStr)}
-                  className="p-3 bg-white/60 hover:bg-[#D6E6F3]/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-white/60 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
                 >
                   <span className="text-on-primary-fixed">Day after tomorrow</span>
-                  <span className="text-primary-fixed-dim font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
+                  <span className="text-secondary font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
                 </div>
               </div>
             </div>
@@ -904,7 +904,7 @@ const ActivePlan = () => {
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="bg-white rounded-xl shadow-2xl p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider mb-2">Subjective Confidence</h3>
-            <p className="text-xs text-primary-fixed-dim font-bold mb-4">
+            <p className="text-xs text-secondary font-bold mb-4">
               Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
             </p>
             
@@ -957,7 +957,7 @@ const ActivePlan = () => {
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
-                className="px-4 h-btn_height_default text-[11px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-white/50 hover:bg-white rounded-lg transition-all"
+                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-white/50 hover:bg-white rounded-lg transition-all"
               >
                 Skip rating, complete
               </button>
@@ -967,7 +967,7 @@ const ActivePlan = () => {
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
-                className="px-5 h-btn_height_default text-[11px] font-bold premium-btn-primary rounded-lg shadow-md transition-all"
+                className="px-5 h-btn_height_default text-[12px] font-bold premium-btn-primary rounded-lg shadow-md transition-all"
               >
                 Save & Complete
               </button>

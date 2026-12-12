@@ -56,21 +56,21 @@ const KnowledgeGaps = () => {
                   className="premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 h-[78px] border-primary-fixed-dim/50"
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <div className="h-3 bg-[#E8F0F6] rounded w-20" />
-                    <div className="h-4 w-4 bg-[#E8F0F6] rounded" />
+                    <div className="h-3 bg-surface-container rounded w-20" />
+                    <div className="h-4 w-4 bg-surface-container rounded" />
                   </div>
                   <div className="flex items-baseline justify-between mt-1">
-                    <div className="h-7 bg-[#E8F0F6] rounded w-12" />
+                    <div className="h-7 bg-surface-container rounded w-12" />
                   </div>
                 </div>
               ))}
             </div>
             {/* Grid Skeleton */}
-            <div className="flex-1 min-h-0 bg-[#E8F0F6] border border-primary-fixed-dim/40 rounded-xl" />
+            <div className="flex-1 min-h-0 bg-surface-container border border-primary-fixed-dim/40 rounded-xl" />
           </div>
 
           {/* Right Column Skeleton */}
-          <div className="lg:col-span-4 bg-[#E8F0F6] border border-primary-fixed-dim/40 rounded-xl h-full" />
+          <div className="lg:col-span-4 bg-surface-container border border-primary-fixed-dim/40 rounded-xl h-full" />
         </div>
       );
     }
@@ -120,14 +120,14 @@ const KnowledgeGaps = () => {
                 value={report.summary.weakTopics || 0}
                 icon="warning"
                 accentColor="#BA1A1A"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-[#A6C5D7] transition-none"
+                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
               />
               <StatCard
                 title="Avg mastery"
                 value={report.summary.topicCount ? `${Math.round(report.summary.avgMastery || 0)}%` : '--'}
                 icon="workspace_premium"
                 accentColor="#7C3AED"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-[#A6C5D7] transition-none"
+                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
               />
               <StatCard
                 title="Topics improving"
@@ -136,7 +136,7 @@ const KnowledgeGaps = () => {
                 trendLabel=""
                 icon="trending_up"
                 accentColor="#16A34A"
-                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-[#A6C5D7] transition-none"
+                className="hover:!translate-y-0 hover:!shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:!border-outline transition-none"
               />
             </div>
           )}
@@ -149,8 +149,8 @@ const KnowledgeGaps = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               {/* Column: CRITICAL */}
               <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#BA1A1A] select-none">
-                  <span className="text-[10px] font-bold text-white uppercase tracking-wider">Critical</span>
+                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-error select-none">
+                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Critical</span>
                 </div>
                 <div className="space-y-2">
                   {criticalTopics.map((t, idx) => (
@@ -165,11 +165,11 @@ const KnowledgeGaps = () => {
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-red-100/60 text-red-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
+                        <span className="bg-red-100/60 text-red-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                         {t.trend === 'down' && (
-                          <span className="text-red-600 material-symbols-outlined text-sm font-fill-1">
+                          <span aria-hidden="true" className="text-red-600 material-symbols-outlined text-sm font-fill-1">
                             trending_down
                           </span>
                         )}
@@ -182,7 +182,7 @@ const KnowledgeGaps = () => {
               {/* Column: NEEDS WORK */}
               <div className="space-y-3">
                 <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#D97706] select-none">
-                  <span className="text-[10px] font-bold text-white uppercase tracking-wider">Needs Work</span>
+                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Needs Work</span>
                 </div>
                 <div className="space-y-2">
                   {needsWorkTopics.map((t, idx) => (
@@ -197,11 +197,11 @@ const KnowledgeGaps = () => {
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-amber-100/60 text-amber-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
+                        <span className="bg-amber-100/60 text-amber-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                         {t.trend === 'up' && (
-                          <span className="text-green-600 material-symbols-outlined text-sm font-fill-1">
+                          <span aria-hidden="true" className="text-green-600 material-symbols-outlined text-sm font-fill-1">
                             trending_up
                           </span>
                         )}
@@ -213,8 +213,8 @@ const KnowledgeGaps = () => {
 
               {/* Column: GOOD */}
               <div className="space-y-3">
-                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#0F52BA] select-none">
-                  <span className="text-[10px] font-bold text-white uppercase tracking-wider">Good</span>
+                <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-primary select-none">
+                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Good</span>
                 </div>
                 <div className="space-y-2">
                   {goodTopics.map((t, idx) => (
@@ -229,7 +229,7 @@ const KnowledgeGaps = () => {
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-primary-fixed/40 text-primary px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
+                        <span className="bg-primary-fixed/40 text-primary px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
@@ -241,7 +241,7 @@ const KnowledgeGaps = () => {
               {/* Column: MASTERED */}
               <div className="space-y-3">
                 <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#16A34A] select-none">
-                  <span className="text-[10px] font-bold text-white uppercase tracking-wider">Mastered</span>
+                  <span className="text-[12px] font-bold text-white uppercase tracking-wider">Mastered</span>
                 </div>
                 <div className="space-y-2">
                   {masteredTopics.map((t, idx) => (
@@ -256,7 +256,7 @@ const KnowledgeGaps = () => {
                         {t.name}
                       </p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <span className="bg-emerald-100/60 text-emerald-700 px-1.5 py-0.5 rounded text-[10px] font-bold select-none">
+                        <span className="bg-emerald-100/60 text-emerald-700 px-1.5 py-0.5 rounded text-[12px] font-bold select-none">
                           {t.attempts ? `${t.correct ?? 0}/${t.attempts} correct · ` : ''}{t.mastery}% mastery
                         </span>
                       </div>
@@ -293,8 +293,8 @@ const KnowledgeGaps = () => {
                     {activeTopic.attempts ? `${activeTopic.correct ?? 0}/${activeTopic.attempts} correct · ` : ''}{activeTopic.mastery}% mastery
                   </Badge>
                 </div>
-                <p className="text-primary-fixed-dim font-bold text-[10px] mb-3 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[13px]">history</span>
+                <p className="text-secondary font-bold text-[12px] mb-3 flex items-center gap-1.5">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[13px]">history</span>
                   {activeTopic.quizCount || 0} quizzes taken • From: {activeTopic.noteTitle || 'Unknown note'}
                 </p>
               </div>
@@ -304,18 +304,18 @@ const KnowledgeGaps = () => {
                 {/* Trend Visualization */}
                 <div>
                   <div className="flex items-center justify-between mb-2 select-none">
-                    <h4 className="text-[9px] font-bold uppercase tracking-wider text-primary">Progress Trend</h4>
+                    <h4 className="text-[12px] font-bold uppercase tracking-wider text-primary">Progress Trend</h4>
                     <div
                       className={`flex items-center gap-0.5 ${
                         activeTopic.trend === 'down' ? 'text-red-500' : 'text-emerald-600'
                       }`}
                     >
                       {activeTopic.trend && activeTopic.trend !== 'stable' && (
-                        <span className="material-symbols-outlined text-[14px] font-fill-1">
+                        <span aria-hidden="true" className="material-symbols-outlined text-[14px] font-fill-1">
                           {activeTopic.trend === 'down' ? 'trending_down' : 'trending_up'}
                         </span>
                       )}
-                      <span className="text-[9px] font-bold capitalize">
+                      <span className="text-[12px] font-bold capitalize">
                         {activeTopic.trend || 'stable'}
                       </span>
                     </div>
@@ -335,8 +335,8 @@ const KnowledgeGaps = () => {
                     ))}
                   </div>
                   <div className="flex justify-between mt-1 px-1 select-none">
-                    <span className="text-[8px] text-primary-fixed-dim font-bold uppercase">Start</span>
-                    <span className="text-[8px] text-primary font-bold uppercase">
+                    <span className="text-[12px] text-secondary font-bold uppercase">Start</span>
+                    <span className="text-[12px] text-primary font-bold uppercase">
                       TODAY
                     </span>
                   </div>
@@ -345,7 +345,7 @@ const KnowledgeGaps = () => {
                 {/* AI Insights */}
                 {activeTopic.insights && (
                   <div className="p-2.5 bg-primary-fixed/30 border border-primary-fixed-dim/40 rounded-lg select-none">
-                    <p className="text-on-primary-fixed-variant font-semibold italic leading-relaxed text-[11px]">
+                    <p className="text-on-primary-fixed-variant font-semibold italic leading-relaxed text-[12px]">
                       {activeTopic.insights}
                     </p>
                   </div>
@@ -366,7 +366,7 @@ const KnowledgeGaps = () => {
                   }
                   className="w-full flex items-center justify-center gap-2 text-xs h-9 shadow-md shadow-primary/10 hover:!translate-y-0 hover:!shadow-md active:!scale-100"
                 >
-                  <span className="material-symbols-outlined text-base">target</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">target</span>
                   Generate targeted quiz
                 </Button>
                 <Button
@@ -381,7 +381,7 @@ const KnowledgeGaps = () => {
                   }
                   className="w-full flex items-center justify-center gap-2 text-xs h-9 hover:!translate-y-0 active:!scale-100"
                 >
-                  <span className="material-symbols-outlined text-base">smart_toy</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-base">smart_toy</span>
                   Ask AI to explain this topic
                 </Button>
               </div>

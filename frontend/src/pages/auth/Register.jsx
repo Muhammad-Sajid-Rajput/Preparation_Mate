@@ -150,10 +150,10 @@ const Register = () => {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative flex flex-col items-center justify-center font-sans antialiased text-[#000926] bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4 sm:p-8">
+    <div className="h-screen w-screen overflow-hidden relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
       <div className="w-full max-w-4xl flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none">
-        <span className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
         <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
       </div>
 
@@ -170,8 +170,8 @@ const Register = () => {
         {/* RIGHT COLUMN - 50% width */}
         <div className="w-full lg:w-1/2 bg-white/90 h-full overflow-y-auto flex flex-col justify-center items-center p-6 sm:p-10 relative">
           {/* Back link - absolutely positioned top-right inside the column */}
-          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-[#5B6775] hover:text-[#000926] transition-colors text-xs font-bold z-50">
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold z-50">
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to home
           </Link>
 
@@ -183,11 +183,11 @@ const Register = () => {
             {step === 1 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[10px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
                     Step 1 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-[#000926] mb-5 tracking-tight text-center">Personal Details</h2>
+                <h2 className="text-xl font-extrabold text-on-surface mb-5 tracking-tight text-center">Personal Details</h2>
 
                 <form className="space-y-3.5" onSubmit={handleStep1Submit}>
                   {/* Full name field */}
@@ -242,7 +242,7 @@ const Register = () => {
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-[#5B6775] font-semibold mt-6 select-none">
+                <p className="text-center text-xs text-secondary font-semibold mt-6 select-none">
                   Already have an account?{' '}
                   <Link to="/login" className="font-bold text-primary hover:underline">
                     Sign in
@@ -255,11 +255,11 @@ const Register = () => {
             {step === 2 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[10px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
                     Step 2 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-[#000926] mb-5 tracking-tight text-center">Secure your account</h2>
+                <h2 className="text-xl font-extrabold text-on-surface mb-5 tracking-tight text-center">Secure your account</h2>
 
                 <form className="space-y-3.5" onSubmit={handleStep2Submit}>
                   {/* Password field */}
@@ -280,12 +280,12 @@ const Register = () => {
                           }`}
                       />
                       <button
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors flex items-center justify-center"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors flex items-center justify-center"
                         type="button"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                           onClick={() => setShowPassword(!showPassword)}
                       >
-                        <span className="material-symbols-outlined text-[20px]">
+                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                           {showPassword ? 'visibility_off' : 'visibility'}
                         </span>
                       </button>
@@ -321,7 +321,7 @@ const Register = () => {
                             }`}
                         ></div>
                       </div>
-                      <span className="text-[11px] text-[#5B6775] font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
+                      <span className="text-[12px] text-secondary font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
                     </div>
                     {fieldErrors.password && (
                       <p className="text-xs text-red-500 font-bold">{fieldErrors.password}</p>
@@ -353,7 +353,7 @@ const Register = () => {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="w-[90px] h-[42px] border border-primary-fixed-dim/80 text-[#5B6775] font-bold rounded-lg hover:bg-primary-fixed/20 transition-all text-sm"
+                      className="w-[90px] h-[42px] border border-primary-fixed-dim/80 text-secondary font-bold rounded-lg hover:bg-primary-fixed/20 transition-all text-sm"
                     >
                       Back
                     </button>
@@ -373,13 +373,13 @@ const Register = () => {
             {step === 3 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[10px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
                     Step 3 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-[#000926] mb-2 tracking-tight text-center">Check your email</h2>
-                <p className="text-xs text-[#5B6775] font-semibold mb-5 leading-relaxed">
-                  We sent a 6-digit confirmation code to <span className="font-bold text-[#000926]">{email}</span>.
+                <h2 className="text-xl font-extrabold text-on-surface mb-2 tracking-tight text-center">Check your email</h2>
+                <p className="text-xs text-secondary font-semibold mb-5 leading-relaxed">
+                  We sent a 6-digit confirmation code to <span className="font-bold text-on-surface">{email}</span>.
                 </p>
 
                 <form className="space-y-4" onSubmit={handleStep3Submit}>
@@ -428,7 +428,7 @@ const Register = () => {
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-[#5B6775] font-semibold mt-6 select-none">
+                <p className="text-center text-xs text-secondary font-semibold mt-6 select-none">
                   Didn't receive a code?{' '}
                   <button
                     type="button"

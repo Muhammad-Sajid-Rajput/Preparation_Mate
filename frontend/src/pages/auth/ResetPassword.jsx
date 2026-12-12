@@ -103,22 +103,22 @@ const ResetPassword = () => {
     return (
       <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden">
         <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mb-4">
-          <span className="material-symbols-outlined text-red-500 text-[24px]">link_off</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[24px]">link_off</span>
         </div>
         <div className="text-center mb-6 w-full">
-          <h2 className="text-lg font-bold text-[#000926] mb-1.5 leading-tight">{title}</h2>
-          <p className="text-xs text-[#5B6775] font-semibold px-2">{message}</p>
+          <h2 className="text-lg font-bold text-on-surface mb-1.5 leading-tight">{title}</h2>
+          <p className="text-xs text-secondary font-semibold px-2">{message}</p>
         </div>
         <div className="w-full space-y-3">
           <Link to={ROUTES.FORGOT_PASSWORD} className="block w-full">
             <button className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] text-sm">
               Request New Reset Link
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
           </Link>
           <Link to={ROUTES.LOGIN} className="block w-full text-center">
-            <button className="w-full h-[42px] border border-primary-fixed-dim/80 text-[#5B6775] font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] text-sm hover:bg-primary-fixed/20">
-              <span className="material-symbols-outlined text-base">arrow_back</span>
+            <button className="w-full h-[42px] border border-primary-fixed-dim/80 text-secondary font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] text-sm hover:bg-primary-fixed/20">
+              <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_back</span>
               Back to Login
             </button>
           </Link>
@@ -128,11 +128,11 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden flex flex-col items-center justify-center font-sans antialiased text-[#000926] bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4">
+    <div className="h-screen w-full overflow-hidden flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4">
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
         <div className="w-full flex items-center justify-center gap-2 mb-6">
-          <span className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
           <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
         </div>
 
@@ -140,7 +140,7 @@ const ResetPassword = () => {
         {tokenStatus === 'loading' && (
           <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-8 flex flex-col items-center justify-center min-h-[250px]">
             <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4"></div>
-            <p className="text-xs font-semibold text-[#5B6775]">Verifying security token...</p>
+            <p className="text-xs font-semibold text-secondary">Verifying security token...</p>
           </div>
         )}
 
@@ -168,12 +168,12 @@ const ResetPassword = () => {
             <ErrorBanner message={error} onDismiss={() => setError(null)} />
 
             <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <span className="material-symbols-outlined text-primary text-[24px]">key</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px]">key</span>
             </div>
 
             <div className="text-center mb-6 w-full text-center">
-              <h2 className="text-lg font-bold text-[#000926] mb-1 leading-tight">Create a new password</h2>
-              <p className="text-xs text-[#5B6775] font-semibold">Choose a strong password to secure your account.</p>
+              <h2 className="text-lg font-bold text-on-surface mb-1 leading-tight">Create a new password</h2>
+              <p className="text-xs text-secondary font-semibold">Choose a strong password to secure your account.</p>
             </div>
 
             <form className="w-full space-y-4" onSubmit={handleSubmit} noValidate>
@@ -195,12 +195,12 @@ const ResetPassword = () => {
                     className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide Password' : 'Show Password'}
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                       {showPassword ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -209,8 +209,8 @@ const ResetPassword = () => {
                 {/* Strength meter and live criteria */}
                 <div className="pt-2" id="password-rules">
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-[11px] font-medium text-on-surface-variant">Password Strength</span>
-                    <span className={`text-[11px] font-bold ${strengthInfo.textClass}`}>
+                    <span className="text-[12px] font-medium text-on-surface-variant">Password Strength</span>
+                    <span className={`text-[12px] font-bold ${strengthInfo.textClass}`}>
                       {strengthInfo.label}
                     </span>
                   </div>
@@ -226,33 +226,33 @@ const ResetPassword = () => {
                   </div>
 
                   {/* Requirements checklist */}
-                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-outline">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px] text-outline">
                     <div className="flex items-center gap-1.5">
-                      <span className={`material-symbols-outlined text-[13px] font-bold ${hasMinLength ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasMinLength ? 'text-green-600' : 'text-outline-variant'}`}>
                         {hasMinLength ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>8+ characters</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className={`material-symbols-outlined text-[13px] font-bold ${hasUppercase ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasUppercase ? 'text-green-600' : 'text-outline-variant'}`}>
                         {hasUppercase ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 uppercase (A-Z)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className={`material-symbols-outlined text-[13px] font-bold ${hasLowercase ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasLowercase ? 'text-green-600' : 'text-outline-variant'}`}>
                         {hasLowercase ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 lowercase (a-z)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className={`material-symbols-outlined text-[13px] font-bold ${hasNumber ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasNumber ? 'text-green-600' : 'text-outline-variant'}`}>
                         {hasNumber ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 number (0-9)</span>
                     </div>
                     <div className="flex items-center gap-1.5 col-span-2">
-                      <span className={`material-symbols-outlined text-[13px] font-bold ${hasSpecial ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasSpecial ? 'text-green-600' : 'text-outline-variant'}`}>
                         {hasSpecial ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 special char (!@#$%, etc.)</span>
@@ -278,12 +278,12 @@ const ResetPassword = () => {
                     className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? 'Hide Confirm Password' : 'Show Confirm Password'}
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                       {showConfirmPassword ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -296,15 +296,15 @@ const ResetPassword = () => {
                 disabled={loading}
               >
                 {loading ? 'Saving...' : 'Set new password'}
-                {!loading && <span className="material-symbols-outlined text-base">arrow_forward</span>}
+                {!loading && <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>}
               </button>
             </form>
 
             <Link
-              className="mt-6 flex items-center gap-1.5 text-[#5B6775] hover:text-[#000926] transition-colors text-xs font-bold w-full justify-center"
+              className="mt-6 flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold w-full justify-center"
               to={ROUTES.LOGIN}
             >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
               Back to login
             </Link>
           </div>

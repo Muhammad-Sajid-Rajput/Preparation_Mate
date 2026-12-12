@@ -159,7 +159,7 @@ const NoteDetail = () => {
             className="text-primary hover:underline text-[12px] flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.NOTES}
           >
-            <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_back</span>
             Back to My Notes
           </Link>
         }
@@ -175,7 +175,7 @@ const NoteDetail = () => {
               }
               className="flex items-center gap-1.5 h-[32px] px-3 text-xs"
             >
-              <span className="material-symbols-outlined text-[16px]">smart_toy</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">smart_toy</span>
               Ask AI
             </Button>
             <Button
@@ -201,7 +201,7 @@ const NoteDetail = () => {
           <div className="premium-card !p-0 flex flex-col flex-grow overflow-hidden">
             {/* Preview Header */}
             <div className="h-[44px] bg-primary-fixed/30 border-b border-primary-fixed-dim/60 flex items-center justify-between px-4 select-none">
-              <span className="text-[11px] text-on-primary-fixed-variant uppercase font-bold tracking-wider">
+              <span className="text-[12px] text-on-primary-fixed-variant uppercase font-bold tracking-wider">
                 PDF Preview
               </span>
               <span className="text-xs text-on-primary-fixed-variant font-medium">
@@ -215,7 +215,7 @@ const NoteDetail = () => {
                   rel="noopener noreferrer"
                 >
                   <span>Open Original</span>
-                  <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">open_in_new</span>
                 </a>
               )}
             </div>
@@ -230,7 +230,7 @@ const NoteDetail = () => {
                 />
               ) : (
                 <div className="p-8 text-center flex flex-col items-center gap-2">
-                  <span className="material-symbols-outlined text-primary-fixed-dim text-[48px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">
                     find_in_page
                   </span>
                   <p className="text-body font-medium text-on-primary-fixed-variant">
@@ -257,7 +257,7 @@ const NoteDetail = () => {
           {/* AI SUMMARY CARD */}
           <Card className="text-left !p-5">
             <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center gap-2 select-none">
-              <span className="material-symbols-outlined text-primary text-[18px] font-fill-1">
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] font-fill-1">
                 auto_awesome
               </span>
               <span className="text-xs font-bold text-primary uppercase tracking-wider">AI Summary</span>
@@ -266,7 +266,7 @@ const NoteDetail = () => {
               {summaryParagraphs.length > 0 ? (
                 summaryParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)
               ) : (
-                <p className="text-primary-fixed-dim italic text-xs">
+                <p className="text-secondary italic text-xs">
                   {note.processingStatus === 'pending'
                     ? 'Summary is still being generated.'
                     : note.processingStatus === 'failed'
@@ -275,7 +275,7 @@ const NoteDetail = () => {
                 </p>
               )}
               {note.processingStatus === 'failed' && (
-                <button onClick={handleRetryProcessing} className="mt-2 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold hover:bg-[#0d47a1] transition-all">
+                <button onClick={handleRetryProcessing} className="mt-2 px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold hover:bg-primary transition-all">
                   Retry processing
                 </button>
               )}
@@ -290,7 +290,7 @@ const NoteDetail = () => {
             <Card className="text-left !p-5">
               <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center justify-between select-none">
                 <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">
                     push_pin
                   </span>
                   <span className="text-xs font-bold text-primary uppercase tracking-wider">Extracted Topics</span>
@@ -334,7 +334,7 @@ const NoteDetail = () => {
                 }
                 className="w-full h-10 flex items-center justify-start px-4 gap-3 text-xs"
               >
-                <span className="material-symbols-outlined text-[20px]">quiz</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">quiz</span>
                 Generate Quiz
               </Button>
               <Button
@@ -346,7 +346,7 @@ const NoteDetail = () => {
                 }
                 className="w-full h-10 flex items-center justify-start px-4 gap-3 text-xs"
               >
-                <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">smart_toy</span>
                 Ask AI about this note
               </Button>
               <Button
@@ -358,7 +358,7 @@ const NoteDetail = () => {
                 }
                 className="w-full h-10 flex items-center justify-start px-4 gap-3 text-xs"
               >
-                <span className="material-symbols-outlined text-[20px]">calendar_add_on</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">calendar_add_on</span>
                 Add to Study Plan
               </Button>
               <button
@@ -366,7 +366,7 @@ const NoteDetail = () => {
                 onClick={() => setShowConfirm(true)}
                 className="w-full h-10 border border-transparent text-red-600 font-semibold rounded-lg flex items-center px-4 gap-3 text-xs hover:bg-red-50 hover:border-red-200 active:scale-95 transition-all duration-200 disabled:opacity-50"
               >
-                <span className="material-symbols-outlined text-[20px]">delete</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">delete</span>
                 Delete Note
               </button>
             </div>
@@ -375,17 +375,17 @@ const NoteDetail = () => {
           {/* QUICK STATS */}
           <div className="bg-primary-fixed/30 border border-primary-fixed-dim/50 border-dashed rounded-xl p-4 flex justify-between items-center select-none font-medium">
             <div className="flex flex-col text-left">
-              <span className="text-[10px] text-primary uppercase font-bold tracking-wider">Created</span>
+              <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Created</span>
               <span className="text-on-primary-fixed-variant text-xs font-semibold">{formatDate(note.createdAt)}</span>
             </div>
             <div className="w-[1px] h-8 bg-primary-fixed-dim/40"></div>
             <div className="flex flex-col text-left">
-              <span className="text-[10px] text-primary uppercase font-bold tracking-wider">Pages</span>
+              <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Pages</span>
               <span className="text-on-primary-fixed-variant text-xs font-semibold">{note.pageCount || 'N/A'}</span>
             </div>
             <div className="w-[1px] h-8 bg-primary-fixed-dim/40"></div>
             <div className="flex flex-col text-left">
-              <span className="text-[10px] text-primary uppercase font-bold tracking-wider">Format</span>
+              <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Format</span>
               <span className="text-on-primary-fixed-variant text-xs uppercase font-semibold">
                 PDF
               </span>

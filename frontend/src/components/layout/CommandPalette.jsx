@@ -142,7 +142,7 @@ const CommandPalette = ({ notes }) => {
             return (
               <React.Fragment key={item.id}>
                 {showGroup && (
-                  <p className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <p className="px-3 pt-3 pb-1 text-[12px] font-bold uppercase tracking-wider text-primary">
                     {item.group}
                   </p>
                 )}
@@ -157,13 +157,13 @@ const CommandPalette = ({ notes }) => {
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>
                   <span className="flex-1 truncate">{item.label}</span>
-                  {item.hint && <span className="text-[11px] font-bold text-amber-700 capitalize">{item.hint}</span>}
+                  {item.hint && <span className="text-[12px] font-bold text-amber-700 capitalize">{item.hint}</span>}
                 </button>
               </React.Fragment>
             );
           })}
         </div>
-        <p className="hidden sm:block px-4 py-2.5 border-t border-outline-variant text-[11px] font-semibold text-on-surface-variant">
+        <p className="hidden sm:block px-4 py-2.5 border-t border-outline-variant text-[12px] font-semibold text-on-surface-variant">
           Arrow keys to move, Enter to open, Esc to close.
         </p>
       </div>

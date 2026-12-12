@@ -24,7 +24,7 @@ const Input = ({
             ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20'
             : 'border-primary-fixed-dim focus:border-primary focus:ring-2 focus:ring-primary/20'
           }
-          text-[#000926] placeholder-[#5B6775]/50 disabled:bg-[#D6E6F3]/20 disabled:text-[#5B6775]/50`}
+          text-on-surface placeholder-[#5B6775]/50 disabled:bg-primary-fixed/20 disabled:text-secondary/50`}
         {...props}
       />
       {error && (
@@ -33,7 +33,7 @@ const Input = ({
         </p>
       )}
       {!error && helperText && (
-        <p className="text-xs font-semibold text-[#5B6775]">
+        <p className="text-xs font-semibold text-secondary">
           {helperText}
         </p>
       )}

@@ -2,6 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-surface: 255 255 255;
+  --c-surface-dim: 217 218 219;
+  --c-surface-bright: 255 255 255;
+  --c-surface-variant: 232 240 246;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-container-low: 244 248 252;
+  --c-surface-container: 232 240 246;
+  --c-surface-container-high: 214 230 243;
+  --c-surface-container-highest: 166 197 215;
+  --c-surface-tint: 15 82 186;
+  --c-on-surface: 0 9 38;
+  --c-on-surface-variant: 75 85 99;
+  --c-inverse-surface: 0 9 38;
+  --c-inverse-on-surface: 247 250 252;
+  --c-background: 247 250 252;
+  --c-on-background: 0 9 38;
+  --c-primary: 15 82 186;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 58 123 255;
+  --c-on-primary-container: 255 255 255;
+  --c-primary-fixed: 214 230 243;
+  --c-primary-fixed-dim: 166 197 215;
+  --c-on-primary-fixed: 0 9 38;
+  --c-on-primary-fixed-variant: 15 82 186;
+  --c-inverse-primary: 166 197 215;
+  --c-secondary: 91 103 117;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 232 240 246;
+  --c-on-secondary-container: 91 103 117;
+  --c-secondary-fixed: 232 240 246;
+  --c-secondary-fixed-dim: 166 197 215;
+  --c-on-secondary-fixed: 0 9 38;
+  --c-on-secondary-fixed-variant: 91 103 117;
+  --c-tertiary: 15 82 186;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 232 240 246;
+  --c-on-tertiary-container: 15 82 186;
+  --c-tertiary-fixed: 214 230 243;
+  --c-tertiary-fixed-dim: 166 197 215;
+  --c-on-tertiary-fixed: 0 9 38;
+  --c-on-tertiary-fixed-variant: 15 82 186;
+  --c-error: 186 26 26;
+  --c-on-error: 255 255 255;
+  --c-error-container: 255 218 214;
+  --c-on-error-container: 147 0 10;
+  --c-danger: 217 45 32;
+  --c-danger-light: 254 228 226;
+  --c-success: 7 148 85;
+  --c-success-light: 209 250 223;
+  --c-warning: 220 104 3;
+  --c-warning-light: 254 240 199;
+  --c-outline: 166 197 215;
+  --c-outline-variant: 214 230 243;
+  color-scheme: light;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   @apply bg-surface text-on-surface antialiased;
@@ -170,7 +227,7 @@ body {
   background: linear-gradient(135deg, rgba(214, 230, 243, 0.4), rgba(255, 255, 255, 0.95));
   backdrop-filter: blur(16px);
   border: 1px solid #A6C5D7;
-  @apply rounded-xl p-6 shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:shadow-[0_20px_50px_rgba(15,82,186,0.08)] hover:-translate-y-1.5 hover:border-primary/40 transition-all duration-300 ease-out;
+  @apply rounded-xl p-6 shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:shadow-[0_20px_50px_rgba(15,82,186,0.08)] hover:border-primary/40 transition-all duration-300 ease-out;
 }
 
 .premium-btn-primary {
@@ -222,4 +279,32 @@ body {
 
 .animate-slide-out {
   animation: slideOutRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Accessibility floor */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-primary));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-fade-up { opacity: 1; }
+}
+
+/* Cards only lift when interactive (button/link or .pm-interactive) */
+button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:hover {
+  transform: translateY(-0.375rem);
+}
+.premium-card:hover { transform: none; }
+
+@media (pointer: coarse) {
+  button, [role="button"], a[class*="rounded"] {
+    min-height: 40px;
+  }
 }

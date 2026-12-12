@@ -158,9 +158,9 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
           {(uploadState !== 'uploading' && uploadState !== 'processing') && (
             <button
               onClick={handleModalClose}
-              className="text-primary-fixed-dim hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30"
+              className="text-secondary hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30"
             >
-              <span className="material-symbols-outlined !text-[20px]">close</span>
+              <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">close</span>
             </button>
           )}
         </div>
@@ -195,7 +195,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                   className="hidden"
                   onChange={handleFileChange}
                 />
-                <span className="material-symbols-outlined !text-[40px] text-primary-fixed-dim group-hover:text-primary transition-colors">
+                <span aria-hidden="true" className="material-symbols-outlined !text-[40px] text-secondary group-hover:text-primary transition-colors">
                   cloud_upload
                 </span>
                 <p className="text-sm font-semibold text-on-primary-fixed-variant">
@@ -204,22 +204,22 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                     Browse files
                   </span>
                 </p>
-                <p className="text-xs text-primary-fixed-dim font-medium">Max 20 MB · PDF only</p>
+                <p className="text-xs text-secondary font-medium">Max 20 MB · PDF only</p>
               </div>
             ) : (
               /* FILE SELECTED STATE */
               <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-white/70 backdrop-blur-sm flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
+                  <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
                     description
                   </span>
                   <div className="text-left">
                     <p className="text-sm font-bold text-on-primary-fixed-variant truncate max-w-[320px]">
                       {file.name}
                     </p>
-                    <p className="text-xs text-primary-fixed-dim font-semibold">{formatSize(file.size)}</p>
+                    <p className="text-xs text-secondary font-semibold">{formatSize(file.size)}</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#10b981] !text-[18px] font-fill-1">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[#10b981] !text-[18px] font-fill-1">
                     check_circle
                   </span>
                 </div>
@@ -276,7 +276,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 className="px-6 flex items-center gap-2 shadow-md shadow-primary/10"
               >
                 Upload and analyze{' '}
-                <span className="material-symbols-outlined !text-[18px]">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">arrow_forward</span>
               </Button>
             </div>
           </div>
@@ -287,7 +287,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
           <div className="py-12 space-y-6">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary-fixed-dim !text-[20px]">
+                <span aria-hidden="true" className="material-symbols-outlined text-secondary !text-[20px]">
                   description
                 </span>
                 <span className="text-sm font-bold text-on-primary-fixed-variant truncate max-w-[400px]">
@@ -296,7 +296,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </div>
             </div>
             <div className="space-y-3">
-              <div className="w-full h-[8px] bg-[#D6E6F3] rounded-full overflow-hidden">
+              <div className="w-full h-[8px] bg-primary-fixed rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-200"
                   style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}
@@ -322,14 +322,14 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         {uploadState === 'processing' && (
           <div className="py-12 flex flex-col items-center justify-center text-center">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 animate-bounce">
-              <span className="material-symbols-outlined text-primary animate-spin !text-[24px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-primary animate-spin !text-[24px]">
                 autorenew
               </span>
             </div>
             <p className="text-sm font-bold text-on-primary-fixed-variant mb-1">
               AI is analyzing your notes...
             </p>
-            <p className="text-xs text-primary-fixed-dim font-medium">The file is uploaded. The server is reading it now, which usually takes 10 to 30 seconds. This step cannot be cancelled.</p>
+            <p className="text-xs text-secondary font-medium">The file is uploaded. The server is reading it now, which usually takes 10 to 30 seconds. This step cannot be cancelled.</p>
           </div>
         )}
 
@@ -337,7 +337,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         {uploadState === 'success' && (
           <div className="py-12 flex flex-col items-center justify-center text-center">
             <div className="w-12 h-12 rounded-full bg-[#10b981]/15 flex items-center justify-center mb-4 scale-110 duration-500 transition-all">
-              <span className="material-symbols-outlined text-[#10b981] !text-[28px] font-fill-1">
+              <span aria-hidden="true" className="material-symbols-outlined text-[#10b981] !text-[28px] font-fill-1">
                 check_circle
               </span>
             </div>

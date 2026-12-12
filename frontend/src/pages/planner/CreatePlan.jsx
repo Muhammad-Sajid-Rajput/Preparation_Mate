@@ -303,7 +303,7 @@ const CreatePlan = () => {
             className="text-primary hover:text-primary-dark text-xs flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.PLANNER}
           >
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to Planner
           </Link>
         }
@@ -317,29 +317,29 @@ const CreatePlan = () => {
           <div className="absolute top-4 left-0 right-0 h-[2px] bg-primary-fixed-dim/30 z-0"></div>
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 1 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-primary-fixed-dim'
+              step >= 1 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               1
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary mt-1">Exam</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Exam</span>
           </div>
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 2 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-primary-fixed-dim'
+              step >= 2 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               2
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary mt-1">Sources</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Sources</span>
           </div>
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-              step >= 3 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-primary-fixed-dim'
+              step >= 3 ? 'bg-primary text-white shadow-sm shadow-primary/20' : 'bg-primary-fixed text-secondary'
             }`}>
               3
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary mt-1">Generate</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Generate</span>
           </div>
         </div>
       </div>
@@ -389,7 +389,7 @@ const CreatePlan = () => {
                   onChange={(e) => setExamDate(e.target.value)}
                   className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                 />
-                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary-fixed-dim pointer-events-none text-[20px]">calendar_month</span>
+                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">calendar_month</span>
               </div>
               {examDate && (() => {
                 const info = getDaysRemainingInfo(daysRemaining);
@@ -466,7 +466,7 @@ const CreatePlan = () => {
         {step === 2 && (
           <div className="space-y-4 text-left">
             <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Select Study Sources</h3>
-            <p className="text-xs text-primary-fixed-dim font-semibold">Choose where to extract your revision content from.</p>
+            <p className="text-xs text-secondary font-semibold">Choose where to extract your revision content from.</p>
             
             {/* Study Sources Selector Checkboxes */}
             <div className="flex flex-wrap gap-4 p-3 bg-primary-fixed/10 rounded-lg border border-primary-fixed-dim/20 animate-fade-in">
@@ -516,9 +516,9 @@ const CreatePlan = () => {
                 {!notesCollapsed && (
                   <div className="p-3 space-y-2 max-h-[140px] overflow-y-auto">
                     {notesLoading ? (
-                      <p className="text-[11px] text-primary-fixed-dim">Loading notes...</p>
+                      <p className="text-[12px] text-secondary">Loading notes...</p>
                     ) : notesList.length === 0 ? (
-                      <p className="text-[11px] text-primary-fixed-dim italic">No notes uploaded yet.</p>
+                      <p className="text-[12px] text-secondary italic">No notes uploaded yet.</p>
                     ) : (
                       notesList.map((note) => (
                         <label key={note._id} className="flex items-start gap-2.5 cursor-pointer py-1 select-none">
@@ -530,7 +530,7 @@ const CreatePlan = () => {
                           />
                           <div className="flex flex-col">
                             <span className="text-xs font-bold text-on-surface leading-tight">{note.title}</span>
-                            <span className="text-[10px] text-primary-fixed-dim leading-none mt-0.5">
+                            <span className="text-[12px] text-secondary leading-none mt-0.5">
                               {note.pageCount || '?'} pages · {(note.extractedTopics || []).length} topics
                             </span>
                           </div>
@@ -549,14 +549,14 @@ const CreatePlan = () => {
                 </div>
                 <div className="p-3 space-y-2 max-h-[180px] overflow-y-auto">
                   {suggestedTopics.filter((s) => s.isWeak).length === 0 ? (
-                    <p className="text-[11px] text-primary-fixed-dim italic">No weak topics measured yet. Take a quiz first, or add topics manually below.</p>
+                    <p className="text-[12px] text-secondary italic">No weak topics measured yet. Take a quiz first, or add topics manually below.</p>
                   ) : suggestedTopics.filter((s) => s.isWeak).map((s) => {
                     const added = topics.some((x) => x.topic.toLowerCase() === s.topic.toLowerCase());
                     return (
                       <div key={s.topic} className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-on-surface truncate">{s.topic}</p>
-                          <p className="text-[11px] font-semibold text-primary-fixed-dim">
+                          <p className="text-[12px] font-semibold text-secondary">
                             {typeof s.mastery === 'number' ? `${Math.round(s.mastery)}% mastery` : 'Weak topic'}
                           </p>
                         </div>
@@ -612,7 +612,7 @@ const CreatePlan = () => {
             {/* COMBINED TOPICS LIST AT BOTTOM */}
             {topics.length > 0 && (
               <div className="pt-3 border-t border-primary-fixed-dim/20">
-                <h4 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">Combined Topics ({topics.length})</h4>
+                <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Combined Topics ({topics.length})</h4>
                 <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
                   {topics.map((t, idx) => (
                     <div
@@ -621,12 +621,12 @@ const CreatePlan = () => {
                     >
                       <div className="flex flex-col text-left truncate flex-1 min-w-0 pr-2">
                         <span className="text-xs font-bold text-on-primary-fixed-variant truncate">{t.topic}</span>
-                        <span className="text-[9px] font-bold text-primary/70 truncate">
+                        <span className="text-[12px] font-bold text-primary/70 truncate">
                           Source: {t.source}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <label className="flex items-center gap-1 text-[11px] font-bold text-on-primary-fixed-variant">
+                        <label className="flex items-center gap-1 text-[12px] font-bold text-on-primary-fixed-variant">
                           Hours
                           <input
                             type="number" min="1" max="40" value={t.hours}
@@ -649,9 +649,9 @@ const CreatePlan = () => {
                         <button
                           type="button"
                           onClick={() => handleRemoveTopic(t.topic)}
-                          className="text-primary-fixed-dim hover:text-red-500 transition-colors p-1"
+                          className="text-secondary hover:text-red-500 transition-colors p-1"
                         >
-                          <span className="material-symbols-outlined text-[16px] font-bold">close</span>
+                          <span aria-hidden="true" className="material-symbols-outlined text-[16px] font-bold">close</span>
                         </button>
                       </div>
                     </div>
@@ -662,7 +662,7 @@ const CreatePlan = () => {
 
             {/* Feasibility Checker warning/suggestions bar */}
             {daysRemaining !== null && daysRemaining > 0 && (
-              <div className={`mt-3 p-3 rounded-lg border text-[11px] font-bold ${
+              <div className={`mt-3 p-3 rounded-lg border text-[12px] font-bold ${
                 hoursDeficit <= 0 
                   ? 'text-emerald-700 bg-emerald-50 border-emerald-200' 
                   : 'text-amber-700 bg-amber-50 border-amber-200'
@@ -693,17 +693,17 @@ const CreatePlan = () => {
             {creating ? (
               <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center animate-spin">
-                  <span className="material-symbols-outlined text-primary text-[20px]">autorenew</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">autorenew</span>
                 </div>
                 <p className="text-xs font-bold text-on-primary-fixed-variant animate-pulse">
                   {loadingMessage}
                 </p>
-                <p className="text-[10px] text-primary-fixed-dim font-bold">Generating your personalized study plan...</p>
+                <p className="text-[12px] text-secondary font-bold">Generating your personalized study plan...</p>
               </div>
             ) : (
               <>
-                <p className="text-xs text-primary-fixed-dim font-semibold">We will structure your tasks day-by-day until your exam date.</p>
-                <div className="bg-[#D6E6F3]/30 p-4 rounded-xl border border-primary-fixed-dim/50 space-y-3">
+                <p className="text-xs text-secondary font-semibold">We will structure your tasks day-by-day until your exam date.</p>
+                <div className="bg-primary-fixed/30 p-4 rounded-xl border border-primary-fixed-dim/50 space-y-3">
                   <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold">
                     <span>Exam Prep Title:</span>
                     <span className="font-bold text-primary">{examName}</span>
@@ -733,7 +733,7 @@ const CreatePlan = () => {
                   </div>
                   <div className="flex justify-between items-center text-xs text-on-primary-fixed-variant font-semibold pt-2 border-t border-primary-fixed-dim/20">
                     <span>Schedule Feasibility:</span>
-                    <span className={`px-2 py-0.5 rounded font-bold text-[11px] ${
+                    <span className={`px-2 py-0.5 rounded font-bold text-[12px] ${
                       hoursDeficit <= 0 
                         ? 'bg-emerald-100 text-emerald-800' 
                         : 'bg-amber-100 text-amber-800'
@@ -757,7 +757,7 @@ const CreatePlan = () => {
               onClick={handlePrevStep}
               className="px-5 flex items-center gap-1.5 text-xs h-10"
             >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
               Back
             </Button>
           ) : (
@@ -771,7 +771,7 @@ const CreatePlan = () => {
               className="px-6 flex items-center gap-1.5 text-xs h-10 shadow-md shadow-primary/10 ml-auto font-bold"
             >
               Generate Plan
-              <span className="material-symbols-outlined text-[16px]">done</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">done</span>
             </Button>
           ) : (
             <Button
@@ -780,7 +780,7 @@ const CreatePlan = () => {
               className="px-6 flex items-center gap-1.5 text-xs h-10 shadow-md shadow-primary/10 ml-auto font-bold"
             >
               Next Step
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Button>
           )}
         </div>

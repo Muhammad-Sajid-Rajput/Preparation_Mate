@@ -145,10 +145,10 @@ const QuizTaking = () => {
         aria-current={isCurrent ? 'true' : undefined}
         className={`relative w-10 h-10 rounded-lg border text-[13px] font-bold transition-all ${
           isCurrent
-            ? 'bg-[#0F52BA] text-white border-[#0F52BA]'
+            ? 'bg-primary text-white border-primary'
             : answered
-              ? 'bg-[#D6E6F3] text-[#0F52BA] border-[#0F52BA]/50'
-              : 'bg-white text-[#5B6775] border-[#A6C5D7] hover:border-[#0F52BA]'
+              ? 'bg-primary-fixed text-primary border-primary/50'
+              : 'bg-white text-secondary border-outline hover:border-primary'
         }`}
       >
         {i + 1}
@@ -158,15 +158,15 @@ const QuizTaking = () => {
   };
 
   return (
-    <div className="bg-[#F7FAFC] w-full py-1 px-4 flex flex-col justify-start">
+    <div className="bg-background w-full py-1 px-4 flex flex-col justify-start">
       <div className="mx-auto w-full max-w-[780px] text-left animate-fade-up">
-        <div className="bg-white border border-[#A6C5D7] rounded-[16px] overflow-hidden flex flex-col">
-          <div className="bg-white px-6 py-3 border-b border-[#A6C5D7] flex items-center justify-between gap-3 flex-wrap">
+        <div className="bg-white border border-outline rounded-[16px] overflow-hidden flex flex-col">
+          <div className="bg-white px-6 py-3 border-b border-outline flex items-center justify-between gap-3 flex-wrap">
             <div className="flex flex-col justify-center text-left min-w-0">
-              <span className="text-[14px] font-semibold text-[#0F52BA] uppercase tracking-wider truncate max-w-[400px]">
+              <span className="text-[14px] font-semibold text-primary uppercase tracking-wider truncate max-w-[400px]">
                 {quiz.title || quiz.subject || 'Quiz'}
               </span>
-              <span className="text-[12px] text-[#5B6775] mt-0.5">
+              <span className="text-[12px] text-secondary mt-0.5">
                 {reviewing ? 'Review before submitting' : `Question ${currentIndex + 1} of ${totalQuestions}`}
                 {' · '}{answeredCount} of {totalQuestions} answered
                 {flaggedCount > 0 ? ` · ${flaggedCount} flagged` : ''}
@@ -175,28 +175,28 @@ const QuizTaking = () => {
             </div>
             <button
               onClick={() => setShowExitConfirm(true)}
-              className="bg-white border border-[#A6C5D7] text-[#5B6775] rounded-[8px] px-[14px] py-[6px] text-[12px] font-medium transition-colors hover:border-[#BA1A1A] hover:text-[#BA1A1A]"
+              className="bg-white border border-outline text-secondary rounded-[8px] px-[14px] py-[6px] text-[12px] font-medium transition-colors hover:border-error hover:text-error"
             >
               Exit Quiz
             </button>
           </div>
 
-          <div className="w-full h-[4px] bg-[#E8F0F6] flex" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0} aria-valuemax={totalQuestions} aria-label="Questions answered">
-            <div className="h-full bg-[#0F52BA] rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
+          <div className="w-full h-[4px] bg-surface-container flex" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0} aria-valuemax={totalQuestions} aria-label="Questions answered">
+            <div className="h-full bg-primary rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
           </div>
 
           {/* Question palette */}
           <div className="px-5 pt-4 flex flex-wrap gap-2" aria-label="Question palette">
             {questions.map(paletteButton)}
           </div>
-          <p className="px-5 pt-2 text-[12px] text-[#5B6775] font-medium">
+          <p className="px-5 pt-2 text-[12px] text-secondary font-medium">
             Keys: A to D or 1 to 4 to answer, arrow keys to move, F to flag. You can skip a question and come back.
           </p>
 
           {reviewing ? (
             <div className="px-5 py-5">
-              <h2 className="text-[16px] font-semibold text-[#000926]">Ready to submit?</h2>
-              <p className="text-[13px] text-[#5B6775] font-medium mt-1">
+              <h2 className="text-[16px] font-semibold text-on-surface">Ready to submit?</h2>
+              <p className="text-[13px] text-secondary font-medium mt-1">
                 {answeredCount} of {totalQuestions} answered.
                 {totalQuestions - answeredCount > 0
                   ? ` ${totalQuestions - answeredCount} unanswered will count as skipped.`
@@ -207,12 +207,12 @@ const QuizTaking = () => {
               <ul className="mt-4 space-y-2">
                 {questions.map((q, i) => (
                   <li key={q.id}>
-                    <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-[#A6C5D7] hover:border-[#0F52BA] transition-all">
-                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-[#D6E6F3] text-[#0F52BA]' : 'bg-amber-100 text-amber-800'}`}>
+                    <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-outline hover:border-primary transition-all">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-primary-fixed text-primary' : 'bg-amber-100 text-amber-800'}`}>
                         {i + 1}
                       </span>
-                      <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#000926]">{q.questionText}</span>
-                      <span className="text-[12px] font-bold text-[#5B6775] shrink-0">
+                      <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-on-surface">{q.questionText}</span>
+                      <span className="text-[12px] font-bold text-secondary shrink-0">
                         {answers[q.id] !== undefined ? 'Answered' : 'Skipped'}{flagged[q.id] ? ' · Flagged' : ''}
                       </span>
                     </button>
@@ -224,7 +224,7 @@ const QuizTaking = () => {
             <div className="bg-white">
               <div className="px-5 pt-5 pb-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <span className="inline-block bg-[#E8F0F6] text-[#0F52BA] border border-[#A6C5D7] rounded-[6px] px-2.5 py-[3px] text-[11px] font-medium">
+                  <span className="inline-block bg-surface-container text-primary border border-outline rounded-[6px] px-2.5 py-[3px] text-[12px] font-medium">
                     {currentQuestion.topic || 'General Topic'}
                   </span>
                   <button
@@ -233,13 +233,13 @@ const QuizTaking = () => {
                     className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border text-[12px] font-bold transition-all ${
                       flagged[currentQuestion.id]
                         ? 'bg-amber-100 border-amber-400 text-amber-800'
-                        : 'bg-white border-[#A6C5D7] text-[#5B6775] hover:border-amber-400 hover:text-amber-700'
+                        : 'bg-white border-outline text-secondary hover:border-amber-400 hover:text-amber-700'
                     }`}
                   >
                     <Flag size={14} /> {flagged[currentQuestion.id] ? 'Flagged' : 'Flag for review'}
                   </button>
                 </div>
-                <h2 className="mt-2.5 text-[16px] font-semibold text-[#000926] leading-[1.5] select-text">
+                <h2 className="mt-2.5 text-[16px] font-semibold text-on-surface leading-[1.5] select-text">
                   {currentQuestion.questionText}
                 </h2>
               </div>
@@ -256,13 +256,13 @@ const QuizTaking = () => {
                       onClick={() => selectOption(option.id)}
                       disabled={submitting}
                       className={`w-full text-left flex items-center gap-3 p-2 px-3 border-[1.5px] rounded-[10px] transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[44px] ${
-                        userSelected ? 'bg-[#D6E6F3] border-[#0F52BA]' : 'bg-[#F7FAFC] border-[#A6C5D7] hover:bg-[#E8F0F6]'
+                        userSelected ? 'bg-primary-fixed border-primary' : 'bg-background border-outline hover:bg-surface-container'
                       }`}
                     >
-                      <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-[#0F52BA] text-white' : 'bg-[#E8F0F6] text-[#5B6775]'}`}>
+                      <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-primary text-white' : 'bg-surface-container text-secondary'}`}>
                         {letter}
                       </span>
-                      <span className="text-[13px] text-[#000926] select-text">{option.text}</span>
+                      <span className="text-[13px] text-on-surface select-text">{option.text}</span>
                     </button>
                   );
                 })}
@@ -270,18 +270,18 @@ const QuizTaking = () => {
             </div>
           )}
 
-          <footer className="border-t border-[#A6C5D7] px-6 py-4 flex items-center justify-between bg-white gap-3 flex-wrap">
+          <footer className="border-t border-outline px-6 py-4 flex items-center justify-between bg-white gap-3 flex-wrap">
             <button
               onClick={reviewing ? () => setReviewing(false) : handlePrev}
               disabled={(!reviewing && currentIndex === 0) || submitting}
-              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-[#5B6775] transition-colors hover:text-[#0F52BA] disabled:opacity-35 disabled:pointer-events-none cursor-pointer min-h-[44px]"
+              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-secondary transition-colors hover:text-primary disabled:opacity-35 disabled:pointer-events-none cursor-pointer min-h-[44px]"
             >
               <ArrowLeft size={16} /> {reviewing ? 'Back to questions' : 'Previous'}
             </button>
 
             <div className="flex items-center gap-2">
               {!reviewing && currentQuestion && answers[currentQuestion.id] === undefined && (
-                <button onClick={handleNext} disabled={submitting} className="px-4 py-2.5 text-[14px] font-semibold text-[#5B6775] hover:text-[#0F52BA] min-h-[44px]">
+                <button onClick={handleNext} disabled={submitting} className="px-4 py-2.5 text-[14px] font-semibold text-secondary hover:text-primary min-h-[44px]">
                   Skip
                 </button>
               )}
@@ -289,7 +289,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {submitting ? 'Submitting...' : 'Submit Quiz'} <ArrowRight size={16} />
                 </button>
@@ -297,7 +297,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleNext}
                   disabled={submitting}
-                  className="bg-[#0F52BA] text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {currentIndex === totalQuestions - 1 ? 'Review answers' : 'Next'} <ArrowRight size={16} />
                 </button>

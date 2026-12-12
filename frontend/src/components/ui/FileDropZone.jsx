@@ -112,10 +112,10 @@ const FileDropZone = ({ onFileSelect, accept = '.pdf,.doc,.docx,.txt', maxSizeMb
             <UploadCloud size={28} />
           </div>
           <div>
-            <p className="text-sm font-bold text-[#000926]">
+            <p className="text-sm font-bold text-on-surface">
               Drag & drop file here, or <span className="text-primary hover:underline font-extrabold">browse</span>
             </p>
-            <p className="text-xs text-[#5B6775]/70 mt-1 font-semibold">
+            <p className="text-xs text-secondary/70 mt-1 font-semibold">
               Supports {accept.replace(/\./g, '').toUpperCase()} (Max {maxSizeMb}MB)
             </p>
           </div>
@@ -128,11 +128,11 @@ const FileDropZone = ({ onFileSelect, accept = '.pdf,.doc,.docx,.txt', maxSizeMb
             <UploadCloud size={28} />
           </div>
           <div className="w-full max-w-xs">
-            <div className="flex justify-between text-xs text-[#5B6775] font-bold mb-1">
+            <div className="flex justify-between text-xs text-secondary font-bold mb-1">
               <span className="truncate max-w-[180px]">{selectedFile?.name}</span>
               <span>{uploadProgress}%</span>
             </div>
-            <div className="w-full h-1.5 bg-[#D6E6F3] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-primary-fixed rounded-full overflow-hidden">
               <div className="h-full rounded-full transition-all duration-150" style={{ width: `${uploadProgress}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }} />
             </div>
           </div>
@@ -145,10 +145,10 @@ const FileDropZone = ({ onFileSelect, accept = '.pdf,.doc,.docx,.txt', maxSizeMb
             <CheckCircle2 size={28} />
           </div>
           <div>
-            <p className="text-sm font-bold text-[#000926]">
+            <p className="text-sm font-bold text-on-surface">
               File uploaded successfully!
             </p>
-            <p className="text-xs text-[#5B6775] mt-1 truncate max-w-xs font-mono font-bold">
+            <p className="text-xs text-secondary mt-1 truncate max-w-xs font-mono font-bold">
               {selectedFile?.name} ({(selectedFile?.size / 1024).toFixed(1)} KB)
             </p>
           </div>
@@ -170,7 +170,7 @@ const FileDropZone = ({ onFileSelect, accept = '.pdf,.doc,.docx,.txt', maxSizeMb
             <p className="text-sm font-bold text-danger">
               Upload Failed
             </p>
-            <p className="text-xs text-[#5B6775] mt-1 font-semibold">
+            <p className="text-xs text-secondary mt-1 font-semibold">
               {errorMsg || 'Something went wrong.'}
             </p>
           </div>

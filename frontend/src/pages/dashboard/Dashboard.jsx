@@ -235,10 +235,10 @@ const Dashboard = () => {
           <div className="flex items-center gap-5 mt-4 md:mt-0 px-5 py-3 bg-primary/8 border border-amber-200/60 rounded-xl">
             <div className="flex flex-col items-center">
               <div className="flex items-center gap-1 text-amber-600">
-                <span className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
+                <span aria-hidden="true" className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
                 <span className="font-data-mono text-[22px] font-extrabold leading-none">{streak}</span>
               </div>
-              <span className="text-[10px] text-on-primary-fixed-variant/60 font-semibold mt-0.5">day streak</span>
+              <span className="text-[12px] text-on-primary-fixed-variant/60 font-semibold mt-0.5">day streak</span>
             </div>
             <div className="flex flex-col gap-1.5">
               <div className="flex gap-1.5">
@@ -252,10 +252,10 @@ const Dashboard = () => {
                             ? 'ring-2 ring-[#0F52BA] ring-offset-1 bg-amber-500'
                             : isFilled
                               ? 'bg-amber-500'
-                              : 'bg-[#D6E6F3]'
+                              : 'bg-primary-fixed'
                           }`}
                       />
-                      <span className="text-[9px] font-bold text-on-primary-fixed-variant/50">{day}</span>
+                      <span className="text-[12px] font-bold text-on-primary-fixed-variant/50">{day}</span>
                     </div>
                   );
                 })}
@@ -274,7 +274,7 @@ const Dashboard = () => {
           {notes?.length > 0 && (
             <button onClick={() => navigate(`/app/notes/${notes[0].id || notes[0]._id}`)}
               className="premium-card text-left hover:border-primary/50 transition-all">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
               <p className="text-[15px] font-bold text-on-primary-fixed mt-1 truncate">{notes[0].title}</p>
               <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-0.5">
                 {notes[0].processingStatus === 'pending' ? 'Still processing' : notes[0].processingStatus === 'failed' ? 'Processing failed, open to retry' : 'Open note, summary and topics'}
@@ -284,7 +284,7 @@ const Dashboard = () => {
           {quizzes.length > 0 && (
             <button onClick={() => navigate('/app/quizzes')}
               className="premium-card text-left hover:border-primary/50 transition-all">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
               <p className="text-[15px] font-bold text-on-primary-fixed mt-1 truncate">{quizzes[0].title || 'Quiz'}</p>
               <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-0.5">
                 {(quizzes[0].results?.score ?? quizzes[0].score) != null
@@ -346,10 +346,10 @@ const Dashboard = () => {
               }}
             />
             <div className="flex items-center justify-between mb-1 select-none">
-              <span className="text-[10px] uppercase tracking-wider text-on-primary-fixed-variant/80 font-bold">
+              <span className="text-[12px] uppercase tracking-wider text-on-primary-fixed-variant/80 font-bold">
                 EXAM READINESS
               </span>
-              <span className="material-symbols-outlined !text-[18px]" style={{
+              <span aria-hidden="true" className="material-symbols-outlined !text-[18px]" style={{
                 color: readinessScore === '--' ? '#5B6775'
                      : readinessScore >= 70 ? '#16A34A'
                      : readinessScore >= 40 ? '#D97706'
@@ -362,7 +362,7 @@ const Dashboard = () => {
               <span className="font-data-mono text-[22px] font-extrabold tabular-nums tracking-tight text-on-primary-fixed leading-none">
                 {readinessScore !== '--' ? `${readinessScore}%` : '--'}
               </span>
-              <span className="text-[10px] text-on-primary-fixed-variant/60 font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
+              <span className="text-[12px] text-on-primary-fixed-variant/60 font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
                 {plan.examName} · {planDaysLabel} · from task completion and topic mastery
               </span>
             </div>
@@ -383,7 +383,7 @@ const Dashboard = () => {
               className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5"
             >
               View All
-              <span className="material-symbols-outlined !text-[14px]">chevron_right</span>
+              <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">chevron_right</span>
             </button>
           </div>
           <div className="space-y-6 h-[180px] overflow-y-auto text-left">
@@ -415,7 +415,7 @@ const Dashboard = () => {
                               state: { noteId: topic.noteId, topic: topic.name },
                             })
                           }
-                          className="px-3 py-1 bg-primary text-white rounded-full text-tiny font-bold hover:shadow-md hover:shadow-primary/20 active:scale-95 duration-200 transition-all"
+                          className="px-3 py-1 bg-primary text-white rounded-full text-[12px] font-bold hover:shadow-md hover:shadow-primary/20 active:scale-95 duration-200 transition-all"
                         >
                           Practice
                         </button>
@@ -445,33 +445,33 @@ const Dashboard = () => {
                 onClick={() => navigate('/app/notes')}
                 className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
-                <span className="material-symbols-outlined text-primary mb-2">upload_file</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">upload_file</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Upload Notes</span>
-                <span className="text-tiny text-on-primary-fixed-variant/70">PDF only</span>
+                <span className="text-[12px] text-on-primary-fixed-variant/70">PDF only</span>
               </button>
               <button
                 onClick={() => navigate('/app/quizzes/generate')}
                 className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
-                <span className="material-symbols-outlined text-primary mb-2">auto_awesome</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">auto_awesome</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Take a Quiz</span>
-                <span className="text-tiny text-on-primary-fixed-variant/70">AI Generated</span>
+                <span className="text-[12px] text-on-primary-fixed-variant/70">AI Generated</span>
               </button>
               <button
                 onClick={() => navigate('/app/chat')}
                 className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
-                <span className="material-symbols-outlined text-primary mb-2">forum</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">forum</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Ask AI</span>
-                <span className="text-tiny text-on-primary-fixed-variant/70">Chat with Assistant</span>
+                <span className="text-[12px] text-on-primary-fixed-variant/70">Chat with Assistant</span>
               </button>
               <button
                 onClick={() => navigate('/app/planner')}
                 className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
-                <span className="material-symbols-outlined text-primary mb-2">event_note</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">event_note</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Today's Plan</span>
-                <span className="text-tiny text-on-primary-fixed-variant/70">Review schedule</span>
+                <span className="text-[12px] text-on-primary-fixed-variant/70">Review schedule</span>
               </button>
             </div>
           </div>
@@ -500,7 +500,7 @@ const Dashboard = () => {
               </div>
             ) : activities.length === 0 ? (
               <div className="py-6 text-center">
-                <span className="material-symbols-outlined text-on-primary-fixed-variant/40 text-4xl mb-2 block">
+                <span aria-hidden="true" className="material-symbols-outlined text-on-primary-fixed-variant/40 text-4xl mb-2 block">
                   inbox
                 </span>
                 <p className="text-body text-on-primary-fixed-variant">
@@ -518,7 +518,7 @@ const Dashboard = () => {
                   />
                   <div className="flex flex-col">
                     <p className="text-body font-semibold text-on-primary-fixed">{act.text}</p>
-                    <p className="text-tiny text-on-primary-fixed-variant/70">
+                    <p className="text-[12px] text-on-primary-fixed-variant/70">
                       {act.meta} • {formatTime(act.timestamp)}
                     </p>
                   </div>

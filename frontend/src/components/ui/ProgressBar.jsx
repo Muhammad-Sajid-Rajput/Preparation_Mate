@@ -11,7 +11,7 @@ const ProgressBar = ({ value = 0, max = 100, showLabel = false, className = '' }
           <span className="text-on-surface">{Math.round(percent)}%</span>
         </div>
       )}
-      <div className="w-full h-2 bg-[#D6E6F3] rounded-full overflow-hidden">
+      <div className="w-full h-2 bg-primary-fixed rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-300"
           style={{ width: `${percent}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}

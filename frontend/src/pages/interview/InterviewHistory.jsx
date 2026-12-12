@@ -119,7 +119,7 @@ const InterviewHistory = () => {
       <Card className="space-y-4">
         <div className="pb-2 border-b border-primary-fixed-dim/40 text-left select-none">
           <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Session Logs</h3>
-          <p className="text-xs text-primary-fixed-dim font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
+          <p className="text-xs text-secondary font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
         </div>
 
         {(() => {
@@ -148,7 +148,7 @@ const InterviewHistory = () => {
                 <h4 className="text-sm font-bold text-on-primary-fixed-variant truncate">
                   {item.role || 'Software Engineer'}
                 </h4>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-primary-fixed-dim font-bold">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-secondary font-bold">
                   <span className="flex items-center">
                     <Calendar size={13} className="mr-1" />
                     {formatRelativeTime(item.createdAt || new Date())}
@@ -197,7 +197,7 @@ const InterviewHistory = () => {
       <div className="flex items-center justify-between pb-1 select-none">
         <Link
           to={ROUTES.INTERVIEW}
-          className="inline-flex items-center text-xs font-bold text-primary-fixed-dim hover:text-primary transition-colors"
+          className="inline-flex items-center text-xs font-bold text-secondary hover:text-primary transition-colors"
         >
           <ArrowLeft size={14} className="mr-1" /> Back to Setup
         </Link>
@@ -225,7 +225,7 @@ const InterviewHistory = () => {
 
       {hasMore && (
         <div className="text-center space-y-1">
-          <p className="text-[11px] font-semibold text-on-primary-fixed-variant">
+          <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
             Showing the {history.length} most recent sessions.
           </p>
           <button onClick={loadMore} disabled={loadingMore} className="text-xs font-bold text-primary hover:underline disabled:opacity-50">

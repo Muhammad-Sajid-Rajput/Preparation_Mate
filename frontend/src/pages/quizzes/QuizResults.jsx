@@ -99,14 +99,14 @@ const QuizResults = () => {
             {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {quiz.title || quiz.subject || 'Quiz'}
           </p>
           <div className="flex gap-2 justify-center sm:justify-start flex-wrap">
-            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[10px] font-bold flex items-center gap-1">
+            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
               ✅ {correctCount} correct
             </span>
-            <span className="px-2.5 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded-full text-[10px] font-bold flex items-center gap-1">
+            <span className="px-2.5 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
               ❌ {incorrectCount} incorrect
             </span>
             {skippedCount > 0 && (
-              <span className="px-2.5 py-0.5 bg-primary-fixed text-on-primary-fixed-variant border border-primary-fixed-dim/20 rounded-full text-[10px] font-bold flex items-center gap-1">
+              <span className="px-2.5 py-0.5 bg-primary-fixed text-on-primary-fixed-variant border border-primary-fixed-dim/20 rounded-full text-[12px] font-bold flex items-center gap-1">
                 ⏭ {skippedCount} skipped
               </span>
             )}
@@ -117,7 +117,7 @@ const QuizResults = () => {
       {/* Topic Breakdown Card */}
       {results.topicBreakdown && results.topicBreakdown.length > 0 && (
         <Card className="mb-4 !p-5">
-          <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-4">
+          <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-4">
             Topic breakdown
           </h3>
           <div className="flex flex-col gap-3">
@@ -142,7 +142,7 @@ const QuizResults = () => {
 
       {/* Next Steps Card */}
       <Card className="mb-4 !p-5">
-        <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-4">
+        <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-4">
           What to do next
         </h3>
         <p className="text-xs text-on-primary-fixed-variant font-semibold mb-3">
@@ -158,7 +158,7 @@ const QuizResults = () => {
             }
             className="flex-1 flex items-center justify-center gap-2 text-xs"
           >
-            <span className="material-symbols-outlined text-base">replay</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">replay</span>
             Generate a new quiz
           </Button>
           <Button
@@ -175,7 +175,7 @@ const QuizResults = () => {
             }
             className="flex-1 flex items-center justify-center gap-2 text-xs shadow-md shadow-primary/10"
           >
-            <span className="material-symbols-outlined text-base">track_changes</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">track_changes</span>
             Practice weak topics
           </Button>
           <Button
@@ -192,7 +192,7 @@ const QuizResults = () => {
             }
             className="flex-1 flex items-center justify-center gap-2 text-xs"
           >
-            <span className="material-symbols-outlined text-base">calendar_add_on</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-base">calendar_add_on</span>
             Add to study plan
           </Button>
         </div>
@@ -208,7 +208,7 @@ const QuizResults = () => {
       {results.questionReview && results.questionReview.length > 0 && (
         <div className="mt-8 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider pl-2 border-l-2 border-primary">
+            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider pl-2 border-l-2 border-primary">
               Detailed Answers Review
             </h3>
             <div className="flex gap-2">
@@ -252,7 +252,7 @@ const QuizResults = () => {
                 className="!p-5 space-y-4 text-left"
               >
                 <div
-                  className="flex justify-between items-center text-xs text-primary-fixed-dim font-bold select-none cursor-pointer"
+                  className="flex justify-between items-center text-xs text-secondary font-bold select-none cursor-pointer"
                   onClick={() => toggleExpand(idx)}
                 >
                   <span className="flex items-center gap-2">
@@ -261,7 +261,7 @@ const QuizResults = () => {
                       {item.isCorrect ? 'Correct' : 'Incorrect'}
                     </Badge>
                   </span>
-                  <span className="material-symbols-outlined text-primary">
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary">
                     {isExpanded ? 'expand_less' : 'expand_more'}
                   </span>
                 </div>
@@ -291,7 +291,7 @@ const QuizResults = () => {
                           >
                             <span>{optionText}</span>
                             {isCorrectOption && (
-                              <span className="material-symbols-outlined text-emerald-500 text-[18px] font-fill-1">
+                              <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] font-fill-1">
                                 check_circle
                               </span>
                             )}

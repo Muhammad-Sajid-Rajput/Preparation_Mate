@@ -20,11 +20,11 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
       )}
 
       <div className="flex items-center justify-between mb-1 select-none">
-        <span className="text-[10px] uppercase tracking-wider text-on-primary-fixed-variant/80 font-bold">
+        <span className="text-[12px] uppercase tracking-wider text-on-primary-fixed-variant/80 font-bold">
           {title}
         </span>
         {icon && (
-          <span className="material-symbols-outlined !text-[18px]" style={{ color: accentColor || '#0F52BA' }}>
+          <span aria-hidden="true" className="material-symbols-outlined !text-[18px]" style={{ color: accentColor || '#0F52BA' }}>
             {typeof icon === 'string' ? icon : null}
           </span>
         )}
@@ -39,7 +39,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
               ? 'text-success bg-success-light/40 border border-success/10'
               : 'text-warning bg-warning-light/40 border border-warning/10'
             }`}>
-            <span className="material-symbols-outlined !text-[14px] mr-0.5">
+            <span aria-hidden="true" className="material-symbols-outlined !text-[14px] mr-0.5">
               {isUp ? 'arrow_upward' : 'arrow_downward'}
             </span>
             <span className="font-data-mono">{trendLabel}</span>

@@ -19,7 +19,7 @@ const ScoreRing = ({ score = 0, size = 120, strokeWidth = 10, className = '' }) 
       <svg className="transform -rotate-90" width={size} height={size}>
         {/* Background Circle */}
         <circle
-          className="text-[#D6E6F3]"
+          className="text-primary-fixed"
           strokeWidth={strokeWidth}
           stroke="currentColor"
           fill="transparent"
@@ -43,8 +43,8 @@ const ScoreRing = ({ score = 0, size = 120, strokeWidth = 10, className = '' }) 
       </svg>
       {/* Center Label */}
       <div className="absolute flex flex-col items-center justify-center text-center">
-        <span className="text-3xl font-extrabold text-[#000926] tracking-tight">{percent}%</span>
-        <span className="text-[10px] uppercase font-bold text-[#5B6775] tracking-widest mt-0.5">Score</span>
+        <span className="text-3xl font-extrabold text-on-surface tracking-tight">{percent}%</span>
+        <span className="text-[12px] uppercase font-bold text-secondary tracking-widest mt-0.5">Score</span>
       </div>
     </div>
   );

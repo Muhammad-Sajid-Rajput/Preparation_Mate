@@ -83,7 +83,7 @@ const InterviewSetup = () => {
         {generating ? (
           <div className="p-12 flex flex-col items-center justify-center text-center space-y-6 min-h-[350px]">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2 animate-bounce">
-              <span className="material-symbols-outlined text-primary animate-spin !text-[28px]">
+              <span aria-hidden="true" className="material-symbols-outlined text-primary animate-spin !text-[28px]">
                 autorenew
               </span>
             </div>
@@ -91,7 +91,7 @@ const InterviewSetup = () => {
               <p className="text-sm font-bold text-on-primary-fixed-variant">
                 Generating {count} interview questions...
               </p>
-              <p className="text-xs text-primary-fixed-dim font-bold mt-1.5">
+              <p className="text-xs text-secondary font-bold mt-1.5">
                 Tailored for {role} · {EXPERIENCE_LEVEL_LABEL[level] || level} level
               </p>
             </div>
@@ -121,7 +121,7 @@ const InterviewSetup = () => {
                   <option value="Product Manager">Product Manager</option>
                   <option value="DevOps Engineer">DevOps Engineer</option>
                 </select>
-                <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-primary-fixed-dim">expand_more</span>
+                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary">expand_more</span>
               </div>
 
               {/* Quick-pick Chips */}
@@ -129,29 +129,29 @@ const InterviewSetup = () => {
                 <button
                   type="button"
                   onClick={() => setRole('Software Engineer (Frontend)')}
-                  className={`px-3 py-1 rounded-full text-[10px] flex items-center gap-1 font-bold transition-all duration-200 ${
+                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
                     role === 'Software Engineer (Frontend)' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
                   }`}
                 >
-                  Software Eng {role === 'Software Engineer (Frontend)' && <span className="material-symbols-outlined text-[12px]">check</span>}
+                  Software Eng {role === 'Software Engineer (Frontend)' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('Data Analyst')}
-                  className={`px-3 py-1 rounded-full text-[10px] flex items-center gap-1 font-bold transition-all duration-200 ${
+                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
                     role === 'Data Analyst' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
                   }`}
                 >
-                  Data Analyst {role === 'Data Analyst' && <span className="material-symbols-outlined text-[12px]">check</span>}
+                  Data Analyst {role === 'Data Analyst' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('Product Manager')}
-                  className={`px-3 py-1 rounded-full text-[10px] flex items-center gap-1 font-bold transition-all duration-200 ${
+                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
                     role === 'Product Manager' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-on-primary-fixed-variant border border-primary-fixed-dim/30 hover:bg-primary-fixed/50'
                   }`}
                 >
-                  Product Manager {role === 'Product Manager' && <span className="material-symbols-outlined text-[12px]">check</span>}
+                  Product Manager {role === 'Product Manager' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
                 </button>
               </div>
             </div>
@@ -187,8 +187,8 @@ const InterviewSetup = () => {
                 className="w-full h-10 px-4 bg-white/75 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all"
                 placeholder="React.js, Node.js, REST APIs"
               />
-              <p className="text-primary-fixed-dim text-[10px] font-bold mt-2 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">info</span>
+              <p className="text-secondary text-[12px] font-bold mt-2 flex items-center gap-1">
+                <span aria-hidden="true" className="material-symbols-outlined text-[14px]">info</span>
                 Helps tailor questions to your tech stack
               </p>
             </div>
@@ -240,7 +240,7 @@ const InterviewSetup = () => {
               className="w-full h-10 text-xs shadow-md shadow-primary/10"
             >
               Generate Questions
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
             </Button>
           </form>
         )}

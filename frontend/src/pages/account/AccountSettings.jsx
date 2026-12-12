@@ -146,9 +146,9 @@ const AccountSettings = () => {
                   type="button"
                   onClick={() => setShowCurrent(!showCurrent)}
                   disabled={pwLoading}
-                  className="absolute right-3 text-primary-fixed-dim hover:text-primary transition-colors focus:outline-none"
+                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showCurrent ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -174,9 +174,9 @@ const AccountSettings = () => {
                   type="button"
                   onClick={() => setShowNew(!showNew)}
                   disabled={pwLoading}
-                  className="absolute right-3 text-primary-fixed-dim hover:text-primary transition-colors focus:outline-none"
+                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showNew ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -202,9 +202,9 @@ const AccountSettings = () => {
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
                   disabled={pwLoading}
-                  className="absolute right-3 text-primary-fixed-dim hover:text-primary transition-colors focus:outline-none"
+                  className="absolute right-3 text-secondary hover:text-primary transition-colors focus:outline-none"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
                     {showConfirm ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -232,7 +232,7 @@ const AccountSettings = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
               <h3 className="text-xs font-bold text-on-primary-fixed-variant">Download my data</h3>
-              <p className="text-[11px] text-primary-fixed-dim font-bold">
+              <p className="text-[12px] text-secondary font-bold">
                 Get a copy of your personal data in a JSON file.
               </p>
             </div>
@@ -255,7 +255,7 @@ const AccountSettings = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
               <h3 className="text-xs font-bold text-on-primary-fixed-variant">Sign out</h3>
-              <p className="text-[11px] text-primary-fixed-dim font-bold">
+              <p className="text-[12px] text-secondary font-bold">
                 End your current session. You can sign back in at any time.
               </p>
             </div>
@@ -266,7 +266,7 @@ const AccountSettings = () => {
               disabled={loggingOut}
               className="px-4 text-xs font-bold flex items-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-[16px]">logout</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">logout</span>
               {loggingOut ? 'Signing out...' : 'Sign out'}
             </Button>
           </div>
@@ -280,7 +280,7 @@ const AccountSettings = () => {
           <div className="bg-red-100/50 border border-red-200/50 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-0.5 text-left">
               <h3 className="text-xs font-bold text-red-950">Delete account</h3>
-              <p className="text-[10px] text-red-900 font-bold leading-relaxed">
+              <p className="text-[12px] text-red-900 font-bold leading-relaxed">
                 This action is permanent and cannot be undone. All study progress will be lost.
               </p>
             </div>
@@ -305,7 +305,7 @@ const AccountSettings = () => {
         </Card>
 
         {/* Footer Meta */}
-        <footer className="pt-6 pb-8 border-t border-primary-fixed-dim/30 flex justify-between items-center text-[10px] font-bold text-primary-fixed-dim select-none uppercase tracking-wider">
+        <footer className="pt-6 pb-8 border-t border-primary-fixed-dim/30 flex justify-between items-center text-[12px] font-bold text-secondary select-none uppercase tracking-wider">
           <p>© 2026 Preparation Mate Inc.</p>
           <div className="flex gap-4">
             <a className="hover:text-primary" href="#">Privacy Policy</a>

@@ -131,25 +131,25 @@ const ResumeUpload = () => {
                     className="hidden"
                     onChange={handleFileChange}
                   />
-                  <span className="material-symbols-outlined text-[36px] text-primary-fixed-dim">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[36px] text-secondary">
                     cloud_upload
                   </span>
                   <div className="text-xs font-bold text-on-primary-fixed-variant">
                     <span>Drop your PDF resume here or <span className="text-primary font-bold underline">Browse</span></span>
                   </div>
-                  <p className="text-[10px] text-primary-fixed-dim font-semibold">Max 5 MB · PDF only</p>
+                  <p className="text-[12px] text-secondary font-semibold">Max 5 MB · PDF only</p>
                 </div>
               ) : (
                 <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-white/70 backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
+                    <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
                       picture_as_pdf
                     </span>
                     <div className="text-left">
                       <p className="text-xs font-bold text-on-primary-fixed-variant truncate max-w-[280px]">
                         {file.name}
                       </p>
-                      <p className="text-[11px] text-primary-fixed-dim font-semibold">
+                      <p className="text-[12px] text-secondary font-semibold">
                         {(file.size / (1024 * 1024)).toFixed(1)} MB
                       </p>
                     </div>
@@ -178,7 +178,7 @@ const ResumeUpload = () => {
                 placeholder="e.g. Frontend Developer at a fintech startup"
                 required
               />
-              <p className="text-[10px] text-primary-fixed-dim font-semibold">
+              <p className="text-[12px] text-secondary font-semibold">
                 Be specific — include seniority and industry if you know them.
               </p>
             </section>
@@ -190,7 +190,7 @@ const ResumeUpload = () => {
                 onClick={() => setShowJD(!showJD)}
                 className="flex items-center text-primary font-bold text-xs hover:underline"
               >
-                <span className="material-symbols-outlined text-[18px] mr-1">
+                <span aria-hidden="true" className="material-symbols-outlined text-[18px] mr-1">
                   {showJD ? 'remove' : 'add'}
                 </span>
                 Paste a job description (recommended)
@@ -203,7 +203,7 @@ const ResumeUpload = () => {
                     className="w-full h-[110px] border border-primary-fixed-dim bg-white/70 rounded-lg p-3 text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
                     placeholder="Paste the full job posting here..."
                   ></textarea>
-                  <p className="text-[10px] text-primary-fixed-dim font-semibold">
+                  <p className="text-[12px] text-secondary font-semibold">
                     Using a JD improves ATS keyword matching accuracy.
                   </p>
                 </div>
@@ -219,7 +219,7 @@ const ResumeUpload = () => {
                 className="w-full flex items-center justify-center gap-1.5 shadow-md shadow-primary/10 text-xs h-10"
               >
                 Analyze Resume
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Button>
             </div>
           </form>
@@ -232,7 +232,7 @@ const ResumeUpload = () => {
                   <span>Uploading {file?.name}...</span>
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </div>
-                <div className="w-full h-2 bg-[#D6E6F3] rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-primary-fixed rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-150"
                     style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}
@@ -255,7 +255,7 @@ const ResumeUpload = () => {
 
             {uploadState === 'success' && (
               <div className="py-6 flex flex-col items-center justify-center text-center select-none animate-fade-up">
-                <span className="material-symbols-outlined text-emerald-500 text-[40px] font-fill-1 mb-2 animate-bounce">
+                <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[40px] font-fill-1 mb-2 animate-bounce">
                   check_circle
                 </span>
                 <p className="text-sm font-bold text-on-primary-fixed-variant">Analysis Complete!</p>

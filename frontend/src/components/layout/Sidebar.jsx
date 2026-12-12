@@ -38,7 +38,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     return (
       <aside className="w-[60px] h-screen fixed left-0 top-0 glass-sidebar flex flex-col items-center py-6 gap-6 z-50 select-none">
         <div className="text-white flex items-center justify-center hover:scale-110 transition-transform duration-200">
-          <span className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
         </div>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
           {NAV_ITEMS.map((item) => (
@@ -55,7 +55,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
               }
               title={item.name}
             >
-              <span className="material-symbols-outlined">{item.icon}</span>
+              <span aria-hidden="true" className="material-symbols-outlined">{item.icon}</span>
             </NavLink>
           ))}
         </div>
@@ -66,7 +66,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
             title="Sign out"
             aria-label="Sign out"
           >
-            <span className="material-symbols-outlined">logout</span>
+            <span aria-hidden="true" className="material-symbols-outlined">logout</span>
           </button>
         </div>
       </aside>
@@ -77,7 +77,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
       <div className="p-4 flex items-center gap-2">
-        <span className="material-symbols-outlined text-white font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-white font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
         <span className="font-h1 text-[14px] font-bold text-white tracking-tight">Preparation Mate</span>
       </div>
 
@@ -86,7 +86,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
       <nav className="flex-grow px-3 overflow-y-auto scrollbar-hide space-y-6 mt-4">
         {sections.map((section, idx) => (
           <div key={idx}>
-            <p className="px-3 text-overline text-primary-fixed-dim/80 uppercase mb-2 text-left">{section.title}</p>
+            <p className="px-3 text-overline text-secondary/80 uppercase mb-2 text-left">{section.title}</p>
             <div className="space-y-1">
               {section.items.map((item) => (
                 <NavLink
@@ -102,11 +102,11 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                   }
                 >
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined">{item.icon}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined">{item.icon}</span>
                     <span className="text-xs">{item.name}</span>
                   </div>
                   {item.badge != null && item.badge > 0 && (
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold transition-colors ${
+                    <span className={`text-[12px] px-1.5 py-0.5 rounded-full font-bold transition-colors ${
                       location.pathname === item.path
                         ? 'bg-white/20 text-white'
                         : 'bg-white/15 text-primary-fixed'
@@ -129,7 +129,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
           </div>
           <div className="flex flex-col text-left flex-1 min-w-0">
             <span className="text-[13px] font-bold text-white leading-tight truncate">{fullName}</span>
-            <span className="text-[11px] text-white/75 font-semibold mt-0.5">{role}</span>
+            <span className="text-[12px] text-white/75 font-semibold mt-0.5">{role}</span>
           </div>
           <button
             onClick={() => logout()}
@@ -137,7 +137,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
             title="Sign out"
             className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg text-white/80 hover:bg-white/15 hover:text-white transition-all"
           >
-            <span className="material-symbols-outlined">logout</span>
+            <span aria-hidden="true" className="material-symbols-outlined">logout</span>
           </button>
         </div>
       </div>

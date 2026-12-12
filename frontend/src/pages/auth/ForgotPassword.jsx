@@ -32,11 +32,11 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden flex flex-col items-center justify-center font-sans antialiased text-[#000926] bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4">
+    <div className="h-screen w-full overflow-hidden flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4">
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
         <div className="w-full flex items-center justify-center gap-2 mb-6">
-          <span className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
           <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
         </div>
 
@@ -48,13 +48,13 @@ const ForgotPassword = () => {
             <>
               {/* Icon */}
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-primary text-[24px]">lock_reset</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px]">lock_reset</span>
               </div>
 
               {/* Heading */}
               <div className="text-center mb-6 w-full">
-                <h2 className="text-lg font-bold text-[#000926] mb-1 leading-tight">Forgot your password?</h2>
-                <p className="text-xs text-[#5B6775] font-semibold">Enter your email and we'll send you a reset link.</p>
+                <h2 className="text-lg font-bold text-on-surface mb-1 leading-tight">Forgot your password?</h2>
+                <p className="text-xs text-secondary font-semibold">Enter your email and we'll send you a reset link.</p>
               </div>
 
               {/* Form */}
@@ -84,7 +84,7 @@ const ForgotPassword = () => {
                   className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 text-sm mt-2"
                 >
                   {loading ? 'Sending...' : 'Send reset link'}
-                  {!loading && <span className="material-symbols-outlined text-base">arrow_forward</span>}
+                  {!loading && <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>}
                 </button>
               </form>
             </>
@@ -92,11 +92,11 @@ const ForgotPassword = () => {
             <>
               {/* Success Icon */}
               <div className="w-12 h-12 rounded-full bg-[#DCFCE7] flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[#16A34A] text-[24px]">mark_email_read</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[#16A34A] text-[24px]">mark_email_read</span>
               </div>
 
-              <h2 className="text-lg font-bold text-[#000926] text-center mb-1 leading-tight">Check your inbox</h2>
-              <p className="text-xs text-[#5B6775] text-center font-semibold max-w-[300px] mb-6 leading-relaxed">
+              <h2 className="text-lg font-bold text-on-surface text-center mb-1 leading-tight">Check your inbox</h2>
+              <p className="text-xs text-secondary text-center font-semibold max-w-[300px] mb-6 leading-relaxed">
                 If an account exists for this email, a password reset link has been sent.
               </p>
 
@@ -111,10 +111,10 @@ const ForgotPassword = () => {
 
           {/* Back to login */}
           <Link
-            className="mt-6 flex items-center gap-1.5 text-[#5B6775] hover:text-[#000926] transition-colors text-xs font-bold self-center"
+            className="mt-6 flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold self-center"
             to="/login"
           >
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to login
           </Link>
         </div>

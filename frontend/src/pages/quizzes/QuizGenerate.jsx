@@ -151,14 +151,14 @@ const QuizGenerate = () => {
             className="text-primary hover:text-primary-dark text-xs flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.QUIZZES}
           >
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to Quizzes
           </Link>
         }
       />
 
       <div className="flex items-start justify-center mt-4">
-        <div className="relative w-full max-w-4xl premium-card !p-0 overflow-hidden text-left flex flex-col hover:translate-y-0 hover:border-[#A6C5D7] transition-all duration-300">
+        <div className="relative w-full max-w-4xl premium-card !p-0 overflow-hidden text-left flex flex-col hover:translate-y-0 hover:border-outline transition-all duration-300">
           {/* ERROR STATE VIEW */}
           {error && !generating && (
             <div className="px-6 pt-4">
@@ -172,14 +172,14 @@ const QuizGenerate = () => {
               <div className="relative">
                 <div className="w-16 h-16 rounded-full border-4 border-primary-fixed-dim/30 border-t-primary animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-primary text-[24px] animate-pulse">
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px] animate-pulse">
                     psychology
                   </span>
                 </div>
               </div>
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-[#000926]">Generating Quiz</h3>
-                <p className="text-xs text-[#5B6775] font-semibold">
+                <h3 className="text-sm font-bold text-on-surface">Generating Quiz</h3>
+                <p className="text-xs text-secondary font-semibold">
                   Generating your quiz from the selected note. This can take up to a minute. {elapsed}s elapsed
                 </p>
               </div>
@@ -209,7 +209,7 @@ const QuizGenerate = () => {
                           <select disabled className="w-full h-10 pl-10 pr-3 bg-primary-fixed/10 border border-primary-fixed-dim/60 rounded-lg text-sm outline-none appearance-none cursor-not-allowed">
                             <option>Loading your notes...</option>
                           </select>
-                          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin text-[18px]">autorenew</span>
+                          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin text-[18px]">autorenew</span>
                         </div>
                       ) : notesError ? (
                         <div className="text-red-500 text-xs font-bold p-3 bg-red-50 border border-red-200 rounded-lg">{notesError}</div>
@@ -218,7 +218,7 @@ const QuizGenerate = () => {
                           <span>Please upload a note first</span>
                           <Link to={ROUTES.NOTES} className="text-primary font-bold hover:underline flex items-center gap-1">
                             Go to My Notes
-                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                            <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_forward</span>
                           </Link>
                         </div>
                       ) : (
@@ -229,7 +229,7 @@ const QuizGenerate = () => {
                               setSelectedNoteId(e.target.value);
                               setNoteSelectError(null);
                             }}
-                            className="w-full h-10 pl-10 pr-10 bg-white border border-[#A6C5D7] rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-[#000926]"
+                            className="w-full h-10 pl-10 pr-10 bg-white border border-outline rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
                           >
                             <option value="">Select a note...</option>
                             {selectedNoteId && selectedNoteTitle && !hasSelectedNoteInList && (
@@ -243,8 +243,8 @@ const QuizGenerate = () => {
                               </option>
                             ))}
                           </select>
-                          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#5B6775] text-[18px]">description</span>
-                          <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] pointer-events-none text-[18px]">expand_more</span>
+                          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[18px]">description</span>
+                          <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[18px]">expand_more</span>
                         </div>
                       )}
                       {noteSelectError && (
@@ -258,16 +258,16 @@ const QuizGenerate = () => {
                         <div className="pm-section-label">
                           <label className="text-xs font-bold text-primary uppercase tracking-wider">Topics (optional)</label>
                         </div>
-                        <span className="text-[10px] text-[#5B6775] font-bold">
+                        <span className="text-[12px] text-secondary font-bold">
                           (Max 5 · Enter to add)
                         </span>
                       </div>
 
-                      <div className="w-full min-h-[44px] p-2 bg-white border border-[#A6C5D7] rounded-lg flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
+                      <div className="w-full min-h-[44px] p-2 bg-white border border-outline rounded-lg flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
                         {topics.map((t, i) => (
                           <span
                             key={i}
-                            className="bg-primary/10 text-primary border border-primary-fixed-dim/30 px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 select-none"
+                            className="bg-primary/10 text-primary border border-primary-fixed-dim/30 px-2.5 py-0.5 rounded-full text-[12px] font-bold flex items-center gap-1 select-none"
                           >
                             {t}
                             <span
@@ -286,7 +286,7 @@ const QuizGenerate = () => {
                             onChange={(e) => setTopicInput(e.target.value)}
                             onKeyDown={handleTopicKeyDown}
                             placeholder={topics.length === 0 ? "e.g. key concepts, main terms..." : "Add topic..."}
-                            className="h-[28px] bg-transparent border-none px-2 text-xs font-semibold outline-none flex-grow min-w-[120px] focus:ring-0 text-[#000926] placeholder:text-[#5B6775]/50"
+                            className="h-[28px] bg-transparent border-none px-2 text-xs font-semibold outline-none flex-grow min-w-[120px] focus:ring-0 text-on-surface placeholder:text-secondary/50"
                           />
                         )}
                       </div>
@@ -309,7 +309,7 @@ const QuizGenerate = () => {
                             className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all duration-200 active:scale-95 ${
                               count === num
                                 ? 'bg-primary text-white shadow-md shadow-primary/20 hover:-translate-y-0.5'
-                                : 'border border-[#A6C5D7] bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:-translate-y-0.5'
+                                : 'border border-outline bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:-translate-y-0.5'
                             }`}
                           >
                             {num} Questions
@@ -332,7 +332,7 @@ const QuizGenerate = () => {
                             className={`flex-1 rounded-md text-xs font-bold transition-all duration-200 ${
                               difficulty === diff
                                 ? 'text-white bg-primary shadow-sm'
-                                : 'text-[#5B6775] hover:bg-primary-fixed/30 hover:text-[#000926]'
+                                : 'text-secondary hover:bg-primary-fixed/30 hover:text-on-surface'
                             }`}
                           >
                             {diff}
@@ -360,11 +360,11 @@ const QuizGenerate = () => {
                               className={`flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer select-none transition-all duration-200 text-center ${
                                 isSelected
                                   ? 'border-primary bg-primary/5 text-primary shadow-sm font-bold'
-                                  : 'border-[#A6C5D7]/50 bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:border-primary-fixed-dim/60 font-semibold'
+                                  : 'border-outline/50 bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:border-primary-fixed-dim/60 font-semibold'
                               }`}
                             >
-                              <span className="material-symbols-outlined text-[20px] mb-1.5">{type.icon}</span>
-                              <span className="text-[11px] leading-tight">{type.label}</span>
+                              <span aria-hidden="true" className="material-symbols-outlined text-[20px] mb-1.5">{type.icon}</span>
+                              <span className="text-[12px] leading-tight">{type.label}</span>
                             </div>
                           );
                         })}
@@ -389,7 +389,7 @@ const QuizGenerate = () => {
                   className="px-6 flex items-center gap-2 shadow-md shadow-primary/10"
                 >
                   Generate Quiz
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </Button>
               </div>
             </>

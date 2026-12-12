@@ -26,28 +26,28 @@ const Topbar = ({ onToggleMobileMenu }) => {
             onClick={onToggleMobileMenu}
             className="md:hidden p-1 text-on-primary-fixed-variant hover:text-primary transition-all active:scale-95 duration-200"
           >
-            <span className="material-symbols-outlined">menu</span>
+            <span aria-hidden="true" className="material-symbols-outlined">menu</span>
           </button>
         )}
 
         {/* Breadcrumb row */}
         <div className="flex items-center gap-2 select-none">
-          <span className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
+          <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
 
           {section && (
             <>
-              <span className="text-[12px] font-semibold text-[#5B6775] hidden sm:inline">{section}</span>
-              <span className="text-[12px] text-[#A6C5D7] hidden sm:inline">/</span>
+              <span className="text-[12px] font-semibold text-secondary hidden sm:inline">{section}</span>
+              <span className="text-[12px] text-secondary hidden sm:inline">/</span>
             </>
           )}
 
-          <h1 className="text-[14px] font-semibold text-[#000926] tracking-tight leading-none">
+          <h1 className="text-[14px] font-semibold text-on-surface tracking-tight leading-none">
             {label}
           </h1>
 
           {isAdmin && (
             <div className="flex items-center gap-2 ml-2 flex-wrap">
-              <span className="text-[10px] font-semibold uppercase tracking-widest bg-red-500 text-white px-2 py-0.5 rounded-full">
+              <span className="text-[12px] font-semibold uppercase tracking-widest bg-red-500 text-white px-2 py-0.5 rounded-full">
                 Admin mode
               </span>
             </div>
@@ -63,14 +63,14 @@ const Topbar = ({ onToggleMobileMenu }) => {
         >
           <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">search</span>
           <span className="hidden lg:inline text-xs font-bold">Search</span>
-          <kbd className="hidden lg:inline text-[10px] font-bold border border-outline-variant rounded px-1 py-0.5">Ctrl K</kbd>
+          <kbd className="hidden lg:inline text-[12px] font-bold border border-outline-variant rounded px-1 py-0.5">Ctrl K</kbd>
         </button>
-        <div className="w-px h-5 bg-[#D6E6F3]" />
+        <div className="w-px h-5 bg-primary-fixed" />
 
         {/* Initials Avatar */}
         <Link to="/app/profile">
           <div className="w-[30px] h-[30px] rounded-full bg-primary flex items-center justify-center cursor-pointer hover:scale-105 transition-all duration-200 shadow-sm">
-            <span className="text-white text-[11px] font-bold leading-none">{initials}</span>
+            <span className="text-white text-[12px] font-bold leading-none">{initials}</span>
           </div>
         </Link>
       </div>

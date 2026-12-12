@@ -110,7 +110,7 @@ const InterviewQA = () => {
               disabled={isRegenerating}
               className="h-9 px-4 flex items-center gap-1.5 text-xs font-semibold"
             >
-              <span className="material-symbols-outlined text-base">refresh</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
               Regenerate
             </Button>
           </div>
@@ -124,7 +124,7 @@ const InterviewQA = () => {
         <span className="text-xs font-bold text-primary uppercase tracking-wider whitespace-nowrap">
           {reviewedCount} of {qas.length} reviewed
         </span>
-        <div className="w-[300px] h-[6px] bg-[#D6E6F3] rounded-full overflow-hidden">
+        <div className="w-[300px] h-[6px] bg-primary-fixed rounded-full overflow-hidden">
           <div
             className="h-full bg-emerald-500 rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
@@ -159,7 +159,7 @@ const InterviewQA = () => {
                 
                 <div className="flex items-center gap-3 shrink-0">
                   {qa.difficulty && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-primary-fixed-dim/30 rounded">
+                    <span className="text-[12px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-primary-fixed-dim/30 rounded">
                       {qa.difficulty}
                     </span>
                   )}
@@ -171,12 +171,12 @@ const InterviewQA = () => {
                     }`}
                   >
                     {isReviewed && (
-                      <span className="material-symbols-outlined text-white text-[12px] font-bold">
+                      <span aria-hidden="true" className="material-symbols-outlined text-white text-[12px] font-bold">
                         check
                       </span>
                     )}
                   </div>
-                  <span
+                  <span aria-hidden="true"
                     className={`material-symbols-outlined text-primary transition-transform duration-300 ${
                       isExpanded ? 'rotate-180' : ''
                     }`}
@@ -205,7 +205,7 @@ const InterviewQA = () => {
                         <div className="flex flex-wrap gap-2 mb-3" aria-label="Score breakdown">
                           {[['coverage', 'Coverage'], ['clarity', 'Clarity'], ['depth', 'Depth']].map(([key, label]) => (
                             evaluations[qa.id].rubric[key] != null && (
-                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-primary-fixed-dim/40 text-[11px] font-bold text-primary">
+                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-primary-fixed-dim/40 text-[12px] font-bold text-primary">
                                 {label}: {evaluations[qa.id].rubric[key]} / 10
                               </span>
                             )
@@ -219,25 +219,25 @@ const InterviewQA = () => {
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="rounded-lg border border-primary-fixed-dim/50 bg-white/80 p-4">
-                          <span className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
+                          <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
                           <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
                           </p>
                         </div>
                         <div className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4">
-                          <span className="block text-[10px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
+                          <span className="block text-[12px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
                           <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].modelAnswer}
                           </p>
                         </div>
                       </div>
-                      <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-3">
+                      <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-3">
                         This question is scored once, so the model answer cannot be resubmitted. Use Regenerate for a fresh set to retry.
                       </p>
                     </>
                   ) : (
                     <>
-                      <label className="block text-[10px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>
+                      <label className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>
                         YOUR ANSWER
                       </label>
                       <textarea

@@ -18,7 +18,7 @@ const NotificationSettings = () => {
 
         <Card className="!p-6 border border-primary-fixed-dim/60 shadow-sm">
           <div className="flex items-start gap-3">
-            <span className="material-symbols-outlined text-primary text-[22px]">
+            <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">
               notifications_off
             </span>
             <div className="space-y-2">

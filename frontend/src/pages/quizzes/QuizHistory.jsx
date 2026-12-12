@@ -87,20 +87,20 @@ const QuizHistory = () => {
     const d = (diff || 'medium').toLowerCase();
     if (d === 'easy') {
       return (
-        <span className="px-2 py-0.5 bg-[#D6E6F3] text-[#0F52BA] rounded text-[10px] font-bold">
+        <span className="px-2 py-0.5 bg-primary-fixed text-primary rounded text-[12px] font-bold">
           Easy
         </span>
       );
     }
     if (d === 'hard') {
       return (
-        <span className="px-2 py-0.5 bg-[#FEE2E2] text-[#BA1A1A] rounded text-[10px] font-bold">
+        <span className="px-2 py-0.5 bg-[#FEE2E2] text-error rounded text-[12px] font-bold">
           Hard
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 bg-[#E8F0F6] text-[#5B6775] rounded text-[10px] font-bold">
+      <span className="px-2 py-0.5 bg-surface-container text-secondary rounded text-[12px] font-bold">
         Medium
       </span>
     );
@@ -117,26 +117,26 @@ const QuizHistory = () => {
     <div className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-primary-fixed-dim/50 animate-pulse">
       {/* Quiz info */}
       <div className="col-span-5 flex flex-col gap-2 py-2 text-left">
-        <div className="h-[12px] bg-[#E8F0F6] rounded-md w-[220px]" />
-        <div className="h-[9px] bg-[#E8F0F6] rounded-md w-[140px]" />
+        <div className="h-[12px] bg-surface-container rounded-md w-[220px]" />
+        <div className="h-[9px] bg-surface-container rounded-md w-[140px]" />
       </div>
 
       {/* Details (centered) */}
       <div className="col-span-2 flex flex-col gap-2 items-center justify-center py-2">
-        <div className="h-[18px] bg-[#E8F0F6] rounded-md w-14" />
-        <div className="h-[8px] bg-[#E8F0F6] rounded-md w-8" />
+        <div className="h-[18px] bg-surface-container rounded-md w-14" />
+        <div className="h-[8px] bg-surface-container rounded-md w-8" />
       </div>
 
       {/* Score */}
       <div className="col-span-3 flex items-center gap-3">
-        <div className="flex-1 bg-[#E8F0F6] h-[6px] rounded-full" />
-        <div className="h-[18px] w-12 bg-[#E8F0F6] rounded-full shrink-0" />
+        <div className="flex-1 bg-surface-container h-[6px] rounded-full" />
+        <div className="h-[18px] w-12 bg-surface-container rounded-full shrink-0" />
       </div>
 
       {/* Activity */}
       <div className="col-span-2 flex items-center justify-end gap-3">
-        <div className="h-[14px] w-14 bg-[#E8F0F6] rounded-md shrink-0" />
-        <div className="h-[14px] w-[32px] bg-[#E8F0F6] rounded-md shrink-0" />
+        <div className="h-[14px] w-14 bg-surface-container rounded-md shrink-0" />
+        <div className="h-[14px] w-[32px] bg-surface-container rounded-md shrink-0" />
       </div>
     </div>
   );
@@ -150,7 +150,7 @@ const QuizHistory = () => {
   const renderContent = () => {
     if (loading) {
       return (
-        <div className="premium-card flex-1 min-h-0 flex flex-col overflow-hidden p-0 text-left hover:translate-y-0 hover:shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:border-[#A6C5D7] transition-all duration-300">
+        <div className="premium-card flex-1 min-h-0 flex flex-col overflow-hidden p-0 text-left hover:translate-y-0 hover:shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:border-outline transition-all duration-300">
           <div className="grid grid-cols-12 h-10 items-center gap-3 px-4 bg-primary-fixed-dim/40 border-b border-primary-fixed-dim select-none shrink-0">
             <div className="col-span-5 text-overline text-on-primary-fixed-variant font-bold">Quiz</div>
             <div className="col-span-2 text-overline text-on-primary-fixed-variant font-bold text-center">Details</div>
@@ -193,7 +193,7 @@ const QuizHistory = () => {
     }
 
     return (
-      <div className="premium-card flex-1 min-h-0 flex flex-col overflow-hidden p-0 text-left hover:translate-y-0 hover:shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:border-[#A6C5D7] transition-all duration-300">
+      <div className="premium-card flex-1 min-h-0 flex flex-col overflow-hidden p-0 text-left hover:translate-y-0 hover:shadow-[0_12px_45px_rgba(15,82,186,0.04)] hover:border-outline transition-all duration-300">
         {/* Column headers */}
         <div className="grid grid-cols-12 h-10 items-center gap-3 px-4 bg-primary-fixed-dim/40 border-b border-primary-fixed-dim select-none shrink-0">
           <div className="col-span-5 text-overline text-on-primary-fixed-variant font-bold">Quiz</div>
@@ -216,13 +216,13 @@ const QuizHistory = () => {
                   <span className="text-on-primary-fixed font-bold text-[13px] truncate max-w-[280px]">
                     {item.subject || item.title || 'Quiz'}
                   </span>
-                  <span className="text-[11px] text-[#5B6775] font-semibold mt-1 truncate max-w-[280px]">
+                  <span className="text-[12px] text-secondary font-semibold mt-1 truncate max-w-[280px]">
                     {item.noteTitle ? `From: ${item.noteTitle}` : 'Custom Quiz'}
                   </span>
                 </div>
                 <div className="col-span-2 flex flex-col gap-1 items-center justify-center py-2">
                   {getDiffPill(item.difficulty)}
-                  <span className="text-[10px] font-bold text-[#5B6775] uppercase font-sans tracking-wide">
+                  <span className="text-[12px] font-bold text-secondary uppercase font-sans tracking-wide">
                     {getTypeLabel(item.quizType)}
                   </span>
                 </div>
@@ -236,12 +236,12 @@ const QuizHistory = () => {
                       }}
                     ></div>
                   </div>
-                  <span className={`text-tiny font-bold ${getScoreTextClass(score)} px-2 py-0.5 rounded-full border`}>
+                  <span className={`text-[12px] font-bold ${getScoreTextClass(score)} px-2 py-0.5 rounded-full border`}>
                     {score}%
                   </span>
                 </div>
                 <div className="col-span-2 flex items-center justify-end gap-2">
-                  <span className="text-tiny text-on-primary-fixed-variant/70 font-semibold whitespace-nowrap">
+                  <span className="text-[12px] text-on-primary-fixed-variant/70 font-semibold whitespace-nowrap">
                     {formatRelativeTime(item.completedAt || item.createdAt)}
                   </span>
                   <ChevronRight
@@ -270,7 +270,7 @@ const QuizHistory = () => {
               onClick={() => navigate('/app/quizzes/generate')}
               className="h-btn_height_default px-4 premium-btn-primary rounded-lg flex items-center gap-2 font-bold hover:shadow-lg active:scale-95 transition-all duration-200 text-[13px]"
             >
-              <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">auto_awesome</span>
               Generate Quiz
             </button>
           }
@@ -309,11 +309,11 @@ const QuizHistory = () => {
               className="premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 h-[78px] border-primary-fixed-dim/50"
             >
               <div className="flex items-center justify-between mb-1">
-                <div className="h-3 bg-[#E8F0F6] rounded w-20" />
-                <div className="h-4 w-4 bg-[#E8F0F6] rounded" />
+                <div className="h-3 bg-surface-container rounded w-20" />
+                <div className="h-4 w-4 bg-surface-container rounded" />
               </div>
               <div className="flex items-baseline justify-between mt-1">
-                <div className="h-7 bg-[#E8F0F6] rounded w-12" />
+                <div className="h-7 bg-surface-container rounded w-12" />
               </div>
             </div>
           ))}
@@ -339,7 +339,7 @@ const QuizHistory = () => {
 
       {hasMore && (
         <div className="shrink-0 text-center space-y-1">
-          <p className="text-[11px] font-semibold text-on-primary-fixed-variant">
+          <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
             Showing the {history.length} most recent quizzes. Summary numbers above cover only these.
           </p>
           <button onClick={loadMore} disabled={loadingMore} className="text-xs font-bold text-primary hover:underline disabled:opacity-50">

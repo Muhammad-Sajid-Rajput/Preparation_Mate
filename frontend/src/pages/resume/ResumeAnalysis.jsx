@@ -69,7 +69,7 @@ const ResumeAnalysis = () => {
               onClick={handleDownload}
               className="h-8 text-xs font-semibold flex items-center gap-1 px-3"
             >
-              <span className="material-symbols-outlined text-[16px]">download</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">download</span>
               Download Report
             </Button>
             <Button
@@ -78,7 +78,7 @@ const ResumeAnalysis = () => {
               onClick={handleUploadRevised}
               className="h-8 text-xs shadow-md shadow-primary/10 flex items-center gap-1 px-3.5"
             >
-              <span className="material-symbols-outlined text-[16px]">upload</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">upload</span>
               Upload Revised
             </Button>
           </div>
@@ -96,9 +96,9 @@ const ResumeAnalysis = () => {
               <span className="text-[48px] font-bold text-primary font-data-mono leading-none">
                 {scorePercent}
               </span>
-              <span className="text-[18px] font-bold text-primary-fixed-dim">/100</span>
+              <span className="text-[18px] font-bold text-secondary">/100</span>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary mt-1 whitespace-nowrap">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1 whitespace-nowrap">
               ATS Match Score
             </span>
           </div>
@@ -121,7 +121,7 @@ const ResumeAnalysis = () => {
                   ? 'Moderate match'
                   : 'Needs work'}
               </Badge>
-              <div className="flex-1 h-[6px] bg-[#D6E6F3] rounded-full overflow-hidden">
+              <div className="flex-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-1000"
                   style={{ width: `${scorePercent}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}
@@ -149,7 +149,7 @@ const ResumeAnalysis = () => {
 
         {analysis.previous && typeof analysis.previous.atsScore === 'number' && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">Compared with your previous review</h3>
+            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Compared with your previous review</h3>
             <p className="text-xs font-semibold text-on-primary-fixed-variant">
               Previous score {analysis.previous.atsScore} / 100 for {analysis.previous.targetRole}
               {analysis.previous.createdAt ? ` on ${formatDate(analysis.previous.createdAt)}` : ''}.
@@ -163,7 +163,7 @@ const ResumeAnalysis = () => {
 
         {analysis.parsedPreview && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">What the parser extracted</h3>
+            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">What the parser extracted</h3>
             <p className="text-xs font-semibold text-on-primary-fixed-variant">
               {analysis.parsedPreview.pageCount ? `${analysis.parsedPreview.pageCount} page${analysis.parsedPreview.pageCount === 1 ? '' : 's'}, ` : ''}
               {analysis.parsedPreview.extractedChars?.toLocaleString()} characters of text.
@@ -173,12 +173,12 @@ const ResumeAnalysis = () => {
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {[['hasEmail', 'Email'], ['hasPhone', 'Phone'], ['hasLinkedIn', 'LinkedIn'], ['hasGitHub', 'GitHub']].map(([key, label]) => (
-                <span key={key} className={`px-2.5 py-1 rounded-full border text-[11px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                <span key={key} className={`px-2.5 py-1 rounded-full border text-[12px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
                   {label}: {analysis.parsedPreview[key] ? 'found' : 'not found'}
                 </span>
               ))}
             </div>
-            <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-2">
+            <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-2">
               Presence only. Contact values are not stored in this preview.
             </p>
           </Card>
@@ -190,10 +190,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span className="material-symbols-outlined text-emerald-600 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-emerald-600 text-sm font-bold">
                   thumb_up
                 </span>
-                <h3 className="text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
+                <h3 className="text-emerald-600 text-[12px] font-bold uppercase tracking-wider">
                   Strengths
                 </h3>
               </div>
@@ -204,14 +204,14 @@ const ResumeAnalysis = () => {
                       key={idx}
                       className="flex items-start gap-2.5 text-xs font-semibold text-on-primary-fixed-variant leading-relaxed"
                     >
-                      <span className="material-symbols-outlined text-emerald-500 text-[18px] shrink-0 font-fill-1">
+                      <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] shrink-0 font-fill-1">
                         check_circle
                       </span>
                       <span>{str}</span>
                     </li>
                   ))
                 ) : (
-                  <p className="text-xs text-primary-fixed-dim font-bold italic">No notable strengths.</p>
+                  <p className="text-xs text-secondary font-bold italic">No notable strengths.</p>
                 )}
               </ul>
             </div>
@@ -221,10 +221,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span className="material-symbols-outlined text-red-500 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-sm font-bold">
                   thumb_down
                 </span>
-                <h3 className="text-red-500 text-[10px] font-bold uppercase tracking-wider">
+                <h3 className="text-red-500 text-[12px] font-bold uppercase tracking-wider">
                   Weaknesses
                 </h3>
               </div>
@@ -235,14 +235,14 @@ const ResumeAnalysis = () => {
                       key={idx}
                       className="flex items-start gap-2.5 text-xs font-semibold text-on-primary-fixed-variant leading-relaxed"
                     >
-                      <span className="material-symbols-outlined text-red-500 text-[18px] shrink-0 font-fill-1">
+                      <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[18px] shrink-0 font-fill-1">
                         cancel
                       </span>
                       <span>{weak}</span>
                     </li>
                   ))
                 ) : (
-                  <p className="text-xs text-primary-fixed-dim font-bold italic">No weaknesses flagged.</p>
+                  <p className="text-xs text-secondary font-bold italic">No weaknesses flagged.</p>
                 )}
               </ul>
             </div>
@@ -252,10 +252,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span className="material-symbols-outlined text-amber-500 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-sm font-bold">
                   label
                 </span>
-                <h3 className="text-amber-500 text-[10px] font-bold uppercase tracking-wider">
+                <h3 className="text-amber-500 text-[12px] font-bold uppercase tracking-wider">
                   Missing Keywords
                 </h3>
               </div>
@@ -267,7 +267,7 @@ const ResumeAnalysis = () => {
                       <Badge
                         key={idx}
                         variant={isHigh ? 'danger' : 'warning'}
-                        className="normal-case text-[10px] font-bold"
+                        className="normal-case text-[12px] font-bold"
                       >
                         {kw.keyword}
                         {kw.placement ? ` · add to ${kw.placement}` : ''}
@@ -275,11 +275,11 @@ const ResumeAnalysis = () => {
                     );
                   })
                 ) : (
-                  <p className="text-xs text-primary-fixed-dim font-bold italic">No missing keywords identified.</p>
+                  <p className="text-xs text-secondary font-bold italic">No missing keywords identified.</p>
                 )}
               </div>
               {missingKeywordsSorted.length > 0 && (
-                <p className="text-[11px] font-semibold text-on-primary-fixed-variant mt-3">
+                <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-3">
                   Add a keyword only where it is true for you, ideally inside a bullet that shows the work, not as a bare list.
                 </p>
               )}
@@ -302,7 +302,7 @@ const ResumeAnalysis = () => {
                   className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-primary-fixed-dim/40 bg-white/70 shadow-sm"
                 >
                   <div className="flex-1 p-4 bg-red-50/20 relative border-b sm:border-b-0 sm:border-r border-primary-fixed-dim/30 text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[9px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
                       Current
                     </span>
                     <p className="text-xs text-red-950 font-semibold italic leading-relaxed pt-3">
@@ -310,12 +310,12 @@ const ResumeAnalysis = () => {
                     </p>
                   </div>
                   <div className="flex items-center justify-center bg-primary-fixed/20 w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-primary-fixed-dim/30">
-                    <span className="material-symbols-outlined text-primary text-[18px] select-none">
+                    <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] select-none">
                       arrow_forward
                     </span>
                   </div>
                   <div className="flex-1 p-4 bg-emerald-50/20 relative text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
                       Suggested
                     </span>
                     <p className="text-xs text-emerald-950 font-bold leading-relaxed pt-3">
@@ -330,7 +330,7 @@ const ResumeAnalysis = () => {
 
         {history.length > 1 && (
           <Card className="!p-5 text-left print:hidden">
-            <h3 className="text-[11px] font-bold text-primary uppercase tracking-wider mb-3">Your past reviews</h3>
+            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-3">Your past reviews</h3>
             <ul className="space-y-2">
               {history.map((h) => (
                 <li key={h.id} className="flex items-center justify-between gap-3 text-xs font-semibold text-on-primary-fixed-variant">

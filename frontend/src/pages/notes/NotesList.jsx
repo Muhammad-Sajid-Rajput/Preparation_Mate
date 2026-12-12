@@ -146,31 +146,31 @@ const NotesList = () => {
               <div className="p-4 flex items-start gap-3 cursor-pointer" onClick={() => navigate(`/app/notes/${note.id}`)}>
                 {/* Icon wrapper */}
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[#F40F02]/10 text-[#F40F02]">
-                  <span className="material-symbols-outlined font-fill-1 text-[20px]">
+                  <span aria-hidden="true" className="material-symbols-outlined font-fill-1 text-[20px]">
                     picture_as_pdf
                   </span>
                 </div>
 
                 {/* Text info */}
                 <div className="flex-1 min-w-0 flex flex-col text-left">
-                  <span className="text-[#000926] font-bold text-[14px] truncate leading-tight group-hover:text-primary transition-colors">
+                  <span className="text-on-surface font-bold text-[14px] truncate leading-tight group-hover:text-primary transition-colors">
                     {note.title}
                   </span>
-                  <span className="text-[#5B6775] text-[11px] font-medium mt-1">
+                  <span className="text-secondary text-[12px] font-medium mt-1">
                     Uploaded {formatRelativeTime(note.createdAt)}
                   </span>
-                  <span className="text-[#5B6775] text-[11px] font-medium mt-0.5">
+                  <span className="text-secondary text-[12px] font-medium mt-0.5">
                     {note.pageCount ? `${note.pageCount} pages` : 'PDF document'}
                     {topicsCount > 0 ? ` · ${topicsCount} topics` : ''}
                   </span>
                   {note.processingStatus === 'pending' && (
-                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 text-[11px] font-bold">Processing</span>
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 text-[12px] font-bold">Processing</span>
                   )}
                   {note.processingStatus === 'failed' && (
-                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 text-[11px] font-bold">Processing failed</span>
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 text-[12px] font-bold">Processing failed</span>
                   )}
                   {note.processingStatus === 'ready' && (
-                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold">Ready</span>
+                    <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[12px] font-bold">Ready</span>
                   )}
                 </div>
 
@@ -182,7 +182,7 @@ const NotesList = () => {
                   }}
                   className="text-on-primary-fixed-variant/40 hover:text-error transition-all duration-200 p-1 rounded-md shrink-0 -mt-1 -mr-1 hover:bg-red-50"
                 >
-                  <span className="material-symbols-outlined !text-[18px]">delete</span>
+                  <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">delete</span>
                 </button>
               </div>
 
@@ -202,7 +202,7 @@ const NotesList = () => {
                       state: { noteId: note.id, noteTitle: note.title }
                     })
                   }
-                  className="flex-grow flex-1 h-[30px] bg-primary text-white rounded-lg text-[12px] font-bold hover:bg-[#0d47a1] hover:shadow-md hover:shadow-primary/20 active:scale-[0.98] duration-200 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-grow flex-1 h-[30px] bg-primary text-white rounded-lg text-[12px] font-bold hover:bg-primary hover:shadow-md hover:shadow-primary/20 active:scale-[0.98] duration-200 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {note.processingStatus === 'pending' ? 'Processing...' : note.processingStatus === 'failed' ? 'Needs retry' : 'Generate Quiz'}
                 </button>
@@ -214,12 +214,12 @@ const NotesList = () => {
         {/* Add more notes ghost card */}
         <div
           onClick={() => setShowUpload(true)}
-          className="border-[1.5px] border-dashed border-[#A6C5D7] rounded-xl flex flex-col items-center justify-center p-6 text-center group cursor-pointer bg-transparent opacity-60 hover:opacity-100 hover:border-primary hover:bg-primary-fixed/20 hover:-translate-y-1.5 transition-all duration-200 h-[156px] select-none"
+          className="border-[1.5px] border-dashed border-outline rounded-xl flex flex-col items-center justify-center p-6 text-center group cursor-pointer bg-transparent opacity-60 hover:opacity-100 hover:border-primary hover:bg-primary-fixed/20 hover:-translate-y-1.5 transition-all duration-200 h-[156px] select-none"
         >
-          <div className="w-9 h-9 rounded-full bg-[#D6E6F3] flex items-center justify-center text-primary mb-2 group-hover:bg-primary group-hover:text-white transition-all duration-200">
-            <span className="material-symbols-outlined !text-[20px]">add</span>
+          <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary mb-2 group-hover:bg-primary group-hover:text-white transition-all duration-200">
+            <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">add</span>
           </div>
-          <p className="text-[12px] font-bold text-[#5B6775] group-hover:text-primary transition-colors">
+          <p className="text-[12px] font-bold text-secondary group-hover:text-primary transition-colors">
             Add more notes
           </p>
         </div>
@@ -240,7 +240,7 @@ const NotesList = () => {
       {!loading && notes.length > 0 && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full animate-fade-up">
           <div className="relative w-full sm:w-[300px]">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-primary-fixed-variant/60">
+            <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-primary-fixed-variant/60">
               search
             </span>
             <input

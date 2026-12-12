@@ -210,7 +210,7 @@ const AdminDashboard = () => {
       {/* User Metrics Grid */}
       <section className="space-y-4">
         <h2 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2 select-none">
-          <span className="material-symbols-outlined text-primary text-[20px]">group</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">group</span>
           User Metrics
         </h2>
 
@@ -252,7 +252,7 @@ const AdminDashboard = () => {
       {/* Usage Metrics Section */}
       <section className="space-y-4">
         <h2 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2 select-none">
-          <span className="material-symbols-outlined text-primary text-[20px]">
+          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">
             monitoring
           </span>
           Usage Metrics
@@ -270,10 +270,10 @@ const AdminDashboard = () => {
             <>
               <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined">description</span>
+                  <span aria-hidden="true" className="material-symbols-outlined">description</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
                     Notes Created
                   </span>
                   <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
@@ -284,10 +284,10 @@ const AdminDashboard = () => {
 
               <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined">quiz</span>
+                  <span aria-hidden="true" className="material-symbols-outlined">quiz</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
                     Quizzes Taken
                   </span>
                   <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
@@ -298,10 +298,10 @@ const AdminDashboard = () => {
 
               <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined">forum</span>
+                  <span aria-hidden="true" className="material-symbols-outlined">forum</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
                     AI Chats
                   </span>
                   <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
@@ -312,10 +312,10 @@ const AdminDashboard = () => {
 
               <Card className="!p-5 hover:bg-primary-fixed/20 transition-colors group cursor-default select-none border border-primary-fixed-dim/60 shadow-sm flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined">article</span>
+                  <span aria-hidden="true" className="material-symbols-outlined">article</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-primary uppercase tracking-wider block">
                     Resumes Reviewed
                   </span>
                   <div className="text-on-primary-fixed-variant font-bold text-lg leading-tight mt-0.5">
@@ -334,7 +334,7 @@ const AdminDashboard = () => {
         <Card className="!p-5 flex flex-col shadow-sm">
           <div className="flex items-center justify-between mb-4 select-none">
             <h3 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-base">smart_toy</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-base">smart_toy</span>
               AI Usage &amp; Costs
             </h3>
             <div className="flex items-center gap-1.5">
@@ -356,7 +356,7 @@ const AdminDashboard = () => {
             <div className="flex flex-col flex-1 justify-between gap-4">
               <div className="grid grid-cols-2 gap-6 text-left">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-1">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-1">
                     Total API Calls
                   </span>
                   <span className="text-2xl font-bold text-on-primary-fixed-variant font-data-mono">
@@ -364,7 +364,7 @@ const AdminDashboard = () => {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-1">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-1">
                     Estimated Cost (recorded tokens)
                   </span>
                   <span
@@ -384,7 +384,7 @@ const AdminDashboard = () => {
                     {apiUsage?.budgetUsedPct === null || apiUsage?.budgetUsedPct === undefined ? 'Budget or cost rate not configured' : `${budgetUsedPct}% of ${apiUsage?.dailyBudget} (estimated)`}
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-[#D6E6F3] rounded-full overflow-hidden">
+                <div className="h-2.5 w-full bg-primary-fixed rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       budgetUsedPct >= 90
@@ -397,15 +397,15 @@ const AdminDashboard = () => {
                   ></div>
                 </div>
                 {budgetUsedPct >= 90 && (
-                  <span className="text-[10px] text-red-500 font-bold flex items-center gap-0.5">
-                    <span className="material-symbols-outlined !text-[12px] font-fill-1">warning</span>
+                  <span className="text-[12px] text-red-500 font-bold flex items-center gap-0.5">
+                    <span aria-hidden="true" className="material-symbols-outlined !text-[12px] font-fill-1">warning</span>
                     System daily budget alert: nearing limits
                   </span>
                 )}
               </div>
 
               <div className="pt-4 border-t border-primary-fixed-dim/40 text-left">
-                <span className="text-[10px] font-bold uppercase text-primary block mb-2 select-none">
+                <span className="text-[12px] font-bold uppercase text-primary block mb-2 select-none">
                   Provider Breakdown ({apiUsage?.avgResponseMs ? `Avg response: ${apiUsage.avgResponseMs}` : '--'})
                 </span>
                 <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-on-primary-fixed-variant">
@@ -427,7 +427,7 @@ const AdminDashboard = () => {
                       </div>
                     ))
                   ) : (
-                    <span className="text-primary-fixed-dim text-xs italic font-bold">No provider data</span>
+                    <span className="text-secondary text-xs italic font-bold">No provider data</span>
                   )}
                 </div>
               </div>
@@ -439,7 +439,7 @@ const AdminDashboard = () => {
         <Card className="!p-5 flex flex-col h-[400px] shadow-sm">
           <div className="flex items-center justify-between mb-4 select-none">
             <h3 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-              <span className="material-symbols-outlined text-red-500 text-base">warning</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-base">warning</span>
               Error Monitoring
             </h3>
             <button
@@ -461,13 +461,13 @@ const AdminDashboard = () => {
                 <Skeleton className="h-6 w-full bg-primary-fixed/30" />
               </div>
             ) : errors.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-primary-fixed-dim italic font-bold">
+              <div className="h-full flex items-center justify-center text-xs text-secondary italic font-bold">
                 No system errors recorded.
               </div>
             ) : (
               <table className="w-full text-left border-collapse font-sans text-xs">
                 <thead className="sticky top-0 bg-primary-fixed border-b border-outline z-10 select-none">
-                  <tr className="text-[10px] text-on-primary-fixed font-bold uppercase tracking-wider">
+                  <tr className="text-[12px] text-on-primary-fixed font-bold uppercase tracking-wider">
                     <th className="p-3">Severity</th>
                     <th className="p-3">Timestamp</th>
                     <th className="p-3">Endpoint</th>
@@ -481,7 +481,7 @@ const AdminDashboard = () => {
                       className="hover:bg-[#F4F8FC] border-b border-outline-variant transition-colors h-[40px] text-on-primary-fixed-variant font-semibold"
                     >
                       <td className="p-3">{getSeverityBadge(log)}</td>
-                      <td className="p-3 text-primary-fixed-dim font-bold whitespace-nowrap">
+                      <td className="p-3 text-secondary font-bold whitespace-nowrap">
                         {formatRelativeTime(log.createdAt)}
                       </td>
                       <td className="p-3 text-primary truncate max-w-[120px]" title={log.endpoint}>
@@ -507,7 +507,7 @@ const AdminDashboard = () => {
                 size="sm"
                 onClick={() => setErrorPage((p) => Math.max(1, p - 1))}
                 disabled={errorPage === 1 || loading.errors}
-                className="h-8 text-[11px] font-semibold"
+                className="h-8 text-[12px] font-semibold"
               >
                 Previous
               </Button>
@@ -517,7 +517,7 @@ const AdminDashboard = () => {
                 size="sm"
                 onClick={() => setErrorPage((p) => p + 1)}
                 disabled={errorPage * 20 >= errorsTotal || loading.errors}
-                className="h-8 text-[11px] font-semibold"
+                className="h-8 text-[12px] font-semibold"
               >
                 Next
               </Button>
@@ -534,7 +534,7 @@ const AdminDashboard = () => {
 
             <div className="flex items-center gap-2">
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-fixed-dim text-[20px]">
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary text-[20px]">
                   search
                 </span>
                 <input
@@ -562,13 +562,13 @@ const AdminDashboard = () => {
               <Skeleton className="h-8 w-full bg-primary-fixed/30" />
             </div>
           ) : users.length === 0 ? (
-            <div className="p-8 text-center text-primary-fixed-dim text-xs italic font-bold select-none">
+            <div className="p-8 text-center text-secondary text-xs italic font-bold select-none">
               No users matching query found.
             </div>
           ) : (
             <table className="w-full text-left border-collapse font-sans text-xs">
               <thead className="select-none">
-                <tr className="bg-primary-fixed text-[10px] font-bold text-on-primary-fixed border-b border-outline uppercase tracking-wider">
+                <tr className="bg-primary-fixed text-[12px] font-bold text-on-primary-fixed border-b border-outline uppercase tracking-wider">
                   <th className="px-6 py-4">User</th>
                   <th className="px-6 py-4">Verification</th>
                   <th className="px-6 py-4">Role</th>
@@ -590,7 +590,7 @@ const AdminDashboard = () => {
                         </div>
                         <div className="flex flex-col text-left">
                           <span className="font-bold text-on-primary-fixed-variant">{item.name}</span>
-                          <span className="text-[10px] text-primary-fixed-dim font-bold mt-0.5">{item.email}</span>
+                          <span className="text-[12px] text-secondary font-bold mt-0.5">{item.email}</span>
                         </div>
                       </div>
                     </td>
@@ -606,12 +606,12 @@ const AdminDashboard = () => {
                     </td>
                     <td className="px-6 py-4 font-bold text-primary">
                       <span>N:{item.usageStats?.pdfCount || 0}</span>
-                      <span className="mx-2 text-primary-fixed-dim/40">|</span>
+                      <span className="mx-2 text-secondary/40">|</span>
                       <span>Q:{item.usageStats?.quizCount || 0}</span>
-                      <span className="mx-2 text-primary-fixed-dim/40">|</span>
+                      <span className="mx-2 text-secondary/40">|</span>
                       <span>C:{item.usageStats?.chatCount || 0}</span>
                     </td>
-                    <td className="px-6 py-4 text-primary-fixed-dim font-bold">
+                    <td className="px-6 py-4 text-secondary font-bold">
                       {item.createdAt ? formatDate(item.createdAt) : '--'}
                     </td>
                     <td className="px-6 py-4 relative">
@@ -619,9 +619,9 @@ const AdminDashboard = () => {
                         onClick={() =>
                           setActiveUserMenu(activeUserMenu === item._id ? null : item._id)
                         }
-                        className="w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30 text-primary-fixed-dim hover:text-primary flex items-center justify-center transition-colors focus:outline-none"
+                        className="w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30 text-secondary hover:text-primary flex items-center justify-center transition-colors focus:outline-none"
                       >
-                        <span className="material-symbols-outlined">more_horiz</span>
+                        <span aria-hidden="true" className="material-symbols-outlined">more_horiz</span>
                       </button>
 
                       {/* Dropdown Options Menu */}
@@ -665,7 +665,7 @@ const AdminDashboard = () => {
               size="sm"
               onClick={() => setUserPage((p) => Math.max(1, p - 1))}
               disabled={userPage === 1 || loading.users}
-              className="h-8 text-[11px] font-semibold"
+              className="h-8 text-[12px] font-semibold"
             >
               Previous
             </Button>
@@ -674,7 +674,7 @@ const AdminDashboard = () => {
               size="sm"
               onClick={() => setUserPage((p) => p + 1)}
               disabled={userPage * 20 >= usersTotal || loading.users}
-              className="h-8 text-[11px] font-semibold"
+              className="h-8 text-[12px] font-semibold"
             >
               Next
             </Button>

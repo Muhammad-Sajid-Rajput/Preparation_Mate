@@ -71,10 +71,10 @@ const Login = () => {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative flex flex-col items-center justify-center font-sans antialiased text-[#000926] bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4 sm:p-8">
+    <div className="h-screen w-screen overflow-hidden relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
       <div className="w-full max-w-4xl flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none">
-        <span className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
         <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
       </div>
 
@@ -91,14 +91,14 @@ const Login = () => {
         {/* RIGHT COLUMN - 50% width */}
         <div className="w-full lg:w-1/2 bg-white/90 h-full overflow-y-auto flex flex-col justify-center items-center p-6 sm:p-10 relative">
           {/* Back link - absolutely positioned top-right inside the column */}
-          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-[#5B6775] hover:text-[#000926] transition-colors text-xs font-bold z-50">
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold z-50">
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to home
           </Link>
 
           <div className="w-full max-w-[340px] flex flex-col">
             {/* H2 */}
-            <h2 className="text-xl font-extrabold text-[#000926] mb-5 tracking-tight text-center">Sign in to your account</h2>
+            <h2 className="text-xl font-extrabold text-on-surface mb-5 tracking-tight text-center">Sign in to your account</h2>
 
             {/* Error Banner */}
             <ErrorBanner message={apiError} onDismiss={() => setApiError(null)} />
@@ -150,12 +150,12 @@ const Login = () => {
                       }`}
                   />
                   <button
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6775] hover:text-[#000926] transition-colors flex items-center justify-center"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors flex items-center justify-center"
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
                       {showPassword ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -176,7 +176,7 @@ const Login = () => {
             </form>
 
             {/* Footer Text */}
-            <p className="text-center text-xs text-[#5B6775] font-semibold mt-6 select-none">
+            <p className="text-center text-xs text-secondary font-semibold mt-6 select-none">
               Don't have an account?{' '}
               <Link to="/register" className="font-bold text-primary hover:underline">
                 Create one

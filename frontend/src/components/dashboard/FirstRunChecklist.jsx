@@ -105,7 +105,7 @@ const FirstRunChecklist = ({ user, notesCount, quizCount, hasPlan, onGoalSaved }
             {!step.done && step === nextStep && (
               <button
                 onClick={() => navigate(step.to)}
-                className="px-4 h-10 shrink-0 bg-primary text-white rounded-lg text-[13px] font-bold hover:bg-[#0d47a1] transition-all"
+                className="px-4 h-10 shrink-0 bg-primary text-white rounded-lg text-[13px] font-bold hover:bg-primary transition-all"
               >
                 {step.action}
               </button>
