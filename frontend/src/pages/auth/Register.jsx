@@ -150,32 +150,23 @@ const Register = () => {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-gradient-to-tr from-[#000926] via-[#051636] to-[#0F52BA] p-4 sm:p-8">
+    <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
-      <div className="w-full max-w-4xl flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none">
-        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-white animate-pulse">bolt</span>
-        <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
+      <div className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none">
+        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+        <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
       </div>
 
-      <div className="w-full max-w-4xl h-full max-h-[520px] flex bg-surface/90 backdrop-blur-md rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] overflow-hidden relative border border-white/10">
-        {/* LEFT COLUMN - 50% width */}
-        <div
-          className="hidden lg:flex lg:w-1/2 bg-cover bg-center relative"
-          style={{ backgroundImage: "url('/auth.webp')" }}
-        >
-          {/* Overlay gradient to blend */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#000926]/80 via-transparent to-transparent"></div>
-        </div>
-
-        {/* RIGHT COLUMN - 50% width */}
-        <div className="w-full lg:w-1/2 bg-surface/90 h-full overflow-y-auto flex flex-col justify-center items-center p-6 sm:p-10 relative">
+      <div className="w-full max-w-md flex bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden relative border border-outline-variant">
+        {/* Form */}
+        <div className="w-full bg-surface-container-lowest flex flex-col justify-center items-center p-6 sm:p-10 relative">
           {/* Back link - absolutely positioned top-right inside the column */}
-          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold z-50">
+          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-[13px] font-bold z-50">
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
             Back to home
           </Link>
 
-          <div className="w-full max-w-[340px] flex flex-col">
+          <div className="w-full max-w-[380px] flex flex-col">
             {/* Error Banner */}
             <ErrorBanner message={apiError} onDismiss={() => setApiError(null)} />
 
@@ -183,16 +174,16 @@ const Register = () => {
             {step === 1 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 1 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-on-surface mb-5 tracking-tight text-center">Personal Details</h2>
+                <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Personal Details</h2>
 
                 <form className="space-y-3.5" onSubmit={handleStep1Submit}>
                   {/* Full name field */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider block select-none" htmlFor="fullName">
+                    <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="fullName">
                       Full name
                     </label>
                     <input
@@ -204,17 +195,17 @@ const Register = () => {
                       placeholder="Your full name"
                       value={fullName}
                       onChange={handleFieldChange(setFullName, 'name')}
-                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.name && (
-                      <p className="text-xs text-red-500 font-bold">{fieldErrors.name}</p>
+                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.name}</p>
                     )}
                   </div>
 
                   {/* Email field */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider block select-none" htmlFor="email">
+                    <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="email">
                       Email address
                     </label>
                     <input
@@ -226,23 +217,23 @@ const Register = () => {
                       placeholder="you@example.com"
                       value={email}
                       onChange={handleFieldChange(setEmail, 'email')}
-                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.email && (
-                      <p className="text-xs text-red-500 font-bold">{fieldErrors.email}</p>
+                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.email}</p>
                     )}
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 active:scale-[0.98] mt-6 text-sm"
+                    className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
                   >
                     Continue
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-secondary font-semibold mt-6 select-none">
+                <p className="text-center text-[13px] text-secondary font-semibold mt-6 select-none">
                   Already have an account?{' '}
                   <Link to="/login" className="font-bold text-primary hover:underline">
                     Sign in
@@ -255,16 +246,16 @@ const Register = () => {
             {step === 2 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 2 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-on-surface mb-5 tracking-tight text-center">Secure your account</h2>
+                <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Secure your account</h2>
 
                 <form className="space-y-3.5" onSubmit={handleStep2Submit}>
                   {/* Password field */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider block select-none" htmlFor="password">
+                    <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="password">
                       Password
                     </label>
                     <div className="relative">
@@ -276,7 +267,7 @@ const Register = () => {
                         placeholder="••••••••"
                         value={password}
                         onChange={handleFieldChange(setPassword, 'password')}
-                        className={`w-full h-10 px-3 pr-10 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                        className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                           }`}
                       />
                       <button
@@ -324,13 +315,13 @@ const Register = () => {
                       <span className="text-[12px] text-secondary font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-xs text-red-500 font-bold">{fieldErrors.password}</p>
+                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.password}</p>
                     )}
                   </div>
 
                   {/* Confirm Password field */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider block select-none" htmlFor="confirmPassword">
+                    <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="confirmPassword">
                       Confirm password
                     </label>
                     <input
@@ -341,11 +332,11 @@ const Register = () => {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={handleFieldChange(setConfirmPassword, 'confirmPassword')}
-                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.confirmPassword && (
-                      <p className="text-xs text-red-500 font-bold">{fieldErrors.confirmPassword}</p>
+                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.confirmPassword}</p>
                     )}
                   </div>
 
@@ -360,7 +351,7 @@ const Register = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex-1 h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                      className="flex-1 h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       {loading ? 'Creating...' : 'Create Account'}
                     </button>
@@ -373,18 +364,18 @@ const Register = () => {
             {step === 3 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-on-primary-fixed-variant rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 3 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-extrabold text-on-surface mb-2 tracking-tight text-center">Check your email</h2>
-                <p className="text-xs text-secondary font-semibold mb-5 leading-relaxed">
+                <h2 className="text-xl font-bold text-on-surface mb-2 tracking-tight text-center">Check your email</h2>
+                <p className="text-[13px] text-secondary font-semibold mb-5 leading-relaxed">
                   We sent a 6-digit confirmation code to <span className="font-bold text-on-surface">{email}</span>.
                 </p>
 
                 <form className="space-y-4" onSubmit={handleStep3Submit}>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-primary uppercase tracking-wider block select-none" htmlFor="confirmationCode">
+                    <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="confirmationCode">
                       Confirmation Code
                     </label>
                     <input
@@ -411,24 +402,24 @@ const Register = () => {
                           setTimeout(() => e.target.form?.requestSubmit(), 0);
                         }
                       }}
-                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface/90 border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface-container-lowest border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.code && (
-                      <p className="text-xs text-red-500 font-bold text-center">{fieldErrors.code}</p>
+                      <p className="text-[13px] text-red-500 font-bold text-center">{fieldErrors.code}</p>
                     )}
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-[42px] bg-primary hover:brightness-110 hover:shadow-lg hover:shadow-primary/25 text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300 active:scale-[0.98] text-sm mt-4 disabled:opacity-50"
+                    className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  text-sm mt-4 disabled:opacity-50"
                   >
                     {loading ? 'Verifying...' : 'Verify and continue'}
                   </button>
                 </form>
 
-                <p className="text-center text-xs text-secondary font-semibold mt-6 select-none">
+                <p className="text-center text-[13px] text-secondary font-semibold mt-6 select-none">
                   Didn't receive a code?{' '}
                   <button
                     type="button"
@@ -440,7 +431,7 @@ const Register = () => {
                   </button>
                 </p>
                 {resendMsg && (
-                  <p className="text-center text-xs mt-2 text-green-600 font-bold">{resendMsg}</p>
+                  <p className="text-center text-[13px] mt-2 text-green-600 font-bold">{resendMsg}</p>
                 )}
               </>
             )}
