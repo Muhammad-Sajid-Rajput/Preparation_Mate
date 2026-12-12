@@ -39,6 +39,34 @@ const AdminDashboard = () => {
   });
 
   const [activeUserMenu, setActiveUserMenu] = useState(null); // stores user id for dropdown
+  const [userMenuPos, setUserMenuPos] = useState(null); // fixed coords, escapes table overflow clipping
+  const toggleUserMenu = (e, id) => {
+    if (activeUserMenu === id) { setActiveUserMenu(null); setUserMenuPos(null); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    const menuH = 96;
+    const openUp = r.bottom + menuH + 8 > window.innerHeight;
+    setUserMenuPos({
+      top: openUp ? Math.max(8, r.top - menuH - 4) : r.bottom + 4,
+      left: Math.max(8, Math.min(r.right - 192, window.innerWidth - 200)),
+    });
+    setActiveUserMenu(id);
+  };
+  useEffect(() => {
+    if (!activeUserMenu) return undefined;
+    const close = () => { setActiveUserMenu(null); setUserMenuPos(null); };
+    const onPointer = (e) => { if (!e.target.closest('[data-user-menu]')) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [activeUserMenu]);
   const [loadErrors, setLoadErrors] = useState([]);
 
   // Debounced search
@@ -616,9 +644,11 @@ const AdminDashboard = () => {
                     </td>
                     <td className="px-6 py-4 relative">
                       <button
-                        onClick={() =>
-                          setActiveUserMenu(activeUserMenu === item._id ? null : item._id)
-                        }
+                        data-user-menu
+                        aria-haspopup="menu"
+                        aria-expanded={activeUserMenu === item._id}
+                        aria-label="User actions"
+                        onClick={(e) => toggleUserMenu(e, item._id)}
                         className="w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30 text-secondary hover:text-primary flex items-center justify-center transition-colors focus:outline-none"
                       >
                         <span aria-hidden="true" className="material-symbols-outlined">more_horiz</span>
@@ -626,20 +656,19 @@ const AdminDashboard = () => {
 
                       {/* Dropdown Options Menu */}
                       {activeUserMenu === item._id && (
-                        <div className="absolute right-6 top-10 w-48 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg shadow-lg py-1.5 z-20 text-left font-sans">
+                        <div data-user-menu role="menu" style={userMenuPos || undefined} className="fixed z-30 w-48 bg-surface-container-lowest border border-outline-variant rounded-lg shadow-xl py-1.5 text-left font-sans">
                           <button
-                            onClick={() =>
+                            onClick={() => { setActiveUserMenu(null); setUserMenuPos(null);
                               handleRoleChange(
                                 item._id,
                                 item.role === 'admin' ? 'user' : 'admin'
-                              )
-                            }
+                              ); }}
                             className="w-full text-left px-4 py-2 text-[13px] hover:bg-primary-fixed text-secondary font-semibold"
                           >
                             {item.role === 'admin' ? 'Make standard User' : 'Make Admin role'}
                           </button>
                           <button
-                            onClick={() => handleQuotaReset(item._id)}
+                            onClick={() => { setActiveUserMenu(null); setUserMenuPos(null); handleQuotaReset(item._id); }}
                             className="w-full text-left px-4 py-2 text-[13px] hover:bg-primary-fixed text-secondary font-semibold border-t border-outline-variant"
                           >
                             Reset daily quotas

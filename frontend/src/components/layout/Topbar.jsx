@@ -43,8 +43,12 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
 
   const isAdmin = location.pathname.includes('/admin/');
 
+  // relative + z-40 on the header: glass-nav backdrop-filter creates a stacking
+  // context, so the header itself must sit above <main> (relative, z-auto) or the
+  // avatar menu (z-50 inside) still paints behind page cards. z-40 keeps modals
+  // (z-50) and the command palette (z-[100]) above the menu.
   return (
-    <header className="h-topbar_height glass-nav flex items-center justify-between px-4 md:px-6 z-45 shrink-0">
+    <header className="relative z-40 h-topbar_height glass-nav flex items-center justify-between px-4 md:px-6 shrink-0">
       {/* LEFT: Mobile menu + Breadcrumb */}
       <div className="flex items-center gap-3">
         {onToggleMobileMenu && (
@@ -118,7 +122,7 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
         </button>
         <div className="w-px h-5 bg-primary-fixed" />
 
-        {/* Avatar menu: profile, settings, sign out */}
+        {/* Avatar menu: identity + sign out only. Profile/Settings live in the sidebar. */}
         <div className="relative" ref={menuRef}>
           <button
             type="button"
@@ -136,32 +140,17 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
             <div
               role="menu"
               aria-label="Account"
-              className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-xl z-50"
+              className="absolute right-0 top-[calc(100%+8px)] z-50 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-xl"
             >
               <div className="px-3 py-2 border-b border-outline-variant mb-1">
-                <p className="text-[13px] font-bold text-on-surface truncate">{user?.name || 'Your account'}</p>
-                <p className="text-[12px] text-secondary truncate">{user?.email}</p>
+                <p title={user?.name || undefined} className="text-[13px] font-bold text-on-surface truncate">{user?.name || 'Your account'}</p>
+                <p title={user?.email || undefined} className="text-[12px] text-secondary truncate">{user?.email}</p>
               </div>
-              {[
-                { to: '/app/profile', icon: 'account_circle', label: 'Profile' },
-                { to: '/app/settings', icon: 'settings', label: 'Settings' },
-              ].map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
-                >
-                  <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-secondary">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => { setMenuOpen(false); logout(); }}
-                className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-red-500 hover:bg-red-500/10 transition-colors"
+                className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-red-500 hover:bg-red-500/10 focus-visible:bg-red-500/10 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">logout</span>
                 Log out
