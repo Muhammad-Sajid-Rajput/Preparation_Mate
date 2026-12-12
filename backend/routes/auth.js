@@ -141,7 +141,7 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
       { email, otpHash: { $type: 'string' },
         $or: [{ otpAttempts: { $lt: 5 } }, { otpAttempts: { $exists: false } }] },
       { $inc: { otpAttempts: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!user) {
       const existing = await User.findOne({ email })
@@ -180,7 +180,7 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
       { _id: user._id, otpHash: user.otpHash },
       { $set: { isVerified: true, otpAttempts: 0 },
         $unset: { otpHash: '', otpExpiresAt: '' } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!verifiedUser)
       return res.status(400).json({ success: false, error: 'Invalid request' })
@@ -269,7 +269,7 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
           prevRefreshTokenHash: user.refreshTokenHash,
           refreshTokenHash: digestToken(newRefreshToken),
         } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!rotated) {
       // A parallel refresh rotated first; this token is now rotated out.
@@ -378,7 +378,7 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
     const claimed = await PasswordResetToken.findOneAndUpdate(
       { _id: resetToken._id, used_at: null, expires_at: { $gt: new Date() } },
       { $set: { used_at: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!claimed) {
       return res.status(400).json({ success: false, errorType: 'used', error: 'This password reset link has already been used.' })

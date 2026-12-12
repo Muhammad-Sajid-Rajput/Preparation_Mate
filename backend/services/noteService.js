@@ -32,7 +32,7 @@ exports.sweepStalePendingNotes = async (now = new Date()) => {
     const claimed = await Note.findOneAndUpdate(
       { _id, ...stalePendingFilter(now) },
       { $set: { processingStatus: 'failed' } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!claimed) continue
     await NoteChunk.deleteMany({ noteId: _id })
@@ -183,7 +183,7 @@ async function processNoteInBackground(note, text) {
         embeddingDimensions,
         processingStatus: 'ready',
       } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (!updated) {
       await cleanupChunks()
@@ -235,7 +235,7 @@ exports.reprocessNote = async (noteId, userId) => {
   const note = await Note.findOneAndUpdate(
     { _id: noteId, userId, processingStatus: 'failed' },
     { $set: { processingStatus: 'pending' } },
-    { new: true }
+    { returnDocument: 'after' }
   )
   if (!note) return null
   processNoteInBackground(note, note.extractedText || '').catch(err => {

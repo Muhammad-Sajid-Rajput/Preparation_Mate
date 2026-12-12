@@ -51,7 +51,7 @@ const quotaGuard = (type) => async (req, res, next) => {
           [field]: { $lt: limit },
         },
         { $inc: { [field]: 1 } },
-        { new: true }
+        { returnDocument: 'after' }
       )
       if (reserved) { reservedDayStart = todayStart; break }
 
@@ -71,7 +71,7 @@ const quotaGuard = (type) => async (req, res, next) => {
           ],
         },
         { $set: reset },
-        { new: true }
+        { returnDocument: 'after' }
       )
       if (reserved) reservedDayStart = todayStart
     }
@@ -112,7 +112,7 @@ quotaGuard.refund = async (req) => {
         [field]: { $gt: 0 },
       },
       { $inc: { [field]: -1 } },
-      { new: true }
+      { returnDocument: 'after' }
     )
     if (updated) req.user.usageStats = updated.usageStats
     return Boolean(updated)

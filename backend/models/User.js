@@ -64,7 +64,7 @@ userSchema.statics.recordActivityFor = async function (userId) {
   user.recordActivity()
   return this.findByIdAndUpdate(userId,
     { $set: { studyStreak: user.studyStreak, lastActiveDate: user.lastActiveDate, activityDays: user.activityDays } },
-    { new: true })
+    { returnDocument: 'after' })
 }
 
 userSchema.index({ 'usageStats.date': 1 })

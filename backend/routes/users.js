@@ -45,7 +45,7 @@ router.patch('/me', async (req, res, next) => {
     const updated = await User.findByIdAndUpdate(
       req.user._id,
       { $set: update },
-      { new: true, runValidators: true,
+      { returnDocument: 'after', runValidators: true,
         select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpAttempts' }
     )
     if (!updated)

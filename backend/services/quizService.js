@@ -55,11 +55,11 @@ exports.recordTopicMastery = async (userId, ts) => {
   ]
   try {
     return await TopicMastery.findOneAndUpdate(
-      { userId, topic: ts.topic }, update, { upsert: true, new: true })
+      { userId, topic: ts.topic }, update, { upsert: true, returnDocument: 'after' })
   } catch (err) {
     if (err?.code !== 11000) throw err
     return TopicMastery.findOneAndUpdate(
-      { userId, topic: ts.topic }, update, { upsert: true, new: true })
+      { userId, topic: ts.topic }, update, { upsert: true, returnDocument: 'after' })
   }
 }
 

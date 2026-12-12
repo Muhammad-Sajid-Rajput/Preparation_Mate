@@ -883,7 +883,7 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
   const task = await Task.findOneAndUpdate(
     { _id: taskId, userId },
     updateFields,
-    { new: true }
+    { returnDocument: 'after' }
   )
   if (!task) throw Object.assign(
     new Error('Task not found.'), { statusCode: 404 }
@@ -965,7 +965,7 @@ exports.moveTask = async (taskId, userId, dateStr, todayStr) => {
   const updated = await Task.findOneAndUpdate(
     { _id: taskId, userId, completed: false },
     { $set: { dateAssigned: new Date(`${dateStr}T00:00:00.000Z`) } },
-    { new: true }
+    { returnDocument: 'after' }
   )
   if (!updated) throw httpError('Task not found.', 404)
   return { ...updated.toObject(), id: updated._id.toString(), date: updated.dateAssigned }

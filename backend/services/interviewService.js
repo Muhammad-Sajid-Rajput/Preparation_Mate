@@ -227,7 +227,7 @@ Return ONLY a valid JSON object matching this structure:
       'qas.$.score': Math.min(10, Math.max(1, Math.round(score))),
       ...(rubric ? { 'qas.$.rubric': rubric } : {}),
     } },
-    { new: true }
+    { returnDocument: 'after' }
   )
   if (!claimed) {
     throw Object.assign(
