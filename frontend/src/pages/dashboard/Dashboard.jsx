@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { LayoutDashboard } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
-import PageHeader from '../../components/layout/PageHeader';
 import { AuthContext } from '../../context/AuthContext';
 import { getGapsReport } from '../../api/gapsApi';
 import * as quizzesApi from '../../api/quizzesApi';
@@ -206,13 +204,6 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* PAGE HEADER */}
-      <PageHeader
-        icon={LayoutDashboard}
-        title="Dashboard"
-        subtitle="Your study overview for today"
-      />
-
       {(loadErrors.length > 0 || notesError) && (
         <ErrorBanner
           message={`Could not load ${[...loadErrors, ...(notesError ? ['notes'] : [])].join(', ')}. Sections below may be incomplete, this does not mean they are empty.`}
@@ -274,11 +265,43 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {/* TODAY FIRST: full mission with next task and Start actions */}
+      <TodaysMission />
+
+      {/* CONTINUE: last note and last quiz, from real data */}
+      {(notes?.length > 0 || quizzes.length > 0) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {notes?.length > 0 && (
+            <button onClick={() => navigate(`/app/notes/${notes[0].id || notes[0]._id}`)}
+              className="premium-card text-left hover:border-primary/50 transition-all">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
+              <p className="text-[15px] font-bold text-on-primary-fixed mt-1 truncate">{notes[0].title}</p>
+              <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-0.5">
+                {notes[0].processingStatus === 'pending' ? 'Still processing' : notes[0].processingStatus === 'failed' ? 'Processing failed, open to retry' : 'Open note, summary and topics'}
+              </p>
+            </button>
+          )}
+          {quizzes.length > 0 && (
+            <button onClick={() => navigate('/app/quizzes')}
+              className="premium-card text-left hover:border-primary/50 transition-all">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
+              <p className="text-[15px] font-bold text-on-primary-fixed mt-1 truncate">{quizzes[0].title || 'Quiz'}</p>
+              <p className="text-[12px] text-on-primary-fixed-variant font-semibold mt-0.5">
+                {(quizzes[0].results?.score ?? quizzes[0].score) != null
+                  ? `Scored ${Math.round(quizzes[0].results?.score ?? quizzes[0].score)}%. Open quiz history to review.`
+                  : 'Not scored yet. Open quiz history to continue.'}
+              </p>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ROW 2: STAT CARDS — 5 columns if plan exists, else 4 */}
       <div className={`grid grid-cols-1 sm:grid-cols-2 ${plan ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-6`}>
         <StatCard
           className="animate-fade-up animation-delay-100"
           title="Notes uploaded"
+          onClick={() => navigate('/app/notes')}
           value={notesCount}
           icon="description"
           accentColor="#0F52BA"
@@ -287,6 +310,7 @@ const Dashboard = () => {
         <StatCard
           className="animate-fade-up animation-delay-150"
           title="Quizzes taken"
+          onClick={() => navigate('/app/quizzes')}
           value={quizCount}
           icon="quiz"
           accentColor="#7C3AED"
@@ -295,6 +319,7 @@ const Dashboard = () => {
         <StatCard
           className="animate-fade-up animation-delay-200"
           title={avgScoreCount ? `Avg score (${avgScoreCount} scored)` : 'Avg score'}
+          onClick={() => navigate('/app/quizzes')}
           value={avgScore}
           icon="emoji_events"
           accentColor="#D97706"
@@ -303,6 +328,7 @@ const Dashboard = () => {
         <StatCard
           className="animate-fade-up animation-delay-250"
           title="Planned time done this week"
+          onClick={() => navigate('/app/planner')}
           value={getWeeklyHoursValue()}
           icon="schedule"
           accentColor="#16A34A"
@@ -360,7 +386,7 @@ const Dashboard = () => {
               <span className="material-symbols-outlined !text-[14px]">chevron_right</span>
             </button>
           </div>
-          <div className="space-y-6 h-[180px] overflow-y-auto text-left scrollbar-hide">
+          <div className="space-y-6 h-[180px] overflow-y-auto text-left">
             {gapsLoading ? (
               <>
                 <GapSkeleton />
@@ -452,14 +478,14 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* ROW 4: RECENT ACTIVITY + TODAY'S MISSION */}
+      {/* ROW 4: RECENT ACTIVITY */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Recent Activity */}
-        <div className="lg:col-span-7 premium-card text-left animate-fade-up animation-delay-350">
+        <div className="lg:col-span-12 premium-card text-left animate-fade-up animation-delay-350">
           <div className="pm-section-label mb-6">
             <h3 className="text-[13px] font-bold text-on-primary-fixed">Recent Activity</h3>
           </div>
-          <div className="space-y-4 h-[180px] overflow-y-auto scrollbar-hide">
+          <div className="space-y-4 h-[180px] overflow-y-auto">
             {activitiesLoading ? (
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
@@ -502,10 +528,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Today's Mission Widget */}
-        <div className="lg:col-span-5 flex flex-col justify-stretch animate-fade-up animation-delay-400">
-          <TodaysMission compact={true} />
-        </div>
       </div>
     </div>
   );

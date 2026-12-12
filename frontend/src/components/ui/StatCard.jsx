@@ -1,12 +1,15 @@
 import React from 'react';
 
-const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor, className }) => {
+const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor, className, onClick }) => {
   const isUp = trend === 'up';
-  const isDown = trend === 'down';
 
+  const Wrapper = onClick ? 'button' : 'div';
   return (
-    <div
-      className={`premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 ${className || ''}`}
+    <Wrapper
+      type={onClick ? 'button' : undefined}
+      onClick={onClick}
+      aria-label={onClick ? `${title}: ${value}. Open.` : undefined}
+      className={`premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 text-left w-full ${onClick ? 'cursor-pointer hover:border-primary/50 transition-all' : ''} ${className || ''}`}
     >
       {/* Top accent bar */}
       {accentColor && (
@@ -43,7 +46,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
           </div>
         )}
       </div>
-    </div>
+    </Wrapper>
   );
 };
 
