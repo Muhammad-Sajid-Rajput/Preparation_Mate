@@ -7,17 +7,25 @@ import { validateFile } from '../../utils/validators';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
 
-const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
+const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) => {
   const navigate = useNavigate();
   const abortRef = useRef(null);
   const [uploadedNote, setUploadedNote] = useState(null);
-  const [file, setFile] = useState(null);
-  const [title, setTitle] = useState('');
+  // A file dropped on the notes page seeds the modal pre-selected. The
+  // parent remounts this component per open, so initial state is enough.
+  const [file, setFile] = useState(() => (
+    initialFile && !validateFile(initialFile, 'notes') ? initialFile : null
+  ));
+  const [title, setTitle] = useState(() => (
+    file ? file.name.replace(/\.[^/.]+$/, '') : ''
+  ));
   const [subject, setSubject] = useState('');
   const [uploadState, setUploadState] = useState('idle');
   // idle | uploading | processing | success | error
   const [progress, setProgress] = useState(0);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(() => (
+    initialFile ? validateFile(initialFile, 'notes') : null
+  ));
 
   // Drag state
   const [dragOver, setDragOver] = useState(false);
