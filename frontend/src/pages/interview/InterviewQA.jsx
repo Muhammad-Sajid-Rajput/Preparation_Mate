@@ -10,6 +10,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import VoiceAnswer from '../../components/interview/VoiceAnswer';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 
 const InterviewQA = () => {
@@ -240,6 +241,13 @@ const InterviewQA = () => {
                       <label className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>
                         YOUR ANSWER
                       </label>
+                      <VoiceAnswer
+                        question={qa.question}
+                        onTranscript={(text) => text && setAnswers((prev) => ({
+                          ...prev,
+                          [qa.id]: prev[qa.id] ? `${prev[qa.id]} ${text}` : text,
+                        }))}
+                      />
                       <textarea
                         id={`answer-${qa.id}`}
                         value={answers[qa.id] || ''}
