@@ -365,7 +365,7 @@ const CreatePlan = () => {
       )}
 
       {/* FORM CARD */}
-      <Card className="min-h-[300px] flex flex-col justify-between !p-6 bg-white/80 border border-primary-fixed-dim/30 shadow-md rounded-xl">
+      <Card className="min-h-[300px] flex flex-col justify-between !p-6 bg-surface/90 border border-primary-fixed-dim/30 shadow-md rounded-xl">
         {step === 1 && (
           <div className="space-y-4 text-left">
             <div className="space-y-1.5">
@@ -375,7 +375,7 @@ const CreatePlan = () => {
                 maxLength={100}
                 value={examName}
                 onChange={(e) => setExamName(e.target.value)}
-                className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 placeholder="e.g. Software Engineering Final Exam"
               />
             </div>
@@ -387,7 +387,7 @@ const CreatePlan = () => {
                   min={todayDateStr}
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
-                  className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                 />
                 <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">calendar_month</span>
               </div>
@@ -444,7 +444,7 @@ const CreatePlan = () => {
                     max="24"
                     value={weekdayHours}
                     onChange={(e) => setWeekdayHours(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -455,7 +455,7 @@ const CreatePlan = () => {
                     max="24"
                     value={weekendHours}
                     onChange={(e) => setWeekendHours(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full h-10 px-3 bg-white border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
                   />
                 </div>
               </div>
@@ -501,7 +501,7 @@ const CreatePlan = () => {
 
             {/* COLLAPSIBLE SECTION A - From Notes */}
             {sourceUploadedNotes && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-white/70">
+              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
                 <button
                   type="button"
                   onClick={() => setNotesCollapsed(!notesCollapsed)}
@@ -543,7 +543,7 @@ const CreatePlan = () => {
             )}
 
             {sourceKnowledgeGaps && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-white/70">
+              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
                 <div className="px-4 py-2.5 bg-primary-fixed/20 text-xs font-bold text-primary">
                   Weak topics from Knowledge Gaps (review and add)
                 </div>
@@ -574,7 +574,7 @@ const CreatePlan = () => {
 
             {/* COLLAPSIBLE SECTION C - Add Manual Topics */}
             {sourceManualTopics && (
-              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-white/70">
+              <div className="border border-primary-fixed-dim/30 rounded-lg overflow-hidden bg-surface/90">
                 <button
                   type="button"
                   onClick={() => setManualCollapsed(!manualCollapsed)}
@@ -594,7 +594,7 @@ const CreatePlan = () => {
                         value={newTopicName}
                         onChange={(e) => setNewTopicName(e.target.value)}
                         placeholder="Enter study topic..."
-                        className="flex-1 h-[36px] rounded-lg border border-primary-fixed-dim bg-white px-3 text-xs font-semibold focus:border-primary outline-none"
+                        className="flex-1 h-[36px] rounded-lg border border-primary-fixed-dim bg-surface-container-lowest px-3 text-xs font-semibold focus:border-primary outline-none"
                       />
                       <Button
                         type="submit"
@@ -632,14 +632,14 @@ const CreatePlan = () => {
                             type="number" min="1" max="40" value={t.hours}
                             aria-label={`Hours for ${t.topic}`}
                             onChange={(e) => handleHoursChange(t.topic, e.target.value)}
-                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold"
+                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold"
                           />
                         </label>
                         <select
                           value={t.priority}
                           aria-label={`Priority for ${t.topic}`}
                           onChange={(e) => handlePriorityChange(t.topic, e.target.value)}
-                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold"
+                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold"
                         >
                           <option>High</option>
                           <option>Medium</option>

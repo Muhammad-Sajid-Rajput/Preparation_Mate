@@ -210,7 +210,7 @@ const QuizHistory = () => {
               <div
                 key={item.id}
                 onClick={() => handleRowClick(item)}
-                className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-primary-fixed-dim/50 hover:bg-white/50 transition-colors group cursor-pointer"
+                className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-primary-fixed-dim/50 hover:bg-surface/90 transition-colors group cursor-pointer"
               >
                 <div className="col-span-5 flex flex-col justify-center py-2 text-left">
                   <span className="text-on-primary-fixed font-bold text-[13px] truncate max-w-[280px]">
@@ -227,7 +227,7 @@ const QuizHistory = () => {
                   </span>
                 </div>
                 <div className="col-span-3 flex items-center gap-3">
-                  <div className="flex-1 bg-white/50 border border-primary-fixed-dim/40 h-1.5 rounded-full overflow-hidden">
+                  <div className="flex-1 bg-surface/90 border border-primary-fixed-dim/40 h-1.5 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full"
                       style={{

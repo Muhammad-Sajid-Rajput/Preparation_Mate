@@ -141,7 +141,7 @@ const InterviewQA = () => {
           return (
             <article
               key={qa.id || idx}
-              className="premium-card !p-0 border border-primary-fixed-dim/60 shadow-sm overflow-hidden bg-white/70 hover:border-primary/30 transition-all duration-200"
+              className="premium-card !p-0 border border-primary-fixed-dim/60 shadow-sm overflow-hidden bg-surface/90 hover:border-primary/30 transition-all duration-200"
             >
               {/* Accordion Trigger Header */}
               <div
@@ -167,7 +167,7 @@ const InterviewQA = () => {
                     className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                       isReviewed
                         ? 'border-primary bg-primary text-white shadow-sm'
-                        : 'border-primary-fixed-dim bg-white hover:border-primary hover:bg-primary-fixed/30'
+                        : 'border-primary-fixed-dim bg-surface-container-lowest hover:border-primary hover:bg-primary-fixed/30'
                     }`}
                   >
                     {isReviewed && (
@@ -218,7 +218,7 @@ const InterviewQA = () => {
                         </p>
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-white/80 p-4">
+                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface/90 p-4">
                           <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
                           <p className="text-xs font-semibold text-on-primary-fixed-variant leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
@@ -246,7 +246,7 @@ const InterviewQA = () => {
                         onChange={(e) => setAnswers((prev) => ({ ...prev, [qa.id]: e.target.value }))}
                         rows={4}
                         maxLength={8000}
-                        className="w-full text-xs font-semibold text-on-primary-fixed-variant bg-white/80 border border-primary-fixed-dim/60 rounded-lg p-3 mb-3"
+                        className="w-full text-xs font-semibold text-on-primary-fixed-variant bg-surface/90 border border-primary-fixed-dim/60 rounded-lg p-3 mb-3"
                         placeholder="Type your answer, then get AI feedback and see the model answer."
                       />
                       <Button

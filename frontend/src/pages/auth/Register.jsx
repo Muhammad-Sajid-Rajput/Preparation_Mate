@@ -157,7 +157,7 @@ const Register = () => {
         <span className="font-h1 text-[26px] font-extrabold tracking-tight text-white">Preparation Mate</span>
       </div>
 
-      <div className="w-full max-w-4xl h-full max-h-[520px] flex bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] overflow-hidden relative border border-white/10">
+      <div className="w-full max-w-4xl h-full max-h-[520px] flex bg-surface/90 backdrop-blur-md rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] overflow-hidden relative border border-white/10">
         {/* LEFT COLUMN - 50% width */}
         <div
           className="hidden lg:flex lg:w-1/2 bg-cover bg-center relative"
@@ -168,7 +168,7 @@ const Register = () => {
         </div>
 
         {/* RIGHT COLUMN - 50% width */}
-        <div className="w-full lg:w-1/2 bg-white/90 h-full overflow-y-auto flex flex-col justify-center items-center p-6 sm:p-10 relative">
+        <div className="w-full lg:w-1/2 bg-surface/90 h-full overflow-y-auto flex flex-col justify-center items-center p-6 sm:p-10 relative">
           {/* Back link - absolutely positioned top-right inside the column */}
           <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-xs font-bold z-50">
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -204,7 +204,7 @@ const Register = () => {
                       placeholder="Your full name"
                       value={fullName}
                       onChange={handleFieldChange(setFullName, 'name')}
-                      className={`w-full h-10 px-3 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.name && (
@@ -226,7 +226,7 @@ const Register = () => {
                       placeholder="you@example.com"
                       value={email}
                       onChange={handleFieldChange(setEmail, 'email')}
-                      className={`w-full h-10 px-3 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.email && (
@@ -276,7 +276,7 @@ const Register = () => {
                         placeholder="••••••••"
                         value={password}
                         onChange={handleFieldChange(setPassword, 'password')}
-                        className={`w-full h-10 px-3 pr-10 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                        className={`w-full h-10 px-3 pr-10 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                           }`}
                       />
                       <button
@@ -341,7 +341,7 @@ const Register = () => {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={handleFieldChange(setConfirmPassword, 'confirmPassword')}
-                      className={`w-full h-10 px-3 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.confirmPassword && (
@@ -411,7 +411,7 @@ const Register = () => {
                           setTimeout(() => e.target.form?.requestSubmit(), 0);
                         }
                       }}
-                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-white/70 border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface/90 border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.code && (

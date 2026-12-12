@@ -203,10 +203,10 @@ const ActivePlan = () => {
   if (loading) {
     return (
       <div className="space-y-6 font-sans antialiased text-on-surface text-left animate-pulse">
-        <div className="h-20 bg-gray-200 rounded-xl" />
+        <div className="h-20 bg-surface-container-high rounded-xl" />
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <div className="md:col-span-4 h-72 bg-gray-200 rounded-xl" />
-          <div className="md:col-span-8 h-72 bg-gray-200 rounded-xl" />
+          <div className="md:col-span-4 h-72 bg-surface-container-high rounded-xl" />
+          <div className="md:col-span-8 h-72 bg-surface-container-high rounded-xl" />
         </div>
       </div>
     );
@@ -356,7 +356,7 @@ const ActivePlan = () => {
 
           <div className="flex items-center gap-4 shrink-0 self-end sm:self-auto">
             {/* Readiness score badge */}
-            <div className="flex flex-col items-center justify-center p-2.5 bg-white/70 border border-primary-fixed-dim/30 rounded-xl min-w-[100px] text-center select-none shadow-sm">
+            <div className="flex flex-col items-center justify-center p-2.5 bg-surface/90 border border-primary-fixed-dim/30 rounded-xl min-w-[100px] text-center select-none shadow-sm">
               <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">Readiness</span>
               <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-xs ${
                 readinessScore >= 70 ? 'border-emerald-500 text-emerald-600 bg-emerald-50'
@@ -380,7 +380,7 @@ const ActivePlan = () => {
                     <button
                       onClick={handleRecalculate}
                       disabled={recalculating}
-                      className="px-3 h-btn_height_default text-on-primary-fixed-variant border border-primary-fixed-dim bg-white/50 hover:bg-white rounded-lg font-bold text-[13px] hover:shadow-sm transition-all duration-200 disabled:opacity-70"
+                      className="px-3 h-btn_height_default text-on-primary-fixed-variant border border-primary-fixed-dim bg-surface/90 hover:bg-surface-container-lowest rounded-lg font-bold text-[13px] hover:shadow-sm transition-all duration-200 disabled:opacity-70"
                     >
                       {recalculating ? 'Recalculating...' : 'Recalculate'}
                     </button>
@@ -429,7 +429,7 @@ const ActivePlan = () => {
 
       {/* EXPIRED SUMMARY (read-only past plan) */}
       {expired && (
-        <div className="bg-white/70 border border-primary-fixed-dim/40 border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
+        <div className="bg-surface/90 border border-primary-fixed-dim/40 border-l-[4px] rounded-r-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-fade-in mb-4">
           <div className="flex-1">
             <span className="text-[13px] font-bold text-on-primary-fixed flex items-center gap-1.5">
               <span aria-hidden="true" className="material-symbols-outlined text-[18px] align-middle">event_available</span>
@@ -564,7 +564,7 @@ const ActivePlan = () => {
           </p>
           <ul className="mt-3 space-y-2">
             {overdueList.map((task) => (
-              <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-primary-fixed-dim/40 bg-white/80">
+              <li key={task.id} className="flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg border border-primary-fixed-dim/40 bg-surface/90">
                 <div className="min-w-0">
                   <p className="text-[13px] font-bold text-on-surface truncate">{task.title}</p>
                   <p className="text-[12px] font-semibold text-on-primary-fixed-variant">
@@ -743,8 +743,8 @@ const ActivePlan = () => {
                   <div
                     key={task.id || task._id}
                     id={`task-card-${task.id || task._id}`}
-                    className={`p-3 border rounded-xl flex items-center justify-between gap-3 bg-white/80 transition-all ${
-                      task.completed ? 'opacity-60 border-primary-fixed-dim/20 bg-gray-50/50' : 'border-primary-fixed-dim/40 hover:shadow-sm'
+                    className={`p-3 border rounded-xl flex items-center justify-between gap-3 bg-surface/90 transition-all ${
+                      task.completed ? 'opacity-60 border-primary-fixed-dim/20 bg-surface-container-low/50' : 'border-primary-fixed-dim/40 hover:shadow-sm'
                     }`}
                   >
                     <div className="flex items-center gap-3 truncate flex-grow">
@@ -756,7 +756,7 @@ const ActivePlan = () => {
                         className={`w-[16px] h-[16px] border border-primary-fixed-dim rounded-[4px] flex items-center justify-center transition-colors shrink-0 ${
                           expired ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'
                         } ${
-                          task.completed ? 'bg-success border-success text-white' : 'bg-white'
+                          task.completed ? 'bg-success border-success text-white' : 'bg-surface-container-lowest'
                         }`}
                       >
                         {task.completed && (
@@ -881,14 +881,14 @@ const ActivePlan = () => {
               <div className="space-y-2">
                 <div 
                   onClick={() => setSelectedDate(tomorrowStr)}
-                  className="p-3 bg-white/60 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-surface/90 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
                 >
                   <span className="text-on-primary-fixed">Tomorrow</span>
                   <span className="text-secondary font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
                 </div>
                 <div 
                   onClick={() => setSelectedDate(dayAfterStr)}
-                  className="p-3 bg-white/60 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
+                  className="p-3 bg-surface/90 hover:bg-primary-fixed/20 border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-xs font-semibold cursor-pointer transition-all hover:translate-x-0.5 hover:shadow-sm"
                 >
                   <span className="text-on-primary-fixed">Day after tomorrow</span>
                   <span className="text-secondary font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
@@ -902,7 +902,7 @@ const ActivePlan = () => {
       {/* Subjective Confidence Modal */}
       {showConfidenceModal && confidenceTask && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
+          <div className="bg-surface-container-lowest rounded-xl shadow-2xl p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
             <h3 className="text-sm font-extrabold text-primary uppercase tracking-wider mb-2">Subjective Confidence</h3>
             <p className="text-xs text-secondary font-bold mb-4">
               Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
@@ -957,7 +957,7 @@ const ActivePlan = () => {
                   setShowConfidenceModal(false);
                   setConfidenceTask(null);
                 }}
-                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-white/50 hover:bg-white rounded-lg transition-all"
+                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-on-primary-fixed-variant bg-surface/90 hover:bg-surface-container-lowest rounded-lg transition-all"
               >
                 Skip rating, complete
               </button>

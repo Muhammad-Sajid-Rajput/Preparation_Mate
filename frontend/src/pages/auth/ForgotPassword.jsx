@@ -41,7 +41,7 @@ const ForgotPassword = () => {
         </div>
 
         {/* Card */}
-        <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
+        <div className="w-full bg-surface/90 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
           <ErrorBanner message={error} onDismiss={() => setError(null)} />
 
           {!submitted ? (
@@ -72,7 +72,7 @@ const ForgotPassword = () => {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => handleEmailChange(e.target.value)}
-                    className={`w-full h-10 px-3 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${
+                    className={`w-full h-10 px-3 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${
                       error ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
                     }`}
                   />

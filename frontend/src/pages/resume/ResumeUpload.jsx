@@ -140,7 +140,7 @@ const ResumeUpload = () => {
                   <p className="text-[12px] text-secondary font-semibold">Max 5 MB · PDF only</p>
                 </div>
               ) : (
-                <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-white/70 backdrop-blur-sm flex items-center justify-between shadow-sm">
+                <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface/90 backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">
                     <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
                       picture_as_pdf
@@ -174,7 +174,7 @@ const ResumeUpload = () => {
                 type="text"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 placeholder="e.g. Frontend Developer at a fintech startup"
                 required
               />
@@ -200,7 +200,7 @@ const ResumeUpload = () => {
                   <textarea
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full h-[110px] border border-primary-fixed-dim bg-white/70 rounded-lg p-3 text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
+                    className="w-full h-[110px] border border-primary-fixed-dim bg-surface/90 rounded-lg p-3 text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
                     placeholder="Paste the full job posting here..."
                   ></textarea>
                   <p className="text-[12px] text-secondary font-semibold">

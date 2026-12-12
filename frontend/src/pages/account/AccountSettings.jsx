@@ -139,7 +139,7 @@ const AccountSettings = () => {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -167,7 +167,7 @@ const AccountSettings = () => {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -195,7 +195,7 @@ const AccountSettings = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={pwLoading}
-                  className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                   required
                 />
                 <button
@@ -290,7 +290,7 @@ const AccountSettings = () => {
               onChange={(e) => setDeletePassword(e.target.value)}
               placeholder="Enter your password to confirm"
               aria-label="Password confirmation for account deletion"
-              className="px-3 py-2 text-xs border border-red-300 rounded-lg bg-white"
+              className="px-3 py-2 text-xs border border-red-300 rounded-lg bg-surface-container-lowest"
             />
             <Button
               variant="danger"

@@ -109,7 +109,7 @@ const CommandPalette = ({ notes }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Search and commands"
-        className="w-full h-full sm:h-auto sm:max-w-xl bg-white sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-up"
+        className="w-full h-full sm:h-auto sm:max-w-xl bg-surface-container-lowest sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 border-b border-outline-variant">

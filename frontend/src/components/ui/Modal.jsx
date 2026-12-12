@@ -30,7 +30,7 @@ const Modal = ({ isOpen, onClose, title, children, className = '' }) => {
 
       {/* Modal Container */}
       <div
-        className={`relative bg-white/95 backdrop-blur-md rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all border border-outline-variant flex flex-col max-h-[90vh] ${className}`}
+        className={`relative bg-surface/90 backdrop-blur-md rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all border border-outline-variant flex flex-col max-h-[90vh] ${className}`}
         role="dialog"
         aria-modal="true"
       >

@@ -101,7 +101,7 @@ const ResetPassword = () => {
 
   const renderErrorState = (title, message) => {
     return (
-      <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden">
+      <div className="w-full bg-surface/90 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden">
         <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mb-4">
           <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[24px]">link_off</span>
         </div>
@@ -138,7 +138,7 @@ const ResetPassword = () => {
 
         {/* Loading State */}
         {tokenStatus === 'loading' && (
-          <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-8 flex flex-col items-center justify-center min-h-[250px]">
+          <div className="w-full bg-surface/90 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-8 flex flex-col items-center justify-center min-h-[250px]">
             <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4"></div>
             <p className="text-xs font-semibold text-secondary">Verifying security token...</p>
           </div>
@@ -164,7 +164,7 @@ const ResetPassword = () => {
 
         {/* Form State */}
         {tokenStatus === 'valid' && (
-          <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
+          <div className="w-full bg-surface/90 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
             <ErrorBanner message={error} onDismiss={() => setError(null)} />
 
             <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
@@ -192,7 +192,7 @@ const ResetPassword = () => {
                     value={password}
                     aria-describedby="password-rules"
                     onChange={(e) => { setPassword(e.target.value); if (error) setError(null); }}
-                    className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
@@ -275,7 +275,7 @@ const ResetPassword = () => {
                     placeholder="••••••••"
                     value={confirm}
                     onChange={(e) => { setConfirm(e.target.value); if (error) setError(null); }}
-                    className="w-full h-10 px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"

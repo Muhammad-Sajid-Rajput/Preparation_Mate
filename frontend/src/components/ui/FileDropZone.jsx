@@ -95,7 +95,7 @@ const FileDropZone = ({ onFileSelect, accept = '.pdf,.doc,.docx,.txt', maxSizeMb
       onDrop={handleDrop}
       onClick={uploadState === 'idle' ? onButtonClick : undefined}
       className={`relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-xl transition-all duration-200 cursor-pointer text-center min-h-[200px] select-none
-        ${dragActive ? 'border-primary bg-primary-fixed/40 scale-[1.01]' : 'border-primary-fixed-dim/60 hover:border-primary hover:bg-primary-fixed/20 bg-white/70'}
+        ${dragActive ? 'border-primary bg-primary-fixed/40 scale-[1.01]' : 'border-primary-fixed-dim/60 hover:border-primary hover:bg-primary-fixed/20 bg-surface/90'}
         ${uploadState === 'uploading' ? 'cursor-wait border-primary-fixed' : ''}`}
     >
       <input

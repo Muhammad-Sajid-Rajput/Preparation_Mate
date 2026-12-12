@@ -76,7 +76,7 @@ const FirstRunChecklist = ({ user, notesCount, quizCount, hasPlan, onGoalSaved }
                 key={value}
                 disabled={savingGoal}
                 onClick={() => chooseGoal(value)}
-                className="px-4 h-10 rounded-lg border border-primary-fixed-dim bg-white/70 text-[13px] font-bold text-on-primary-fixed-variant hover:border-primary hover:text-primary transition-all disabled:opacity-50"
+                className="px-4 h-10 rounded-lg border border-primary-fixed-dim bg-surface/90 text-[13px] font-bold text-on-primary-fixed-variant hover:border-primary hover:text-primary transition-all disabled:opacity-50"
               >
                 {label}
               </button>

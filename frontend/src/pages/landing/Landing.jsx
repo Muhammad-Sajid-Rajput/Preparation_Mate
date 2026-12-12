@@ -42,7 +42,7 @@ const Landing = () => {
       <div className="absolute top-[20%] right-[-10%] w-[45%] h-[45%] bg-primary/5 rounded-full blur-[100px] opacity-40 -z-10" />
 
       {/* NAVBAR */}
-      <header className="h-topbar_height fixed top-0 left-0 right-0 bg-white/75 backdrop-blur-md border-b border-outline-variant px-6 md:px-12 flex items-center justify-between z-50 shadow-sm transition-all duration-300">
+      <header className="h-topbar_height fixed top-0 left-0 right-0 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-6 md:px-12 flex items-center justify-between z-50 shadow-sm transition-all duration-300">
         <div className="flex items-center gap-2 select-none">
           <span aria-hidden="true" className="material-symbols-outlined text-primary text-[26px] font-fill-1 animate-pulse">bolt</span>
           <span className="font-h1 text-[17px] font-extrabold text-on-surface tracking-tight">Preparation Mate</span>
@@ -87,7 +87,7 @@ const Landing = () => {
         </div>
 
         {/* Dashboard Mockup Frame */}
-        <div className="w-full max-w-4xl bg-white/90 border border-outline-variant rounded-2xl shadow-[0_30px_80px_rgba(15,82,186,0.1)] overflow-hidden transition-all duration-300 hover:shadow-[0_40px_100px_rgba(15,82,186,0.18)] hover:-translate-y-1 md:block animate-fade-up animation-delay-300">
+        <div className="w-full max-w-4xl bg-surface/90 border border-outline-variant rounded-2xl shadow-[0_30px_80px_rgba(15,82,186,0.1)] overflow-hidden transition-all duration-300 hover:shadow-[0_40px_100px_rgba(15,82,186,0.18)] hover:-translate-y-1 md:block animate-fade-up animation-delay-300">
           {/* Browser Header Bar */}
           <div className="h-10 bg-primary-fixed/30 border-b border-outline-variant px-4 flex items-center justify-between select-none">
             <div className="flex items-center gap-1.5">
@@ -95,7 +95,7 @@ const Landing = () => {
               <span className="w-3 h-3 rounded-full bg-amber-400"></span>
               <span className="w-3 h-3 rounded-full bg-green-400"></span>
             </div>
-            <div className="bg-white/80 px-8 py-1 rounded-md text-[12px] text-secondary font-semibold font-mono border border-outline-variant w-64 truncate">
+            <div className="bg-surface/90 px-8 py-1 rounded-md text-[12px] text-secondary font-semibold font-mono border border-outline-variant w-64 truncate">
               prepmate.app/dashboard
             </div>
             <div className="w-12"></div>
@@ -105,7 +105,7 @@ const Landing = () => {
           <div className="p-6 text-left bg-gradient-to-br from-[#D6E6F3]/10 to-white grid grid-cols-1 md:grid-cols-12 gap-5 pointer-events-none select-none">
             {/* Left Col - Stats & Gaps */}
             <div className="md:col-span-8 space-y-4">
-              <div className="bg-white/80 border border-outline-variant rounded-xl p-4 flex justify-between items-center shadow-sm">
+              <div className="bg-surface/90 border border-outline-variant rounded-xl p-4 flex justify-between items-center shadow-sm">
                 <div>
                   <h3 className="text-primary text-[12px] font-bold uppercase tracking-wider">Active Plan Progress (example)</h3>
                   <p className="text-base font-extrabold text-on-surface mt-0.5">Software Engineering Final</p>
@@ -116,21 +116,21 @@ const Landing = () => {
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4">
-                <div className="bg-white/80 border border-outline-variant rounded-xl p-3 shadow-sm">
+                <div className="bg-surface/90 border border-outline-variant rounded-xl p-3 shadow-sm">
                   <p className="text-[12px] text-secondary uppercase font-bold tracking-wider">Notes</p>
                   <p className="text-lg font-extrabold mt-0.5 text-on-surface">12 files</p>
                 </div>
-                <div className="bg-white/80 border border-outline-variant rounded-xl p-3 shadow-sm">
+                <div className="bg-surface/90 border border-outline-variant rounded-xl p-3 shadow-sm">
                   <p className="text-[12px] text-secondary uppercase font-bold tracking-wider">Quizzes</p>
                   <p className="text-lg font-extrabold mt-0.5 text-on-surface">34 sets</p>
                 </div>
-                <div className="bg-white/80 border border-outline-variant rounded-xl p-3 shadow-sm">
+                <div className="bg-surface/90 border border-outline-variant rounded-xl p-3 shadow-sm">
                   <p className="text-[12px] text-secondary uppercase font-bold tracking-wider">Avg Score</p>
                   <p className="text-lg font-extrabold mt-0.5 text-success">78%</p>
                 </div>
               </div>
               {/* Gap bar preview */}
-              <div className="bg-white/80 border border-outline-variant rounded-xl p-4 space-y-3 shadow-sm">
+              <div className="bg-surface/90 border border-outline-variant rounded-xl p-4 space-y-3 shadow-sm">
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">Identified Knowledge Gaps</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-[12px] font-bold text-secondary">
@@ -153,7 +153,7 @@ const Landing = () => {
               </div>
             </div>
             {/* Right Col - Quick checklist */}
-            <div className="md:col-span-4 bg-white/80 border border-outline-variant rounded-xl p-4 flex flex-col justify-between shadow-sm">
+            <div className="md:col-span-4 bg-surface/90 border border-outline-variant rounded-xl p-4 flex flex-col justify-between shadow-sm">
               <div>
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider mb-3">Today's Schedule</h4>
                 <div className="space-y-3">
@@ -162,11 +162,11 @@ const Landing = () => {
                     <span className="text-[12px] text-secondary/60 font-semibold line-through">OS Thread States</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-3.5 rounded border border-outline-variant bg-white shrink-0"></span>
+                    <span className="w-3.5 h-3.5 rounded border border-outline-variant bg-surface-container-lowest shrink-0"></span>
                     <span className="text-[12px] text-on-surface font-semibold">Review 3NF Normalization</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-3.5 h-3.5 rounded border border-outline-variant bg-white shrink-0"></span>
+                    <span className="w-3.5 h-3.5 rounded border border-outline-variant bg-surface-container-lowest shrink-0"></span>
                     <span className="text-[12px] text-on-surface font-semibold">Practice 10 MCQ Questions</span>
                   </div>
                 </div>
@@ -180,7 +180,7 @@ const Landing = () => {
       </section>
 
       {/* FEATURES GRID */}
-      <section id="features" className="py-24 px-6 md:px-12 bg-white relative scroll-mt-topbar_height">
+      <section id="features" className="py-24 px-6 md:px-12 bg-surface-container-lowest relative scroll-mt-topbar_height">
         <div className="max-w-5xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-2 select-none">
             <span className="text-primary font-bold text-xs uppercase tracking-widest block">WHAT YOU GET</span>

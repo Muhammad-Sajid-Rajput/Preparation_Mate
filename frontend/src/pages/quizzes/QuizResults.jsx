@@ -213,12 +213,12 @@ const QuizResults = () => {
             </h3>
             <div className="flex gap-2">
               <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
-                className={`px-3 h-9 rounded-lg border text-xs font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-white border-primary-fixed-dim text-on-primary-fixed-variant'}`}>
+                className={`px-3 h-9 rounded-lg border text-xs font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-on-primary-fixed-variant'}`}>
                 Wrong only ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
               {quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
-                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-white text-xs font-bold text-on-primary-fixed-variant">
+                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold text-on-primary-fixed-variant">
                   Open source note
                 </button>
               )}
@@ -277,7 +277,7 @@ const QuizResults = () => {
                         const isUserOption = item.userAnswer === optId;
                         const optionText = typeof opt === 'string' ? opt : opt.text || '';
 
-                        let style = 'border-primary-fixed-dim bg-white/40 text-on-primary-fixed-variant';
+                        let style = 'border-primary-fixed-dim bg-surface/90 text-on-primary-fixed-variant';
                         if (isCorrectOption) {
                           style = 'border-emerald-500 bg-emerald-100 text-emerald-950 font-bold';
                         } else if (isUserOption && !item.isCorrect) {

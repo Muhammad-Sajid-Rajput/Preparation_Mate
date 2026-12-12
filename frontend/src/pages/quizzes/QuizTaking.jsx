@@ -148,7 +148,7 @@ const QuizTaking = () => {
             ? 'bg-primary text-white border-primary'
             : answered
               ? 'bg-primary-fixed text-primary border-primary/50'
-              : 'bg-white text-secondary border-outline hover:border-primary'
+              : 'bg-surface-container-lowest text-secondary border-outline hover:border-primary'
         }`}
       >
         {i + 1}
@@ -160,8 +160,8 @@ const QuizTaking = () => {
   return (
     <div className="bg-background w-full py-1 px-4 flex flex-col justify-start">
       <div className="mx-auto w-full max-w-[780px] text-left animate-fade-up">
-        <div className="bg-white border border-outline rounded-[16px] overflow-hidden flex flex-col">
-          <div className="bg-white px-6 py-3 border-b border-outline flex items-center justify-between gap-3 flex-wrap">
+        <div className="bg-surface-container-lowest border border-outline rounded-[16px] overflow-hidden flex flex-col">
+          <div className="bg-surface-container-lowest px-6 py-3 border-b border-outline flex items-center justify-between gap-3 flex-wrap">
             <div className="flex flex-col justify-center text-left min-w-0">
               <span className="text-[14px] font-semibold text-primary uppercase tracking-wider truncate max-w-[400px]">
                 {quiz.title || quiz.subject || 'Quiz'}
@@ -175,7 +175,7 @@ const QuizTaking = () => {
             </div>
             <button
               onClick={() => setShowExitConfirm(true)}
-              className="bg-white border border-outline text-secondary rounded-[8px] px-[14px] py-[6px] text-[12px] font-medium transition-colors hover:border-error hover:text-error"
+              className="bg-surface-container-lowest border border-outline text-secondary rounded-[8px] px-[14px] py-[6px] text-[12px] font-medium transition-colors hover:border-error hover:text-error"
             >
               Exit Quiz
             </button>
@@ -221,7 +221,7 @@ const QuizTaking = () => {
               </ul>
             </div>
           ) : currentQuestion && (
-            <div className="bg-white">
+            <div className="bg-surface-container-lowest">
               <div className="px-5 pt-5 pb-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <span className="inline-block bg-surface-container text-primary border border-outline rounded-[6px] px-2.5 py-[3px] text-[12px] font-medium">
@@ -233,7 +233,7 @@ const QuizTaking = () => {
                     className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border text-[12px] font-bold transition-all ${
                       flagged[currentQuestion.id]
                         ? 'bg-amber-100 border-amber-400 text-amber-800'
-                        : 'bg-white border-outline text-secondary hover:border-amber-400 hover:text-amber-700'
+                        : 'bg-surface-container-lowest border-outline text-secondary hover:border-amber-400 hover:text-amber-700'
                     }`}
                   >
                     <Flag size={14} /> {flagged[currentQuestion.id] ? 'Flagged' : 'Flag for review'}
@@ -270,7 +270,7 @@ const QuizTaking = () => {
             </div>
           )}
 
-          <footer className="border-t border-outline px-6 py-4 flex items-center justify-between bg-white gap-3 flex-wrap">
+          <footer className="border-t border-outline px-6 py-4 flex items-center justify-between bg-surface-container-lowest gap-3 flex-wrap">
             <button
               onClick={reviewing ? () => setReviewing(false) : handlePrev}
               disabled={(!reviewing && currentIndex === 0) || submitting}

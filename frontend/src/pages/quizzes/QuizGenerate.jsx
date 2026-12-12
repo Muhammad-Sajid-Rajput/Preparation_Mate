@@ -229,7 +229,7 @@ const QuizGenerate = () => {
                               setSelectedNoteId(e.target.value);
                               setNoteSelectError(null);
                             }}
-                            className="w-full h-10 pl-10 pr-10 bg-white border border-outline rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
+                            className="w-full h-10 pl-10 pr-10 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
                           >
                             <option value="">Select a note...</option>
                             {selectedNoteId && selectedNoteTitle && !hasSelectedNoteInList && (
@@ -263,7 +263,7 @@ const QuizGenerate = () => {
                         </span>
                       </div>
 
-                      <div className="w-full min-h-[44px] p-2 bg-white border border-outline rounded-lg flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
+                      <div className="w-full min-h-[44px] p-2 bg-surface-container-lowest border border-outline rounded-lg flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
                         {topics.map((t, i) => (
                           <span
                             key={i}
@@ -309,7 +309,7 @@ const QuizGenerate = () => {
                             className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all duration-200 active:scale-95 ${
                               count === num
                                 ? 'bg-primary text-white shadow-md shadow-primary/20 hover:-translate-y-0.5'
-                                : 'border border-outline bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:-translate-y-0.5'
+                                : 'border border-outline bg-surface/90 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:-translate-y-0.5'
                             }`}
                           >
                             {num} Questions
@@ -360,7 +360,7 @@ const QuizGenerate = () => {
                               className={`flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer select-none transition-all duration-200 text-center ${
                                 isSelected
                                   ? 'border-primary bg-primary/5 text-primary shadow-sm font-bold'
-                                  : 'border-outline/50 bg-white/40 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:border-primary-fixed-dim/60 font-semibold'
+                                  : 'border-outline/50 bg-surface/90 text-on-primary-fixed-variant hover:bg-primary-fixed/20 hover:border-primary-fixed-dim/60 font-semibold'
                               }`}
                             >
                               <span aria-hidden="true" className="material-symbols-outlined text-[20px] mb-1.5">{type.icon}</span>

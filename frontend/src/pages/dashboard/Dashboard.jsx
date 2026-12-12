@@ -425,7 +425,7 @@ const Dashboard = () => {
                         </button>
                       </div>
                     </div>
-                    <div className="w-full bg-white/50 border border-primary-fixed-dim/40 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full bg-surface/90 border border-primary-fixed-dim/40 rounded-full h-1.5 overflow-hidden">
                       <div
                         className={`h-1.5 rounded-full ${barColor}`}
                         style={{ width: `${topic.mastery}%` }}
@@ -447,7 +447,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-2 gap-3 text-left">
               <button
                 onClick={() => navigate('/app/notes')}
-                className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
+                className="flex flex-col items-start p-3 bg-surface/90 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">upload_file</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Upload Notes</span>
@@ -455,7 +455,7 @@ const Dashboard = () => {
               </button>
               <button
                 onClick={() => navigate('/app/quizzes/generate')}
-                className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
+                className="flex flex-col items-start p-3 bg-surface/90 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">auto_awesome</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Take a Quiz</span>
@@ -463,7 +463,7 @@ const Dashboard = () => {
               </button>
               <button
                 onClick={() => navigate('/app/chat')}
-                className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
+                className="flex flex-col items-start p-3 bg-surface/90 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">forum</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Ask AI</span>
@@ -471,7 +471,7 @@ const Dashboard = () => {
               </button>
               <button
                 onClick={() => navigate('/app/planner')}
-                className="flex flex-col items-start p-3 bg-white/70 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
+                className="flex flex-col items-start p-3 bg-surface/90 border border-primary-fixed-dim/60 rounded-lg hover:border-primary hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-left w-full transition-all duration-200"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">event_note</span>
                 <span className="text-[13px] font-bold text-on-primary-fixed">Today's Plan</span>

@@ -190,7 +190,7 @@ const NotesList = () => {
               <div className="p-4 pt-0 flex items-center gap-2">
                 <button
                   onClick={() => navigate(`/app/notes/${note.id}`)}
-                  className="flex-grow flex-1 h-[30px] bg-white/60 border border-primary-fixed-dim/60 text-on-primary-fixed-variant rounded-lg text-[12px] font-bold hover:bg-white hover:border-primary-fixed-dim transition-all duration-200 shadow-sm"
+                  className="flex-grow flex-1 h-[30px] bg-surface/90 border border-primary-fixed-dim/60 text-on-primary-fixed-variant rounded-lg text-[12px] font-bold hover:bg-surface-container-lowest hover:border-primary-fixed-dim transition-all duration-200 shadow-sm"
                 >
                   View
                 </button>
@@ -246,7 +246,7 @@ const NotesList = () => {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-[36px] pl-10 pr-4 bg-white/70 border border-primary-fixed-dim rounded-lg text-body focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary focus:bg-white transition-all duration-200"
+              className="w-full h-[36px] pl-10 pr-4 bg-surface/90 border border-primary-fixed-dim rounded-lg text-body focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary focus:bg-surface-container-lowest transition-all duration-200"
               placeholder="Search notes..."
               type="text"
             />
@@ -255,7 +255,7 @@ const NotesList = () => {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort notes"
-            className="h-[36px] px-3 bg-white/70 border border-primary-fixed-dim rounded-lg text-body focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary focus:bg-white transition-all duration-200"
+            className="h-[36px] px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-body focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary focus:bg-surface-container-lowest transition-all duration-200"
           >
             <option value="Latest">Latest first</option>
             <option value="Oldest">Oldest first</option>

@@ -59,6 +59,63 @@
   color-scheme: light;
 }
 
+.dark {
+  --c-surface: 11 18 32;
+  --c-surface-dim: 7 13 24;
+  --c-surface-bright: 22 35 60;
+  --c-surface-variant: 22 35 60;
+  --c-surface-container-lowest: 11 18 32;
+  --c-surface-container-low: 16 26 46;
+  --c-surface-container: 22 35 60;
+  --c-surface-container-high: 30 48 80;
+  --c-surface-container-highest: 42 64 102;
+  --c-surface-tint: 110 168 255;
+  --c-on-surface: 230 238 248;
+  --c-on-surface-variant: 169 188 212;
+  --c-inverse-surface: 230 238 248;
+  --c-inverse-on-surface: 11 18 32;
+  --c-background: 7 13 24;
+  --c-on-background: 230 238 248;
+  --c-primary: 58 123 255;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 30 79 163;
+  --c-on-primary-container: 255 255 255;
+  --c-primary-fixed: 30 48 80;
+  --c-primary-fixed-dim: 51 80 122;
+  --c-on-primary-fixed: 230 238 248;
+  --c-on-primary-fixed-variant: 169 200 255;
+  --c-inverse-primary: 15 82 186;
+  --c-secondary: 169 188 212;
+  --c-on-secondary: 11 18 32;
+  --c-secondary-container: 22 35 60;
+  --c-on-secondary-container: 201 216 236;
+  --c-secondary-fixed: 22 35 60;
+  --c-secondary-fixed-dim: 51 80 122;
+  --c-on-secondary-fixed: 230 238 248;
+  --c-on-secondary-fixed-variant: 169 188 212;
+  --c-tertiary: 110 168 255;
+  --c-on-tertiary: 11 18 32;
+  --c-tertiary-container: 22 35 60;
+  --c-on-tertiary-container: 169 200 255;
+  --c-tertiary-fixed: 30 48 80;
+  --c-tertiary-fixed-dim: 51 80 122;
+  --c-on-tertiary-fixed: 230 238 248;
+  --c-on-tertiary-fixed-variant: 169 200 255;
+  --c-error: 255 138 128;
+  --c-on-error: 43 6 3;
+  --c-error-container: 74 21 18;
+  --c-on-error-container: 255 218 214;
+  --c-danger: 255 138 128;
+  --c-danger-light: 74 21 18;
+  --c-success: 74 222 128;
+  --c-success-light: 18 53 36;
+  --c-warning: 251 191 36;
+  --c-warning-light: 61 46 7;
+  --c-outline: 51 80 122;
+  --c-outline-variant: 34 56 92;
+  color-scheme: dark;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   @apply bg-surface text-on-surface antialiased;
@@ -307,4 +364,25 @@ button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:ho
   button, [role="button"], a[class*="rounded"] {
     min-height: 40px;
   }
+}
+
+/* Dark surfaces for hardcoded light glass/premium treatments */
+.dark .pm-page-header {
+  background: rgba(11, 18, 32, 0.88);
+  border-bottom-color: rgb(var(--c-outline-variant));
+}
+.dark .premium-card {
+  background: linear-gradient(135deg, rgba(30, 48, 80, 0.55), rgba(11, 18, 32, 0.95));
+  border-color: rgb(var(--c-outline));
+}
+.dark .glass-nav {
+  background: rgba(11, 18, 32, 0.82);
+  border-bottom-color: rgb(var(--c-outline-variant));
+}
+.dark .animate-shimmer {
+  background: linear-gradient(90deg, #16233C 25%, #1E3050 50%, #16233C 75%);
+  background-size: 200% 100%;
+}
+.dark input, .dark textarea, .dark select {
+  color-scheme: dark;
 }

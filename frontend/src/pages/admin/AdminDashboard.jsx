@@ -341,7 +341,7 @@ const AdminDashboard = () => {
               <select
                 value={usageDays}
                 onChange={(e) => setUsageDays(parseInt(e.target.value))}
-                className="text-xs border border-primary-fixed-dim bg-white/70 rounded p-1 outline-none cursor-pointer text-on-primary-fixed-variant font-bold"
+                className="text-xs border border-primary-fixed-dim bg-surface/90 rounded p-1 outline-none cursor-pointer text-on-primary-fixed-variant font-bold"
               >
                 <option value="1">Today</option>
                 <option value="7">7 Days</option>
@@ -451,7 +451,7 @@ const AdminDashboard = () => {
             </button>
           </div>
 
-          <div className="flex-grow overflow-y-auto border border-primary-fixed-dim/60 rounded-lg bg-white/60 scrollbar-hide">
+          <div className="flex-grow overflow-y-auto border border-primary-fixed-dim/60 rounded-lg bg-surface/90 scrollbar-hide">
             {loading.errors ? (
               <div className="p-4 space-y-4">
                 <Skeleton className="h-6 w-full bg-primary-fixed/30" />
@@ -545,7 +545,7 @@ const AdminDashboard = () => {
                     setUserSearch(e.target.value);
                     setUserPage(1);
                   }}
-                  className="pl-9 h-10 w-64 bg-white/70 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  className="pl-9 h-10 w-64 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 />
               </div>
             </div>
@@ -626,7 +626,7 @@ const AdminDashboard = () => {
 
                       {/* Dropdown Options Menu */}
                       {activeUserMenu === item._id && (
-                        <div className="absolute right-6 top-10 w-48 bg-white border border-primary-fixed-dim rounded-lg shadow-lg py-1.5 z-20 text-left font-sans animate-fade-up">
+                        <div className="absolute right-6 top-10 w-48 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg shadow-lg py-1.5 z-20 text-left font-sans animate-fade-up">
                           <button
                             onClick={() =>
                               handleRoleChange(

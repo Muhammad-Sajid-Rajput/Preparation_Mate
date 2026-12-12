@@ -208,7 +208,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </div>
             ) : (
               /* FILE SELECTED STATE */
-              <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-white/70 backdrop-blur-sm flex items-center justify-between shadow-sm">
+              <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface/90 backdrop-blur-sm flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
                     description
@@ -243,7 +243,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-white/70 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
+                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface/90 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
                   placeholder="e.g. Operating Systems Week 4"
                   type="text"
                 />
@@ -253,7 +253,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 <input
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-white/70 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
+                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface/90 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
                   placeholder="e.g. Computer Science"
                   type="text"
                 />

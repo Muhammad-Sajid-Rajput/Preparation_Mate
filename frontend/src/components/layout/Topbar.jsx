@@ -2,6 +2,7 @@ import React, { useContext } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { routeInfoForPath } from '../../constants/nav';
+import { getTheme, setTheme } from '../../utils/theme';
 
 
 const Topbar = ({ onToggleMobileMenu }) => {
@@ -9,6 +10,12 @@ const Topbar = ({ onToggleMobileMenu }) => {
   const { user } = useContext(AuthContext);
 
   const { section, label, icon } = routeInfoForPath(location.pathname);
+  const [theme, setThemeState] = React.useState(() => getTheme());
+  React.useEffect(() => {
+    const onTheme = (e) => setThemeState(e.detail);
+    window.addEventListener('pm:theme', onTheme);
+    return () => window.removeEventListener('pm:theme', onTheme);
+  }, []);
 
   // Initials from user name
   const initials = user?.name
@@ -56,6 +63,16 @@ const Topbar = ({ onToggleMobileMenu }) => {
       </div>
 
       <div className="flex items-center gap-3">
+        <button
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={theme === 'dark'}
+          className="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary transition-all"
+        >
+          <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">
+            {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+          </span>
+        </button>
         <button
           onClick={() => window.dispatchEvent(new Event('pm:open-command-palette'))}
           aria-label="Search notes, pages, and actions"

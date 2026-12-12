@@ -19,7 +19,7 @@ const Input = ({
       <input
         id={id}
         type={type}
-        className={`w-full h-10 px-3.5 bg-white/70 border rounded-lg text-sm font-semibold transition-all duration-200 outline-none
+        className={`w-full h-10 px-3.5 bg-surface/90 border rounded-lg text-sm font-semibold transition-all duration-200 outline-none
           ${error
             ? 'border-danger focus:border-danger focus:ring-2 focus:ring-danger/20'
             : 'border-primary-fixed-dim focus:border-primary focus:ring-2 focus:ring-primary/20'

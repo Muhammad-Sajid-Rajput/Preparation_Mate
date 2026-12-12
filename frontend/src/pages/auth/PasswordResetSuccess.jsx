@@ -13,7 +13,7 @@ const PasswordResetSuccess = () => {
         </div>
 
         {/* Card */}
-        <div className="w-full bg-white/95 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
+        <div className="w-full bg-surface/90 backdrop-blur-md border border-white/10 rounded-3xl shadow-[0_25px_60px_rgba(0,0,0,0.35)] p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
           
           <div className="w-12 h-12 rounded-full bg-[#DCFCE7] flex items-center justify-center mb-4">
             <span aria-hidden="true" className="material-symbols-outlined text-[#16A34A] text-[24px]">check_circle</span>

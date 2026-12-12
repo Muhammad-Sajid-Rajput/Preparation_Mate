@@ -58,7 +58,7 @@ const ConfirmDialog = ({
       <div
         ref={dialogRef}
         aria-label={title}
-        className="relative bg-white/95 backdrop-blur-md rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all border border-outline-variant flex flex-col p-6 font-sans select-none"
+        className="relative bg-surface/90 backdrop-blur-md rounded-2xl shadow-xl w-full max-w-md overflow-hidden transform transition-all border border-outline-variant flex flex-col p-6 font-sans select-none"
         role="dialog"
         aria-modal="true"
       >

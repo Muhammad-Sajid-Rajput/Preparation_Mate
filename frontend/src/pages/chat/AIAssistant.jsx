@@ -598,7 +598,7 @@ const AIAssistant = () => {
               onChange={(e) => setSessionSearch(e.target.value)}
               placeholder="Search chats"
               aria-label="Search chats"
-              className="w-full h-9 px-3 rounded-lg border border-outline bg-white text-xs font-semibold outline-none focus:border-primary"
+              className="w-full h-9 px-3 rounded-lg border border-outline bg-surface-container-lowest text-xs font-semibold outline-none focus:border-primary"
             />
           </div>
           <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
@@ -782,7 +782,7 @@ const AIAssistant = () => {
                     <button
                       key={idx}
                       onClick={() => handleSend(prompt)}
-                      className="p-2.5 bg-white border border-outline hover:border-primary hover:bg-primary-fixed/30 rounded-xl transition-all duration-200 text-[12px] font-bold text-on-surface-variant shadow-sm select-none active:scale-[0.98] flex items-center text-left"
+                      className="p-2.5 bg-surface-container-lowest border border-outline hover:border-primary hover:bg-primary-fixed/30 rounded-xl transition-all duration-200 text-[12px] font-bold text-on-surface-variant shadow-sm select-none active:scale-[0.98] flex items-center text-left"
                     >
                       {prompt}
                     </button>
@@ -864,7 +864,7 @@ const AIAssistant = () => {
                                       [{sIdx + 1}] {src.title}{src.isSummary ? ' · summary' : src.excerpt ? ` · excerpt ${src.excerpt}` : ''}
                                     </button>
                                     {open && (
-                                      <span className="mt-1 p-2 rounded-lg border border-outline bg-white text-[12px] font-semibold text-on-surface-variant max-w-[260px]">
+                                      <span className="mt-1 p-2 rounded-lg border border-outline bg-surface-container-lowest text-[12px] font-semibold text-on-surface-variant max-w-[260px]">
                                         {src.isSummary
                                           ? 'From the AI summary of this note.'
                                           : `From excerpt ${src.excerpt ?? 'unknown'} of this note, in document order. Exact page numbers are not stored.`}
@@ -922,7 +922,7 @@ const AIAssistant = () => {
             }}
             className="p-4 shrink-0 w-full relative"
           >
-            <div className="flex items-end gap-1.5 border border-outline rounded-xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all overflow-hidden bg-white shadow-sm p-1 max-w-3xl mx-auto">
+            <div className="flex items-end gap-1.5 border border-outline rounded-xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all overflow-hidden bg-surface-container-lowest shadow-sm p-1 max-w-3xl mx-auto">
                <textarea
                 ref={textareaRef}
                 value={input}

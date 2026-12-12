@@ -64,7 +64,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
       >
         {/* Drawer Content */}
         <div
-          className={`absolute bottom-0 w-full bg-white rounded-t-3xl transition-transform duration-300 ease-out flex flex-col max-h-[85%] ${
+          className={`absolute bottom-0 w-full bg-surface-container-lowest rounded-t-3xl transition-transform duration-300 ease-out flex flex-col max-h-[85%] ${
             drawerOpen ? 'translate-y-0' : 'translate-y-full'
           }`}
           onClick={(e) => e.stopPropagation()}

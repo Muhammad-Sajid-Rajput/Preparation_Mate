@@ -113,7 +113,7 @@ const InterviewSetup = () => {
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full h-10 px-4 bg-white/75 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all appearance-none cursor-pointer"
+                  className="w-full h-10 px-4 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all appearance-none cursor-pointer"
                 >
                   <option value="Software Engineer (Frontend)">Software Engineer (Frontend)</option>
                   <option value="Backend Developer">Backend Developer</option>
@@ -184,7 +184,7 @@ const InterviewSetup = () => {
                 type="text"
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
-                className="w-full h-10 px-4 bg-white/75 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all"
+                className="w-full h-10 px-4 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-bold transition-all"
                 placeholder="React.js, Node.js, REST APIs"
               />
               <p className="text-secondary text-[12px] font-bold mt-2 flex items-center gap-1">
@@ -203,7 +203,7 @@ const InterviewSetup = () => {
                 onChange={(e) => setJobDescription(e.target.value)}
                 rows={4}
                 maxLength={10000}
-                className="w-full px-4 py-3 bg-white/75 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-semibold transition-all"
+                className="w-full px-4 py-3 bg-surface/90 border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-xs font-semibold transition-all"
                 placeholder="Paste the job description and questions will be tailored to it."
               />
             </div>

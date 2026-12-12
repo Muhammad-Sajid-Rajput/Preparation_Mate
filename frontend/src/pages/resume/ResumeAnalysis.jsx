@@ -173,7 +173,7 @@ const ResumeAnalysis = () => {
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {[['hasEmail', 'Email'], ['hasPhone', 'Phone'], ['hasLinkedIn', 'LinkedIn'], ['hasGitHub', 'GitHub']].map(([key, label]) => (
-                <span key={key} className={`px-2.5 py-1 rounded-full border text-[12px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                <span key={key} className={`px-2.5 py-1 rounded-full border text-[12px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-surface-container text-secondary border-outline-variant'}`}>
                   {label}: {analysis.parsedPreview[key] ? 'found' : 'not found'}
                 </span>
               ))}
@@ -299,7 +299,7 @@ const ResumeAnalysis = () => {
               {analysis.recommendations.map((rec, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-primary-fixed-dim/40 bg-white/70 shadow-sm"
+                  className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-primary-fixed-dim/40 bg-surface/90 shadow-sm"
                 >
                   <div className="flex-1 p-4 bg-red-50/20 relative border-b sm:border-b-0 sm:border-r border-primary-fixed-dim/30 text-left">
                     <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">

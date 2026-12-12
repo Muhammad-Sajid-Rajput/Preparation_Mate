@@ -93,10 +93,10 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
   if (loading) {
     return (
-      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-white/70 animate-pulse text-left">
-        <div className="h-5 w-28 bg-gray-200 rounded mb-3" />
-        <div className="h-4 w-48 bg-gray-200 rounded mb-2" />
-        <div className="h-2 w-full bg-gray-200 rounded-full" />
+      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-surface/90 animate-pulse text-left">
+        <div className="h-5 w-28 bg-surface-container-high rounded mb-3" />
+        <div className="h-4 w-48 bg-surface-container-high rounded mb-2" />
+        <div className="h-2 w-full bg-surface-container-high rounded-full" />
       </div>
     );
   }
@@ -104,7 +104,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
   // Ended plan: no mission, offer a fresh plan instead.
   if (expired) {
     return (
-      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-white/70 text-left">
+      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-surface/90 text-left">
         <div className="flex items-center gap-2 text-primary mb-2">
           <Target className="w-5 h-5" />
           <h4 className="text-[13px] font-bold uppercase tracking-wider">Plan ended</h4>
@@ -136,7 +136,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
   // Handle empty state (no plan)
   if (!planTasks && !mission) {
     return (
-      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-white/70 text-left">
+      <div className="p-5 border border-primary-fixed-dim/40 rounded-xl bg-surface/90 text-left">
         <div className="flex items-center gap-2 text-primary mb-2">
           <Target className="w-5 h-5 animate-pulse" />
           <h4 className="text-[13px] font-bold uppercase tracking-wider">Today's Mission</h4>
@@ -273,7 +273,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
                   className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer transition-all duration-200 ${
                     isSelected
                       ? 'border-primary bg-primary-fixed/20 shadow-sm ring-1 ring-primary/20'
-                      : 'border-primary-fixed-dim/30 bg-white/50 hover:bg-white'
+                      : 'border-primary-fixed-dim/30 bg-surface/90 hover:bg-surface-container-lowest'
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
@@ -295,7 +295,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
           {/* Selected Task Detailed Panel */}
           {selectedTask && (
-            <div className="mt-4 p-4 rounded-xl border border-primary-fixed-dim/20 bg-white/90 shadow-sm text-left animate-fade-in">
+            <div className="mt-4 p-4 rounded-xl border border-primary-fixed-dim/20 bg-surface/90 shadow-sm text-left animate-fade-in">
               <div className="flex justify-between items-start gap-2 mb-2.5">
                 <span className="px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
                   {selectedTask.type}
