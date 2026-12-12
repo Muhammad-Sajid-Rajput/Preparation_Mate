@@ -575,15 +575,21 @@ const AIAssistant = () => {
     </label>
   );
 
+  const stripMarkdown = (text) => (text || '')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+
   const sessionRow = (conv) => {
     const isActive = activeSession?.id === conv.id;
-    const title = conv.title && conv.title !== 'New Conversation'
+    const title = stripMarkdown(conv.title && conv.title !== 'New Conversation'
       ? conv.title
-      : conv.noteTitle ? `Q&A: ${conv.noteTitle}` : 'New conversation';
+      : conv.noteTitle ? `Q&A: ${conv.noteTitle}` : 'New conversation');
     return (
       <div
         key={conv.id}
-        className={`group flex items-start gap-1 rounded-lg px-2 py-1 ${isActive ? 'bg-primary/10' : 'hover:bg-surface-container'}`}
+        className={`group flex items-start gap-1 rounded-lg border-l-2 px-2 py-1 ${isActive ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-surface-container-low'}`}
       >
         <button
           type="button"
@@ -591,12 +597,12 @@ const AIAssistant = () => {
           aria-current={isActive ? 'true' : undefined}
           className="flex-1 min-w-0 text-left rounded-md px-1 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          <span className={`block truncate text-[13px] font-semibold ${isActive ? 'text-primary' : 'text-on-surface'}`}>{title}</span>
-          <span className="block truncate text-[12px] text-secondary mt-0.5">
-            {conv.lastMessagePreview || 'No messages yet'}
+          <span className={`block truncate text-[13px] font-medium ${isActive ? 'text-primary' : 'text-on-surface'}`}>{title}</span>
+          <span className="block truncate text-[12px] text-on-surface-variant mt-0.5">
+            {stripMarkdown(conv.lastMessagePreview) || 'No messages yet'}
           </span>
           {(conv.lastUpdated || conv.createdAt) && (
-            <span className="block text-[12px] text-secondary mt-0.5">
+            <span className="block truncate text-[11px] text-secondary mt-0.5">
               {new Date(conv.lastUpdated || conv.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
               {conv.noteTitle ? ` · ${conv.noteTitle}` : ' · All notes'}
             </span>
@@ -706,7 +712,7 @@ const AIAssistant = () => {
                         : 'border-outline text-on-surface-variant'
                     }`}
                   >
-                    {conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle || 'New conversation'}
+                    {stripMarkdown(conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle || 'New conversation')}
                   </button>
                 ))}
               </div>
@@ -716,10 +722,10 @@ const AIAssistant = () => {
           <div
             ref={scrollRef}
             onScroll={handleMessagesScroll}
-            className={`flex-1 min-h-0 px-4 sm:px-6 ${messages.length === 0 ? 'overflow-y-auto' : 'overflow-y-auto py-5'}`}
+            className={`flex-1 min-h-0 px-4 sm:px-6 ${messages.length === 0 ? 'overflow-hidden' : 'overflow-y-auto py-5'}`}
           >
             {messages.length === 0 ? (
-              <div className="max-w-2xl mx-auto py-8 sm:py-12">
+              <div className="max-w-2xl mx-auto h-full flex flex-col justify-center py-3 sm:py-4">
                 <h2 className="text-[20px] font-bold text-on-surface text-center">
                   {contextNote ? `Ask about ${contextNote.title}` : readyNotes.length > 0 ? 'Ask across all your notes' : 'Ask a study question'}
                 </h2>
@@ -751,13 +757,13 @@ const AIAssistant = () => {
                   </p>
                 )}
 
-                <div className="mt-8 space-y-2">
+                <div className="mt-5 space-y-2">
                   {SUGGESTED_PROMPTS.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => handleSend(prompt)}
-                      className="w-full min-h-[48px] px-4 py-3 rounded-xl border border-outline hover:border-primary/50 hover:bg-primary/5 text-left text-[14px] font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-between gap-3"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-outline hover:border-primary/50 hover:bg-primary/5 text-left text-[14px] font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-between gap-3"
                     >
                       <span>{prompt}</span>
                       <span aria-hidden="true" className="material-symbols-outlined !text-[16px] text-secondary shrink-0">arrow_forward</span>
