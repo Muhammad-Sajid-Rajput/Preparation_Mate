@@ -48,7 +48,7 @@ const Modal = ({ isOpen, onClose, title, children, className = '' }) => {
         </div>
 
         {/* Content */}
-        <div className="px-6 py-5 overflow-y-auto flex-1">
+        <div className="px-6 py-5 overflow-y-auto overscroll-contain flex-1">
           {children}
         </div>
       </div>

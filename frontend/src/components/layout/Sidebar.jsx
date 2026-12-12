@@ -83,7 +83,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
 
 
       {/* Navigation List */}
-      <nav className="flex-grow px-3 overflow-y-auto scrollbar-hide space-y-6 mt-4">
+      <nav className="flex-grow px-3 overflow-y-auto overscroll-contain scrollbar-hide space-y-6 mt-4">
         {sections.map((section, idx) => (
           <div key={idx}>
             <p className="px-3 text-overline text-secondary/80 uppercase mb-2 text-left">{section.title}</p>

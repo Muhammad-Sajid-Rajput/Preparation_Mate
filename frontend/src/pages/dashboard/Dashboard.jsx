@@ -385,7 +385,7 @@ const Dashboard = () => {
  <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">chevron_right</span>
  </button>
  </div>
- <div className="space-y-6 max-h-[220px] overflow-y-auto pr-1 text-left">
+ <div className="space-y-6 text-left">
  {gapsLoading ? (
  <>
  <GapSkeleton />
@@ -484,7 +484,7 @@ const Dashboard = () => {
  <div className="pm-section-label mb-4">
  <h3 className="text-[13px] font-bold text-on-surface">Recent Activity</h3>
  </div>
- <div className="space-y-4 max-h-[220px] overflow-y-auto pr-1">
+ <div className="space-y-4">
  {activitiesLoading ? (
  <div className="space-y-4">
  {[...Array(3)].map((_, i) => (

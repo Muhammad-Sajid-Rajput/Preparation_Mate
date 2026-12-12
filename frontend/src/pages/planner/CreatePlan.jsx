@@ -514,7 +514,7 @@ const CreatePlan = () => {
                   {notesCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!notesCollapsed && (
-                  <div className="p-3 space-y-2 max-h-[140px] overflow-y-auto">
+                  <div className="p-3 space-y-2">
                     {notesLoading ? (
                       <p className="text-[12px] text-secondary">Loading notes...</p>
                     ) : notesList.length === 0 ? (
@@ -547,7 +547,7 @@ const CreatePlan = () => {
                 <div className="px-4 py-2.5 bg-surface-container-low text-[13px] font-bold text-primary">
                   Weak topics from Knowledge Gaps (review and add)
                 </div>
-                <div className="p-3 space-y-2 max-h-[180px] overflow-y-auto">
+                <div className="p-3 space-y-2">
                   {suggestedTopics.filter((s) => s.isWeak).length === 0 ? (
                     <p className="text-[12px] text-secondary italic">No weak topics measured yet. Take a quiz first, or add topics manually below.</p>
                   ) : suggestedTopics.filter((s) => s.isWeak).map((s) => {
@@ -613,7 +613,7 @@ const CreatePlan = () => {
             {topics.length > 0 && (
               <div className="pt-3 border-t border-primary-fixed-dim/20">
                 <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Combined Topics ({topics.length})</h4>
-                <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1">
+                <div className="space-y-1.5">
                   {topics.map((t, idx) => (
                     <div
                       key={idx}

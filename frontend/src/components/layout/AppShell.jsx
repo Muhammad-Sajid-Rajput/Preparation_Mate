@@ -13,10 +13,10 @@ import CommandPalette from './CommandPalette';
 const AppShell = () => {
   const location = useLocation();
   const isQuizTaking = /^\/app\/quizzes\/\d+$/.test(location.pathname);
-  const isQuizHistory = location.pathname === '/app/quizzes';
-  const isKnowledgeGaps = location.pathname === '/app/gaps';
   const isChat = location.pathname === '/app/chat';
-  const isQuizHistoryOrTakingOrGaps = isQuizTaking || isQuizHistory || isKnowledgeGaps || isChat;
+  // Only chat is a fixed-height surface with its own message scroll.
+  // Every other page flows with the single main page scroll.
+  const isFixedHeightPage = isChat;
   
   const [notes, setNotes] = useState(null);
   const [notesLoading, setNotesLoading] = useState(true);
@@ -62,14 +62,14 @@ const AppShell = () => {
   }, [location.pathname]);
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-on-surface flex flex-col font-sans">
+    <div className="h-dvh overflow-hidden bg-background text-on-surface flex flex-col font-sans">
       {/* Sidebar - Desktop Only */}
       <div className="hidden md:block">
         <Sidebar collapsed={isQuizTaking} notesCount={notesCount} dueTodayCount={dueTodayCount} />
       </div>
 
       {/* Main Content wrapper */}
-      <div className={`flex-1 flex flex-col h-screen overflow-hidden transition-all duration-150 ${
+      <div className={`flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-150 ${
         isQuizTaking ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
       }`}>
         {/* Top Header */}
@@ -79,11 +79,11 @@ const AppShell = () => {
 
       {/* Page Canvas */}
         <main className={`flex-1 overflow-x-hidden pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 px-4 md:px-6 relative ${
-          isQuizHistoryOrTakingOrGaps ? 'overflow-y-hidden flex flex-col' : 'overflow-y-auto'
+          isFixedHeightPage ? 'overflow-y-hidden flex flex-col' : 'overflow-y-auto overscroll-contain'
         }`}>
           <div key={location.pathname} className={`mx-auto w-full max-w-6xl ${
-            isQuizHistoryOrTakingOrGaps
-              ? `flex-1 flex flex-col min-h-0 ${isQuizTaking ? 'py-2' : 'py-4'}`
+            isFixedHeightPage
+              ? 'flex-1 flex flex-col min-h-0 py-4'
               : 'py-6'
           }`}>
             <Suspense fallback={<RouteLoader fullscreen={false} />}>

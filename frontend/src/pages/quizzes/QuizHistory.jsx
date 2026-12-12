@@ -149,14 +149,14 @@ const QuizHistory = () => {
  const renderContent = () => {
  if (loading) {
  return (
- <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest text-left">
+ <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest text-left">
  <div className="grid grid-cols-12 h-10 items-center gap-3 px-4 bg-surface-container-low border-b border-outline-variant select-none shrink-0">
  <div className="col-span-7 sm:col-span-5 text-overline text-secondary font-bold">Quiz</div>
  <div className="hidden sm:block sm:col-span-2 text-overline text-secondary font-bold text-center">Details</div>
  <div className="col-span-3 text-overline text-secondary font-bold">Score</div>
  <div className="col-span-2 text-overline text-secondary font-bold text-right">Activity</div>
  </div>
- <div className="flex-1 overflow-y-auto scrollbar-hide divide-y divide-outline-variant">
+ <div className="divide-y divide-outline-variant">
  {Array.from({ length: 5 }).map((_, idx) => (
  <RowSkeleton key={idx} />
  ))}
@@ -192,7 +192,7 @@ const QuizHistory = () => {
  }
 
  return (
- <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest text-left">
+ <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest text-left">
  {/* Column headers */}
  <div className="grid grid-cols-12 h-10 items-center gap-3 px-4 bg-surface-container-low border-b border-outline-variant select-none shrink-0">
  <div className="col-span-7 sm:col-span-5 text-overline text-secondary font-bold">Quiz</div>
@@ -202,7 +202,7 @@ const QuizHistory = () => {
  </div>
 
  {/* Rows */}
- <div className="flex-1 overflow-y-auto scrollbar-hide divide-y divide-outline-variant">
+ <div className="divide-y divide-outline-variant">
  {history.map((item) => {
  const score = item.score || item.results?.score || 0;
  return (
@@ -257,7 +257,7 @@ const QuizHistory = () => {
  };
 
  return (
- <div className="flex-1 flex flex-col min-h-0 space-y-4 font-sans antialiased text-on-background">
+ <div className="space-y-4 font-sans antialiased text-on-background">
  {/* Page Header */}
  <div className="shrink-0">
  <PageHeader
@@ -308,7 +308,7 @@ const QuizHistory = () => {
  )}
 
  {/* Main Content */}
- <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+ <div>
  {renderContent()}
  </div>
 

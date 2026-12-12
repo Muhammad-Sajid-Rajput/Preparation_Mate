@@ -131,7 +131,7 @@ const CommandPalette = ({ notes }) => {
             <span aria-hidden="true" className="material-symbols-outlined">close</span>
           </button>
         </div>
-        <div className="overflow-y-auto p-2" role="listbox" aria-label="Results">
+        <div className="overflow-y-auto overscroll-contain p-2" role="listbox" aria-label="Results">
           {filtered.length === 0 ? (
             <p className="p-4 text-sm font-semibold text-on-surface-variant">
               No matches for “{query}”. Try a note title or a page name.

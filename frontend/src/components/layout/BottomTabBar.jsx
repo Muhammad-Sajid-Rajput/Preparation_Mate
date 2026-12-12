@@ -76,7 +76,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
           </div>
 
           {/* Drawer Navigation Items */}
-          <div className="flex-grow overflow-y-auto px-4 py-6 space-y-2" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
+          <div className="flex-grow overflow-y-auto overscroll-contain px-4 py-6 space-y-2" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
             {drawerLinks.map((link) => {
               const isActive = location.pathname.startsWith(link.path);
               return (

@@ -363,7 +363,7 @@ const KnowledgeGaps = () => {
   };
 
   const renderLoading = () => (
-    <div className="min-h-0 flex-1 overflow-hidden" aria-busy="true" aria-label="Loading knowledge gaps">
+    <div aria-busy="true" aria-label="Loading knowledge gaps">
       <div className="h-4 w-72 max-w-full animate-pulse rounded bg-surface-container" />
       <div className="mt-5 flex gap-2">
         {[112, 96, 88].map((width) => (
@@ -517,7 +517,7 @@ const KnowledgeGaps = () => {
 
     if (error) {
       return (
-        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+        <div className="pb-6">
           <ErrorBanner message={error.message} onRetry={retryReport} />
           <section className="mt-4 rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
             <h2 className="text-[18px] font-bold text-on-surface">Knowledge gaps could not be loaded</h2>
@@ -534,7 +534,7 @@ const KnowledgeGaps = () => {
 
     if (!topics.length) {
       return (
-        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+        <div className="pb-6">
           {renderEmpty()}
         </div>
       );
@@ -599,7 +599,7 @@ const KnowledgeGaps = () => {
           </div>
         </div>
 
-        <div className="mt-5 min-h-0 flex-1 overflow-y-auto pb-6 pr-0.5">
+        <div className="mt-5 pb-6">
           {renderReviewQueue()}
 
           <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -650,7 +650,7 @@ const KnowledgeGaps = () => {
             </section>
 
             {selectedTopic && (
-              <aside className="sticky top-0 hidden min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 lg:block" aria-label="Selected topic details">
+              <aside className="sticky top-4 hidden min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-5 lg:block" aria-label="Selected topic details">
                 <TopicDetail topic={selectedTopic} onPractice={practiceTopic} onAskAi={askAi} />
               </aside>
             )}
@@ -661,7 +661,7 @@ const KnowledgeGaps = () => {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col text-left font-sans text-on-surface antialiased">
+    <div className="text-left font-sans text-on-surface antialiased">
       <div className="shrink-0">
         <PageHeader
           icon={Brain}

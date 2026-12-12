@@ -436,7 +436,7 @@ const AdminDashboard = () => {
         </Card>
 
         {/* Error Monitoring Table */}
-        <Card className="!p-5 flex flex-col h-[400px] shadow-sm">
+        <Card className="!p-5 flex flex-col shadow-sm">
           <div className="flex items-center justify-between mb-4 select-none">
             <h3 className="text-[13px] font-bold text-primary  flex items-center gap-2">
               <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-base">warning</span>
@@ -451,7 +451,7 @@ const AdminDashboard = () => {
             </button>
           </div>
 
-          <div className="flex-grow overflow-auto border border-outline-variant rounded-lg bg-surface-container-lowest scrollbar-hide">
+          <div className="overflow-x-auto overscroll-x-contain border border-outline-variant rounded-lg bg-surface-container-lowest">
             {loading.errors ? (
               <div className="p-4 space-y-4">
                 <Skeleton className="h-6 w-full bg-primary-fixed/30" />
@@ -552,7 +552,7 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto relative min-h-[200px]">
+        <div className="overflow-x-auto overscroll-x-contain relative">
           {loading.users ? (
             <div className="p-6 space-y-4">
               <Skeleton className="h-8 w-full bg-primary-fixed/30" />
