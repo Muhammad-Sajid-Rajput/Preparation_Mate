@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { updatePassword, deleteMe } from '../../api/userApi';
@@ -107,7 +107,6 @@ const AccountSettings = () => {
 
   return (
     <div className="flex flex-col items-center w-full py-4 text-left animate-fade-up">
-      <Toaster position="top-right" />
 
       <div className="w-full max-w-[560px] flex flex-col gap-6">
         {/* Header Section */}

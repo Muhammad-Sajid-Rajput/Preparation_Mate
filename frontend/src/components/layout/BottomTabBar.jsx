@@ -14,12 +14,13 @@ const BottomTabBar = () => {
   const mainTabs = [
     { name: 'Home', path: '/app/dashboard', icon: 'home' },
     { name: 'Notes', path: '/app/notes', icon: 'description' },
+    { name: 'Planner', path: '/app/planner', icon: 'calendar_today' },
     { name: 'Quiz', path: '/app/quizzes', icon: 'quiz' },
-    { name: 'AI', path: '/app/chat', icon: 'smart_toy' },
   ];
 
   const drawerLinks = [
-    { name: 'Study Planner', path: '/app/planner', icon: 'calendar_today' },
+    { name: 'Knowledge Gaps', path: '/app/gaps', icon: 'psychology' },
+    { name: 'AI Assistant', path: '/app/chat', icon: 'smart_toy' },
     { name: 'Interview Prep', path: '/app/interview', icon: 'record_voice_over' },
     { name: 'Resume Review', path: '/app/resume', icon: 'contact_page' },
     { name: 'Profile', path: '/app/profile', icon: 'person' },
@@ -29,9 +30,9 @@ const BottomTabBar = () => {
   return (
     <>
       {/* Bottom Tab Bar (Mobile Only) */}
-      <nav className="md:hidden h-[56px] min-h-[56px] w-full bg-surface-container-lowest border-t border-outline-variant flex items-center justify-around px-2 z-40 fixed bottom-0 left-0 right-0">
+      <nav aria-label="Primary" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="md:hidden min-h-[56px] w-full bg-surface-container-lowest border-t border-outline-variant flex items-stretch justify-around px-2 z-40 fixed bottom-0 left-0 right-0">
         {mainTabs.map((tab) => {
-          const isActive = location.pathname === tab.path;
+          const isActive = location.pathname === tab.path || location.pathname.startsWith(tab.path + '/');
 
           return (
             <NavLink
@@ -48,6 +49,7 @@ const BottomTabBar = () => {
         })}
 
         <button
+          aria-label="More menu" aria-expanded={drawerOpen}
           onClick={toggleDrawer}
           className={`flex flex-col items-center justify-center h-full flex-1 transition-all ${
             drawerOpen ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'
@@ -79,7 +81,7 @@ const BottomTabBar = () => {
           </div>
 
           {/* Drawer Navigation Items */}
-          <div className="flex-grow overflow-y-auto px-4 py-6 space-y-2">
+          <div className="flex-grow overflow-y-auto px-4 py-6 space-y-2" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
             {drawerLinks.map((link) => {
               const isActive = location.pathname.startsWith(link.path);
               return (

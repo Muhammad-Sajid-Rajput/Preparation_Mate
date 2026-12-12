@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { Shield } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
 import Skeleton from '../../components/ui/Skeleton';
@@ -191,7 +191,6 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-8 relative text-left animate-fade-up">
-      <Toaster position="top-right" />
 
       {/* Page Title */}
       <PageHeader

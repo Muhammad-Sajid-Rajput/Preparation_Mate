@@ -79,15 +79,6 @@ const Topbar = ({ onToggleMobileMenu }) => {
 
       {/* RIGHT: Notifications + Avatar */}
       <div className="flex items-center gap-3">
-        {/* Bell */}
-        <Link
-          to="/app/notifications"
-          className="relative text-[#5B6775] hover:text-primary transition-all hover:scale-105 active:scale-95 duration-200 flex items-center justify-center"
-        >
-          <span className="material-symbols-outlined !text-[20px]">notifications</span>
-        </Link>
-
-        {/* Divider */}
         <div className="w-px h-5 bg-[#D6E6F3]" />
 
         {/* Initials Avatar */}

@@ -154,7 +154,7 @@ body {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid #D6E6F3;
-  @apply flex items-center justify-between px-6 py-4 mb-6 -mt-6 -mx-6;
+  @apply flex items-center justify-between px-4 md:px-6 py-4 mb-6 -mt-6 -mx-4 md:-mx-6;
 }
 
 /* Section Label — 3px left accent + bold label */
@@ -222,4 +222,4 @@ body {
 
 .animate-slide-out {
   animation: slideOutRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+}

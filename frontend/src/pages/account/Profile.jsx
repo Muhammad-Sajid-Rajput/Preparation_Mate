@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import * as notesApi from '../../api/notesApi';
@@ -94,7 +94,6 @@ const Profile = () => {
 
   return (
     <div className="space-y-6 text-left animate-fade-up">
-      <Toaster position="top-right" />
 
       {/* Page Header */}
       <PageHeader
