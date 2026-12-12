@@ -334,10 +334,42 @@ body {
   animation: slideOutRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Accessibility floor */
+/* Focus: one soft indication, never stacked rectangles.
+   Text fields match :focus-visible even on a mouse click, so a global
+   outline there doubles up with the field border and ring. Fields get a
+   primary border plus a soft translucent halo that follows their radius;
+   keyboard focus on controls gets the same halo. Tailwind focus:ring-*
+   utilities on individual fields still win over these element rules. */
 :focus-visible {
-  outline: 2px solid rgb(var(--c-primary));
-  outline-offset: 2px;
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+[contenteditable]:focus {
+  outline: none;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+textarea:focus,
+select:focus,
+[contenteditable]:focus {
+  border-color: rgb(var(--c-primary) / 0.6);
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.12);
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
