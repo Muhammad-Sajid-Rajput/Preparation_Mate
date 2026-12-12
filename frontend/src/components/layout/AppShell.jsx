@@ -73,7 +73,7 @@ const AppShell = () => {
         isQuizTaking ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
       }`}>
         {/* Top Header */}
-        {!isQuizTaking && <Topbar />}
+        {!isQuizTaking && <Topbar notes={notes} />}
 
         {authNotice && <ErrorBanner message={authNotice} onRetry={retryAuthCheck} />}
 

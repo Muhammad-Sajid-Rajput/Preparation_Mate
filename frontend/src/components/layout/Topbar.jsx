@@ -1,15 +1,20 @@
 import React, { useContext } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
-import { routeInfoForPath } from '../../constants/nav';
+import { breadcrumbsForPath } from '../../constants/nav';
 import { getTheme, setTheme } from '../../utils/theme';
 
 
-const Topbar = ({ onToggleMobileMenu }) => {
+const Topbar = ({ onToggleMobileMenu, notes }) => {
   const location = useLocation();
   const { user } = useContext(AuthContext);
 
-  const { section, icon } = routeInfoForPath(location.pathname);
+  const noteId = location.pathname.match(/^\/app\/notes\/([^/]+)$/)?.[1];
+  const noteTitle = noteId
+    ? (notes || []).find((n) => String(n.id || n._id) === noteId)?.title
+    : undefined;
+  const breadcrumbs = breadcrumbsForPath(location.pathname, noteTitle);
+  const parentCrumb = breadcrumbs.length > 1 ? breadcrumbs[breadcrumbs.length - 2] : null;
   const [theme, setThemeState] = React.useState(() => getTheme());
   React.useEffect(() => {
     const onTheme = (e) => setThemeState(e.detail);
@@ -41,11 +46,40 @@ const Topbar = ({ onToggleMobileMenu }) => {
           <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-primary">bolt</span>
           <span className="text-[13px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
-        <div className="hidden sm:flex items-center gap-2 select-none" aria-hidden="true">
-          <span className="material-symbols-outlined !text-[18px] text-primary shrink-0">{icon}</span>
-          {section && <span className="text-[13px] font-semibold text-secondary">{section}</span>}
-          {isAdmin && <span className="text-[12px] font-semibold bg-danger text-white px-2 py-0.5 rounded-full">Admin mode</span>}
-        </div>
+        {/* Mobile: parent back link only, to avoid crowding */}
+        {parentCrumb?.to && parentCrumb.to !== location.pathname && (
+          <Link
+            to={parentCrumb.to}
+            className="flex sm:hidden items-center gap-1 rounded-lg text-[13px] font-semibold text-secondary hover:text-primary transition-colors"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">arrow_back</span>
+            {parentCrumb.label}
+          </Link>
+        )}
+        <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-2 min-w-0">
+          <ol className="flex items-center gap-2 min-w-0">
+            {breadcrumbs.map((item, i) => (
+              <li key={`${item.label}-${i}`} className="flex items-center gap-2 min-w-0">
+                {i > 0 && (
+                  <span aria-hidden="true" className="text-secondary/60 text-[13px] select-none">/</span>
+                )}
+                {item.to ? (
+                  <Link
+                    to={item.to}
+                    className="text-[13px] font-semibold text-secondary hover:text-primary transition-colors whitespace-nowrap rounded"
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page" title={item.label} className="text-[13px] font-bold text-on-surface truncate max-w-[220px]">
+                    {item.label}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+          {isAdmin && <span className="text-[12px] font-semibold bg-danger text-white px-2 py-0.5 rounded-full shrink-0">Admin mode</span>}
+        </nav>
       </div>
 
       <div className="flex items-center gap-3">

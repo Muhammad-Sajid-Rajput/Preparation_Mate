@@ -44,24 +44,61 @@ export const MOBILE_TABS = NAV_ITEMS.filter((item) => item.mobile === 'tab').map
 
 export const MOBILE_DRAWER = NAV_ITEMS.filter((item) => item.mobile === 'drawer');
 
-const SUBROUTE_LABELS = [
-  ['/app/quizzes/generate', 'Generate Quiz', 'auto_awesome'],
-  ['/results', 'Quiz Results', 'emoji_events'],
-  ['/app/planner/create', 'Create Study Plan', 'edit_calendar'],
-  ['/app/interview/history', 'Interview History', 'history'],
-  ['/admin', 'Admin Dashboard', 'admin_panel_settings'],
-];
+const SECTION_PARENTS = {
+  Study: { label: 'Study', to: ROUTES.DASHBOARD },
+  Career: { label: 'Career', to: ROUTES.INTERVIEW },
+  Account: { label: 'Account', to: ROUTES.PROFILE },
+  Admin: { label: 'Admin', to: ROUTES.ADMIN },
+};
 
-export const routeInfoForPath = (path) => {
-  for (const [prefix, label, icon] of SUBROUTE_LABELS) {
-    if (path.includes(prefix)) {
-      const parent = NAV_ITEMS.find((item) => path.startsWith(item.path));
-      return { section: parent?.section || 'Admin', label, icon };
-    }
+const crumb = (label, to) => ({ label, to });
+const current = (label) => ({ label, to: null });
+
+// Breadcrumb trail for a path: parent segments are links, the last
+// segment is the current page (to: null). Human labels, not raw URLs.
+export const breadcrumbsForPath = (path, noteTitle) => {
+  const study = SECTION_PARENTS.Study;
+  const career = SECTION_PARENTS.Career;
+  const account = SECTION_PARENTS.Account;
+  const admin = SECTION_PARENTS.Admin;
+
+  if (path === ROUTES.DASHBOARD) return [crumb(study.label, study.to), current('Dashboard')];
+  if (path === ROUTES.NOTES) return [crumb(study.label, study.to), current('My Notes')];
+  if (/^\/app\/notes\/[^/]+$/.test(path)) {
+    return [crumb(study.label, study.to), crumb('My Notes', ROUTES.NOTES), current(noteTitle || 'Note')];
   }
-  const match = [...NAV_ITEMS]
-    .sort((a, b) => b.path.length - a.path.length)
-    .find((item) => path === item.path || path.startsWith(`${item.path}/`));
-  if (match) return { section: match.section, label: match.name, icon: match.icon };
-  return { section: '', label: 'Preparation Mate', icon: 'school' };
+  if (path === ROUTES.QUIZZES) return [crumb(study.label, study.to), current('Quizzes')];
+  if (path === ROUTES.QUIZ_GENERATE) {
+    return [crumb(study.label, study.to), crumb('Quizzes', ROUTES.QUIZZES), current('Generate quiz')];
+  }
+  if (/^\/app\/quizzes\/[^/]+\/results$/.test(path)) {
+    return [crumb(study.label, study.to), crumb('Quizzes', ROUTES.QUIZZES), current('Results')];
+  }
+  if (/^\/app\/quizzes\/[^/]+$/.test(path)) {
+    return [crumb(study.label, study.to), crumb('Quizzes', ROUTES.QUIZZES), current('Take quiz')];
+  }
+  if (path === ROUTES.GAPS) return [crumb(study.label, study.to), current('Knowledge Gaps')];
+  if (path === ROUTES.PLANNER) return [crumb(study.label, study.to), current('Study Planner')];
+  if (path === ROUTES.PLANNER_CREATE) {
+    return [crumb(study.label, study.to), crumb('Study Planner', ROUTES.PLANNER), current('Create plan')];
+  }
+  if (path === ROUTES.CHAT) return [crumb(study.label, study.to), current('AI Assistant')];
+  if (path === ROUTES.INTERVIEW) return [crumb(career.label, career.to), current('Interview Prep')];
+  if (path === ROUTES.INTERVIEW_HISTORY) {
+    return [crumb(career.label, career.to), crumb('Interview Prep', ROUTES.INTERVIEW), current('History')];
+  }
+  if (/^\/app\/interview\/[^/]+$/.test(path)) {
+    return [crumb(career.label, career.to), crumb('Interview Prep', ROUTES.INTERVIEW), current('Session')];
+  }
+  if (path === ROUTES.RESUME) return [crumb(career.label, career.to), current('Resume Review')];
+  if (/^\/app\/resume\/[^/]+$/.test(path)) {
+    return [crumb(career.label, career.to), crumb('Resume Review', ROUTES.RESUME), current('Analysis')];
+  }
+  if (path === ROUTES.PROFILE) return [crumb(account.label, account.to), current('Profile')];
+  if (path === ROUTES.SETTINGS) return [crumb(account.label, account.to), current('Settings')];
+  if (path === ROUTES.NOTIFICATIONS) return [crumb(account.label, account.to), current('Notifications')];
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return [crumb(admin.label, admin.to), current('Overview')];
+  }
+  return [crumb(study.label, study.to), current('Dashboard')];
 };
