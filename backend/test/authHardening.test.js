@@ -95,10 +95,8 @@ test('routes wire digest storage, policy, limiters, and validators', () => {
   assert.ok(users.includes('isValidPassword(newPassword)'))
   assert.ok(users.includes('runValidators: true'))
 
-  const admin = read('routes/admin.js')
-  assert.ok(admin.includes('runValidators: true'))
-  assert.ok(admin.includes('-prevRefreshTokenHash -tokenVersion'))
-  assert.ok(admin.includes("res.status(404)"))
+  const appSrc = read('app.js')
+  assert.ok(!appSrc.includes('/api/admin'), 'admin routes removed')
 
   const app = read('app.js')
   assert.ok(app.includes('redactSensitiveUrl'))

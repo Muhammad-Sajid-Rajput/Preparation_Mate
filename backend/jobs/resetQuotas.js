@@ -5,7 +5,7 @@ const User = require('../models/User')
 // are never matched, so a late or repeated midnight run cannot wipe fresh
 // reservations and hand out a second allowance. quotaGuard also resets
 // lazily on the first action of a new day; this job just keeps stored
-// counters (and the admin view) fresh for inactive users.
+// counters fresh for inactive users.
 const staleQuotaFilter = (now = new Date()) => {
   const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
   return {

@@ -21,7 +21,6 @@ This project is organized as a monorepo containing a **Vite + React frontend** a
 *   🎙️ **Mock Interview Simulator**: Customize target roles and experience levels (Entry, Mid, Senior) to practice interview questions with AI feedback on each answer.
 *   📄 **ATS Resume Review**: Upload resumes to calculate ATS match scores, scan keywords, and view side-by-side improvements.
 *   ⚙️ **Profile & Settings**: Manage your profile and account settings.
-*   👑 **Admin Console**: Monitor recorded AI usage and estimated cost by provider and model, server latency, error logs, and users.
 
 ---
 

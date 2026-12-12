@@ -4,8 +4,7 @@ const ApiUsageLog = require('../../models/ApiUsageLog')
 //
 // Accounting basis: recorded tokens in ApiUsageLog for the current UTC
 // day, priced at the operator-configured AI_COST_PER_1K_TOKENS_USD.
-// This is the same accounting the admin dashboard shows, including
-// failed attempts and labelled token estimates where the provider
+// Includes failed attempts and labelled token estimates where the provider
 // returns no usage (embeddings, some streams). It is a ceiling on
 // recorded spend, not a perfect meter: estimates can be off and a
 // timed-out call may still bill server-side, so keep the ceiling

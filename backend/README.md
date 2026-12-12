@@ -57,7 +57,7 @@ cp .env.example .env
 | `EMAIL_PASS` | `your_smtp_app_password` | SMTP credential password / app password. |
 | `EMAIL_FROM` | `Preparation Mate <noreply@preparationmate.com>` | Sender identity for platform transactional emails. |
 | `DAILY_BUDGET_USD` | unset | Daily AI spend ceiling in USD. Enforced only together with `AI_COST_PER_1K_TOKENS_USD`; unset means no ceiling. |
-| `AI_COST_PER_1K_TOKENS_USD` | unset | Operator-set price per 1k recorded tokens, used for the spend ceiling and the admin cost estimate. No price is invented when unset. |
+| `AI_COST_PER_1K_TOKENS_USD` | unset | Operator-set price per 1k recorded tokens, used for the spend ceiling. No price is invented when unset. |
 | `DAILY_QUIZ_LIMIT` | `20` | Daily quiz creation rate limit per user. |
 | `DAILY_CHAT_LIMIT` | `50` | Daily AI assistant messages rate limit per user. |
 | `DAILY_RESUME_LIMIT`| `2` | Daily resume scans rate limit per user. |
@@ -111,7 +111,6 @@ The API is structured under the prefix `/api`:
 | 🧠 **Knowledge Gaps**| `/api/gaps` | Statistics regarding subject weaknesses and target recommendations |
 | 🎙️ **Mock Interviews**| `/api/career/interview` | Setup simulator setups, request QA lists, and view history |
 | 📄 **ATS Resume Scan**| `/api/career/resume` | ATS scoring system scan, recommendations, and text parsing |
-| 👑 **Admin Controls** | `/api/admin` | Retrieve API usage, estimated AI cost, error logs, and user stats |
 | 🩺 **Health Check**  | `/api/health` | Check backend server status, database connection, and environment info |
 
 ---
@@ -138,9 +137,8 @@ fallbacks) writes an `ApiUsageLog` row attributed to the model that
 actually ran. Tokens are provider-reported where available; where the
 provider returns no usage (embeddings, some streams, failed attempts)
 the row carries a character-based estimate flagged
-`tokensEstimated`. The admin API labels cost as an estimate and
-computes daily budget usage from today's (UTC) tokens only, matching
-the spend ceiling.
+`tokensEstimated`. The spend ceiling prices today's (UTC) recorded
+tokens only.
 
 ## ✅ Tests
 

@@ -18,7 +18,6 @@ const plannerRoutes   = require('./routes/planner')
 const gapsRoutes      = require('./routes/gaps')
 const interviewRoutes = require('./routes/interview')
 const resumeRoutes    = require('./routes/resume')
-const adminRoutes     = require('./routes/admin')
 
 const app = express()
 
@@ -53,7 +52,6 @@ app.use('/api/planner',   plannerRoutes)
 app.use('/api/gaps',      gapsRoutes)
 app.use('/api/career/interview', interviewRoutes)
 app.use('/api/career/resume',    resumeRoutes)
-app.use('/api/admin',     adminRoutes)
 
 // Health check endpoint
 app.get('/api/health', (_req, res) => {

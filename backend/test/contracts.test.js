@@ -18,7 +18,7 @@ Module._load = function (request, ...rest) {
 }
 
 const jwt = require('jsonwebtoken')
-const { verifyToken, requireRole } = require('../middleware/auth')
+const { verifyToken } = require('../middleware/auth')
 const errorHandler = require('../middleware/errorHandler')
 const { parsePagination } = require('../utils/pagination')
 const { validateEnv } = require('../config/env')
@@ -72,7 +72,7 @@ test('verifyToken rejects missing and malformed tokens with 401', async () => {
 })
 
 test('verifyToken rejects stale tokenVersion, accepts current', async () => {
-  stubUser = { _id: 'u1', role: 'user', tokenVersion: 2 }
+  stubUser = { _id: 'u1', tokenVersion: 2 }
   const stale = jwt.sign({ _id: 'u1', tv: 1 }, process.env.JWT_ACCESS_SECRET)
   const res1 = mockRes()
   await verifyToken({ headers: { authorization: `Bearer ${stale}` } }, res1, () => {})
@@ -86,12 +86,10 @@ test('verifyToken rejects stale tokenVersion, accepts current', async () => {
   assert.strictEqual(req.user._id, 'u1')
 })
 
-test('requireRole forbids wrong role', () => {
-  const res = mockRes()
-  let nextCalled = false
-  requireRole('admin')({ user: { role: 'user' } }, res, () => { nextCalled = true })
-  assert.strictEqual(res.statusCode, 403)
-  assert.strictEqual(nextCalled, false)
+test('admin endpoints are not mounted', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8')
+  assert.ok(!app.includes('/api/admin'), 'no admin routes mounted, /api/admin/* falls through to 404')
+  assert.ok(!app.includes("routes/admin"), 'admin router not imported')
 })
 
 test('env validation rejects malformed JWT expiry', () => {

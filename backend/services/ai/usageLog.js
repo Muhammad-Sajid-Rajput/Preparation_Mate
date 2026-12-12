@@ -10,7 +10,7 @@ const ApiUsageLog = require('../../models/ApiUsageLog')
 //   returns one. When it does not (embeddings, some streams, failed
 //   attempts that may still bill prompt tokens), tokensUsed is an
 //   estimate from character counts and tokensEstimated is true, so
-//   the admin dashboard and the spend ceiling can label it as such.
+//   the spend ceiling can label it as such.
 // - Logging never breaks the request it accounts for, but a failed
 //   log write is warned about instead of swallowed silently.
 

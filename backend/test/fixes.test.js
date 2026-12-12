@@ -47,7 +47,6 @@ const chatService = require('../services/chatService')
 const resumeService = require('../services/resumeService')
 const interviewService = require('../services/interviewService')
 const quotaGuard = require('../middleware/quotaGuard')
-const adminService = require('../services/adminService')
 
 test('taking payload contains no answers or explanations', () => {
   const out = quizService.formatQuizForTaking(quizDoc)
@@ -126,22 +125,6 @@ test('quota returns 429 when today limit is reached', async () => {
   assert.strictEqual(out.code, 429)
 })
 
-test('admin usage: weighted latency, recorded tokens, no invented cost', async () => {
-  stubs.aggregateRows = [
-    { _id: { provider: 'gemini', model: 'a' }, calls: 3, totalDurationMs: 3000, totalTokens: 1500, tokenRecordedCalls: 3 },
-    { _id: { provider: 'groq', model: 'b' }, calls: 1, totalDurationMs: 3000, totalTokens: 500, tokenRecordedCalls: 1 },
-  ]
-  delete process.env.AI_COST_PER_1K_TOKENS_USD
-  const out = await adminService.getApiUsage(1)
-  assert.strictEqual(out.totalCalls, 4)
-  assert.strictEqual(out.totalTokens, 2000)
-  assert.strictEqual(out.avgResponseMs, '1.5s')
-  assert.strictEqual(out.estimatedCost, null)
-  process.env.AI_COST_PER_1K_TOKENS_USD = '0.01'
-  const priced = await adminService.getApiUsage(1)
-  assert.strictEqual(priced.estimatedCost, '$0.02')
-  delete process.env.AI_COST_PER_1K_TOKENS_USD
-})
 
 test('no fabricated fallback results remain in services', () => {
   const dir = path.join(__dirname, '..', 'services')

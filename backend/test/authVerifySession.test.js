@@ -8,17 +8,17 @@ test('issueSession sets refresh cookie, stores digest only, sanitizes payload', 
   const cookies = []
   const res = { cookie: (name, value, opts) => cookies.push({ name, value, opts }) }
   const user = {
-    _id: 'u1', role: 'student', tokenVersion: 2, name: 'A',
+    _id: 'u1', tokenVersion: 2, name: 'A',
     passwordHash: 'secret', otpHash: 'otp', otpAttempts: 1,
     save: async function () { this.saved = true },
   }
   const out = await issueSession(res, user, {
-    signAccess: (id, role, tv) => `access:${id}:${role}:${tv}`,
+    signAccess: (id, tv) => `access:${id}:${tv}`,
     signRefresh: (id, tv) => `refresh:${id}:${tv}`,
     digestToken: (t) => `digest(${t})`,
     cookieOptions: () => ({ httpOnly: true }),
   })
-  assert.strictEqual(out.accessToken, 'access:u1:student:2')
+  assert.strictEqual(out.accessToken, 'access:u1:2')
   assert.strictEqual(user.refreshTokenHash, 'digest(refresh:u1:2)')
   assert.strictEqual(user.saved, true)
   assert.deepStrictEqual(cookies, [{ name: 'refreshToken', value: 'refresh:u1:2', opts: { httpOnly: true } }])

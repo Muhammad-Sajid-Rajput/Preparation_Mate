@@ -36,7 +36,6 @@ const { estimateTokens, normalizeUsage, usageOrEstimate, recordUsage } = require
 const { flattenMessagesForGemini } = require('../config/groq')
 const { isCompatibleChunk } = require('../services/rag/retrievalService')
 const { validateEnv } = require('../config/env')
-const adminService = require('../services/adminService')
 const { EMBED_MODEL } = require('../config/ai')
 
 test('delimited data cannot forge its closing marker', () => {
@@ -92,34 +91,7 @@ test('recordUsage writes actual model, status, and estimate flag', async () => {
   assert.ok(usageRows[0].tokensUsed > 0, 'failed attempt still accounted')
 })
 
-test('admin budget percentage uses today, not the reporting window', async () => {
-  process.env.AI_COST_PER_1K_TOKENS_USD = '0.01'
-  process.env.DAILY_BUDGET_USD = '0.01'
-  try {
-    const out = await adminService.getApiUsage(7)
-    assert.strictEqual(out.totalTokens, 2000)
-    assert.strictEqual(out.todayTokens, 500)
-    assert.strictEqual(out.failedCalls, 1)
-    assert.strictEqual(out.estimatedTokenCalls, 1)
-    assert.strictEqual(out.costIsEstimate, true)
-    // Today: 500 tokens at $0.01/1k = $0.005 = 50% of $0.01 budget.
-    // The old math divided the 7-day cost by the daily budget (200%).
-    assert.strictEqual(out.budgetUsedPct, 50)
-    assert.strictEqual(out.budgetWindow, 'today (UTC)')
-  } finally {
-    delete process.env.AI_COST_PER_1K_TOKENS_USD
-    delete process.env.DAILY_BUDGET_USD
-  }
-})
 
-test('admin reports no invented budget when unconfigured', async () => {
-  delete process.env.AI_COST_PER_1K_TOKENS_USD
-  delete process.env.DAILY_BUDGET_USD
-  const out = await adminService.getApiUsage(7)
-  assert.strictEqual(out.estimatedCost, null)
-  assert.strictEqual(out.dailyBudget, null)
-  assert.strictEqual(out.budgetUsedPct, null)
-})
 
 test('embedding version guard rejects other models and dimensions', () => {
   const query = [1, 0, 0]

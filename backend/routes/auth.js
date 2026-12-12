@@ -41,8 +41,8 @@ const getValidResetToken = async (token) => {
   return { valid: true, resetToken }
 }
 
-const signAccess  = (id, role, tokenVersion = 0) =>
-  jwt.sign({ _id: id, role, tv: tokenVersion }, process.env.JWT_ACCESS_SECRET,
+const signAccess  = (id, tokenVersion = 0) =>
+  jwt.sign({ _id: id, tv: tokenVersion }, process.env.JWT_ACCESS_SECRET,
     { expiresIn: process.env.JWT_ACCESS_EXPIRES || '15m' })
 
 const signRefresh = (id, tokenVersion = 0) =>
@@ -279,7 +279,7 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
     res.cookie('refreshToken', newRefreshToken, refreshCookieOptions())
 
     res.json({ success: true, data: {
-      accessToken: signAccess(user._id, user.role, user.tokenVersion ?? 0),
+      accessToken: signAccess(user._id, user.tokenVersion ?? 0),
     }})
   } catch (err) { next(err) }
 })

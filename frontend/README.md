@@ -15,7 +15,6 @@ This directory contains the Vite-powered React frontend for the Preparation Mate
 *   🎙️ **Mock Interview Simulator**: Customize target roles, experience levels (Entry/Mid/Senior), and specialization parameters to practice questions with models, answers lists, and checklists.
 *   📄 **ATS Resume Review**: Drag and drop CV/Resume files to run multi-step keyword scanning loaders, compute ATS match scores, highlight strengths/weaknesses, and review side-by-side improvements.
 *   ⚙️ **Profile & Account Settings**: Manage profile details and account settings.
-*   👑 **Admin Console**: Monitor recorded AI usage and estimated cost by provider and model, server latency, error logs, and users.
 
 ---
 
@@ -47,8 +46,7 @@ frontend/
 │   ├── context/           # AuthContext and ToastContext for session state and toast notifications
 │   ├── hooks/             # Custom React hooks
 │   ├── pages/
-│   │   ├── account/       # Profile.jsx, NotificationSettings.jsx, AccountSettings.jsx
-│   │   ├── admin/         # AdminDashboard.jsx
+│   │   ├── account/       # Profile.jsx, AccountSettings.jsx
 │   │   ├── auth/          # Login.jsx, Register.jsx, ForgotPassword.jsx, ResetPassword.jsx, PasswordResetSuccess.jsx
 │   │   ├── chat/          # AIAssistant.jsx
 │   │   ├── dashboard/     # Dashboard.jsx
@@ -59,7 +57,7 @@ frontend/
 │   │   ├── planner/       # ActivePlan.jsx, CreatePlan.jsx
 │   │   ├── quizzes/       # QuizHistory.jsx, QuizGenerate.jsx, QuizTaking.jsx, QuizResults.jsx
 │   │   └── resume/        # ResumeUpload.jsx, ResumeAnalysis.jsx
-│   ├── routes/            # Route guards (ProtectedRoute, AdminRoute) and route configuration maps (AppRoutes)
+│   ├── routes/            # Route guard (ProtectedRoute) and route configuration maps (AppRoutes)
 │   ├── utils/             # Helper functions, local date formatters, validation utilities
 │   ├── App.jsx            # Main app router wrapper
 │   ├── index.css          # Google Fonts imports, custom variables, scrollbar utilities
