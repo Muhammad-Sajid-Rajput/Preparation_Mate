@@ -23,11 +23,11 @@ const AppShell = () => {
   const [notesError, setNotesError] = useState(null);
   const { authNotice, retryAuthCheck } = useAuth();
 
-  const fetchNotes = useCallback(async () => {
+  const fetchNotes = useCallback(async (forceFresh = false) => {
     try {
       setNotesLoading(true);
       setNotesError(null);
-      const data = await notesApi.getAllNotes();
+      const data = await notesApi.getAllNotes({ forceFresh: forceFresh === true });
       setNotes(Array.isArray(data) ? data : []);
     } catch {
       // Keep notes null so pages show an error, not a fake empty state.

@@ -34,12 +34,13 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
     if (!isOpen || uploadState !== 'success' || !uploadedNote?.id) return undefined;
     if (uploadedNote.processingStatus && uploadedNote.processingStatus !== 'pending') return undefined;
     const timer = setInterval(async () => {
+      if (document.hidden) return;
       try {
-        const fresh = await notesApi.getNoteById(uploadedNote.id);
+        const fresh = await notesApi.getNoteById(uploadedNote.id, { forceFresh: true });
         setUploadedNote(fresh);
-        if (fresh.processingStatus !== 'pending') onUploadSuccess();
+        if (fresh.processingStatus !== 'pending') onUploadSuccess(true);
       } catch { /* keep polling */ }
-    }, 4000);
+    }, 8000);
     return () => clearInterval(timer);
   }, [isOpen, uploadState, uploadedNote?.id, uploadedNote?.processingStatus, onUploadSuccess]);
 

@@ -52,11 +52,12 @@ const NoteDetail = () => {
  useEffect(() => {
  if (note?.processingStatus !== 'pending') return undefined;
  const timer = setInterval(async () => {
+ if (document.hidden) return;
  try {
- const data = await notesApi.getNoteById(id);
+ const data = await notesApi.getNoteById(id, { forceFresh: true });
  setNote(data);
  } catch { /* keep polling quietly */ }
- }, 4000);
+ }, 8000);
  return () => clearInterval(timer);
  }, [note?.processingStatus, id]);
 

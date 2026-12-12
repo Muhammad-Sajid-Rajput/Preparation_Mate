@@ -8,6 +8,7 @@ import * as plannerApi from '../../api/plannerApi';
 import TodaysMission from '../../components/planner/TodaysMission';
 import ReviewToday from '../../components/dashboard/ReviewToday';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import { clearGetCache } from '../../api/axiosInstance';
 
 // Derives a synthetic activity feed from real notes + quiz data
 const buildActivityFeed = (notes = [], quizzes = []) => {
@@ -209,7 +210,7 @@ const Dashboard = () => {
  {(loadErrors.length > 0 || notesError) && (
  <ErrorBanner
  message={`Could not load ${[...loadErrors, ...(notesError ? ['notes'] : [])].join(', ')}. Sections below may be incomplete, this does not mean they are empty.`}
- onRetry={() => { fetchNotes(); setReloadKey((k) => k + 1); }}
+ onRetry={() => { clearGetCache(); fetchNotes(true); setReloadKey((k) => k + 1); }}
  />
  )}
 

@@ -83,7 +83,7 @@ const NotesList = () => {
   const hasPending = notes.some((n) => statusOf(n) === 'pending');
   useEffect(() => {
     if (!hasPending) return undefined;
-    const id = setInterval(() => { fetchNotes(); }, 5000);
+    const id = setInterval(() => { if (!document.hidden) fetchNotes(true); }, 8000);
     return () => clearInterval(id);
   }, [hasPending, fetchNotes]);
 

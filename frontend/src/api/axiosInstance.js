@@ -86,4 +86,50 @@ api.interceptors.response.use(
   }
 )
 
+// --- GET dedupe + short cache -------------------------------------------
+// Many components legitimately ask for the same data (AppShell mission
+// badge + TodaysMission, AuthContext getMe + Dashboard refreshUser,
+// AppShell notes + chat/profile). Without this, every mount, route
+// change, StrictMode double-effect and HMR update refetched everything
+// and tripped the backend rate limiter (429 flood).
+// Identical GETs share one in-flight request and reuse the response for
+// 30s. Any mutation clears the whole cache, so post-write reads are
+// never stale. Polling/retry callers pass { forceFresh: true }.
+const GET_TTL_MS = 30 * 1000
+const getCache = new Map() // key -> { at, promise }
+export const clearGetCache = () => getCache.clear()
+
+const cloneResponse = (res) => ({
+  ...res,
+  data: typeof structuredClone === 'function' ? structuredClone(res.data) : res.data,
+})
+
+const rawGet = api.get.bind(api)
+api.get = (url, config = {}) => {
+  const { forceFresh, ...rest } = config || {}
+  if (forceFresh) {
+    const key = `${url}|${JSON.stringify(rest.params || {})}`
+    getCache.delete(key)
+    return rawGet(url, rest)
+  }
+  const key = `${url}|${JSON.stringify(rest.params || {})}`
+  const hit = getCache.get(key)
+  if (hit && Date.now() - hit.at < GET_TTL_MS) {
+    return hit.promise.then(cloneResponse)
+  }
+  const promise = rawGet(url, rest)
+  getCache.set(key, { at: Date.now(), promise })
+  // Failures are never cached; the next caller retries for real.
+  promise.catch(() => { if (getCache.get(key)?.promise === promise) getCache.delete(key) })
+  return promise.then(cloneResponse)
+}
+
+for (const method of ['post', 'put', 'patch', 'delete']) {
+  const raw = api[method].bind(api)
+  api[method] = (...args) => {
+    clearGetCache()
+    return raw(...args).finally(clearGetCache)
+  }
+}
+
 export default api
