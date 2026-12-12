@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 // Optional voice input via the Web Speech API. The transcript lands in
 // the normal answer box, fully editable, and is never auto-submitted.
 // Scoring judges the answer text, not accent or pronunciation.
-const VoiceAnswer = ({ question, onTranscript }) => {
+const VoiceAnswer = ({ question, onTranscript, disabled = false }) => {
   const Recognition = typeof window !== 'undefined'
     ? (window.SpeechRecognition || window.webkitSpeechRecognition)
     : null;
@@ -81,8 +81,9 @@ const VoiceAnswer = ({ question, onTranscript }) => {
           <button
             type="button"
             onClick={toggleListening}
+            disabled={disabled}
             aria-pressed={listening}
-            className={`min-h-[40px] px-3 rounded-lg border text-[12px] font-bold flex items-center gap-1.5 transition-all ${
+            className={`min-h-[40px] px-3 rounded-lg border text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               listening
                 ? 'bg-red-600 border-red-600 text-white'
                 : 'border-primary-fixed-dim text-primary hover:bg-primary-fixed/40'
@@ -96,7 +97,8 @@ const VoiceAnswer = ({ question, onTranscript }) => {
           <button
             type="button"
             onClick={speakQuestion}
-            className="min-h-[40px] px-3 rounded-lg border border-primary-fixed-dim text-primary hover:bg-primary-fixed/40 text-[12px] font-bold flex items-center gap-1.5 transition-all"
+            disabled={disabled}
+            className="min-h-[40px] px-3 rounded-lg border border-primary-fixed-dim text-primary hover:bg-primary-fixed/40 text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">volume_up</span>
             Hear the question

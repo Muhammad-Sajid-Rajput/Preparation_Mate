@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import VoiceAnswer from '../../components/interview/VoiceAnswer';
-import { saveSessionState, loadSessionState } from '../../utils/sessionState';
+import { saveSessionState, loadSessionState, clearSessionState } from '../../utils/sessionState';
 
 const InterviewQA = () => {
   const location = useLocation();
@@ -37,31 +37,110 @@ const InterviewQA = () => {
   useEffect(() => {
     if (session) saveSessionState(`pm_interview_${id}`, { session, reviewed, answers, evaluations });
   }, [session, reviewed, answers, evaluations, id]);
-  const [evaluating, setEvaluating] = useState({});
-  const [expanded, setExpanded] = useState({});
+
+  // All questions open by default so the whole test can be answered in
+  // one pass before the single Evaluate button at the bottom.
+  const [expanded, setExpanded] = useState(() =>
+    Object.fromEntries((session?.qas || []).map(q => [q.id, true])));
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [evaluatingAll, setEvaluatingAll] = useState(false);
+  const [evalProgress, setEvalProgress] = useState(null); // { done, total }
+  const [failures, setFailures] = useState({}); // questionId -> message
+  const [highlightId, setHighlightId] = useState(null);
+  const questionRefs = useRef({});
 
   if (!session) return null;
 
   const qas = session.qas || [];
-  const reviewedCount = Object.values(reviewed).filter(Boolean).length;
-  const progressPercent = qas.length > 0 ? Math.round((reviewedCount / qas.length) * 100) : 0;
+  const isEvaluated = (qa) => !!evaluations[qa.id] || !!reviewed[qa.id];
+  const hasAnswer = (qa) => isEvaluated(qa) || !!(answers[qa.id] || '').trim();
+  const answeredCount = qas.filter(hasAnswer).length;
+  const unevaluated = qas.filter((qa) => !isEvaluated(qa));
+  const missing = unevaluated.filter((qa) => !(answers[qa.id] || '').trim());
+  const failedIds = unevaluated.filter((qa) => failures[qa.id]);
+  const allEvaluated = qas.length > 0 && unevaluated.length === 0;
+  const progressPercent = qas.length > 0 ? Math.round((answeredCount / qas.length) * 100) : 0;
+  const scored = qas.map((qa) => evaluations[qa.id]?.score).filter((s) => s != null);
+  const averageScore = scored.length
+    ? (scored.reduce((sum, s) => sum + s, 0) / scored.length).toFixed(1)
+    : null;
+  const typedUnevaluated = unevaluated.filter((qa) => (answers[qa.id] || '').trim()).length;
 
-  const handleEvaluate = async (qa) => {
-    const answerText = (answers[qa.id] || '').trim();
-    if (!answerText) { toast.error('Write your answer first.'); return; }
-    setEvaluating((prev) => ({ ...prev, [qa.id]: true }));
-    try {
-      const result = await evaluateAnswer({ sessionId: session.id, questionId: qa.id, answerText });
-      result.userAnswer = result.userAnswer || answerText;
-      setEvaluations((prev) => ({ ...prev, [qa.id]: result }));
-      setReviewed((prev) => ({ ...prev, [qa.id]: true }));
-    } catch (err) {
-      toast.error(handleApiError(err).message || 'Evaluation failed. Please try again.');
-    } finally {
-      setEvaluating((prev) => ({ ...prev, [qa.id]: false }));
+  const jumpToQuestion = (qa) => {
+    setExpanded((prev) => ({ ...prev, [qa.id]: true }));
+    setHighlightId(qa.id);
+    // Wait for the panel to open before scrolling and focusing.
+    requestAnimationFrame(() => {
+      questionRefs.current[qa.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById(`answer-${qa.id}`)?.focus({ preventScroll: true });
+    });
+  };
+
+  // One evaluation for the whole test. The backend evaluates per
+  // question (quota and one-shot 409 rules live there), so this runs
+  // sequentially: successes are kept, failures are listed and only
+  // those are retried. Already evaluated questions are never resent.
+  const handleEvaluateAll = async () => {
+    if (evaluatingAll || missing.length > 0 || unevaluated.length === 0) return;
+    const queue = [...unevaluated];
+    setEvaluatingAll(true);
+    setHighlightId(null);
+    let succeeded = 0;
+    const failedNow = [];
+    for (let i = 0; i < queue.length; i += 1) {
+      const qa = queue[i];
+      setEvalProgress({ done: i, total: queue.length });
+      const answerText = (answers[qa.id] || '').trim();
+      try {
+        const result = await evaluateAnswer({ sessionId: session.id, questionId: qa.id, answerText });
+        result.userAnswer = result.userAnswer || answerText;
+        setEvaluations((prev) => ({ ...prev, [qa.id]: result }));
+        setReviewed((prev) => ({ ...prev, [qa.id]: true }));
+        setFailures((prev) => {
+          const next = { ...prev };
+          delete next[qa.id];
+          return next;
+        });
+        succeeded += 1;
+      } catch (err) {
+        const { message, status } = handleApiError(err);
+        failedNow.push(qa);
+        setFailures((prev) => ({
+          ...prev,
+          [qa.id]: status === 409
+            ? 'This question was already evaluated, so it cannot be scored again. Its result is saved in your history.'
+            : (message || 'Evaluation failed. Please try again.'),
+        }));
+      }
     }
+    setEvalProgress(null);
+    setEvaluatingAll(false);
+    if (failedNow.length === 0) {
+      toast.success(`All ${succeeded} answers evaluated.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (succeeded > 0) {
+      toast.error(`${succeeded} evaluated, ${failedNow.length} failed. Your successful scores are kept. Retry evaluates only the failed questions.`);
+    } else {
+      toast.error('Evaluation failed. Your answers are still here, please try again.');
+    }
+  };
+
+  const handleExit = () => {
+    if (evaluatingAll) return;
+    if (typedUnevaluated > 0) {
+      setShowExitConfirm(true);
+      return;
+    }
+    clearSessionState(`pm_interview_${id}`);
+    navigate(ROUTES.INTERVIEW);
+  };
+
+  const confirmExit = () => {
+    setShowExitConfirm(false);
+    clearSessionState(`pm_interview_${id}`);
+    navigate(ROUTES.INTERVIEW);
   };
 
   const toggleExpanded = (questionId) => {
@@ -108,7 +187,7 @@ const InterviewQA = () => {
             <Button
               variant="secondary"
               onClick={() => setShowRegenConfirm(true)}
-              disabled={isRegenerating}
+              disabled={isRegenerating || evaluatingAll}
               className="h-9 px-4 flex items-center gap-1.5 text-[13px] font-semibold"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-base">refresh</span>
@@ -118,38 +197,79 @@ const InterviewQA = () => {
         }
       />
 
-      <div className="w-full max-w-4xl mx-auto px-4">
+      <div className="w-full max-w-4xl mx-auto px-4 pb-4">
 
       {/* Progress Tracker */}
-      <div className="flex items-center gap-4 mb-6 ">
-        <span className="text-[13px] font-bold text-primary  whitespace-nowrap">
-          {reviewedCount} of {qas.length} reviewed
+      <div className="flex items-center gap-4 mb-2">
+        <span className="text-[13px] font-bold text-primary whitespace-nowrap">
+          {answeredCount} of {qas.length} answered
         </span>
-        <div className="w-[300px] h-[6px] bg-primary-fixed rounded-full overflow-hidden">
+        <div
+          className="flex-1 max-w-[300px] h-[6px] bg-primary-fixed rounded-full overflow-hidden"
+          role="progressbar"
+          aria-valuenow={answeredCount}
+          aria-valuemin={0}
+          aria-valuemax={qas.length}
+          aria-label="Questions answered"
+        >
           <div
-            className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+            className="h-full bg-primary rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           ></div>
         </div>
       </div>
+      {!allEvaluated && (
+        <p className="text-[13px] font-semibold text-secondary mb-6">
+          Answer every question, then use the one Evaluate button at the bottom. Model answers stay hidden until then.
+        </p>
+      )}
+
+      {/* Completed summary */}
+      {allEvaluated && averageScore != null && (
+        <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 mb-6">
+          <p className="text-[15px] font-bold text-on-surface">
+            Test complete. Average score {averageScore} / 10
+            <span className="text-secondary font-semibold"> across {scored.length} of {qas.length} questions</span>
+          </p>
+          <p className="text-[13px] font-semibold text-secondary mt-1">
+            Review your feedback and the model answers below, or start a new interview.
+          </p>
+          <Button
+            variant="primary"
+            onClick={() => navigate(ROUTES.INTERVIEW)}
+            className="mt-4 h-10 px-4 text-[13px] font-semibold"
+          >
+            Start a new interview
+          </Button>
+        </div>
+      )}
 
       {/* Question Accordion List */}
       <section className="flex flex-col gap-3">
         {qas.map((qa, idx) => {
           const isExpanded = !!expanded[qa.id];
-          const isReviewed = !!reviewed[qa.id];
+          const evaluated = isEvaluated(qa);
+          const answered = hasAnswer(qa);
 
           return (
             <article
               key={qa.id || idx}
-              className="premium-card !p-0 border border-outline-variant shadow-sm overflow-hidden bg-surface-container-lowest hover:border-primary/30 transition-all duration-200"
+              ref={(el) => { questionRefs.current[qa.id] = el; }}
+              className={`premium-card !p-0 border shadow-sm overflow-hidden bg-surface-container-lowest transition-all duration-200 ${
+                highlightId === qa.id && !answered
+                  ? 'border-error ring-2 ring-error/40'
+                  : 'border-outline-variant hover:border-primary/30'
+              }`}
             >
               {/* Accordion Trigger Header */}
-              <div
-                className="flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-primary-fixed/20 transition-colors justify-between gap-3 "
+              <button
+                type="button"
+                className="w-full flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-primary-fixed/20 transition-colors justify-between gap-3 text-left"
                 onClick={() => toggleExpanded(qa.id)}
+                aria-expanded={isExpanded}
               >
                 <div className="flex items-center gap-3 min-w-0">
+                  <span className="text-[12px] font-bold text-secondary shrink-0">Q{idx + 1}</span>
                   <Badge variant={getCategoryVariant(qa.category)}>
                     {qa.category || 'Q'}
                   </Badge>
@@ -157,26 +277,28 @@ const InterviewQA = () => {
                     {qa.question}
                   </h3>
                 </div>
-                
+
                 <div className="flex items-center gap-3 shrink-0">
                   {qa.difficulty && (
                     <span className="text-[12px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-outline-variant rounded">
                       {qa.difficulty}
                     </span>
                   )}
-                  <div
+                  <span
                     className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
-                      isReviewed
+                      answered
                         ? 'border-primary bg-primary text-white shadow-sm'
-                        : 'border-primary-fixed-dim bg-surface-container-lowest hover:border-primary hover:bg-primary-fixed/30'
+                        : 'border-primary-fixed-dim bg-surface-container-lowest'
                     }`}
+                    aria-label={evaluated ? 'Evaluated' : answered ? 'Answered' : 'Not answered yet'}
+                    title={evaluated ? 'Evaluated' : answered ? 'Answered' : 'Not answered yet'}
                   >
-                    {isReviewed && (
+                    {answered && (
                       <span aria-hidden="true" className="material-symbols-outlined text-white text-[12px] font-bold">
                         check
                       </span>
                     )}
-                  </div>
+                  </span>
                   <span aria-hidden="true"
                     className={`material-symbols-outlined text-primary transition-transform duration-300 ${
                       isExpanded ? 'rotate-180' : ''
@@ -185,7 +307,7 @@ const InterviewQA = () => {
                     expand_more
                   </span>
                 </div>
-              </div>
+              </button>
 
               {/* Accordion Content Panel */}
               {isExpanded && (
@@ -243,6 +365,7 @@ const InterviewQA = () => {
                       </label>
                       <VoiceAnswer
                         question={qa.question}
+                        disabled={evaluatingAll}
                         onTranscript={(text) => text && setAnswers((prev) => ({
                           ...prev,
                           [qa.id]: prev[qa.id] ? `${prev[qa.id]} ${text}` : text,
@@ -251,20 +374,21 @@ const InterviewQA = () => {
                       <textarea
                         id={`answer-${qa.id}`}
                         value={answers[qa.id] || ''}
-                        onChange={(e) => setAnswers((prev) => ({ ...prev, [qa.id]: e.target.value }))}
+                        onChange={(e) => {
+                          setAnswers((prev) => ({ ...prev, [qa.id]: e.target.value }));
+                          if (highlightId === qa.id && e.target.value.trim()) setHighlightId(null);
+                        }}
                         rows={4}
                         maxLength={8000}
-                        className="w-full text-[13px] font-semibold text-secondary bg-surface-container-lowest border border-outline-variant rounded-lg p-3 mb-3"
-                        placeholder="Type your answer, then get AI feedback and see the model answer."
+                        disabled={evaluatingAll}
+                        className="w-full text-[13px] font-semibold text-secondary bg-surface-container-lowest border border-outline-variant rounded-lg p-3 disabled:opacity-60"
+                        placeholder="Type your answer. Feedback and the model answer appear after you evaluate the whole test."
                       />
-                      <Button
-                        variant="primary"
-                        onClick={() => handleEvaluate(qa)}
-                        disabled={!!evaluating[qa.id]}
-                        className="h-9 px-4 text-[13px] font-semibold"
-                      >
-                        {evaluating[qa.id] ? 'Evaluating...' : 'Evaluate my answer'}
-                      </Button>
+                      {failures[qa.id] && (
+                        <p role="alert" className="text-[12px] font-bold text-error mt-2">
+                          Evaluation failed for this question: {failures[qa.id]}
+                        </p>
+                      )}
                     </>
                   )}
                 </div>
@@ -273,6 +397,69 @@ const InterviewQA = () => {
           );
         })}
       </section>
+
+      {/* Bottom action bar: the only Evaluate button on the page */}
+      {!allEvaluated && (
+        <div className="sticky bottom-[84px] lg:bottom-4 z-20 mt-6 rounded-xl border border-outline-variant bg-surface-container-lowest shadow-lg p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-bold text-on-surface" aria-live="polite">
+                {evaluatingAll && evalProgress
+                  ? `Evaluating ${Math.min(evalProgress.done + 1, evalProgress.total)} of ${evalProgress.total}...`
+                  : missing.length > 0
+                    ? `Answer all ${qas.length} questions to evaluate (${missing.length} left)`
+                    : failedIds.length > 0
+                      ? `${failedIds.length} ${failedIds.length === 1 ? 'question' : 'questions'} failed. Retry evaluates only those.`
+                      : `All ${qas.length} answered. Ready to evaluate.`}
+              </p>
+              {missing.length > 0 && !evaluatingAll && (
+                <button
+                  type="button"
+                  onClick={() => jumpToQuestion(missing[0])}
+                  className="text-[12px] font-bold text-primary underline underline-offset-2 mt-0.5"
+                >
+                  Go to first unanswered question
+                </button>
+              )}
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <Button
+                variant="secondary"
+                onClick={handleExit}
+                disabled={evaluatingAll}
+                className="h-11 px-4 text-[13px] font-semibold !text-error !border-error/50 hover:!bg-error/10"
+              >
+                Exit test
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleEvaluateAll}
+                disabled={evaluatingAll || missing.length > 0}
+                loading={evaluatingAll}
+                className="h-11 px-5 text-[13px] font-semibold"
+              >
+                {evaluatingAll
+                  ? 'Evaluating...'
+                  : failedIds.length > 0
+                    ? `Retry failed (${failedIds.length})`
+                    : 'Evaluate all answers'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Exit Confirm Dialog */}
+      <ConfirmDialog
+        open={showExitConfirm}
+        title="Exit this test?"
+        body={`You have ${typedUnevaluated} answered ${typedUnevaluated === 1 ? 'question' : 'questions'} that ${typedUnevaluated === 1 ? 'has' : 'have'} not been evaluated. Those answers will be lost. The session itself stays in your interview history.`}
+        confirmLabel="Exit test"
+        cancelLabel="Keep answering"
+        danger={true}
+        onConfirm={confirmExit}
+        onCancel={() => setShowExitConfirm(false)}
+      />
 
       {/* Regeneration Confirm Dialog */}
       <ConfirmDialog
