@@ -589,27 +589,19 @@ const AIAssistant = () => {
     return (
       <div
         key={conv.id}
-        className={`group flex items-start gap-1 rounded-lg border-l-2 px-2 py-1 ${isActive ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-surface-container-low'}`}
+        className={`group flex items-center gap-1 rounded-lg border-l-2 px-2 ${isActive ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-surface-container-low'}`}
       >
         <button
           type="button"
           onClick={() => handleSelectSession(conv)}
           aria-current={isActive ? 'true' : undefined}
-          className="flex-1 min-w-0 text-left rounded-md px-1 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          title={title}
+          className="flex-1 min-w-0 text-left rounded-md px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
           <span className={`block truncate text-[13px] font-medium ${isActive ? 'text-primary' : 'text-on-surface'}`}>{title}</span>
-          <span className="block truncate text-[12px] text-on-surface-variant mt-0.5">
-            {stripMarkdown(conv.lastMessagePreview) || 'No messages yet'}
-          </span>
-          {(conv.lastUpdated || conv.createdAt) && (
-            <span className="block truncate text-[11px] text-secondary mt-0.5">
-              {new Date(conv.lastUpdated || conv.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-              {conv.noteTitle ? ` · ${conv.noteTitle}` : ' · All notes'}
-            </span>
-          )}
         </button>
         {deletingSessionId === conv.id ? (
-          <span className="flex shrink-0 pt-1">
+          <span className="flex shrink-0">
             <button type="button" aria-label="Confirm delete chat" title="Confirm delete"
               onClick={() => { performDeleteSession(conv.id); setDeletingSessionId(null); }}
               className="w-8 h-8 flex items-center justify-center rounded-md text-green-700 hover:bg-green-50 dark:hover:bg-green-950">
@@ -625,7 +617,7 @@ const AIAssistant = () => {
           <button type="button" aria-label={`Delete chat: ${title}`} title="Delete chat"
             disabled={isStreaming}
             onClick={() => handleDeleteSession(conv.id)}
-            className="w-8 h-8 mt-1 shrink-0 flex items-center justify-center rounded-md text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-600 disabled:opacity-30">
+            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-600 disabled:opacity-30">
             <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">delete</span>
           </button>
         )}
@@ -706,6 +698,7 @@ const AIAssistant = () => {
                     type="button"
                     onClick={() => handleSelectSession(conv)}
                     aria-current={activeSession?.id === conv.id ? 'true' : undefined}
+                    title={stripMarkdown(conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle || 'New conversation')}
                     className={`h-9 px-3 rounded-full border text-[12px] font-semibold whitespace-nowrap max-w-[160px] truncate ${
                       activeSession?.id === conv.id
                         ? 'bg-primary text-white border-primary'
