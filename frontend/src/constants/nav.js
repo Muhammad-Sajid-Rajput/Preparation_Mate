@@ -26,6 +26,7 @@ export const NAV_SECTIONS = [
     items: [
       { name: 'Profile', path: ROUTES.PROFILE, icon: 'account_circle', mobile: 'drawer' },
       { name: 'Settings', path: ROUTES.SETTINGS, icon: 'settings', mobile: 'drawer' },
+      { name: 'Notifications', path: ROUTES.NOTIFICATIONS, icon: 'notifications', mobile: 'drawer' },
     ],
   },
 ];

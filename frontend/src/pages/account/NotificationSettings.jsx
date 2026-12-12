@@ -1,16 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
-import SettingsLayout, { SettingsSection } from './SettingsLayout';
+import { Bell } from 'lucide-react';
+import AccountPage, { SettingsSection } from './SettingsLayout';
 
 // There is no notification delivery system yet (no push, email, or in-app
 // notification service), so this page states that plainly instead of
 // offering toggles that would not send anything.
 const NotificationSettings = () => (
-  <SettingsLayout>
+  <AccountPage icon={Bell} title="Notifications" subtitle="Study reminders and progress alerts">
     <SettingsSection
-      title="Notifications"
-      description="Study reminders and progress alerts."
+      title="Study reminders"
     >
       <div className="flex items-start gap-3">
         <span
@@ -43,7 +43,7 @@ const NotificationSettings = () => (
         </div>
       </div>
     </SettingsSection>
-  </SettingsLayout>
+  </AccountPage>
 );
 
 export default NotificationSettings;

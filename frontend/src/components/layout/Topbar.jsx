@@ -7,7 +7,7 @@ import { getTheme, setTheme } from '../../utils/theme';
 
 const Topbar = ({ onToggleMobileMenu, notes }) => {
   const location = useLocation();
-  const { user } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
 
   const noteId = location.pathname.match(/^\/app\/notes\/([^/]+)$/)?.[1];
   const noteTitle = noteId
@@ -21,6 +21,20 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
     window.addEventListener('pm:theme', onTheme);
     return () => window.removeEventListener('pm:theme', onTheme);
   }, []);
+
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const menuRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointer = (e) => { if (!menuRef.current?.contains(e.target)) setMenuOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   // Initials from user name
   const initials = user?.name
@@ -104,12 +118,58 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
         </button>
         <div className="w-px h-5 bg-primary-fixed" />
 
-        {/* Initials Avatar */}
-        <Link to="/app/profile">
-          <div className="w-[30px] h-[30px] rounded-full bg-primary flex items-center justify-center cursor-pointer hover:scale-105 transition-all duration-200 shadow-sm">
-            <span className="text-white text-[12px] font-bold leading-none">{initials}</span>
-          </div>
-        </Link>
+        {/* Avatar menu: profile, settings, sign out */}
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="Account menu"
+            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors"
+          >
+            <span className="w-[30px] h-[30px] rounded-full bg-primary flex items-center justify-center shadow-sm">
+              <span className="text-white text-[12px] font-bold leading-none">{initials}</span>
+            </span>
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label="Account"
+              className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-xl z-50"
+            >
+              <div className="px-3 py-2 border-b border-outline-variant mb-1">
+                <p className="text-[13px] font-bold text-on-surface truncate">{user?.name || 'Your account'}</p>
+                <p className="text-[12px] text-secondary truncate">{user?.email}</p>
+              </div>
+              {[
+                { to: '/app/profile', icon: 'account_circle', label: 'Profile' },
+                { to: '/app/settings', icon: 'settings', label: 'Settings' },
+                { to: '/app/notifications', icon: 'notifications', label: 'Notifications' },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-secondary">{item.icon}</span>
+                  {item.label}
+                </Link>
+              ))}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setMenuOpen(false); logout(); }}
+                className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-red-500 hover:bg-red-500/10 transition-colors"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">logout</span>
+                Log out
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

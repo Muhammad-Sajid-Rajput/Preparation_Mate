@@ -11,7 +11,8 @@ import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
-import SettingsLayout, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
+import { Settings } from 'lucide-react';
+import AccountPage, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
 
 const PasswordField = ({ id, label, value, onChange, show, onToggle, disabled, autoComplete }) => (
   <div>
@@ -150,7 +151,7 @@ const AccountSettings = () => {
   };
 
   return (
-    <SettingsLayout>
+    <AccountPage icon={Settings} title="Settings" subtitle="Account security, your data, and session">
       <SettingsSection
         title="Security"
         description="Change your password. You will be signed out everywhere and asked to sign in again."
@@ -290,7 +291,7 @@ const AccountSettings = () => {
         onConfirm={handleDeleteAccount}
         onCancel={() => !deleting && setShowDeleteConfirm(false)}
       />
-    </SettingsLayout>
+    </AccountPage>
   );
 };
 

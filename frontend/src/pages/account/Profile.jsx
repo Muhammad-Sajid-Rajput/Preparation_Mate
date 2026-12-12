@@ -10,7 +10,8 @@ import Skeleton from '../../components/ui/Skeleton';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import ErrorBanner from '../../components/ui/ErrorBanner';
-import SettingsLayout, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
+import { User } from 'lucide-react';
+import AccountPage, { SettingsSection, fieldClass, labelClass, helperClass } from './SettingsLayout';
 
 const GOALS = [
   { value: 'exam', label: 'Exam prep', hint: 'Quizzes and plans for an exam date' },
@@ -136,7 +137,7 @@ const Profile = () => {
   ];
 
   return (
-    <SettingsLayout>
+    <AccountPage icon={User} title="Profile" subtitle="Your details, goal, and study progress">
       {/* Identity */}
       <section aria-label="Your account" className="premium-card !p-5 sm:!p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -294,7 +295,7 @@ const Profile = () => {
           ))}
         </ul>
       </SettingsSection>
-    </SettingsLayout>
+    </AccountPage>
   );
 };
 
