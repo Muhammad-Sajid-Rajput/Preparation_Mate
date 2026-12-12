@@ -94,7 +94,7 @@ const ResumeUpload = () => {
   };
 
   return (
-    <div className="w-full max-w-[580px] mx-auto py-12 px-4 text-left select-none -mt-4 font-sans animate-fade-up">
+    <div className="w-full max-w-[640px] mx-auto py-2 text-left select-none -mt-4 font-sans">
       {/* Page Header */}
       <PageHeader
         icon={FileCheck}
@@ -109,12 +109,12 @@ const ResumeUpload = () => {
       )}
 
       {/* Upload Card */}
-      <Card className="!p-[28px] mt-[20px] shadow-sm">
+      <Card className="!p-6 mt-4 shadow-sm">
         {uploadState === 'idle' || uploadState === 'error' ? (
-          <form onSubmit={handleAnalyze} className="space-y-6">
+          <form onSubmit={handleAnalyze} className="space-y-5">
             {/* Section 1: Upload */}
             <section className="space-y-2">
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider">
+              <label className="block text-[13px] font-bold text-primary ">
                 Upload your resume
               </label>
               {!file ? (
@@ -122,7 +122,7 @@ const ResumeUpload = () => {
                   onClick={() => document.getElementById('resume-file-input').click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); const dropped = e.dataTransfer.files?.[0]; if (dropped) handleFileSelect(dropped); }}
-                  className="w-full h-[160px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-primary-fixed-dim/60 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
+                  className="w-full h-[160px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-outline-variant flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
                 >
                   <input
                     id="resume-file-input"
@@ -134,19 +134,19 @@ const ResumeUpload = () => {
                   <span aria-hidden="true" className="material-symbols-outlined text-[36px] text-secondary">
                     cloud_upload
                   </span>
-                  <div className="text-xs font-bold text-on-primary-fixed-variant">
+                  <div className="text-[13px] font-bold text-secondary">
                     <span>Drop your PDF resume here or <span className="text-primary font-bold underline">Browse</span></span>
                   </div>
                   <p className="text-[12px] text-secondary font-semibold">Max 5 MB · PDF only</p>
                 </div>
               ) : (
-                <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface/90 backdrop-blur-sm flex items-center justify-between shadow-sm">
+                <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">
                     <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
                       picture_as_pdf
                     </span>
                     <div className="text-left">
-                      <p className="text-xs font-bold text-on-primary-fixed-variant truncate max-w-[280px]">
+                      <p className="text-[13px] font-bold text-secondary truncate max-w-[280px]">
                         {file.name}
                       </p>
                       <p className="text-[12px] text-secondary font-semibold">
@@ -157,7 +157,7 @@ const ResumeUpload = () => {
                   <button
                     type="button"
                     onClick={handleRemove}
-                    className="text-primary text-xs font-bold hover:underline"
+                    className="text-primary text-[13px] font-bold hover:underline"
                   >
                     Remove
                   </button>
@@ -167,14 +167,14 @@ const ResumeUpload = () => {
 
             {/* Section 2: Target Role */}
             <section className="space-y-2">
-              <label className="block text-xs font-bold text-primary uppercase tracking-wider">
+              <label className="block text-[13px] font-bold text-primary ">
                 Target role <span className="text-red-500 font-bold">*</span>
               </label>
               <input
                 type="text"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full h-10 px-3 bg-surface/90 border border-primary-fixed-dim rounded-lg text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 placeholder="e.g. Frontend Developer at a fintech startup"
                 required
               />
@@ -188,7 +188,7 @@ const ResumeUpload = () => {
               <button
                 type="button"
                 onClick={() => setShowJD(!showJD)}
-                className="flex items-center text-primary font-bold text-xs hover:underline"
+                className="flex items-center text-primary font-bold text-[13px] hover:underline"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px] mr-1">
                   {showJD ? 'remove' : 'add'}
@@ -196,11 +196,11 @@ const ResumeUpload = () => {
                 Paste a job description (recommended)
               </button>
               {showJD && (
-                <div className="pt-1 space-y-2 animate-fade-up">
+                <div className="pt-1 space-y-2">
                   <textarea
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full h-[110px] border border-primary-fixed-dim bg-surface/90 rounded-lg p-3 text-xs font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
+                    className="w-full h-[110px] border border-primary-fixed-dim bg-surface-container-lowest rounded-lg p-3 text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
                     placeholder="Paste the full job posting here..."
                   ></textarea>
                   <p className="text-[12px] text-secondary font-semibold">
@@ -211,12 +211,12 @@ const ResumeUpload = () => {
             </section>
 
             {/* CTA Button */}
-            <div className="pt-4 border-t border-primary-fixed-dim/40">
+            <div className="pt-4 border-t border-outline-variant">
               <Button
                 type="submit"
                 variant="primary"
                 disabled={!file}
-                className="w-full flex items-center justify-center gap-1.5 shadow-md shadow-primary/10 text-xs h-10"
+                className="w-full flex items-center justify-center gap-1.5  text-[13px] h-10"
               >
                 Analyze Resume
                 <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -225,40 +225,40 @@ const ResumeUpload = () => {
           </form>
         ) : (
           /* UPLOADING & PROCESSING VIEW */
-          <div className="space-y-6 py-4">
+          <div className="space-y-5 py-4">
             {uploadState === 'uploading' && (
               <div className="space-y-4">
-                <div className="flex justify-between items-center text-xs font-bold text-on-primary-fixed-variant select-none">
+                <div className="flex justify-between items-center text-[13px] font-bold text-secondary select-none">
                   <span>Uploading {file?.name}...</span>
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </div>
                 <div className="w-full h-2 bg-primary-fixed rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-150"
-                    style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}
+                    style={{ width: `${progress}%`, background: 'rgb(var(--c-primary))' }}
                   />
                 </div>
               </div>
             )}
 
             {uploadState === 'processing' && (
-              <div className="space-y-6 text-left select-none">
+              <div className="space-y-5 text-left select-none">
                 <div className="flex items-center gap-3">
                   <div className="w-4 h-4 border-2 border-primary-fixed-dim border-t-primary rounded-full animate-spin"></div>
-                  <span className="text-xs font-bold text-on-primary-fixed-variant">
+                  <span className="text-[13px] font-bold text-secondary">
                     Analyzing your resume...
                   </span>
                 </div>
-                <p className="text-xs text-on-primary-fixed-variant font-semibold">The server is reading your resume and scoring it against the target role. {elapsed}s elapsed. Keep this tab open.</p>
+                <p className="text-[13px] text-secondary font-semibold">The server is reading your resume and scoring it against the target role. {elapsed}s elapsed. Keep this tab open.</p>
               </div>
             )}
 
             {uploadState === 'success' && (
-              <div className="py-6 flex flex-col items-center justify-center text-center select-none animate-fade-up">
+              <div className="py-6 flex flex-col items-center justify-center text-center select-none">
                 <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[40px] font-fill-1 mb-2 animate-bounce">
                   check_circle
                 </span>
-                <p className="text-sm font-bold text-on-primary-fixed-variant">Analysis Complete!</p>
+                <p className="text-sm font-bold text-secondary">Analysis Complete!</p>
               </div>
             )}
           </div>

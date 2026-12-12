@@ -55,7 +55,7 @@ const ResumeAnalysis = () => {
   });
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up pm-resume-report">
+    <div className="space-y-5 font-sans antialiased text-on-surface pm-resume-report">
       <style>{`@media print { body * { visibility: hidden; } .pm-resume-report, .pm-resume-report * { visibility: visible; } .pm-resume-report { position: absolute; inset: 0; } .pm-resume-report .print\\:hidden { display: none !important; } }`}</style>
       <PageHeader
         icon={FileCheck}
@@ -67,7 +67,7 @@ const ResumeAnalysis = () => {
               variant="secondary"
               size="sm"
               onClick={handleDownload}
-              className="h-8 text-xs font-semibold flex items-center gap-1 px-3"
+              className="h-8 text-[13px] font-semibold flex items-center gap-1 px-3"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">download</span>
               Download Report
@@ -76,7 +76,7 @@ const ResumeAnalysis = () => {
               variant="primary"
               size="sm"
               onClick={handleUploadRevised}
-              className="h-8 text-xs shadow-md shadow-primary/10 flex items-center gap-1 px-3.5"
+              className="h-8 text-[13px]  flex items-center gap-1 px-3.5"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">upload</span>
               Upload Revised
@@ -91,14 +91,14 @@ const ResumeAnalysis = () => {
         {/* ATS Score Card */}
         <Card className="flex flex-col md:flex-row items-stretch md:items-center gap-8 !p-6">
           {/* Score Circle */}
-          <div className="flex flex-col items-center shrink-0 border-b md:border-b-0 md:border-r border-primary-fixed-dim/40 pb-4 md:pb-0 md:pr-8">
+          <div className="flex flex-col items-center shrink-0 border-b md:border-b-0 md:border-r border-outline-variant pb-4 md:pb-0 md:pr-8">
             <div className="flex items-baseline">
               <span className="text-[48px] font-bold text-primary font-data-mono leading-none">
                 {scorePercent}
               </span>
               <span className="text-[18px] font-bold text-secondary">/100</span>
             </div>
-            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1 whitespace-nowrap">
+            <span className="text-[12px] font-bold  text-primary mt-1 whitespace-nowrap">
               ATS Match Score
             </span>
           </div>
@@ -124,7 +124,7 @@ const ResumeAnalysis = () => {
               <div className="flex-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-1000"
-                  style={{ width: `${scorePercent}%`, background: 'linear-gradient(90deg, #0F52BA, #3A7BFF)' }}
+                  style={{ width: `${scorePercent}%`, background: 'rgb(var(--c-primary))' }}
                 ></div>
               </div>
             </div>
@@ -139,7 +139,7 @@ const ResumeAnalysis = () => {
                 Length: {analysis.length || 'Unknown'}
               </Badge>
             </div>
-            <p className="text-xs text-on-primary-fixed-variant font-semibold">
+            <p className="text-[13px] text-secondary font-semibold">
               {analysis.jobDescriptionProvided || analysis.hasJobDescription
                 ? 'Scored against the job description you provided, plus format and length checks. It is an estimate, not a guarantee from any employer system.'
                 : 'Scored against the target role you entered, plus format and length checks. Add a job description for a closer keyword comparison. It is an estimate, not a guarantee from any employer system.'}
@@ -149,8 +149,8 @@ const ResumeAnalysis = () => {
 
         {analysis.previous && typeof analysis.previous.atsScore === 'number' && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Compared with your previous review</h3>
-            <p className="text-xs font-semibold text-on-primary-fixed-variant">
+            <h3 className="text-[12px] font-bold text-primary  mb-2">Compared with your previous review</h3>
+            <p className="text-[13px] font-semibold text-secondary">
               Previous score {analysis.previous.atsScore} / 100 for {analysis.previous.targetRole}
               {analysis.previous.createdAt ? ` on ${formatDate(analysis.previous.createdAt)}` : ''}.
               {' '}This review is {scorePercent - analysis.previous.atsScore === 0
@@ -163,8 +163,8 @@ const ResumeAnalysis = () => {
 
         {analysis.parsedPreview && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">What the parser extracted</h3>
-            <p className="text-xs font-semibold text-on-primary-fixed-variant">
+            <h3 className="text-[12px] font-bold text-primary  mb-2">What the parser extracted</h3>
+            <p className="text-[13px] font-semibold text-secondary">
               {analysis.parsedPreview.pageCount ? `${analysis.parsedPreview.pageCount} page${analysis.parsedPreview.pageCount === 1 ? '' : 's'}, ` : ''}
               {analysis.parsedPreview.extractedChars?.toLocaleString()} characters of text.
               {analysis.parsedPreview.sectionsDetected?.length
@@ -178,7 +178,7 @@ const ResumeAnalysis = () => {
                 </span>
               ))}
             </div>
-            <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-2">
+            <p className="text-[12px] font-semibold text-secondary mt-2">
               Presence only. Contact values are not stored in this preview.
             </p>
           </Card>
@@ -193,7 +193,7 @@ const ResumeAnalysis = () => {
                 <span aria-hidden="true" className="material-symbols-outlined text-emerald-600 text-sm font-bold">
                   thumb_up
                 </span>
-                <h3 className="text-emerald-600 text-[12px] font-bold uppercase tracking-wider">
+                <h3 className="text-emerald-600 text-[12px] font-bold ">
                   Strengths
                 </h3>
               </div>
@@ -202,7 +202,7 @@ const ResumeAnalysis = () => {
                   analysis.strengths.map((str, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-xs font-semibold text-on-primary-fixed-variant leading-relaxed"
+                      className="flex items-start gap-2.5 text-[13px] font-semibold text-secondary leading-relaxed"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] shrink-0 font-fill-1">
                         check_circle
@@ -211,7 +211,7 @@ const ResumeAnalysis = () => {
                     </li>
                   ))
                 ) : (
-                  <p className="text-xs text-secondary font-bold italic">No notable strengths.</p>
+                  <p className="text-[13px] text-secondary font-bold italic">No notable strengths.</p>
                 )}
               </ul>
             </div>
@@ -224,7 +224,7 @@ const ResumeAnalysis = () => {
                 <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-sm font-bold">
                   thumb_down
                 </span>
-                <h3 className="text-red-500 text-[12px] font-bold uppercase tracking-wider">
+                <h3 className="text-red-500 text-[12px] font-bold ">
                   Weaknesses
                 </h3>
               </div>
@@ -233,7 +233,7 @@ const ResumeAnalysis = () => {
                   analysis.weaknesses.map((weak, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 text-xs font-semibold text-on-primary-fixed-variant leading-relaxed"
+                      className="flex items-start gap-2.5 text-[13px] font-semibold text-secondary leading-relaxed"
                     >
                       <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[18px] shrink-0 font-fill-1">
                         cancel
@@ -242,7 +242,7 @@ const ResumeAnalysis = () => {
                     </li>
                   ))
                 ) : (
-                  <p className="text-xs text-secondary font-bold italic">No weaknesses flagged.</p>
+                  <p className="text-[13px] text-secondary font-bold italic">No weaknesses flagged.</p>
                 )}
               </ul>
             </div>
@@ -255,7 +255,7 @@ const ResumeAnalysis = () => {
                 <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-sm font-bold">
                   label
                 </span>
-                <h3 className="text-amber-500 text-[12px] font-bold uppercase tracking-wider">
+                <h3 className="text-amber-500 text-[12px] font-bold ">
                   Missing Keywords
                 </h3>
               </div>
@@ -275,11 +275,11 @@ const ResumeAnalysis = () => {
                     );
                   })
                 ) : (
-                  <p className="text-xs text-secondary font-bold italic">No missing keywords identified.</p>
+                  <p className="text-[13px] text-secondary font-bold italic">No missing keywords identified.</p>
                 )}
               </div>
               {missingKeywordsSorted.length > 0 && (
-                <p className="text-[12px] font-semibold text-on-primary-fixed-variant mt-3">
+                <p className="text-[12px] font-semibold text-secondary mt-3">
                   Add a keyword only where it is true for you, ideally inside a bullet that shows the work, not as a bare list.
                 </p>
               )}
@@ -289,9 +289,9 @@ const ResumeAnalysis = () => {
 
         {/* Recommendations Card */}
         {analysis.recommendations && analysis.recommendations.length > 0 && (
-          <Card className="!p-0 overflow-hidden mb-4 border border-primary-fixed-dim/60 shadow-sm">
-            <div className="px-4 py-3 border-b border-primary-fixed-dim/60 bg-primary-fixed/30 select-none">
-              <h3 className="text-xs font-bold text-primary uppercase tracking-wider">
+          <Card className="!p-0 overflow-hidden mb-4 border border-outline-variant shadow-sm">
+            <div className="px-4 py-3 border-b border-outline-variant bg-primary-fixed/30 select-none">
+              <h3 className="text-[13px] font-bold text-primary ">
                 Before / After improvements
               </h3>
             </div>
@@ -299,27 +299,27 @@ const ResumeAnalysis = () => {
               {analysis.recommendations.map((rec, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-primary-fixed-dim/40 bg-surface/90 shadow-sm"
+                  className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm"
                 >
-                  <div className="flex-1 p-4 bg-red-50/20 relative border-b sm:border-b-0 sm:border-r border-primary-fixed-dim/30 text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
+                  <div className="flex-1 p-4 bg-red-50/20 relative border-b sm:border-b-0 sm:border-r border-outline-variant text-left">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded  select-none">
                       Current
                     </span>
-                    <p className="text-xs text-red-950 font-semibold italic leading-relaxed pt-3">
-                      "{rec.before}"
+                    <p className="text-[13px] text-red-950 font-semibold italic leading-relaxed pt-3">
+                     "{rec.before}"
                     </p>
                   </div>
-                  <div className="flex items-center justify-center bg-primary-fixed/20 w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-primary-fixed-dim/30">
+                  <div className="flex items-center justify-center bg-primary-fixed/20 w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-outline-variant">
                     <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] select-none">
                       arrow_forward
                     </span>
                   </div>
                   <div className="flex-1 p-4 bg-emerald-50/20 relative text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.5 rounded uppercase tracking-wider select-none">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.5 rounded  select-none">
                       Suggested
                     </span>
-                    <p className="text-xs text-emerald-950 font-bold leading-relaxed pt-3">
-                      "{rec.after}"
+                    <p className="text-[13px] text-emerald-950 font-bold leading-relaxed pt-3">
+                     "{rec.after}"
                     </p>
                   </div>
                 </div>
@@ -330,10 +330,10 @@ const ResumeAnalysis = () => {
 
         {history.length > 1 && (
           <Card className="!p-5 text-left print:hidden">
-            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-3">Your past reviews</h3>
+            <h3 className="text-[12px] font-bold text-primary  mb-3">Your past reviews</h3>
             <ul className="space-y-2">
               {history.map((h) => (
-                <li key={h.id} className="flex items-center justify-between gap-3 text-xs font-semibold text-on-primary-fixed-variant">
+                <li key={h.id} className="flex items-center justify-between gap-3 text-[13px] font-semibold text-secondary">
                   <span>{formatDate(h.createdAt)} · {h.targetRole}</span>
                   <span className="font-bold text-primary">{typeof h.atsScore === 'number' ? `${h.atsScore} / 100` : 'No score'}</span>
                 </li>
