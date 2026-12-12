@@ -159,11 +159,11 @@ const QuizTaking = () => {
 
   return (
     <div className="bg-background w-full py-1 px-4 flex flex-col justify-start">
-      <div className="mx-auto w-full max-w-[780px] text-left animate-fade-up">
-        <div className="bg-surface-container-lowest border border-outline rounded-[16px] overflow-hidden flex flex-col">
+      <div className="mx-auto w-full max-w-[780px] text-left">
+        <div className="bg-surface-container-lowest border border-outline rounded-xl overflow-hidden flex flex-col">
           <div className="bg-surface-container-lowest px-6 py-3 border-b border-outline flex items-center justify-between gap-3 flex-wrap">
             <div className="flex flex-col justify-center text-left min-w-0">
-              <span className="text-[14px] font-semibold text-primary uppercase tracking-wider truncate max-w-[400px]">
+              <span className="text-[15px] font-bold text-on-surface truncate max-w-[400px]">
                 {quiz.title || quiz.subject || 'Quiz'}
               </span>
               <span className="text-[12px] text-secondary mt-0.5">
@@ -189,7 +189,7 @@ const QuizTaking = () => {
           <div className="px-5 pt-4 flex flex-wrap gap-2" aria-label="Question palette">
             {questions.map(paletteButton)}
           </div>
-          <p className="px-5 pt-2 text-[12px] text-secondary font-medium">
+          <p className="hidden px-5 pt-2 text-[12px] sm:block text-secondary font-medium">
             Keys: A to D or 1 to 4 to answer, arrow keys to move, F to flag. You can skip a question and come back.
           </p>
 
@@ -222,7 +222,7 @@ const QuizTaking = () => {
             </div>
           ) : currentQuestion && (
             <div className="bg-surface-container-lowest">
-              <div className="px-5 pt-5 pb-3">
+              <div className="px-5 pt-6 pb-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <span className="inline-block bg-surface-container text-primary border border-outline rounded-[6px] px-2.5 py-[3px] text-[12px] font-medium">
                     {currentQuestion.topic || 'General Topic'}
@@ -239,12 +239,12 @@ const QuizTaking = () => {
                     <Flag size={14} /> {flagged[currentQuestion.id] ? 'Flagged' : 'Flag for review'}
                   </button>
                 </div>
-                <h2 className="mt-2.5 text-[16px] font-semibold text-on-surface leading-[1.5] select-text">
+                <h2 className="mt-2.5 text-[18px] font-semibold text-on-surface leading-relaxed select-text">
                   {currentQuestion.questionText}
                 </h2>
               </div>
 
-              <div className="px-5 pb-5 flex flex-col gap-2" role="radiogroup" aria-label="Answer options">
+              <div className="px-5 pb-6 flex flex-col gap-2.5" role="radiogroup" aria-label="Answer options">
                 {currentQuestion.options.map((option, idx) => {
                   const userSelected = answers[currentQuestion.id] === option.id;
                   const letter = String.fromCharCode(65 + idx);
@@ -255,14 +255,14 @@ const QuizTaking = () => {
                       aria-checked={userSelected}
                       onClick={() => selectOption(option.id)}
                       disabled={submitting}
-                      className={`w-full text-left flex items-center gap-3 p-2 px-3 border-[1.5px] rounded-[10px] transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[44px] ${
+                      className={`w-full text-left flex items-center gap-3 p-3 px-4 border rounded-lg transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[44px] ${
                         userSelected ? 'bg-primary-fixed border-primary' : 'bg-background border-outline hover:bg-surface-container'
                       }`}
                     >
                       <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-primary text-white' : 'bg-surface-container text-secondary'}`}>
                         {letter}
                       </span>
-                      <span className="text-[13px] text-on-surface select-text">{option.text}</span>
+                      <span className="text-[15px] leading-relaxed text-on-surface select-text">{option.text}</span>
                     </button>
                   );
                 })}

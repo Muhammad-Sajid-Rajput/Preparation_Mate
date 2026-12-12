@@ -59,20 +59,20 @@ const QuizResults = () => {
   };
 
   return (
-    <div className="space-y-6 font-sans antialiased text-on-surface animate-fade-up">
+    <div className="space-y-5 font-sans antialiased text-on-surface">
       <PageHeader
         icon={ClipboardList}
         title={`${quiz.title || quiz.subject || 'Quiz'}: Results`}
         subtitle={completedAt ? `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : 'Your submitted answers and topic breakdown'}
       />
 
-      <div className="max-w-[720px] mx-auto px-4 select-none text-left">
+      <div className="max-w-[760px] mx-auto text-left">
 
       {/* Score Card */}
       <Card className="flex flex-col sm:flex-row items-center gap-6 mb-4 !p-5">
         {/* Circular Score Ring */}
         <div className="relative w-[90px] h-[90px] flex items-center justify-center shrink-0">
-          <div className="absolute inset-0 rounded-full border-[8px] border-primary-fixed-dim/30"></div>
+          <div className="absolute inset-0 rounded-full border-[8px] border-outline-variant"></div>
           <svg className="absolute inset-0 w-full h-full -rotate-90">
             <circle
               cx="45"
@@ -92,22 +92,22 @@ const QuizResults = () => {
         </div>
         {/* Score Details */}
         <div className="flex-1 text-center sm:text-left">
-          <h2 className="text-base font-bold uppercase tracking-wide" style={{ color: gradeColor }}>
+          <h2 className="text-[20px] font-bold" style={{ color: gradeColor }}>
             {gradeTitle}
           </h2>
-          <p className="text-xs text-on-primary-fixed-variant font-semibold mt-1 mb-3">
+          <p className="text-[13px] text-secondary font-semibold mt-1 mb-3">
             {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {quiz.title || quiz.subject || 'Quiz'}
           </p>
           <div className="flex gap-2 justify-center sm:justify-start flex-wrap">
             <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
-              ✅ {correctCount} correct
+              {correctCount} correct
             </span>
             <span className="px-2.5 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
-              ❌ {incorrectCount} incorrect
+              {incorrectCount} incorrect
             </span>
             {skippedCount > 0 && (
-              <span className="px-2.5 py-0.5 bg-primary-fixed text-on-primary-fixed-variant border border-primary-fixed-dim/20 rounded-full text-[12px] font-bold flex items-center gap-1">
-                ⏭ {skippedCount} skipped
+              <span className="px-2.5 py-0.5 bg-primary-fixed text-secondary border border-primary-fixed-dim/20 rounded-full text-[12px] font-bold flex items-center gap-1">
+                {skippedCount} skipped
               </span>
             )}
           </div>
@@ -117,19 +117,18 @@ const QuizResults = () => {
       {/* Topic Breakdown Card */}
       {results.topicBreakdown && results.topicBreakdown.length > 0 && (
         <Card className="mb-4 !p-5">
-          <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-4">
+          <h3 className="text-[15px] font-bold text-on-surface mb-4">
             Topic breakdown
           </h3>
           <div className="flex flex-col gap-3">
             {results.topicBreakdown.map((item, index) => {
               const mastery = getMasteryLevel(item.score);
-              const icon = item.score >= 80 ? '✅' : item.score >= 60 ? '⚠️' : '❌';
-              return (
+                            return (
                 <div key={index} className="space-y-1">
-                  <div className="flex justify-between items-center text-xs font-semibold">
-                    <span className="text-on-primary-fixed-variant font-bold truncate max-w-[200px]">{item.topic}</span>
+                  <div className="flex justify-between items-center text-[13px] font-semibold">
+                    <span className="text-secondary font-bold truncate max-w-[200px]">{item.topic}</span>
                     <span style={{ color: mastery.color }} className="font-bold">
-                      {item.total ? `${item.correct ?? Math.round((item.score / 100) * item.total)}/${item.total} · ` : ''}{item.score}% {icon}
+                      {item.total ? `${item.correct ?? Math.round((item.score / 100) * item.total)}/${item.total} · ` : ''}{item.score}%
                     </span>
                   </div>
                   <MasteryBar value={item.score} />
@@ -142,10 +141,10 @@ const QuizResults = () => {
 
       {/* Next Steps Card */}
       <Card className="mb-4 !p-5">
-        <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-4">
+        <h3 className="text-[15px] font-bold text-on-surface mb-4">
           What to do next
         </h3>
-        <p className="text-xs text-on-primary-fixed-variant font-semibold mb-3">
+        <p className="text-[13px] text-secondary font-semibold mb-3">
           Each quiz can be submitted once, so this attempt cannot be retaken. Generate a new quiz to practise again.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
@@ -156,7 +155,7 @@ const QuizResults = () => {
                 state: { noteId: quiz.noteId, topics: [] }
               })
             }
-            className="flex-1 flex items-center justify-center gap-2 text-xs"
+            className="flex-1 flex items-center justify-center gap-2 text-[13px]"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">replay</span>
             Generate a new quiz
@@ -173,7 +172,7 @@ const QuizResults = () => {
                 }
               })
             }
-            className="flex-1 flex items-center justify-center gap-2 text-xs shadow-md shadow-primary/10"
+            className="flex-1 flex items-center justify-center gap-2 text-[13px]"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">track_changes</span>
             Practice weak topics
@@ -190,7 +189,7 @@ const QuizResults = () => {
                 }
               })
             }
-            className="flex-1 flex items-center justify-center gap-2 text-xs"
+            className="flex-1 flex items-center justify-center gap-2 text-[13px]"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-base">calendar_add_on</span>
             Add to study plan
@@ -199,7 +198,7 @@ const QuizResults = () => {
       </Card>
 
       <div className="mb-4 text-center">
-        <button onClick={() => navigate(ROUTES.QUIZZES)} className="text-xs font-bold text-primary hover:underline">
+        <button onClick={() => navigate(ROUTES.QUIZZES)} className="text-[13px] font-bold text-primary hover:underline">
           Back to quizzes
         </button>
       </div>
@@ -208,24 +207,24 @@ const QuizResults = () => {
       {results.questionReview && results.questionReview.length > 0 && (
         <div className="mt-8 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h3 className="text-[12px] font-bold text-primary uppercase tracking-wider pl-2 border-l-2 border-primary">
+            <h3 className="text-[15px] font-bold text-on-surface pl-2 border-l-2 border-primary">
               Detailed Answers Review
             </h3>
             <div className="flex gap-2">
               <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
-                className={`px-3 h-9 rounded-lg border text-xs font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-on-primary-fixed-variant'}`}>
+                className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-secondary'}`}>
                 Wrong only ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
               {quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
-                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-xs font-bold text-on-primary-fixed-variant">
+                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold text-secondary">
                   Open source note
                 </button>
               )}
             </div>
           </div>
           {wrongOnly && results.questionReview.every((q) => q.isCorrect) && (
-            <p className="text-xs font-semibold text-emerald-700">No wrong answers in this quiz.</p>
+            <p className="text-[13px] font-semibold text-emerald-700">No wrong answers in this quiz.</p>
           )}
 
           {results.questionReview.map((item, idx) => { if (wrongOnly && item.isCorrect) return null;
@@ -251,10 +250,7 @@ const QuizResults = () => {
                 key={idx}
                 className="!p-5 space-y-4 text-left"
               >
-                <div
-                  className="flex justify-between items-center text-xs text-secondary font-bold select-none cursor-pointer"
-                  onClick={() => toggleExpand(idx)}
-                >
+                <button type="button" aria-expanded={isExpanded} className="flex w-full justify-between items-center text-[13px] text-secondary font-bold" onClick={() => toggleExpand(idx)}>
                   <span className="flex items-center gap-2">
                     <span>Question {idx + 1}</span>
                     <Badge variant={item.isCorrect ? 'success' : 'danger'}>
@@ -264,9 +260,9 @@ const QuizResults = () => {
                   <span aria-hidden="true" className="material-symbols-outlined text-primary">
                     {isExpanded ? 'expand_less' : 'expand_more'}
                   </span>
-                </div>
+                </button>
 
-                <h4 className="text-sm font-bold text-on-primary-fixed-variant leading-relaxed">{item.question}</h4>
+                <h4 className="text-sm font-bold text-secondary leading-relaxed">{item.question}</h4>
 
                 {isExpanded && (
                   <>
@@ -277,7 +273,7 @@ const QuizResults = () => {
                         const isUserOption = item.userAnswer === optId;
                         const optionText = typeof opt === 'string' ? opt : opt.text || '';
 
-                        let style = 'border-primary-fixed-dim bg-surface/90 text-on-primary-fixed-variant';
+                        let style = 'border-primary-fixed-dim bg-surface-container-lowest text-secondary';
                         if (isCorrectOption) {
                           style = 'border-emerald-500 bg-emerald-100 text-emerald-950 font-bold';
                         } else if (isUserOption && !item.isCorrect) {
@@ -287,7 +283,7 @@ const QuizResults = () => {
                         return (
                           <div
                             key={oIdx}
-                            className={`p-3 rounded-lg border text-xs font-semibold transition-all flex items-center justify-between ${style}`}
+                            className={`p-3 rounded-lg border text-[13px] font-semibold transition-all flex items-center justify-between ${style}`}
                           >
                             <span>{optionText}</span>
                             {isCorrectOption && (
@@ -302,14 +298,14 @@ const QuizResults = () => {
 
                     <button
                       onClick={() => navigate(ROUTES.CHAT, { state: { noteId: quiz.noteId, noteTitle: quiz.title || quiz.subject, draft: `Explain this quiz question to me: ${item.question}` } })}
-                      className="mt-3 px-3 h-9 rounded-lg bg-primary text-white text-xs font-bold"
+                      className="mt-3 px-3 h-9 rounded-lg bg-primary text-white text-[13px] font-bold"
                     >
                       Ask AI about this question
                     </button>
                     {item.explanation && (
-                      <div className="p-3.5 rounded-lg bg-primary-fixed/40 border-l-2 border-primary flex gap-2 mt-3 text-xs font-semibold">
-                        <div className="text-on-primary-fixed-variant leading-relaxed">
-                          <span className="font-bold text-primary">✦ AI Explanation: </span>
+                      <div className="p-3.5 rounded-lg bg-primary-fixed/40 border-l-2 border-primary flex gap-2 mt-3 text-[13px] font-semibold">
+                        <div className="text-secondary leading-relaxed">
+                          <span className="font-bold text-primary">Explanation: </span>
                           {item.explanation}
                         </div>
                       </div>
