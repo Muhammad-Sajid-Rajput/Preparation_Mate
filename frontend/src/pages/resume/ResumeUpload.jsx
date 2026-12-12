@@ -179,7 +179,7 @@ const ResumeUpload = () => {
                 required
               />
               <p className="text-[12px] text-secondary font-semibold">
-                Be specific — include seniority and industry if you know them.
+                Be specific: include seniority and industry if you know them.
               </p>
             </section>
 

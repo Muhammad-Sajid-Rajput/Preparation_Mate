@@ -117,8 +117,8 @@ const ProductPreview = () => (
               </div>
               <p className="text-sm font-bold leading-relaxed text-on-surface">Which normal form removes transitive dependencies?</p>
               <div className="mt-3 space-y-2 text-[13px] font-semibold">
-                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">A · First normal form</p>
-                <p className="rounded-lg border-2 border-primary bg-primary/10 px-3 py-2 text-on-surface">B · Third normal form</p>
+                <p className="rounded-lg border-2 border-primary bg-primary/10 px-3 py-2 text-on-surface">A · First normal form</p>
+                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">B · Third normal form</p>
                 <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">C · Boyce Codd normal form</p>
               </div>
               <p className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-secondary">
