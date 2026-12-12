@@ -8,6 +8,7 @@ import * as notesApi from '../../api/notesApi';
 import * as plannerApi from '../../api/plannerApi';
 import { useAuth } from '../../hooks/useAuth';
 import ErrorBanner from '../ui/ErrorBanner';
+import CommandPalette from './CommandPalette';
 
 const AppShell = () => {
   const location = useLocation();
@@ -85,6 +86,8 @@ const AppShell = () => {
           </div>
         </main>
       </div>
+
+      <CommandPalette notes={notes || []} />
 
       {/* Bottom Nav Bar - Mobile Only */}
       {!isQuizTaking && <BottomTabBar dueTodayCount={dueTodayCount} />}

@@ -55,8 +55,16 @@ const Topbar = ({ onToggleMobileMenu }) => {
         </div>
       </div>
 
-      {/* RIGHT: Notifications + Avatar */}
       <div className="flex items-center gap-3">
+        <button
+          onClick={() => window.dispatchEvent(new Event('pm:open-command-palette'))}
+          aria-label="Search notes, pages, and actions"
+          className="flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary transition-all"
+        >
+          <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">search</span>
+          <span className="hidden lg:inline text-xs font-bold">Search</span>
+          <kbd className="hidden lg:inline text-[10px] font-bold border border-outline-variant rounded px-1 py-0.5">Ctrl K</kbd>
+        </button>
         <div className="w-px h-5 bg-[#D6E6F3]" />
 
         {/* Initials Avatar */}
