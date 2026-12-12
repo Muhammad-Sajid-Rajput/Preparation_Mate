@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { MOBILE_TABS, MOBILE_DRAWER } from '../../constants/nav';
 
-const BottomTabBar = () => {
+const BottomTabBar = ({ dueTodayCount }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -11,21 +12,8 @@ const BottomTabBar = () => {
   const toggleDrawer = () => setDrawerOpen(!drawerOpen);
   const closeDrawer = () => setDrawerOpen(false);
 
-  const mainTabs = [
-    { name: 'Home', path: '/app/dashboard', icon: 'home' },
-    { name: 'Notes', path: '/app/notes', icon: 'description' },
-    { name: 'Planner', path: '/app/planner', icon: 'calendar_today' },
-    { name: 'Quiz', path: '/app/quizzes', icon: 'quiz' },
-  ];
-
-  const drawerLinks = [
-    { name: 'Knowledge Gaps', path: '/app/gaps', icon: 'psychology' },
-    { name: 'AI Assistant', path: '/app/chat', icon: 'smart_toy' },
-    { name: 'Interview Prep', path: '/app/interview', icon: 'record_voice_over' },
-    { name: 'Resume Review', path: '/app/resume', icon: 'contact_page' },
-    { name: 'Profile', path: '/app/profile', icon: 'person' },
-    { name: 'Settings', path: '/app/settings', icon: 'settings' },
-  ];
+  const mainTabs = MOBILE_TABS;
+  const drawerLinks = MOBILE_DRAWER;
 
   return (
     <>
@@ -42,7 +30,14 @@ const BottomTabBar = () => {
                 isActive ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'
               }`}
             >
-              <span className={`material-symbols-outlined ${isActive ? 'font-fill-1' : ''}`}>{tab.icon}</span>
+              <span className="relative">
+                <span className={`material-symbols-outlined ${isActive ? 'font-fill-1' : ''}`}>{tab.icon}</span>
+                {tab.badgeKey === 'dueToday' && dueTodayCount > 0 && (
+                  <span aria-label={`${dueTodayCount} tasks due today`} className="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    {dueTodayCount}
+                  </span>
+                )}
+              </span>
               <span className="text-label font-label">{tab.name}</span>
             </NavLink>
           );

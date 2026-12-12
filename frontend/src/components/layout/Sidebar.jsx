@@ -1,9 +1,10 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { NAV_SECTIONS, NAV_ITEMS } from '../../constants/nav';
 
-const Sidebar = ({ collapsed, notesCount }) => {
-  const { user } = useAuth();
+const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
+  const { user, logout } = useAuth();
   const location = useLocation();
 
   // Derive initials and display name from user
@@ -27,33 +28,11 @@ const Sidebar = ({ collapsed, notesCount }) => {
     '/app/settings': () => import('../../pages/account/AccountSettings'),
   };
 
-  const sections = [
-    {
-      title: 'Main',
-      items: [
-        { name: 'Dashboard', path: '/app/dashboard', icon: 'dashboard' },
-        { name: 'My Notes', path: '/app/notes', icon: 'description', badge: notesCount },
-        { name: 'Quizzes', path: '/app/quizzes', icon: 'quiz' },
-        { name: 'Knowledge Gaps', path: '/app/gaps', icon: 'psychology' },
-        { name: 'AI Assistant', path: '/app/chat', icon: 'smart_toy' },
-      ]
-    },
-    {
-      title: 'Career',
-      items: [
-        { name: 'Study Planner', path: '/app/planner', icon: 'calendar_today' },
-        { name: 'Interview Prep', path: '/app/interview', icon: 'record_voice_over' },
-        { name: 'Resume Review', path: '/app/resume', icon: 'article' },
-      ]
-    },
-    {
-      title: 'Account',
-      items: [
-        { name: 'Profile', path: '/app/profile', icon: 'account_circle' },
-        { name: 'Settings', path: '/app/settings', icon: 'settings' },
-      ]
-    }
-  ];
+  const badges = { notes: notesCount, dueToday: dueTodayCount };
+  const sections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.map((item) => ({ ...item, badge: item.badgeKey ? badges[item.badgeKey] : null })),
+  }));
 
   if (collapsed) {
     return (
@@ -62,7 +41,7 @@ const Sidebar = ({ collapsed, notesCount }) => {
           <span className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
         </div>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
-          {sections[0].items.map((item) => (
+          {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -81,34 +60,14 @@ const Sidebar = ({ collapsed, notesCount }) => {
           ))}
         </div>
         <div className="flex flex-col gap-4 pb-4 w-full px-2">
-          <NavLink
-            to="/app/profile"
-            onMouseEnter={() => preloadMap['/app/profile']?.()}
-            onFocus={() => preloadMap['/app/profile']?.()}
-            className={({ isActive }) =>
-              `w-10 h-10 flex items-center justify-center rounded-lg transition-all active:scale-95 hover:scale-105 duration-200 ${isActive
-                ? 'bg-primary text-white shadow-sm'
-                : 'text-white/70 hover:bg-white/10 hover:text-white'
-              }`
-            }
-            title="Profile"
+          <button
+            onClick={() => logout()}
+            className="w-10 h-10 flex items-center justify-center rounded-lg transition-all active:scale-95 hover:scale-105 duration-200 text-white/70 hover:bg-white/10 hover:text-white"
+            title="Sign out"
+            aria-label="Sign out"
           >
-            <span className="material-symbols-outlined">account_circle</span>
-          </NavLink>
-          <NavLink
-            to="/app/settings"
-            onMouseEnter={() => preloadMap['/app/settings']?.()}
-            onFocus={() => preloadMap['/app/settings']?.()}
-            className={({ isActive }) =>
-              `w-10 h-10 flex items-center justify-center rounded-lg transition-all active:scale-95 hover:scale-105 duration-200 ${isActive
-                ? 'bg-primary text-white shadow-sm'
-                : 'text-white/70 hover:bg-white/10 hover:text-white'
-              }`
-            }
-            title="Settings"
-          >
-            <span className="material-symbols-outlined">settings</span>
-          </NavLink>
+            <span className="material-symbols-outlined">logout</span>
+          </button>
         </div>
       </aside>
     );
@@ -168,10 +127,18 @@ const Sidebar = ({ collapsed, notesCount }) => {
           <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-white font-semibold text-xs shadow-sm">
             {displayName}
           </div>
-          <div className="flex flex-col text-left">
-            <span className="text-[13px] font-bold text-white leading-tight">{fullName}</span>
+          <div className="flex flex-col text-left flex-1 min-w-0">
+            <span className="text-[13px] font-bold text-white leading-tight truncate">{fullName}</span>
             <span className="text-[11px] text-white/75 font-semibold mt-0.5">{role}</span>
           </div>
+          <button
+            onClick={() => logout()}
+            aria-label="Sign out"
+            title="Sign out"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-lg text-white/80 hover:bg-white/15 hover:text-white transition-all"
+          >
+            <span className="material-symbols-outlined">logout</span>
+          </button>
         </div>
       </div>
     </aside>

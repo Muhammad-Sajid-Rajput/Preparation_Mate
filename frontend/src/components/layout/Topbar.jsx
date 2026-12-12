@@ -1,36 +1,14 @@
 import React, { useContext } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { routeInfoForPath } from '../../constants/nav';
 
-// Map path patterns → { section, label, icon (material symbol) }
-const getRouteInfo = (path) => {
-  // Main
-  if (path.includes('/app/dashboard'))      return { section: 'Main',    label: 'Dashboard',          icon: 'dashboard' };
-  if (path.includes('/app/notes'))          return { section: 'Main',    label: 'My Notes',            icon: 'description' };
-  if (path.includes('/app/quizzes/generate')) return { section: 'Main', label: 'Generate Quiz',       icon: 'auto_awesome' };
-  if (path.includes('/results'))            return { section: 'Main',    label: 'Quiz Results',        icon: 'emoji_events' };
-  if (path.includes('/app/quizzes'))        return { section: 'Main',    label: 'Quizzes',             icon: 'quiz' };
-  if (path.includes('/app/gaps'))           return { section: 'Main',    label: 'Knowledge Gaps',      icon: 'psychology' };
-  if (path.includes('/app/chat'))           return { section: 'Main',    label: 'AI Assistant',        icon: 'smart_toy' };
-  // Career
-  if (path.includes('/app/planner/create')) return { section: 'Career',  label: 'Create Study Plan',  icon: 'edit_calendar' };
-  if (path.includes('/app/planner'))        return { section: 'Career',  label: 'Study Planner',       icon: 'calendar_today' };
-  if (path.includes('/app/interview/history')) return { section: 'Career', label: 'Interview History', icon: 'history' };
-  if (path.includes('/app/interview'))      return { section: 'Career',  label: 'Interview Prep',      icon: 'record_voice_over' };
-  if (path.includes('/app/resume'))         return { section: 'Career',  label: 'Resume Review',       icon: 'article' };
-  // Account
-  if (path.includes('/app/profile'))        return { section: 'Account', label: 'Profile',             icon: 'person' };
-  if (path.includes('/app/settings'))       return { section: 'Account', label: 'Settings',            icon: 'tune' };
-  // Admin
-  if (path.includes('/admin'))              return { section: 'Admin',   label: 'Admin Dashboard',     icon: 'admin_panel_settings' };
-  return { section: '', label: 'Preparation Mate', icon: 'school' };
-};
 
 const Topbar = ({ onToggleMobileMenu }) => {
   const location = useLocation();
   const { user } = useContext(AuthContext);
 
-  const { section, label, icon } = getRouteInfo(location.pathname);
+  const { section, label, icon } = routeInfoForPath(location.pathname);
 
   // Initials from user name
   const initials = user?.name

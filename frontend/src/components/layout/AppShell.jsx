@@ -5,6 +5,7 @@ import Topbar from './Topbar';
 import BottomTabBar from './BottomTabBar';
 import RouteLoader from '../ui/RouteLoader';
 import * as notesApi from '../../api/notesApi';
+import * as plannerApi from '../../api/plannerApi';
 import { useAuth } from '../../hooks/useAuth';
 import ErrorBanner from '../ui/ErrorBanner';
 
@@ -40,12 +41,24 @@ const AppShell = () => {
   }, [fetchNotes]);
 
   const notesCount = notes !== null ? notes.length : null;
+  const [dueTodayCount, setDueTodayCount] = useState(null);
+  useEffect(() => {
+    let active = true;
+    plannerApi.getTodaysMission()
+      .then((mission) => {
+        if (!active) return;
+        const tasks = mission?.tasks || [];
+        setDueTodayCount(mission?.expired ? 0 : tasks.filter((task) => !task.completed).length);
+      })
+      .catch(() => { if (active) setDueTodayCount(null); });
+    return () => { active = false; };
+  }, [location.pathname]);
 
   return (
     <div className="h-screen overflow-hidden bg-background text-on-surface flex flex-col font-sans">
       {/* Sidebar - Desktop Only */}
       <div className="hidden md:block">
-        <Sidebar collapsed={isQuizTaking} notesCount={notesCount} />
+        <Sidebar collapsed={isQuizTaking} notesCount={notesCount} dueTodayCount={dueTodayCount} />
       </div>
 
       {/* Main Content wrapper */}
@@ -74,7 +87,7 @@ const AppShell = () => {
       </div>
 
       {/* Bottom Nav Bar - Mobile Only */}
-      {!isQuizTaking && <BottomTabBar />}
+      {!isQuizTaking && <BottomTabBar dueTodayCount={dueTodayCount} />}
     </div>
   );
 };
