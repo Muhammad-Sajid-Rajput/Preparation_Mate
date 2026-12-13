@@ -6,7 +6,7 @@ const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData
 // Validate one AI-generated question as a unit. Options are never
 // filtered or reordered on their own: dropping an empty option would
 // shift every later index and silently corrupt correctIndex, grading
-// students against the wrong answer key. Any defect rejects the whole
+// learners against the wrong answer key. Any defect rejects the whole
 // question set (502) so the user retries instead of taking a bad quiz.
 exports.validateQuestion = (q, i, fallbackTopic) => {
   const invalid = () => Object.assign(
@@ -330,7 +330,7 @@ exports.submitQuiz = async (userId, quizId, answers) => {
 
   // Update TopicMastery atomically. The result is already committed, so
   // a mastery failure must not surface as a submit error (a retry would
-  // only 409); log it instead of losing the student's result response.
+  // only 409); log it instead of losing the learner's result response.
   await Promise.all(topicScores.map((ts) =>
     exports.recordTopicMastery(userId, ts).catch((err) => {
       console.error(`TopicMastery update failed for topic "${ts.topic}":`, err.message)

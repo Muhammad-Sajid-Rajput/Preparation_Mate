@@ -4,7 +4,7 @@
   <img src="frontend/public/preparation_mate_banner.webp" alt="Preparation Mate Banner" width="100%" />
 </p>
 
-Preparation Mate is an advanced, high-fidelity AI-powered study companion and career preparation platform. It is engineered to help students, learners, and job seekers streamline their study processes, discover knowledge gaps, schedule study paths, simulate mock interviews, and optimize resumes for ATS scanner systems.
+Preparation Mate is an advanced, high-fidelity AI-powered study companion and career preparation platform. It is engineered to help learners in any field and at any level (school, university, medicine, law, business, engineering, arts, professional certification) and job seekers streamline their study processes, discover knowledge gaps, schedule study paths, simulate mock interviews, and optimize resumes for ATS scanner systems.
 
 This project is organized as a monorepo containing a **Vite + React frontend** and an **Express + Node.js backend** powered by MongoDB, Google Gemini, and Groq APIs.
 
@@ -18,7 +18,7 @@ This project is organized as a monorepo containing a **Vite + React frontend** a
 *   🧠 **Knowledge Gaps Dashboard**: View mastery status bars (dynamic red-to-green grading) and discover weak topics needing focus.
 *   💬 **AI Study Assistant**: Streamed chat answers grounded in retrieved excerpts from your uploaded notes, with the retrieved excerpts labelled.
 *   📅 **Study Planner Wizard**: Build a personalized daily calendar with step-by-step schedulers and daily target hours.
-*   🎙️ **Mock Interview Simulator**: Customize target roles and experience levels (Entry, Mid, Senior) to practice interview questions with AI feedback on each answer.
+*   🎙️ **Mock Interview Simulator**: Enter any target role in any field and an experience level (Entry, Mid, Senior) to practice interview questions with AI feedback on each answer.
 *   📄 **ATS Resume Review**: Upload resumes to calculate ATS match scores, scan keywords, and view side-by-side improvements.
 *   ⚙️ **Profile & Settings**: Manage your profile and account settings.
 

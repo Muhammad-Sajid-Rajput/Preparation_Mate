@@ -262,7 +262,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
-                  placeholder="e.g. Operating Systems Week 4"
+                  placeholder="e.g. Anatomy Week 4, Contract Law Chapter 2"
                   type="text"
                 />
               </div>
@@ -272,7 +272,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
-                  placeholder="e.g. Computer Science"
+                  placeholder="e.g. Biology, Law, Accounting, History"
                   type="text"
                 />
               </div>

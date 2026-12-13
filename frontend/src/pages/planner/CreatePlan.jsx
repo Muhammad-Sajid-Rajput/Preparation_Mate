@@ -376,7 +376,7 @@ const CreatePlan = () => {
                 value={examName}
                 onChange={(e) => setExamName(e.target.value)}
                 className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                placeholder="e.g. Software Engineering Final Exam"
+                placeholder="e.g. Nursing licensing exam, History final, Accounting certification"
               />
             </div>
             <div className="space-y-1.5">

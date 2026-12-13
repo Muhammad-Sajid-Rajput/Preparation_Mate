@@ -101,7 +101,7 @@ const ProductPreview = () => (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
             <div>
               <p className="text-[12px] font-extrabold uppercase tracking-widest text-primary">Today&apos;s mission</p>
-              <p className="mt-0.5 text-base font-extrabold text-on-surface">Review 3NF normalization, then a 10 question quiz</p>
+              <p className="mt-0.5 text-base font-extrabold text-on-surface">Review the cardiac cycle, then a 10 question quiz</p>
               <p className="text-[12px] font-semibold text-secondary">Exam in 10 days · 2 of 5 tasks done today</p>
             </div>
             <span className="rounded-lg bg-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-lg shadow-primary/25">Start</span>
@@ -115,11 +115,11 @@ const ProductPreview = () => (
                 </h3>
                 <span className="text-[12px] font-bold text-secondary">7 of 10 answered</span>
               </div>
-              <p className="text-sm font-bold leading-relaxed text-on-surface">Which normal form removes transitive dependencies?</p>
+              <p className="text-sm font-bold leading-relaxed text-on-surface">Which chamber pumps oxygenated blood to the body?</p>
               <div className="mt-3 space-y-2 text-[13px] font-semibold">
-                <p className="rounded-lg border-2 border-primary bg-primary/10 px-3 py-2 text-on-surface">A · First normal form</p>
-                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">B · Third normal form</p>
-                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">C · Boyce Codd normal form</p>
+                <p className="rounded-lg border-2 border-primary bg-primary/10 px-3 py-2 text-on-surface">A · Right atrium</p>
+                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">B · Left ventricle</p>
+                <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">C · Right ventricle</p>
               </div>
               <p className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-secondary">
                 <Icon name="visibility_off" className="text-[16px]" /> Answers stay hidden until you submit.
@@ -132,9 +132,9 @@ const ProductPreview = () => (
                   <Icon name="psychology" className="text-[18px] text-primary" /> Knowledge gaps
                 </h3>
                 <div className="space-y-3">
-                  <Bar label="DB normalization" detail="3/10 · 30%" pct={30} tone="text-danger" />
-                  <Bar label="OS scheduling" detail="5/12 · 42%" pct={42} tone="text-warning" />
-                  <Bar label="SQL joins" detail="9/10 · 90%" pct={90} tone="text-success" />
+                  <Bar label="Human anatomy" detail="3/10 · 30%" pct={30} tone="text-danger" />
+                  <Bar label="Contract law" detail="5/12 · 42%" pct={42} tone="text-warning" />
+                  <Bar label="Financial ratios" detail="9/10 · 90%" pct={90} tone="text-success" />
                 </div>
               </div>
               <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
@@ -142,7 +142,7 @@ const ProductPreview = () => (
                   <Icon name="replay" className="text-[18px] text-primary" /> Review today
                 </h3>
                 <p className="text-[13px] font-semibold text-secondary">
-                  DB normalization is due: last attempted 4 days ago, scored 3/10.
+                  Human anatomy is due: last attempted 4 days ago, scored 3/10.
                 </p>
               </div>
             </div>
@@ -154,11 +154,11 @@ const ProductPreview = () => (
                 <Icon name="smart_toy" className="text-[18px] text-primary" /> Ask your notes
               </h3>
               <p className="text-[13px] font-medium leading-relaxed text-secondary">
-                Third normal form removes transitive dependencies, so non key attributes depend only on the key.
+                The left ventricle pumps oxygenated blood into the aorta, which carries it to the rest of the body.
                 <span className="ml-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[12px] font-extrabold text-primary">[1]</span>
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-primary">
-                <Icon name="description" className="text-[15px]" /> [1] DBMS Lecture 6, Normalization section
+                <Icon name="description" className="text-[15px]" /> [1] Anatomy notes, Cardiac cycle section
               </p>
             </div>
             <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
@@ -168,7 +168,7 @@ const ProductPreview = () => (
               <ul className="space-y-2 text-[13px] font-semibold">
                 <li className="flex items-center gap-2 text-secondary">
                   <Icon name="check_circle" className="text-[18px] text-success" />
-                  <span className="line-through">OS thread states</span>
+                  <span className="line-through">Heart chambers diagram</span>
                 </li>
                 <li className="flex items-center gap-2 text-on-surface">
                   <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded border-2 border-outline" />
@@ -207,7 +207,7 @@ const bento = [
     desc: 'Upload a PDF and get a summary, extracted topics, and quizzes generated from your own material. Topic chips jump straight into a focused quiz.',
     visual: (
       <div className="mt-5 flex flex-wrap gap-2" aria-hidden="true">
-        {['Normalization', 'SQL joins', 'Transactions', 'Indexing'].map((t) => (
+        {['Cardiac cycle', 'Contract law', 'Financial ratios', 'World history'].map((t) => (
           <span key={t} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[12px] font-bold text-primary">{t}</span>
         ))}
       </div>
@@ -241,7 +241,7 @@ const bento = [
 ];
 
 const steps = [
-  { icon: 'upload_file', title: 'Upload your notes', desc: 'Drop in lecture PDFs. Preparation Mate summarizes them and extracts the topics worth studying.' },
+  { icon: 'upload_file', title: 'Upload your notes', desc: 'Drop in study PDFs from any subject. Preparation Mate summarizes them and extracts the topics worth studying.' },
   { icon: 'quiz', title: 'Test yourself honestly', desc: 'Take quizzes with answers hidden until submit. Keyboard shortcuts, flags, and review before you finish.' },
   { icon: 'trending_up', title: 'Fix what is actually weak', desc: 'Gaps, review queue, and planner all point at the same thing: your next best study session.' },
 ];
@@ -258,7 +258,7 @@ const honesty = [
 ];
 
 const faqs = [
-  { q: 'What do I upload?', a: 'PDF notes, slides, or lecture material. The app extracts text, builds a summary and topic list, and uses that material for quizzes and chat answers.' },
+  { q: 'What do I upload?', a: 'PDF notes, slides, or study material from any subject or field. The app extracts text, builds a summary and topic list, and uses that material for quizzes and chat answers.' },
   { q: 'Are the quiz answers really hidden?', a: 'Yes. Correct answers and explanations stay on the server until you submit. Interview model answers are also withheld until your answer is evaluated.' },
   { q: 'How does the review queue decide what is due?', a: 'From your real mastery and last attempt on each topic. Each item shows why it is due, for example a low score from several days ago.' },
   { q: 'Can I practice interviews by speaking?', a: 'Yes, in browsers with speech recognition support. You see and can edit the transcript before submitting, and scoring is on content, not accent. Typing always works too.' },
@@ -406,7 +406,7 @@ const Landing = () => {
           <Reveal delay={160}>
             <p className="mx-auto mt-6 max-w-2xl text-base font-medium leading-relaxed text-secondary sm:text-lg">
               Preparation Mate turns your PDFs into quizzes, finds your weak topics from real answers,
-              brings them back for review when they are due, and plans every day until your exam.
+              brings them back for review when they are due, and plans your study day by day. Any subject, any level: school, university, medicine, law, business, engineering, arts, or professional exams.
             </p>
           </Reveal>
           <Reveal delay={240}>
@@ -535,9 +535,9 @@ const Landing = () => {
                   ))}
                 </div>
                 <div className="mt-7 space-y-4">
-                  <Bar label="DB normalization" detail="3/10 · due today" pct={30} tone="text-danger" />
-                  <Bar label="OS scheduling" detail="5/12 · due in 2 days" pct={42} tone="text-warning" />
-                  <Bar label="SQL joins" detail="9/10 · on track" pct={90} tone="text-success" />
+                  <Bar label="Human anatomy" detail="3/10 · due today" pct={30} tone="text-danger" />
+                  <Bar label="Contract law" detail="5/12 · due in 2 days" pct={42} tone="text-warning" />
+                  <Bar label="Financial ratios" detail="9/10 · on track" pct={90} tone="text-success" />
                 </div>
                 <p className="mt-5 rounded-xl bg-surface-container-low px-4 py-3 text-[13px] font-semibold leading-relaxed text-secondary">
                   Example data. In the app, these bars come from your own quiz answers, with the counts always visible.
@@ -562,7 +562,7 @@ const Landing = () => {
                     <Icon name="record_voice_over" className="text-[32px]" />
                     <h3 className="mt-3 text-xl font-extrabold tracking-tight">Mock interviews that feel real</h3>
                     <p className="mt-1.5 text-sm font-medium leading-relaxed text-white/80">
-                      Pick a role and level, or paste a job description. Answer by voice or text.
+                      Pick any role in any field and a level, or paste a job description. Answer by voice or text.
                     </p>
                   </div>
                   <ul className="space-y-3.5 p-7 text-sm font-bold text-on-surface">
@@ -631,7 +631,7 @@ const Landing = () => {
         {/* FAQ */}
         <section id="faq" className="scroll-mt-24 border-t border-outline-variant/70 bg-surface-container-low/60 px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl">
-            <SectionHeading eyebrow="FAQ" title="Questions students actually ask" />
+            <SectionHeading eyebrow="FAQ" title="Questions learners actually ask" />
             <div className="space-y-3">
               {faqs.map((f, i) => (
                 <Reveal key={f.q} delay={i * 50}>

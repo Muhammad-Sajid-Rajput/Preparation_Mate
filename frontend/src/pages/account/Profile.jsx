@@ -17,6 +17,7 @@ const GOALS = [
   { value: 'exam', label: 'Exam prep', hint: 'Quizzes and plans for an exam date' },
   { value: 'interview', label: 'Interview preparation', hint: 'Practice questions and resume review' },
   { value: 'both', label: 'Both', hint: 'Exam and interview preparation' },
+  { value: 'learning', label: 'General learning', hint: 'Study any subject at your own pace, no exam date' },
 ];
 
 const displayGoal = (preference) =>
