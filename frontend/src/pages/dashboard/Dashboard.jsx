@@ -10,6 +10,8 @@ import ReviewToday from '../../components/dashboard/ReviewToday';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import { clearGetCache } from '../../api/axiosInstance';
 import { ROUTES } from '../../constants/routes';
+import PageHeader from '../../components/layout/PageHeader';
+import { LayoutDashboard } from 'lucide-react';
 
 // A topic needs at least this many answered questions before the
 // dashboard calls it weak. Below that it is not enough data yet,
@@ -202,17 +204,12 @@ const Dashboard = () => {
       )}
 
       {/* Greeting and streak */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="text-left">
-          <h2 className="text-[24px] font-bold tracking-tight text-on-surface leading-tight">
-            {greeting}, {displayName}.
-          </h2>
-          <p className="text-[14px] text-secondary mt-1">
-            {todayLabel}. {noNotes
-              ? 'Upload a note to start studying.'
-              : 'Here is where your studying stands today.'}
-          </p>
-        </div>
+      <PageHeader
+        icon={LayoutDashboard}
+        title={`${greeting}, ${displayName}.`}
+        subtitle={`${todayLabel}. ${noNotes ? 'Upload a note to start studying.' : 'Here is where your studying stands today.'}`}
+        className="!mb-0"
+        action={(
         <div className="flex items-center gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 self-start md:self-auto">
           <div className="flex flex-col items-center">
             <div className="flex items-center gap-1 text-amber-600">
@@ -239,7 +236,8 @@ const Dashboard = () => {
             })}
           </div>
         </div>
-      </div>
+        )}
+      />
 
       {/* Zero notes: one clear first step. History stays below. */}
       {noNotes && (

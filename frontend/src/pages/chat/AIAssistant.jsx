@@ -5,6 +5,8 @@ import { getSessions, getSession, createSession, deleteSession, sendMessage } fr
 import * as notesApi from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
+import PageHeader from '../../components/layout/PageHeader';
+import { Bot } from 'lucide-react';
 
 const normalizeMessages = (backendMessages) => {
   if (!backendMessages) return [];
@@ -629,19 +631,17 @@ const AIAssistant = () => {
 
   return (
     <div className="flex flex-col flex-1 min-h-0 gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[24px] font-bold text-on-surface leading-tight tracking-tight">AI Assistant</h1>
-          <p className="text-[14px] text-secondary mt-1">
-            {contextNote && readyNotes.some((n) => String(n.id) === String(contextNote.id))
-              ? 'Answers focus on the selected note, with sources when excerpts are used.'
-              : readyNotes.length > 0
-                ? 'Answers search across all your ready notes. Choose one note to focus.'
-                : 'General study help until you upload a note.'}
-          </p>
-        </div>
-        {noteSelector}
-      </div>
+      <PageHeader
+        icon={Bot}
+        title="AI Assistant"
+        subtitle={contextNote && readyNotes.some((n) => String(n.id) === String(contextNote.id))
+          ? 'Answers focus on the selected note, with sources when excerpts are used.'
+          : readyNotes.length > 0
+            ? 'Answers search across all your ready notes. Choose one note to focus.'
+            : 'General study help until you upload a note.'}
+        className="!mb-0"
+        action={noteSelector}
+      />
 
       <div className="flex flex-1 min-h-0 bg-surface border border-outline rounded-xl overflow-hidden">
         <aside className="hidden md:flex w-[240px] shrink-0 flex-col border-r border-outline" aria-label="Conversations">

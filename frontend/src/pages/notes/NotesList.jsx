@@ -24,6 +24,7 @@ import UploadModal from './UploadModal';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { NoteCardSkeleton } from '../../components/ui/Skeleton';
 import ErrorBanner from '../../components/ui/ErrorBanner';
+import PageHeader from '../../components/layout/PageHeader';
 
 const STATUS_FILTERS = [
   { value: 'all', label: 'All' },
@@ -510,15 +511,17 @@ const NotesList = () => {
 
   return (
     <div className="space-y-6 pb-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-bold tracking-tight text-on-surface">My Notes</h1>
-          <p className="mt-1 text-[14px] text-secondary">Upload PDFs, then study from summaries, topics, and quizzes.</p>
-        </div>
-        <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-bold text-white transition-colors hover:bg-primary/90">
-          <Upload size={17} aria-hidden="true" /> Upload note
-        </button>
-      </div>
+      <PageHeader
+        icon={BookOpen}
+        title="My Notes"
+        subtitle="Upload PDFs, then study from summaries, topics, and quizzes."
+        className="!mb-0"
+        action={(
+          <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-bold text-white transition-colors hover:bg-primary/90">
+            <Upload size={17} aria-hidden="true" /> Upload note
+          </button>
+        )}
+      />
 
       {notesError && notes.length > 0 && (
         <ErrorBanner message={notesError} onRetry={fetchNotes} />
