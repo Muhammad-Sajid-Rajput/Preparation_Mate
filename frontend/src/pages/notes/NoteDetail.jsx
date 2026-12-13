@@ -90,6 +90,12 @@ const NoteDetail = () => {
  ? note.summary.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
  : [];
  const topics = Array.isArray(note?.extractedTopics) ? note.extractedTopics : [];
+ // Fit the page to the preview width. Without this the browser PDF
+ // viewer opens at 100% zoom, wider than the column, so the page is
+ // cropped on the left with dead space on the right.
+ const pdfSrc = note?.fileUrl
+ ? `${note.fileUrl.split('#')[0]}#page=1&view=FitH&navpanes=0&toolbar=1`
+ : null;
 
  if (loading) {
  return (
@@ -198,7 +204,7 @@ const NoteDetail = () => {
  {/* CONTENT AREA */}
  <div className="flex flex-col lg:flex-row gap-4 w-full">
  {/* LEFT COLUMN: PDF PREVIEW (55%) */}
- <div className="w-full lg:w-[55%] flex flex-col min-h-[500px]">
+ <div className="w-full lg:w-[55%] flex flex-col min-w-0">
  <div className="premium-card !p-0 flex flex-col flex-grow overflow-hidden">
  {/* Preview Header */}
  <div className="h-[44px] bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-4 select-none">
@@ -222,15 +228,15 @@ const NoteDetail = () => {
  </div>
 
  {/* PDF Viewer */}
- <div className="flex-grow bg-surface-container-low min-h-[400px] flex items-center justify-center relative">
+ <div className="relative w-full h-[70vh] min-h-[480px] lg:h-[calc(100vh-220px)] lg:min-h-[560px] bg-surface-container-low">
  {note.fileUrl ? (
  <iframe
- src={note.fileUrl}
+ src={pdfSrc}
  title="PDF Preview"
- className="w-full h-full border-none min-h-[450px]"
+ className="absolute inset-0 block w-full h-full border-0"
  />
  ) : (
- <div className="p-8 text-center flex flex-col items-center gap-2">
+ <div className="absolute inset-0 p-8 text-center flex flex-col items-center justify-center gap-2">
  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">
  find_in_page
  </span>
