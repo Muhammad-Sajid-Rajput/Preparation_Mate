@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -13,6 +13,8 @@ import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import MarkdownText from '../../components/ui/MarkdownText';
+
+const PdfPreview = lazy(() => import('../../components/notes/PdfPreview'));
 
 const NoteDetail = () => {
  const { id } = useParams();
@@ -88,12 +90,6 @@ const NoteDetail = () => {
 
  const summaryText = typeof note?.summary === 'string' ? note.summary.trim() : '';
  const topics = Array.isArray(note?.extractedTopics) ? note.extractedTopics : [];
- // Fit the page to the preview width. Without this the browser PDF
- // viewer opens at 100% zoom, wider than the column, so the page is
- // cropped on the left with dead space on the right.
- const pdfSrc = note?.fileUrl
- ? `${note.fileUrl.split('#')[0]}#page=1&view=FitH&navpanes=0&toolbar=1`
- : null;
 
  if (loading) {
  return (
@@ -209,9 +205,6 @@ const NoteDetail = () => {
  <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">
  PDF Preview
  </span>
- <span className="text-[13px] text-secondary font-medium">
- {note.pageCount ? `Page 1 of ${note.pageCount}` : 'Preview'}
- </span>
  {note.fileUrl && (
  <a
  className="text-primary flex items-center gap-1 hover:underline text-[13px] font-semibold"
@@ -228,11 +221,9 @@ const NoteDetail = () => {
  {/* PDF Viewer */}
  <div className="relative w-full h-[70vh] min-h-[480px] lg:h-[calc(100vh-220px)] lg:min-h-[560px] bg-surface-container-low">
  {note.fileUrl ? (
- <iframe
- src={pdfSrc}
- title="PDF Preview"
- className="absolute inset-0 block w-full h-full border-0"
- />
+ <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-[13px] font-medium text-secondary">Loading PDF preview...</div>}>
+ <PdfPreview key={note.fileUrl} url={note.fileUrl.split('#')[0]} />
+ </Suspense>
  ) : (
  <div className="absolute inset-0 p-8 text-center flex flex-col items-center justify-center gap-2">
  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">
