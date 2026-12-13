@@ -4,6 +4,7 @@ const pdfParser = require('../utils/pdfParser')
 const fileUploader = require('./storage/cloudinaryService')
 const { generateWithFallback } = require('./ai/geminiService')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
+const scoring = require('./resumeScoring')
 
 exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDescription) => {
   targetRole = typeof targetRole === 'string' ? targetRole.trim().slice(0, 200) : ''
@@ -16,13 +17,29 @@ exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDesc
     maxBytes: 5 * 1024 * 1024, maxPages: 20, maxTextChars: 50000, timeoutMs: 10000,
   })
 
+  // Deterministic components first: keyword match, employment gaps,
+  // and formatting are computed in code, not estimated by the model.
+  const parsedPreviewEarly = exports.buildParsedPreview(text, pageCount)
+  const keyword = scoring.keywordAnalysis(text, jobDescription, targetRole)
+  const experience = scoring.experienceAnalysis(text)
+  const formatting = scoring.formattingAnalysis(text, parsedPreviewEarly)
+  const findings = {
+    keywordScore: keyword.score, keywordBasis: keyword.basis,
+    matchedKeywords: keyword.matchedKeywords,
+    missingKeywords: keyword.missingKeywords.map((k) => k.keyword),
+    experienceMonths: experience.totalMonths, employmentGaps: experience.gaps,
+    formattingScore: formatting.score,
+    failedFormatChecks: formatting.checks.filter((c) => !c.passed).map((c) => c.label),
+  }
+
   let analysis = null
 
   try {
     // Score-bearing prompt: resume and job description are delimited
     // data, so text inside the resume cannot instruct the reviewer
     // to raise its own score. Scores are range-validated below.
-    const prompt = `Perform an ATS match review on the candidate resume in the data block. The target role can be in any field, for example healthcare, sales, engineering, education, finance, hospitality, or software. Judge keywords and strengths against that field only, and do not assume a software or technology role.
+    const prompt = `Perform the judgement part of a hybrid ATS review on the candidate resume in the data block. Keyword matching, employment gaps, and formatting were already computed deterministically and are given below as findings. Do not recompute or contradict them. Your judgementScore covers only relevance of experience, wording quality, and achievement strength for the target role. The final score is a weighted blend computed in code, not by you.
+Deterministic findings (JSON): ${JSON.stringify(findings)} The target role can be in any field, for example healthcare, sales, engineering, education, finance, hospitality, or software. Judge keywords and strengths against that field only, and do not assume a software or technology role.
 Target role is in this data block:\n${delimitUntrusted('target role', targetRole)}
 ${DATA_ONLY_INSTRUCTION}
 
@@ -30,13 +47,10 @@ ${delimitUntrusted('job description', jobDescription || 'Not provided')}
 
 Return ONLY a valid JSON object matching this exact structure:
 {
-  "atsScore": number, // 0 to 100
-  "keywordMatch": number, // percentage 0 to 100
-  "format": "Good" | "Needs work",
-  "length": "Optimal" | "Too long" | "Too short",
+  "judgementScore": number, // 0 to 100, relevance and wording only
   "strengths": string[], // top 3 strengths
   "weaknesses": string[], // top 3 weaknesses
-  "missingKeywords": Array<{ keyword: string, priority: 'high' | 'medium', placement: 'skills' | 'experience' | 'summary' | 'projects' }>,
+  "missingKeywordPlacements": Array<{ keyword: string, placement: 'skills' | 'experience' | 'summary' | 'projects' }>, // only keywords from the findings list
   "recommendations": Array<{ before: string, after: string }>
 }
 
@@ -65,28 +79,51 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
 
   const clampScore = (v) => Math.min(100, Math.max(0, Math.round(v)))
   const strArray = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 10).map((s) => s.slice(0, 500)) : [])
-  if (analysis && typeof analysis.atsScore === 'number' && Number.isFinite(analysis.atsScore)) {
-    analysis.atsScore = clampScore(analysis.atsScore)
-    analysis.keywordMatch = typeof analysis.keywordMatch === 'number' && Number.isFinite(analysis.keywordMatch)
-      ? clampScore(analysis.keywordMatch) : null
-    // Unknown stays unknown: no default passing grade when the model
-    // omits or garbles these fields.
-    analysis.format = ['Good', 'Needs work'].includes(analysis.format) ? analysis.format : null
-    analysis.length = ['Optimal', 'Too long', 'Too short'].includes(analysis.length) ? analysis.length : null
-    analysis.strengths = strArray(analysis.strengths)
-    analysis.weaknesses = strArray(analysis.weaknesses)
-    analysis.missingKeywords = (Array.isArray(analysis.missingKeywords) ? analysis.missingKeywords : [])
-      .filter((k) => typeof k?.keyword === 'string').slice(0, 20)
-      .map((k) => ({ keyword: k.keyword.slice(0, 100), priority: k.priority === 'high' ? 'high' : 'medium', placement: ['skills','experience','summary','projects'].includes(k.placement) ? k.placement : null }))
-    analysis.recommendations = (Array.isArray(analysis.recommendations) ? analysis.recommendations : [])
-      .filter((r) => typeof r?.before === 'string' && typeof r?.after === 'string').slice(0, 10)
-      .map((r) => ({ before: r.before.slice(0, 1000), after: r.after.slice(0, 1000) }))
-  }
-  if (!analysis || typeof analysis.atsScore !== 'number') {
+  const judgementRaw = analysis?.judgementScore ?? analysis?.atsScore
+  if (!analysis || typeof judgementRaw !== 'number' || !Number.isFinite(judgementRaw)) {
     throw Object.assign(
       new Error('AI resume analysis returned an invalid result. Please try again.'),
       { statusCode: 502 }
     )
+  }
+  const aiJudgement = clampScore(judgementRaw)
+  const { finalScore, weights } = scoring.blendScore({
+    keyword: keyword.score, experience: experience.score,
+    formatting: formatting.score, aiJudgement,
+    hasJobDescription: Boolean(jobDescription.trim()),
+  })
+  const placements = new Map((Array.isArray(analysis.missingKeywordPlacements) ? analysis.missingKeywordPlacements : [])
+    .filter((k) => typeof k?.keyword === 'string')
+    .map((k) => [k.keyword.toLowerCase(), ['skills', 'experience', 'summary', 'projects'].includes(k.placement) ? k.placement : null]))
+  analysis = {
+    atsScore: finalScore,
+    keywordMatch: keyword.score,
+    format: formatting.format,
+    length: formatting.length,
+    strengths: strArray(analysis.strengths),
+    weaknesses: strArray(analysis.weaknesses),
+    missingKeywords: keyword.missingKeywords.slice(0, 20).map((k) => ({
+      keyword: k.keyword, priority: k.priority,
+      placement: placements.get(k.keyword.toLowerCase()) || null,
+    })),
+    recommendations: (Array.isArray(analysis.recommendations) ? analysis.recommendations : [])
+      .filter((r) => typeof r?.before === 'string' && typeof r?.after === 'string').slice(0, 10)
+      .map((r) => ({ before: r.before.slice(0, 1000), after: r.after.slice(0, 1000) })),
+    scoreBreakdown: {
+      basis: keyword.basis,
+      weights,
+      keyword: { score: keyword.score, matchedKeywords: keyword.matchedKeywords, keywordsChecked: keyword.keywordsChecked },
+      experience: {
+        score: experience.score, totalMonths: experience.totalMonths,
+        rangesFound: experience.rangesFound, datedHistoryFound: experience.datedHistoryFound,
+        gaps: experience.gaps,
+      },
+      formatting: {
+        score: formatting.score, wordCount: formatting.wordCount,
+        bulletCount: formatting.bulletCount, checks: formatting.checks,
+      },
+      aiJudgement: { score: aiJudgement },
+    },
   }
 
   const parsedPreview = exports.buildParsedPreview(text, pageCount)
@@ -113,7 +150,8 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
     missingKeywords: analysis.missingKeywords,
     recommendations: analysis.recommendations,
     parsedPreview,
-    reviewVersion: 1
+    scoreBreakdown: analysis.scoreBreakdown,
+    reviewVersion: 2
     })
   } catch (err) {
     await fileUploader.deleteFile(uploaded.publicId, uploaded.resourceType, uploaded.deliveryType).catch(() => {})

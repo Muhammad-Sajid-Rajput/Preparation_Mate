@@ -28,6 +28,22 @@ const resumeReviewSchema = new mongoose.Schema({
     hasGitHub: Boolean,
   },
   recommendations: [{ before: String, after: String }],
+  // Hybrid score transparency: deterministic components computed in
+  // code plus the AI judgement component, with the weights used.
+  scoreBreakdown: {
+    basis: { type: String, enum: ['job-description', 'target-role-only', null], default: null },
+    weights: { keyword: Number, experience: Number, formatting: Number, aiJudgement: Number },
+    keyword: { score: Number, matchedKeywords: [String], keywordsChecked: Number },
+    experience: {
+      score: Number, totalMonths: Number, rangesFound: Number, datedHistoryFound: Boolean,
+      gaps: [{ from: String, to: String, months: Number }],
+    },
+    formatting: {
+      score: Number, wordCount: Number, bulletCount: Number,
+      checks: [{ label: String, passed: Boolean, points: Number }],
+    },
+    aiJudgement: { score: Number },
+  },
   reviewVersion:   { type: Number, default: 1 },
 }, { timestamps: true })
 
