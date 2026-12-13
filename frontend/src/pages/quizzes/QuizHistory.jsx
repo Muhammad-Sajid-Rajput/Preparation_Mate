@@ -9,7 +9,7 @@ import { ROUTES } from '../../constants/routes';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import PageHeader from '../../components/layout/PageHeader';
-import { loadSessionState, clearSessionState } from '../../utils/sessionState';
+import { listSessionState, clearSessionState } from '../../utils/sessionState';
 
 const QuizHistory = () => {
  const navigate = useNavigate();
@@ -21,14 +21,10 @@ const QuizHistory = () => {
  const [page, setPage] = useState(1);
  const [hasMore, setHasMore] = useState(false);
  const [loadingMore, setLoadingMore] = useState(false);
- const [unfinished, setUnfinished] = useState(() => {
- try {
- return Object.keys(sessionStorage)
- .filter((k) => k.startsWith('pm_quiz_taking_'))
- .map((k) => ({ key: k, id: k.replace('pm_quiz_taking_', ''), saved: loadSessionState(k) }))
- .filter((x) => x.saved?.quiz);
- } catch { return []; }
- });
+ // Only this account's unfinished attempts: session state is
+ // user-scoped, so another account's saved quiz is never listed here.
+ const [unfinished, setUnfinished] = useState(() =>
+ listSessionState('pm_quiz_taking_').filter((x) => x.saved?.quiz));
 
  const fetchHistory = useCallback(async () => {
  try {

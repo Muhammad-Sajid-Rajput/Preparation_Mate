@@ -12,6 +12,7 @@ const { requireTrustedOrigin } = require('../middleware/cookieOrigin')
 const {
   isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
   digestToken, tokenMatchesDigest, classifyRefreshToken,
+  isWithinRefreshGrace, decodeTokenPayload,
   signAccessToken, signRefreshToken, verifyRefreshToken,
 } = require('../utils/credentials')
 const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
@@ -268,10 +269,31 @@ router.post('/refresh', requireTrustedOrigin, refreshLimiter, async (req, res, n
     if (typeof token !== 'string' || !token)
       return res.status(401).json({ success: false, error: 'No refresh token' })
 
+    // Parallel tabs share one cookie jar. When two tabs refresh at
+    // once both present the same token; the winner rotates it and
+    // puts the new cookie in the jar, the loser then presents a
+    // rotated-out token. Within the grace window the loser gets an
+    // access token only: no second rotation, and its response must
+    // never clear the winner's cookie. After the window a rotated-out
+    // token is reuse and revokes the session family.
+    const issueAccessOnly = (user) => res.json({ success: true, data: {
+      accessToken: signAccess(user._id, user.tokenVersion ?? 0),
+    }})
+    const isGraceLoser = (user) => Boolean(user?.refreshTokenHash)
+      && classifyRefreshToken(token, user.refreshTokenHash, user.prevRefreshTokenHash) === 'reuse'
+      && isWithinRefreshGrace(user.prevRefreshTokenRotatedAt)
+
     let decoded
     try {
       decoded = verifyRefreshToken(token)
     } catch {
+      // The loser's token can even expire in flight after the winner
+      // rotated. The unverified payload only locates the account;
+      // the digest match inside isGraceLoser proves possession.
+      const payload = decodeTokenPayload(token)
+      const user = payload?._id && await User.findById(payload._id).catch(() => null)
+      if (user && (payload.tv ?? 0) === (user.tokenVersion ?? 0) && isGraceLoser(user))
+        return issueAccessOnly(user)
       res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Session expired' })
     }
@@ -287,17 +309,26 @@ router.post('/refresh', requireTrustedOrigin, refreshLimiter, async (req, res, n
     const classification = classifyRefreshToken(
       token, user.refreshTokenHash, user.prevRefreshTokenHash)
     if (classification === 'reuse') {
+      if (isGraceLoser(user)) return issueAccessOnly(user)
       // Reuse of a rotated-out refresh token: revoke the session family.
       await User.findOneAndUpdate(
         { _id: user._id, prevRefreshTokenHash: user.prevRefreshTokenHash },
-        { $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' },
+        { $unset: {
+            refreshTokenHash: '', prevRefreshTokenHash: '',
+            prevRefreshTokenRotatedAt: '',
+          },
           $inc: { tokenVersion: 1 } }
       )
       res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Invalid session' })
     }
     if (classification !== 'current') {
-      res.clearCookie('refreshToken', clearRefreshCookieOptions())
+      // A token two rotations behind can be a slower parallel tab;
+      // while the latest rotation is inside the grace window, do not
+      // clear the cookie the winner just set. The client retries once
+      // and presents the current cookie from the shared jar.
+      if (!isWithinRefreshGrace(user.prevRefreshTokenRotatedAt))
+        res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Invalid session' })
     }
 
@@ -309,20 +340,25 @@ router.post('/refresh', requireTrustedOrigin, refreshLimiter, async (req, res, n
         tokenVersion: user.tokenVersion ?? 0 },
       { $set: {
           prevRefreshTokenHash: user.refreshTokenHash,
+          prevRefreshTokenRotatedAt: new Date(),
           refreshTokenHash: digestToken(newRefreshToken),
         } },
       { returnDocument: 'after' }
     )
     if (!rotated) {
-      // A parallel refresh rotated first; this token is now rotated out.
-      res.clearCookie('refreshToken', clearRefreshCookieOptions())
+      // The claim failed: either a parallel refresh rotated first
+      // (this token is now rotated out inside the grace window) or
+      // the session was replaced or revoked underneath us. Re-read
+      // and only issue for the grace case, leaving the winner's
+      // cookie in the shared jar untouched either way.
+      const fresh = await User.findById(user._id).catch(() => null)
+      if (fresh && (decoded.tv ?? 0) === (fresh.tokenVersion ?? 0) && isGraceLoser(fresh))
+        return issueAccessOnly(fresh)
       return res.status(401).json({ success: false, error: 'Invalid session' })
     }
     res.cookie('refreshToken', newRefreshToken, refreshCookieOptions())
 
-    res.json({ success: true, data: {
-      accessToken: signAccess(user._id, user.tokenVersion ?? 0),
-    }})
+    return issueAccessOnly(user)
   } catch (err) { next(err) }
 })
 
@@ -330,14 +366,27 @@ router.post('/refresh', requireTrustedOrigin, refreshLimiter, async (req, res, n
 router.post('/logout', requireTrustedOrigin, logoutLimiter, async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
-    if (token) {
+    if (typeof token === 'string' && token) {
       try {
         const decoded = verifyRefreshToken(token)
         const user = decoded && await User.findById(decoded._id)
-        if (user?.refreshTokenHash && tokenMatchesDigest(token, user.refreshTokenHash)) {
-          await User.findByIdAndUpdate(decoded._id, {
-            $unset: { refreshTokenHash: '', prevRefreshTokenHash: '' }
-          })
+        // Current token, or the just-rotated-out one from a parallel
+        // tab: either proves this browser holds the session. Revoke
+        // the refresh family and bump tokenVersion so outstanding
+        // access tokens die now instead of living out their 15
+        // minutes. An unmatched token revokes nothing.
+        const classification = user && classifyRefreshToken(
+          token, user.refreshTokenHash, user.prevRefreshTokenHash)
+        if (user?.refreshTokenHash
+          && (classification === 'current' || classification === 'reuse')) {
+          await User.findOneAndUpdate(
+            { _id: user._id, refreshTokenHash: user.refreshTokenHash },
+            { $unset: {
+                refreshTokenHash: '', prevRefreshTokenHash: '',
+                prevRefreshTokenRotatedAt: '',
+              },
+              $inc: { tokenVersion: 1 } }
+          )
         }
       } catch {}
     }
@@ -466,6 +515,7 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
       // Revoke refresh tokens and invalidate active sessions.
       user.refreshTokenHash = undefined
       user.prevRefreshTokenHash = undefined
+      user.prevRefreshTokenRotatedAt = undefined
       user.tokenVersion = (user.tokenVersion ?? 0) + 1
       await user.save()
     } catch (err) {

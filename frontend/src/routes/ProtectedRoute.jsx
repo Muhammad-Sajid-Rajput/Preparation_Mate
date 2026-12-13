@@ -24,7 +24,7 @@ const ProtectedRoute = () => {
   const location = useLocation()
   if (isLoading) return <FullScreenLoader />
   if (!isAuthenticated)
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
   return <Outlet />
 }
 

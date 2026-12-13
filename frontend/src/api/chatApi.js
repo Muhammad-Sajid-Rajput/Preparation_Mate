@@ -1,4 +1,6 @@
-import api from './axiosInstance'
+import api, {
+  refreshAccessToken, getFreshAccessToken, clearSessionAndRedirectToLogin,
+} from './axiosInstance'
 import { APP_CONFIG } from '../config/app.config'
 
 export const getSessions = async (noteId = null) => {
@@ -18,14 +20,6 @@ export const deleteSession = async (id) => {
   const res = await api.delete(`/chat/sessions/${id}`)
   return res.data
 }
-const readToken = () => {
-  try {
-    const raw = localStorage.getItem('pm_token')
-    return raw ? JSON.parse(raw) : ''
-  } catch {
-    return localStorage.getItem('pm_token') || ''
-  }
-}
 
 const postMessage = (sessionId, text, noteId, token, signal) => fetch(`${APP_CONFIG.apiBaseUrl}/chat/message`, {
   signal,
@@ -39,23 +33,30 @@ const postMessage = (sessionId, text, noteId, token, signal) => fetch(`${APP_CON
 })
 
 export const sendMessage = async (sessionId, text, noteId, signal) => {
-  // Returns a Response with ReadableStream for SSE.
-  // On 401, refresh once (rotating the refresh cookie) and retry.
-  let response = await postMessage(sessionId, text, noteId, readToken(), signal)
+  // Returns a Response with ReadableStream for SSE. Token refresh goes
+  // through the shared single-flight in axiosInstance, proactively
+  // when the token is about to expire and once more on a 401, so chat
+  // can never race another caller rotating the refresh cookie.
+  let token = null
+  try {
+    token = await getFreshAccessToken()
+  } catch (refreshErr) {
+    const status = refreshErr?.response?.status
+    if (status === 401 || status === 403) {
+      clearSessionAndRedirectToLogin()
+      throw refreshErr
+    }
+    // Network failure: fall through and let the request itself decide.
+  }
+  let response = await postMessage(sessionId, text, noteId, token || '', signal)
   if (response.status === 401) {
     try {
-      const res = await api.post('/auth/refresh')
-      const token = res.data?.accessToken
-      if (token) {
-        localStorage.setItem('pm_token', JSON.stringify(token))
-        response = await postMessage(sessionId, text, noteId, token, signal)
-      }
+      const freshToken = await refreshAccessToken()
+      response = await postMessage(sessionId, text, noteId, freshToken, signal)
     } catch (refreshErr) {
       const status = refreshErr?.response?.status
       if (status === 401 || status === 403) {
-        localStorage.removeItem('pm_token')
-        localStorage.removeItem('pm_user')
-        window.location.href = '/login'
+        clearSessionAndRedirectToLogin()
       }
     }
   }

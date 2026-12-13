@@ -8,6 +8,7 @@ const sanitizeUser = (user) => {
   delete payload.passwordHash
   delete payload.refreshTokenHash
   delete payload.prevRefreshTokenHash
+  delete payload.prevRefreshTokenRotatedAt
   delete payload.tokenVersion
   delete payload.role
   delete payload.otpHash
@@ -19,6 +20,7 @@ const sanitizeUser = (user) => {
 const issueSession = async (res, user, { signAccess, signRefresh, digestToken, cookieOptions }) => {
   const refreshToken = signRefresh(user._id, user.tokenVersion ?? 0)
   user.prevRefreshTokenHash = undefined
+  user.prevRefreshTokenRotatedAt = undefined
   user.refreshTokenHash = digestToken(refreshToken)
   if (typeof user.save === 'function') await user.save()
   res.cookie('refreshToken', refreshToken, cookieOptions())

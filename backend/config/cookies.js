@@ -16,6 +16,23 @@ const resolveSameSite = (env = process.env) => {
   return env.NODE_ENV === 'production' ? 'none' : 'strict'
 }
 
+// Cookie lifetime must match the refresh token it carries
+// (JWT_REFRESH_EXPIRES, same "15m"/"7d" shape env validation
+// enforces). A fixed 7d maxAge outlived shorter tokens, leaving a
+// dead cookie the browser kept presenting, and cut longer sessions
+// off early. Invalid values fall back to the 7d token default;
+// validateEnv rejects them at startup.
+const DURATION_MS = { s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 }
+const DEFAULT_REFRESH_MAX_AGE_MS = 7 * DURATION_MS.d
+
+const parseDurationMs = (value) => {
+  const match = typeof value === 'string' && /^([1-9]\d*)(s|m|h|d)$/.exec(value.trim())
+  return match ? Number(match[1]) * DURATION_MS[match[2]] : null
+}
+
+const refreshCookieMaxAgeMs = (env = process.env) =>
+  parseDurationMs(env.JWT_REFRESH_EXPIRES) ?? DEFAULT_REFRESH_MAX_AGE_MS
+
 const refreshCookieOptions = (env = process.env) => {
   const sameSite = resolveSameSite(env)
   return {
@@ -24,7 +41,7 @@ const refreshCookieOptions = (env = process.env) => {
     secure: sameSite === 'none' || env.NODE_ENV === 'production',
     sameSite,
     path: '/',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: refreshCookieMaxAgeMs(env),
   }
 }
 
@@ -37,6 +54,8 @@ const clearRefreshCookieOptions = (env = process.env) => {
 
 module.exports = {
   VALID_SAMESITE,
+  parseDurationMs,
+  refreshCookieMaxAgeMs,
   refreshCookieOptions,
   clearRefreshCookieOptions,
 }

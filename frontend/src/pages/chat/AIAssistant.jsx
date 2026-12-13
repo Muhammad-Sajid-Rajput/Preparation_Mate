@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { getSessions, getSession, createSession, deleteSession, sendMessage } from '../../api/chatApi';
 import * as notesApi from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
+import { saveSessionState, loadSessionState, clearSessionState } from '../../utils/sessionState';
 import { ROUTES } from '../../constants/routes';
 import PageHeader from '../../components/layout/PageHeader';
 import MarkdownText from '../../components/ui/MarkdownText';
@@ -30,7 +31,9 @@ const AIAssistant = () => {
   const [sessions, setSessions] = useState([]);
   const [activeSession, setActiveSession] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
+  // Unsent draft survives a refresh, user-scoped like other unfinished
+  // state and wiped on logout or account switch.
+  const [input, setInput] = useState(() => loadSessionState('pm_chat_draft')?.text || '');
   const [isStreaming, setIsStreaming] = useState(false);
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [sessionsError, setSessionsError] = useState(null);
@@ -52,6 +55,11 @@ const AIAssistant = () => {
   const [sessionSearch, setSessionSearch] = useState('');
   const [expandedSource, setExpandedSource] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+
+  useEffect(() => {
+    if (input) saveSessionState('pm_chat_draft', { text: input.slice(0, 10000) });
+    else clearSessionState('pm_chat_draft');
+  }, [input]);
 
   // Auto-resize textarea as content changes
   useEffect(() => {

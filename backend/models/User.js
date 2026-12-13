@@ -24,6 +24,9 @@ const userSchema = new mongoose.Schema({
   },
   refreshTokenHash: String,
   prevRefreshTokenHash: String,
+  // When prevRefreshTokenHash was rotated out; bounds the parallel-tab
+  // refresh grace window (utils/credentials).
+  prevRefreshTokenRotatedAt: Date,
   tokenVersion: { type: Number, default: 0 },
 }, { timestamps: true })
 

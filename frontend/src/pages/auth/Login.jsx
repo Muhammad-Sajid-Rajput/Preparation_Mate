@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { validateEmail } from '../../utils/validators';
+import { safeReturnPath } from '../../utils/authSession';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 
@@ -15,8 +16,12 @@ const Login = () => {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/app')
-    ? location.state.from : ROUTES.DASHBOARD;
+  // Return destination: router state from ProtectedRoute, or the
+  // ?from= parameter a forced logout (session expiry) redirects with.
+  // Only validated in-app paths are honoured.
+  const from = safeReturnPath(location.state?.from)
+    || safeReturnPath(new URLSearchParams(location.search).get('from'))
+    || ROUTES.DASHBOARD;
 
   useEffect(() => {
     if (isAuthenticated) {

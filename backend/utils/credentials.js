@@ -65,6 +65,21 @@ const classifyRefreshToken = (token, currentDigest, prevDigest) => {
   return 'invalid'
 }
 
+// Parallel tabs share one refresh cookie, so two tabs refreshing at
+// once both present the same token: one rotates it, the other then
+// presents a rotated-out token through no fault of its own. Within a
+// short grace window after rotation that loser is issued an access
+// token without rotating again and without touching the winner's
+// cookie. A rotated-out token presented after the window is reuse
+// and revokes the session family as before.
+const REFRESH_ROTATION_GRACE_MS = 30 * 1000
+
+const isWithinRefreshGrace = (rotatedAt, now = Date.now()) => {
+  if (!rotatedAt) return false
+  const at = rotatedAt instanceof Date ? rotatedAt.getTime() : Number(rotatedAt)
+  return Number.isFinite(at) && now - at >= 0 && now - at <= REFRESH_ROTATION_GRACE_MS
+}
+
 const SENSITIVE_QUERY_PARAMS = ['token', 'code', 'password', 'otp', 'secret']
 
 // Redact sensitive query values before a URL reaches the access log.
@@ -123,6 +138,14 @@ const verifyJwt = (token, secret) => {
 const verifyAccessToken = (token) => verifyJwt(token, process.env.JWT_ACCESS_SECRET)
 const verifyRefreshToken = (token) => verifyJwt(token, process.env.JWT_REFRESH_SECRET)
 
+// Unverified payload, only to locate the account for a token that
+// failed verification (for example the parallel-tab loser whose
+// rotated-out token expired in flight). Callers must still prove
+// possession by matching the token digest before trusting anything.
+const decodeTokenPayload = (token) => {
+  try { return jwt.decode(token) } catch { return null }
+}
+
 module.exports = {
   PASSWORD_POLICY_ERROR,
   isValidPassword,
@@ -131,6 +154,9 @@ module.exports = {
   digestToken,
   tokenMatchesDigest,
   classifyRefreshToken,
+  REFRESH_ROTATION_GRACE_MS,
+  isWithinRefreshGrace,
+  decodeTokenPayload,
   redactSensitiveUrl,
   JWT_ISSUER,
   JWT_AUDIENCE,

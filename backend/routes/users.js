@@ -18,6 +18,7 @@ router.get('/me', (req, res) => {
   delete u.passwordHash
   delete u.refreshTokenHash
   delete u.prevRefreshTokenHash
+  delete u.prevRefreshTokenRotatedAt
   delete u.tokenVersion
   delete u.otpHash
   delete u.otpExpiresAt
@@ -47,7 +48,7 @@ router.patch('/me', async (req, res, next) => {
       req.user._id,
       { $set: update },
       { returnDocument: 'after', runValidators: true,
-        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpExpiresAt -otpAttempts' }
+        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -prevRefreshTokenRotatedAt -tokenVersion -otpHash -otpExpiresAt -otpAttempts' }
     )
     if (!updated)
       return res.status(404).json({ success: false, error: 'User not found' })
@@ -74,6 +75,7 @@ router.patch('/me/password', passwordChangeLimiter, async (req, res, next) => {
     user.passwordHash    = await hashPassword(newPassword)
     user.refreshTokenHash = undefined
     user.prevRefreshTokenHash = undefined
+    user.prevRefreshTokenRotatedAt = undefined
     user.tokenVersion = (user.tokenVersion ?? 0) + 1
     await user.save()
     res.clearCookie('refreshToken', clearRefreshCookieOptions())
