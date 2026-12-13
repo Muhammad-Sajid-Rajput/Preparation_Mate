@@ -134,11 +134,13 @@ export const ContactPage = () => (
     <section>
       <h2>Reaching the operator</h2>
       <p>
-        A public support email address has not been published for this deployment
-        yet. Until one is listed here, contact the person or organisation that gave
-        you access to this app, and include the email address on your account and
-        what you were doing when the problem happened. Never send your password or
-        a sign-in code: nobody operating this service needs them.
+        For support, privacy requests, or bug reports, email{' '}
+        <a href="mailto:muhammadsajidrajput20@gmail.com">
+          muhammadsajidrajput20@gmail.com
+        </a>{' '}
+        and include the email address on your account and what you were doing when
+        the problem happened. Never send your password or a sign-in code: nobody
+        operating this service needs them.
       </p>
     </section>
   </Shell>
