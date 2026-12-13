@@ -9,8 +9,6 @@ import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import MarkdownText from '../../components/ui/MarkdownText';
 
@@ -93,41 +91,13 @@ const NoteDetail = () => {
 
  if (loading) {
  return (
- <div className="font-sans antialiased text-on-surface space-y-6">
- {/* Breadcrumb skeleton */}
- <div className="h-[52px] border-b border-outline-variant flex items-center px-6 -mx-4 md:-mx-6 -mt-6 mb-6 bg-primary-fixed/40 animate-pulse">
- <div className="h-4 bg-primary-fixed-dim rounded w-48" />
+ <div className="font-sans antialiased text-on-surface">
+ <div className="h-11 w-72 bg-primary-fixed/40 rounded-xl animate-pulse mb-4" />
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+ <div className="premium-card h-[420px] lg:h-[calc(100dvh-260px)] lg:min-h-[480px] animate-pulse" />
+ <div className="premium-card h-[420px] lg:h-[calc(100dvh-260px)] lg:min-h-[480px] animate-pulse" />
  </div>
-
- <div className="flex flex-col lg:flex-row gap-4 w-full">
- {/* Left panel skeleton */}
- <div className="w-full lg:w-[55%] flex flex-col h-[500px]">
- <div className="premium-card flex flex-col flex-grow overflow-hidden gap-4">
- <div className="h-6 bg-primary-fixed/50 rounded w-1/4 animate-pulse" />
- <div className="flex-grow bg-primary-fixed/30 rounded-lg animate-pulse h-[400px]" />
- </div>
- </div>
-
- {/* Right panel skeleton */}
- <div className="w-full lg:w-[45%] flex flex-col gap-4">
- <div className="premium-card space-y-3">
- <div className="h-5 bg-primary-fixed/50 rounded w-1/3 animate-pulse" />
- <div className="h-4 bg-primary-fixed/30 rounded w-full animate-pulse" />
- <div className="h-4 bg-primary-fixed/30 rounded w-5/6 animate-pulse" />
- <div className="h-4 bg-primary-fixed/30 rounded w-2/3 animate-pulse" />
- <div className="h-4 bg-primary-fixed/30 rounded w-3/4 animate-pulse" />
- </div>
-
- <div className="premium-card space-y-3">
- <div className="h-5 bg-primary-fixed/50 rounded w-1/4 animate-pulse" />
- <div className="flex flex-wrap gap-2">
- {Array.from({ length: 6 }).map((_, idx) => (
- <div key={idx} className="h-7 w-20 bg-primary-fixed/30 rounded-full animate-pulse" />
- ))}
- </div>
- </div>
- </div>
- </div>
+ <div className="premium-card h-16 mt-4 animate-pulse" />
  </div>
  );
  }
@@ -150,243 +120,114 @@ const NoteDetail = () => {
 
  if (!note) return null;
 
+ const statusLabel = note.processingStatus === 'ready' ? 'Ready' : note.processingStatus === 'failed' ? 'Processing failed' : 'Processing';
+ const meta = [note.pageCount ? `${note.pageCount} pages` : null, `Uploaded ${formatDate(note.createdAt)}`, note.subject || null, statusLabel].filter(Boolean).join(' · ');
+ const quizDisabled = Boolean(note.processingStatus && note.processingStatus !== 'ready');
+
  return (
- <div className="font-sans antialiased text-on-surface">
+ <div className="font-sans antialiased text-on-surface pb-4">
  <PageHeader
+ className="!mb-4"
  icon={FileText}
  title={note.title}
  subtitle={
- <Link
- className="text-primary hover:underline text-[12px] flex items-center gap-1 font-semibold transition-colors"
- to={ROUTES.NOTES}
- >
+ <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold text-secondary">
+ <Link className="text-primary hover:underline flex items-center gap-1" to={ROUTES.NOTES}>
  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_back</span>
  Back to My Notes
  </Link>
+ <span aria-hidden="true">·</span>
+ <span>{meta}</span>
+ </span>
  }
  action={
  <div className="flex items-center gap-2 select-none">
- <Button
- variant="secondary"
- size="sm"
- onClick={() =>
- navigate(ROUTES.CHAT, {
- state: { noteId: note.id, noteTitle: note.title }
- })
- }
- className="flex items-center gap-1.5 h-10 px-4 text-sm"
- >
+ <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.CHAT, { state: { noteId: note.id, noteTitle: note.title } })} className="flex items-center gap-1.5 h-10 px-4 text-sm">
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">smart_toy</span>
  Ask AI
  </Button>
- <Button
- variant="primary"
- size="sm"
- onClick={() =>
- navigate(ROUTES.QUIZ_GENERATE, {
- state: { noteId: note.id, noteTitle: note.title }
- })
- }
- className="h-10 px-4 text-sm"
- >
+ <Button variant="primary" size="sm" disabled={quizDisabled} onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title } })} className="h-10 px-4 text-sm">
  Generate Quiz
  </Button>
  </div>
  }
  />
 
- {/* CONTENT AREA */}
- <div className="flex flex-col lg:flex-row gap-4 w-full">
- {/* LEFT COLUMN: PDF PREVIEW (55%) */}
- <div className="w-full lg:w-[55%] flex flex-col min-w-0">
- <div className="premium-card !p-0 flex flex-col flex-grow overflow-hidden">
- {/* Preview Header */}
- <div className="h-[44px] bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-4 select-none">
- <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">
- PDF Preview
- </span>
+ {citedExcerpt && (
+ <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 mb-4 text-left">
+ <p className="text-[13px] font-semibold text-amber-900">Cited in chat: excerpt {citedExcerpt} of this note, in document order. Exact page numbers are not stored, so use the summary and topics to locate it in the PDF.</p>
+ </div>
+ )}
+
+ {/* Main row: summary left (own scroll), preview right, equal height */}
+ <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+ <section className="premium-card !p-0 flex flex-col overflow-hidden min-w-0 h-[480px] lg:h-[calc(100dvh-264px)] lg:min-h-[500px]" aria-label="AI summary">
+ <div className="h-[44px] shrink-0 bg-surface-container-low border-b border-outline-variant flex items-center gap-2 px-4 select-none">
+ <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">auto_awesome</span>
+ <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">AI Summary</span>
+ {note.processingStatus === 'pending' && <span className="ml-auto text-[12px] font-semibold text-amber-700">Processing, updates on its own</span>}
+ </div>
+ <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 text-left text-sm text-secondary leading-relaxed font-medium">
+ {summaryText ? <MarkdownText text={summaryText} /> : (
+ <p className="italic text-[13px]">{note.processingStatus === 'pending' ? 'Summary is still being generated.' : note.processingStatus === 'failed' ? 'Summary could not be generated for this note.' : 'No summary available for this note.'}</p>
+ )}
+ {note.processingStatus === 'failed' && (
+ <button onClick={handleRetryProcessing} className="mt-3 px-3 py-1.5 bg-primary text-white rounded-lg text-[13px] font-bold">Retry processing</button>
+ )}
+ </div>
+ </section>
+
+ <section className="premium-card !p-0 flex flex-col overflow-hidden min-w-0 h-[560px] lg:h-[calc(100dvh-264px)] lg:min-h-[500px]" aria-label="PDF preview">
+ <div className="h-[44px] shrink-0 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-4 select-none">
+ <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">PDF Preview</span>
  {note.fileUrl && (
- <a
- className="text-primary flex items-center gap-1 hover:underline text-[13px] font-semibold"
- href={note.fileUrl}
- target="_blank"
- rel="noopener noreferrer"
- >
+ <a className="text-primary flex items-center gap-1 hover:underline text-[13px] font-semibold" href={note.fileUrl} target="_blank" rel="noopener noreferrer">
  <span>Open Original</span>
  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">open_in_new</span>
  </a>
  )}
  </div>
-
- {/* PDF Viewer */}
- <div className="relative w-full h-[70vh] min-h-[480px] lg:h-[calc(100vh-220px)] lg:min-h-[560px] bg-surface-container-low">
+ <div className="relative flex-1 min-h-0 bg-surface-container-low">
  {note.fileUrl ? (
  <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-[13px] font-medium text-secondary">Loading PDF preview...</div>}>
  <PdfPreview key={note.fileUrl} url={note.fileUrl.split('#')[0]} />
  </Suspense>
  ) : (
  <div className="absolute inset-0 p-8 text-center flex flex-col items-center justify-center gap-2">
- <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">
- find_in_page
- </span>
- <p className="text-body font-medium text-secondary">
- PDF preview not available
- </p>
+ <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">find_in_page</span>
+ <p className="text-body font-medium text-secondary">PDF preview not available</p>
  </div>
  )}
  </div>
- </div>
+ </section>
  </div>
 
- {/* RIGHT COLUMN: INSIGHTS (45%) */}
- <div className="w-full lg:w-[45%] flex flex-col gap-4">
- {citedExcerpt && (
- <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-left">
- <p className="text-[13px] font-bold text-amber-900">
- Cited in chat: excerpt {citedExcerpt} of this note, in document order.
- </p>
- <p className="text-[13px] font-semibold text-amber-800 mt-1">
- Exact page numbers are not stored for excerpts, so use the summary and topics below to locate it in the PDF.
- </p>
- </div>
- )}
- {/* AI SUMMARY CARD */}
- <Card className="text-left !p-5">
- <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center gap-2 select-none">
- <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] font-fill-1">
- auto_awesome
- </span>
- <span className="text-[13px] font-bold text-primary uppercase tracking-wider">AI Summary</span>
- </div>
- <div className="text-sm text-secondary leading-relaxed space-y-2 font-medium">
- {summaryText ? (
- <MarkdownText text={summaryText} />
- ) : (
- <p className="text-secondary italic text-[13px]">
- {note.processingStatus === 'pending'
- ? 'Summary is still being generated.'
- : note.processingStatus === 'failed'
- ? 'Summary could not be generated for this note.'
- : 'No summary available for this note.'}
- </p>
- )}
- {note.processingStatus === 'failed' && (
- <button onClick={handleRetryProcessing} className="mt-2 px-3 py-1.5 bg-primary text-white rounded-lg text-[13px] font-bold hover:bg-primary transition-all">
- Retry processing
- </button>
- )}
- {note.processingStatus === 'pending' && (
- <p className="text-[13px] font-semibold text-amber-700">Processing is still running. This page updates on its own.</p>
- )}
- </div>
- </Card>
-
- {/* EXTRACTED TOPICS CARD */}
- {topics.length > 0 && (
- <Card className="text-left !p-5">
- <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 flex items-center justify-between select-none">
- <div className="flex items-center gap-2">
- <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">
- push_pin
- </span>
- <span className="text-[13px] font-bold text-primary uppercase tracking-wider">Extracted Topics</span>
- </div>
- <Badge variant="brand">
- {topics.length} TOPICS
- </Badge>
- </div>
- <div className="flex flex-wrap gap-2">
+ {/* Bottom slim row: topics + secondary actions, necessary space only */}
+ <div className="premium-card !px-4 !py-3 mt-4 flex flex-col xl:flex-row xl:items-center gap-3 text-left">
+ <div className="flex items-start gap-2 min-w-0 flex-1">
+ <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">push_pin</span>
+ <div className="min-w-0">
+ <span className="text-[12px] font-bold text-primary uppercase tracking-wider">Topics{topics.length > 0 ? ` (${topics.length})` : ''}</span>
+ {topics.length > 0 ? (
+ <div className="flex flex-wrap gap-1.5 mt-1.5">
  {topics.map((topic, i) => (
- <button
- key={i}
- onClick={() =>
- navigate(ROUTES.QUIZ_GENERATE, {
- state: { noteId: note.id, noteTitle: note.title, topic }
- })
- }
- title={`Generate a quiz on ${topic}`}
- className="px-3 py-1.5 bg-primary-fixed/40 hover:bg-primary-fixed text-secondary rounded-full text-[13px] border border-outline-variant hover:border-primary/30 transition-all duration-200 select-none font-semibold shadow-sm"
- >
+ <button key={i} onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title, topic } })} title={`Generate a quiz on ${topic}`} className="px-2.5 py-1 bg-primary-fixed/40 hover:bg-primary-fixed text-secondary rounded-full text-[12px] border border-outline-variant hover:border-primary/30 transition-colors select-none font-semibold">
  {topic}
  </button>
  ))}
  </div>
- </Card>
- )}
-
- {/* ACTIONS CARD */}
- <Card className="text-left !p-5">
- <div className="pb-3 mb-3 border-b border-primary-fixed-dim/50 select-none">
- <span className="text-[13px] font-bold text-primary uppercase tracking-wider">Actions</span>
+ ) : <p className="text-[13px] text-secondary font-medium mt-0.5">No topics extracted yet.</p>}
  </div>
- <div className="flex flex-col gap-2">
- <Button
- variant="primary"
- disabled={Boolean(note.processingStatus && note.processingStatus !== 'ready')}
- onClick={() =>
- navigate(ROUTES.QUIZ_GENERATE, {
- state: { noteId: note.id, noteTitle: note.title }
- })
- }
- className="w-full h-10 flex items-center justify-start px-4 gap-3 text-[13px]"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-[20px]">quiz</span>
- Generate Quiz
- </Button>
- <Button
- variant="secondary"
- onClick={() =>
- navigate(ROUTES.CHAT, {
- state: { noteId: note.id, noteTitle: note.title }
- })
- }
- className="w-full h-10 flex items-center justify-start px-4 gap-3 text-[13px]"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-[20px]">smart_toy</span>
- Ask AI about this note
- </Button>
- <Button
- variant="secondary"
- onClick={() =>
- navigate(ROUTES.PLANNER_CREATE, {
- state: { topic: note.title }
- })
- }
- className="w-full h-10 flex items-center justify-start px-4 gap-3 text-[13px]"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-[20px]">calendar_add_on</span>
+ </div>
+ <div className="flex flex-wrap items-center gap-2 shrink-0 select-none">
+ <Button variant="secondary" size="sm" onClick={() => navigate(ROUTES.PLANNER_CREATE, { state: { topic: note.title } })} className="h-9 px-3 text-[13px] flex items-center gap-1.5">
+ <span aria-hidden="true" className="material-symbols-outlined text-[16px]">calendar_add_on</span>
  Add to Study Plan
  </Button>
- <button
- disabled={isDeleting}
- onClick={() => setShowConfirm(true)}
- className="w-full h-10 border border-transparent text-red-600 font-semibold rounded-lg flex items-center px-4 gap-3 text-[13px] hover:bg-red-50 hover:border-red-200 transition-all duration-200 disabled:opacity-50"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-[20px]">delete</span>
+ <button disabled={isDeleting} onClick={() => setShowConfirm(true)} className="h-9 px-3 border border-transparent text-red-600 font-semibold rounded-lg flex items-center gap-1.5 text-[13px] hover:bg-red-50 hover:border-red-200 transition-colors disabled:opacity-50">
+ <span aria-hidden="true" className="material-symbols-outlined text-[16px]">delete</span>
  Delete Note
  </button>
- </div>
- </Card>
-
- {/* QUICK STATS */}
- <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4 flex justify-between items-center select-none font-medium">
- <div className="flex flex-col text-left">
- <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Created</span>
- <span className="text-secondary text-[13px] font-semibold">{formatDate(note.createdAt)}</span>
- </div>
- <div className="w-[1px] h-8 bg-primary-fixed-dim/40"></div>
- <div className="flex flex-col text-left">
- <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Pages</span>
- <span className="text-secondary text-[13px] font-semibold">{note.pageCount || 'N/A'}</span>
- </div>
- <div className="w-[1px] h-8 bg-primary-fixed-dim/40"></div>
- <div className="flex flex-col text-left">
- <span className="text-[12px] text-primary uppercase font-bold tracking-wider">Format</span>
- <span className="text-secondary text-[13px] uppercase font-semibold">
- PDF
- </span>
- </div>
- </div>
  </div>
  </div>
 
