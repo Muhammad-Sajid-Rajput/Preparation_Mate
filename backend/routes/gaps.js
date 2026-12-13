@@ -19,10 +19,7 @@ router.get('/report', async (req, res, next) => {
 
     // 2. Fetch all notes to build a quick noteId -> noteTitle map
     const notes = await Note.find({ userId }).select('title').lean()
-    const noteMap = {}
-    notes.forEach(n => {
-      noteMap[n._id.toString()] = n.title
-    })
+    const noteMap = new Map(notes.map(n => [n._id.toString(), n.title]))
 
     // 3. Fetch user's quiz history to extract trend, quizCount, and history data points
     const quizResults = await QuizResult.find({ userId })
@@ -62,7 +59,7 @@ router.get('/report', async (req, res, next) => {
 
       // Note associations
       const noteId = liveNoteIdForTopic(name, topicNoteIdsMap, existingNoteIds)
-      const noteTitle = noteMap[noteId] || 'Custom Note'
+      const noteTitle = noteMap.get(noteId) || 'Custom Note'
 
       // Generate AI Insights text
       let insights = 'Practice more quizzes to help AI outline your custom learning report.'

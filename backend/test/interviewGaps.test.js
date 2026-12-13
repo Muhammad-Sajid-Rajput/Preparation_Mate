@@ -158,6 +158,6 @@ test('gaps history ignores empty and malformed results', () => {
     { completedAt: new Date(), quizId: null, topicScores: [{ topic: 'X', correct: 0, total: 0 }] },
     { quizId: { _id: 'q' }, topicScores: [{ topic: 'X', correct: 1, total: 1 }] },
   ])
-  assert.deepStrictEqual(topicPerformanceMap, {})
+  assert.deepStrictEqual(topicPerformanceMap, Object.create(null))
   assert.deepStrictEqual(historyPoints(undefined), [])
 })

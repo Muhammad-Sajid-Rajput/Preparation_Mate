@@ -9,14 +9,17 @@
 // Results without stored topicScores (legacy rows) fall back to the
 // populated questions, which must then include correctIndex.
 const buildTopicHistory = (quizResults) => {
+  // Topic names are AI/PDF-controlled, so every topic-keyed object is
+  // null-prototype: a topic named __proto__ or constructor must be an
+  // ordinary key, never a write to (or read from) Object.prototype.
   // topicName -> { dateString -> { correct, total } }
-  const topicPerformanceMap = {}
+  const topicPerformanceMap = Object.create(null)
   // topicName -> Set of quizId
-  const topicQuizzesMap = {}
+  const topicQuizzesMap = Object.create(null)
   // topicName -> noteId
-  const topicNoteMap = {}
+  const topicNoteMap = Object.create(null)
   // topicName -> [noteId, ...] every note a quiz on this topic came from
-  const topicNoteIdsMap = {}
+  const topicNoteIdsMap = Object.create(null)
 
   const record = (topic, dateStr, correct, total, quizId, noteIdStr) => {
     if (!topic || !(total > 0)) return
@@ -27,7 +30,7 @@ const buildTopicHistory = (quizResults) => {
     }
     if (!topicQuizzesMap[topic]) topicQuizzesMap[topic] = new Set()
     if (quizId) topicQuizzesMap[topic].add(quizId)
-    if (!topicPerformanceMap[topic]) topicPerformanceMap[topic] = {}
+    if (!topicPerformanceMap[topic]) topicPerformanceMap[topic] = Object.create(null)
     if (!topicPerformanceMap[topic][dateStr]) {
       topicPerformanceMap[topic][dateStr] = { correct: 0, total: 0 }
     }
@@ -83,7 +86,8 @@ const historyPoints = (performanceByDate) =>
 // history, not current state: it must leave gaps, review queue, and
 // readiness instead of offering Practice on a deleted note.
 const liveNoteIdForTopic = (topic, topicNoteIdsMap, existingNoteIds) => {
-  const ids = (topicNoteIdsMap || {})[topic] || []
+  const ids = (topicNoteIdsMap && Object.prototype.hasOwnProperty.call(topicNoteIdsMap, topic)
+    ? topicNoteIdsMap[topic] : null) || []
   return ids.find((id) => existingNoteIds.has(String(id))) || null
 }
 

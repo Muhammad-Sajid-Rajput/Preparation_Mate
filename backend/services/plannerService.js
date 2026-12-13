@@ -33,6 +33,9 @@ const avgLiveMastery = async (userId) => {
 
 // ─── HELPERS ────────────────────────────────────────────
 
+// note title -> note id, as a Map (titles are user-controlled keys).
+const buildNoteTitleMap = (notes) => new Map((notes || []).map((n) => [n.title, n._id]))
+
 const getTodayStr = (now = new Date()) => now.toISOString().split('T')[0]
 
 // Calendar-date (UTC) view of a stored examDate. A plan is expired only
@@ -356,9 +359,10 @@ Rules:
     throw Object.assign(new Error('AI returned no valid tasks. Your existing plan was kept.'), { statusCode: 502 })
   }
 
-  // Match note IDs to tasks
-  const noteMap = {}
-  notes.forEach(n => { noteMap[n.title] = n._id })
+  // Match note IDs to tasks. Titles are user-controlled, so this is a
+  // Map: a note titled __proto__ must resolve to its own id, not to
+  // Object.prototype.
+  const noteMap = buildNoteTitleMap(notes)
 
   const planFields = {
     userId, examName,
@@ -381,7 +385,7 @@ Rules:
     priority:        t.priority,
     completed:       false,
     sourceNoteTitle: t.sourceNoteTitle,
-    sourceNoteId:    t.sourceNoteTitle ? noteMap[t.sourceNoteTitle] || null : null,
+    sourceNoteId:    t.sourceNoteTitle ? noteMap.get(t.sourceNoteTitle) || null : null,
     metadata:        t.metadata,
     goal:            t.goal,
     whyThisMatters:  t.whyThisMatters,
@@ -949,7 +953,7 @@ exports.validatePlanInput = validatePlanInput
 exports._test = {
   dateStrOf, isExamDatePast, isPlanExpired, isExamToday, getDaysUntilExam,
   validatePlanInput, validateAITasks, sanitizeTaskMetadata,
-  sortTasksByPriority, computeReadiness,
+  sortTasksByPriority, computeReadiness, buildNoteTitleMap,
 }
 
 // Move one incomplete task to a chosen day (overdue rescue). Dates are

@@ -266,6 +266,26 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
 }
 
 
+// Per-topic correct/total for a submission. Topic names are
+// AI/PDF-controlled, so the breakdown is a Map: a topic named
+// __proto__ or constructor is an ordinary key, never a write to
+// Object.prototype (which used to poison the whole process).
+exports.buildTopicScores = (questions, answersArray) => {
+  const topicBreakdown = new Map() // topicName -> { correct, total }
+  ;(questions || []).forEach((q, idx) => {
+    const topic = q.topic || 'General Core'
+    if (!topicBreakdown.has(topic)) topicBreakdown.set(topic, { correct: 0, total: 0 })
+    const stats = topicBreakdown.get(topic)
+    stats.total++
+    if ((answersArray || [])[idx] === q.correctIndex) stats.correct++
+  })
+  return [...topicBreakdown.entries()].map(([topic, stats]) => ({
+    topic,
+    correct: stats.correct,
+    total: stats.total,
+  }))
+}
+
 exports.submitQuiz = async (userId, quizId, answers) => {
   const quiz = await Quiz.findOne({ _id: quizId, userId })
   if (!quiz) throw Object.assign(new Error('Quiz not found'), { statusCode: 404 })
@@ -282,34 +302,13 @@ exports.submitQuiz = async (userId, quizId, answers) => {
     return typeof userAnswer === 'string' ? parseInt(userAnswer, 10) : Number(userAnswer);
   });
 
-  let correctCount = 0
-  const topicBreakdown = {} // topicName -> { correct, total }
-
-  quiz.questions.forEach((q, idx) => {
-    const userAnswer = answersArray[idx]
-    const isCorrect = userAnswer === q.correctIndex
-    if (isCorrect) {
-      correctCount++
-    }
-
-    const t = q.topic || 'General Core'
-    if (!topicBreakdown[t]) {
-      topicBreakdown[t] = { correct: 0, total: 0 }
-    }
-    topicBreakdown[t].total++
-    if (isCorrect) {
-      topicBreakdown[t].correct++
-    }
-  })
+  const correctCount = quiz.questions.reduce(
+    (sum, q, idx) => sum + (answersArray[idx] === q.correctIndex ? 1 : 0), 0)
 
   const score = Math.round((correctCount / quiz.questions.length) * 100)
 
   // Save QuizResult
-  const topicScores = Object.entries(topicBreakdown).map(([topic, stats]) => ({
-    topic,
-    correct: stats.correct,
-    total: stats.total
-  }))
+  const topicScores = exports.buildTopicScores(quiz.questions, answersArray)
 
   let result
   try {

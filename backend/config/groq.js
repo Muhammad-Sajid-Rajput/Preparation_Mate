@@ -38,13 +38,77 @@ const getClient = (apiKey = getNextGroqKey()) => new Groq({
 
 // Bound total message size sent to the provider, whatever the caller
 // assembled (history, retrieved context, system prompt).
-const capMessages = (messages) => {
-  let remaining = AI_MAX_PROMPT_CHARS
-  return (Array.isArray(messages) ? messages : []).map((m) => {
-    const content = typeof m?.content === 'string' ? m.content : String(m?.content ?? '')
-    const capped = content.slice(0, Math.max(0, remaining))
-    remaining -= capped.length
-    return { ...m, content: capped }
+//
+// Budget is allocated by priority, not front-to-back: sequential
+// truncation let long history consume the whole cap and deleted the
+// final user question, so the model answered a question it never saw.
+// Order: system + final user question first (each guaranteed half the
+// cap when both alone overflow it), then caller-marked preserve
+// messages (retrieved note excerpts), then history newest first, so
+// the oldest history is dropped first. A history message that only
+// partly fits keeps its tail, the newest part. The preserve marker
+// is internal and stripped before anything reaches a provider.
+const capMessages = (messages, maxChars = AI_MAX_PROMPT_CHARS) => {
+  const cap = Math.max(0, Math.floor(maxChars) || 0)
+  const list = (Array.isArray(messages) ? messages : []).map((m) => {
+    const { preserve, ...rest } = m || {}
+    return {
+      ...rest,
+      preserve: preserve === true,
+      content: typeof m?.content === 'string' ? m.content : String(m?.content ?? ''),
+    }
+  })
+  const total = list.reduce((sum, m) => sum + m.content.length, 0)
+  if (total <= cap) return list.map(({ preserve, ...m }) => m)
+
+  let lastUserIdx = -1
+  list.forEach((m, i) => { if (m.role === 'user') lastUserIdx = i })
+  if (lastUserIdx === -1) lastUserIdx = list.length - 1
+  const systemIdx = list.flatMap((m, i) =>
+    (m.role === 'system' && i !== lastUserIdx ? [i] : []))
+  const systemTotal = systemIdx.reduce((sum, i) => sum + list[i].content.length, 0)
+  const finalLen = lastUserIdx >= 0 ? list[lastUserIdx].content.length : 0
+
+  const alloc = new Array(list.length).fill(0)
+  let finalAlloc = Math.min(finalLen, cap)
+  let systemAlloc = Math.min(systemTotal, cap - finalAlloc)
+  const half = Math.floor(cap / 2)
+  if (systemTotal > systemAlloc && systemAlloc < half && finalLen > half) {
+    systemAlloc = Math.min(systemTotal, half)
+    finalAlloc = Math.min(finalLen, cap - systemAlloc)
+  }
+  if (lastUserIdx >= 0) alloc[lastUserIdx] = finalAlloc
+  let remaining = cap - finalAlloc
+  for (const i of systemIdx) {
+    alloc[i] = Math.min(list[i].content.length, systemAlloc, remaining)
+    systemAlloc -= alloc[i]
+    remaining -= alloc[i]
+  }
+  // Preserved context next, in order, then history newest first.
+  const preservedIdx = list.flatMap((m, i) =>
+    (m.preserve && i !== lastUserIdx && m.role !== 'system' ? [i] : []))
+  const historyIdx = list.flatMap((m, i) =>
+    (!m.preserve && i !== lastUserIdx && m.role !== 'system' ? [i] : [])).reverse()
+  for (const i of [...preservedIdx, ...historyIdx]) {
+    if (remaining <= 0) break
+    alloc[i] = Math.min(list[i].content.length, remaining)
+    remaining -= alloc[i]
+  }
+
+  const historySet = new Set(historyIdx)
+  return list.flatMap((m, i) => {
+    const { preserve, ...rest } = m
+    if (alloc[i] <= 0) {
+      // Keep an originally-empty protected turn; drop emptied history.
+      const protectedTurn = i === lastUserIdx || m.role === 'system'
+      return protectedTurn && m.content.length === 0 ? [{ ...rest, content: '' }] : []
+    }
+    const content = alloc[i] >= m.content.length
+      ? m.content
+      : historySet.has(i)
+        ? m.content.slice(m.content.length - alloc[i])
+        : m.content.slice(0, alloc[i])
+    return [{ ...rest, content }]
   })
 }
 
@@ -174,7 +238,17 @@ const createChatCompletion = async (messages, opts = {}) => {
 
   try {
     console.warn(`[config/groq] Groq exhausted. Falling back to Gemini...`);
-    const prompt = capPrompt(flattenMessagesForGemini(cappedMessages));
+    // Flattening adds turn markers and a preamble, so cap the messages
+    // to the cap minus that overhead. Front-truncating the flattened
+    // string would cut the final user turn off the end.
+    let prompt = flattenMessagesForGemini(cappedMessages)
+    if (prompt.length > AI_MAX_PROMPT_CHARS) {
+      const contentChars = cappedMessages.reduce((sum, m) => sum + m.content.length, 0)
+      const overhead = prompt.length - contentChars
+      prompt = flattenMessagesForGemini(
+        capMessages(messages, Math.max(0, AI_MAX_PROMPT_CHARS - overhead)))
+    }
+    prompt = capPrompt(prompt)
 
     if (stream) {
       const { generateStream } = require('../services/ai/geminiService');

@@ -58,9 +58,20 @@ const clampMaxOutputTokens = (requested) =>
 // which retried the same failing model with every key a second time.
 const dedupeChain = (chain) => [...new Set((chain || []).filter(Boolean))]
 
-const capPrompt = (prompt) => {
+// Single-string prompts carry instructions at the head and the task
+// or question at the tail, so an over-cap prompt loses its middle,
+// never its end: front truncation used to delete the final question
+// (or the output-format instruction) while keeping all the history.
+const capPrompt = (prompt, maxChars = AI_MAX_PROMPT_CHARS) => {
   const text = typeof prompt === 'string' ? prompt : String(prompt ?? '')
-  return text.length > AI_MAX_PROMPT_CHARS ? text.slice(0, AI_MAX_PROMPT_CHARS) : text
+  const cap = Math.max(0, Math.floor(maxChars) || 0)
+  if (text.length <= cap) return text
+  if (cap === 0) return ''
+  const marker = '\n...[truncated]...\n'
+  if (cap <= marker.length) return text.slice(0, cap)
+  const keep = cap - marker.length
+  const head = Math.ceil(keep / 2)
+  return text.slice(0, head) + marker + text.slice(text.length - (keep - head))
 }
 
 class AttemptCapError extends Error {
