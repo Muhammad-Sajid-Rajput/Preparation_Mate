@@ -1,0 +1,217 @@
+import React from 'react';
+
+// Safe markdown renderer for AI-generated text. Builds React elements
+// only, never injects raw HTML, so model output cannot smuggle markup.
+// Handles headings, bold, italic, inline code, links, bullet and
+// numbered lists, tables, blockquotes, and fenced code blocks. It also
+// repairs common model habits: a heading and its first list item on
+// one line, numbered items run together in one paragraph, and an
+// inline "* " bullet after a colon.
+
+const INLINE_PATTERN = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|_[^_\n]+_|`[^`\n]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
+
+const parseInline = (text) =>
+  String(text)
+    .split(INLINE_PATTERN)
+    .map((part, index) => {
+      if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+        return (
+          <strong key={index} className="font-bold text-on-surface">
+            {parseInline(part.slice(2, -2))}
+          </strong>
+        );
+      }
+      if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
+        if (part.length > 2) return <em key={index}>{part.slice(1, -1)}</em>;
+      }
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        return (
+          <code key={index} className="px-1 py-0.5 rounded bg-primary-fixed/60 font-mono text-[12px]">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+      if (link) {
+        return (
+          <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">
+            {link[1]}
+          </a>
+        );
+      }
+      return part;
+    });
+
+const normalize = (text) =>
+  String(text || '')
+    .replace(/\r\n?/g, '\n')
+    // Heading marker stranded mid-line starts its own line.
+    .replace(/([^\n#])\s+(#{1,6}\s)/g, '$1\n$2')
+    // "### Key Topics 1. First item" on one line: split before item 1.
+    .replace(/^(#{1,6}\s+.*?)\s+(?=\d+[.)]\s)/gm, '$1\n')
+    // Numbered items run together: "... done. 2. **Next:** ..." splits.
+    .replace(/([.:])\s+(?=\d+[.)]\s+\*\*)/g, '$1\n')
+    // Inline bullet after a colon: "**Topic:** * detail" becomes a list.
+    .replace(/:\s+\*\s+/g, ':\n- ');
+
+const HEADING_CLASSES = {
+  1: 'text-base font-bold text-primary mt-4 mb-2 first:mt-0',
+  2: 'text-sm font-bold text-primary mt-4 mb-2 first:mt-0',
+  3: 'text-[13px] font-bold text-primary mt-3.5 mb-1.5 first:mt-0',
+  4: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
+  5: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
+  6: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
+};
+
+const renderLines = (text, keyPrefix) => {
+  const lines = normalize(text).split('\n');
+  const blocks = [];
+  let paragraph = [];
+  let list = null;
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push(
+        <p key={`${keyPrefix}-p${blocks.length}`} className="mb-2 last:mb-0 leading-relaxed">
+          {parseInline(paragraph.join(' '))}
+        </p>
+      );
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (list) {
+      const Tag = list.type === 'ol' ? 'ol' : 'ul';
+      blocks.push(
+        <Tag
+          key={`${keyPrefix}-l${blocks.length}`}
+          className={`${list.type === 'ol' ? 'list-decimal' : 'list-disc'} pl-5 space-y-1.5 my-2.5`}
+        >
+          {list.items.map((item, i) => (
+            <li key={i} className="leading-relaxed">{parseInline(item)}</li>
+          ))}
+        </Tag>
+      );
+      list = null;
+    }
+  };
+  const flushAll = () => { flushParagraph(); flushList(); };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i];
+    const line = raw.trim();
+
+    if (!line) { flushAll(); continue; }
+
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
+    if (heading) {
+      flushAll();
+      const level = heading[1].length;
+      const Tag = `h${Math.min(level + 1, 6)}`;
+      blocks.push(
+        <Tag key={`${keyPrefix}-h${blocks.length}`} className={HEADING_CLASSES[level]}>
+          {parseInline(heading[2].replace(/\s+#+\s*$/, ''))}
+        </Tag>
+      );
+      continue;
+    }
+
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+      flushAll();
+      blocks.push(<hr key={`${keyPrefix}-hr${blocks.length}`} className="my-3 border-outline-variant" />);
+      continue;
+    }
+
+    // Table: header row, separator row, body rows.
+    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())) {
+      flushAll();
+      const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = cells(line);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(cells(lines[i]));
+        i += 1;
+      }
+      i -= 1;
+      blocks.push(
+        <div key={`${keyPrefix}-t${blocks.length}`} className="overflow-x-auto my-2.5">
+          <table className="w-full text-left border-collapse text-[12px]">
+            <thead>
+              <tr>{head.map((h, j) => <th key={j} className="border border-outline px-2 py-1 bg-primary-fixed/40 font-bold">{parseInline(h)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={r}>{row.map((c, j) => <td key={j} className="border border-outline px-2 py-1">{parseInline(c)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    const bullet = line.match(/^[-*+]\s+(.*)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet || numbered) {
+      flushParagraph();
+      const type = numbered ? 'ol' : 'ul';
+      if (!list || list.type !== type) { flushList(); list = { type, items: [] }; }
+      list.items.push((bullet || numbered)[1]);
+      continue;
+    }
+
+    if (line.startsWith('> ')) {
+      flushAll();
+      blocks.push(
+        <blockquote key={`${keyPrefix}-q${blocks.length}`} className="border-l-2 border-primary pl-3 my-2.5 italic">
+          {parseInline(line.slice(2))}
+        </blockquote>
+      );
+      continue;
+    }
+
+    // Plain line: continuation of the last list item when indented,
+    // otherwise part of the current paragraph.
+    if (list && /^\s{2,}/.test(raw)) {
+      list.items[list.items.length - 1] += ` ${line}`;
+      continue;
+    }
+    flushList();
+    paragraph.push(line);
+  }
+  flushAll();
+  return blocks;
+};
+
+const MarkdownText = ({ text, className = '' }) => {
+  if (!text) return null;
+  const parts = String(text).split(/(```[\s\S]*?```)/g);
+  return (
+    <div className={className}>
+      {parts.map((part, index) => {
+        if (part.startsWith('```') && part.endsWith('```') && part.length > 6) {
+          const content = part.slice(3, -3);
+          const match = content.match(/^([a-zA-Z0-9+#-]+)\n/);
+          const language = match ? match[1] : '';
+          const code = match ? content.slice(match[0].length) : content;
+          return (
+            <div key={index} className="my-3 rounded-lg overflow-hidden border border-outline bg-slate-950 shadow-inner font-mono text-[12px] text-slate-200">
+              {language && (
+                <div className="bg-slate-900 px-4 py-1.5 text-[12px] text-slate-400 font-sans border-b border-slate-800 select-none">
+                  {language}
+                </div>
+              )}
+              <pre className="p-4 overflow-x-auto whitespace-pre leading-relaxed select-text">
+                <code>{code}</code>
+              </pre>
+            </div>
+          );
+        }
+        return <React.Fragment key={index}>{renderLines(part, `md${index}`)}</React.Fragment>;
+      })}
+    </div>
+  );
+};
+
+export default MarkdownText;

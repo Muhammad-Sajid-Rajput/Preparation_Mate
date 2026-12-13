@@ -9,6 +9,7 @@ import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
+import MarkdownText from '../../components/ui/MarkdownText';
 import PageHeader from '../../components/layout/PageHeader';
 import VoiceAnswer from '../../components/interview/VoiceAnswer';
 import { saveSessionState, loadSessionState, clearSessionState } from '../../utils/sessionState';
@@ -337,9 +338,9 @@ const InterviewQA = () => {
                         </div>
                       )}
                       {evaluations[qa.id].feedback && (
-                        <p className="text-[13px] font-semibold text-secondary leading-relaxed max-w-3xl whitespace-pre-wrap mb-4 select-text">
-                          {evaluations[qa.id].feedback}
-                        </p>
+                        <div className="text-[13px] font-semibold text-secondary leading-relaxed max-w-3xl mb-4 select-text">
+                          <MarkdownText text={evaluations[qa.id].feedback} />
+                        </div>
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface-container-lowest p-4">
@@ -350,9 +351,9 @@ const InterviewQA = () => {
                         </div>
                         <div className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4">
                           <span className="block text-[12px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
-                          <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
-                            {evaluations[qa.id].modelAnswer}
-                          </p>
+                          <div className="text-[13px] font-semibold text-secondary leading-relaxed select-text">
+                            <MarkdownText text={evaluations[qa.id].modelAnswer} />
+                          </div>
                         </div>
                       </div>
                       <p className="text-[12px] font-semibold text-secondary mt-3">

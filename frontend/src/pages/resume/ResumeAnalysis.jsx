@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import MarkdownText from '../../components/ui/MarkdownText';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 import { getResumeHistory } from '../../api/careerApi';
 
@@ -208,7 +209,7 @@ const ResumeAnalysis = () => {
                       <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] shrink-0 font-fill-1">
                         check_circle
                       </span>
-                      <span>{str}</span>
+                      <MarkdownText text={str} className="[&>p]:m-0" />
                     </li>
                   ))
                 ) : (
@@ -239,7 +240,7 @@ const ResumeAnalysis = () => {
                       <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[18px] shrink-0 font-fill-1">
                         cancel
                       </span>
-                      <span>{weak}</span>
+                      <MarkdownText text={weak} className="[&>p]:m-0" />
                     </li>
                   ))
                 ) : (
@@ -307,7 +308,7 @@ const ResumeAnalysis = () => {
                       Current
                     </span>
                     <p className="text-[13px] text-red-950 font-semibold italic leading-relaxed pt-3">
-                     "{rec.before}"
+                     "<MarkdownText text={rec.before} className="[&>p]:inline" />"
                     </p>
                   </div>
                   <div className="flex items-center justify-center bg-primary-fixed/20 w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-outline-variant">
@@ -320,7 +321,7 @@ const ResumeAnalysis = () => {
                       Suggested
                     </span>
                     <p className="text-[13px] text-emerald-950 font-bold leading-relaxed pt-3">
-                     "{rec.after}"
+                     "<MarkdownText text={rec.after} className="[&>p]:inline" />"
                     </p>
                   </div>
                 </div>

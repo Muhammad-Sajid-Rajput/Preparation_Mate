@@ -6,6 +6,7 @@ import * as notesApi from '../../api/notesApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
 import PageHeader from '../../components/layout/PageHeader';
+import MarkdownText from '../../components/ui/MarkdownText';
 import { Bot } from 'lucide-react';
 
 const normalizeMessages = (backendMessages) => {
@@ -19,141 +20,6 @@ const normalizeMessages = (backendMessages) => {
     isError: msg.isError || false,
     isStreaming: false,
   }));
-};
-
-const parseInlineStyles = (text) => {
-  const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
-  return parts.map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={index} className="font-bold text-primary">{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-      return <em key={index}>{part.slice(1, -1)}</em>;
-    }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return <code key={index} className="px-1 py-0.5 rounded bg-primary-fixed/60 font-mono text-[12px]">{part.slice(1, -1)}</code>;
-    }
-    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
-    if (link) {
-      return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-primary font-bold underline">{link[1]}</a>;
-    }
-    return part;
-  });
-};
-
-const renderFormattedText = (text) => {
-  if (!text) return null;
-
-  // Split content by code block markers (```lang ... ```)
-  const parts = text.split(/(```[\s\S]*?```)/g);
-
-  return parts.map((part, pIdx) => {
-    // If it's a code block
-    if (part.startsWith('```') && part.endsWith('```')) {
-      const content = part.slice(3, -3);
-      // Try to match the language prefix (e.g. javascript, html, python, etc.) followed by a newline
-      const match = content.match(/^([a-zA-Z0-9+#-]+)\n/);
-      const language = match ? match[1] : '';
-      const code = match ? content.slice(match[0].length) : content;
-
-      return (
-        <div key={pIdx} className="my-3 rounded-lg overflow-hidden border border-outline bg-slate-950 shadow-inner font-mono text-[12px] text-slate-200">
-          {language && (
-            <div className="bg-slate-900 px-4 py-1.5 text-[12px] text-slate-400 font-sans border-b border-slate-800 flex justify-between items-center select-none">
-              <span>{language}</span>
-            </div>
-          )}
-          <pre className="p-4 overflow-x-auto whitespace-pre leading-relaxed select-text">
-            <code>{code}</code>
-          </pre>
-        </div>
-      );
-    }
-
-    // Otherwise, parse standard paragraphs, headings and lists
-    const subParagraphs = part.split('\n\n');
-    return subParagraphs.map((para, spIdx) => {
-      const trimmed = para.trim();
-      if (!trimmed) return null;
-
-      const key = `${pIdx}-${spIdx}`;
-
-      // Headers (### Heading, ## Heading, # Heading)
-      if (trimmed.startsWith('### ')) {
-        return (
-          <h4 key={key} className="text-[13px] font-bold text-primary mt-3.5 mb-1.5 uppercase tracking-wide">
-            {parseInlineStyles(trimmed.slice(4))}
-          </h4>
-        );
-      }
-      if (trimmed.startsWith('## ')) {
-        return (
-          <h3 key={key} className="text-sm font-bold text-primary mt-4 mb-2">
-            {parseInlineStyles(trimmed.slice(3))}
-          </h3>
-        );
-      }
-      if (trimmed.startsWith('# ')) {
-        return (
-          <h2 key={key} className="text-base font-bold text-primary mt-5 mb-2.5">
-            {parseInlineStyles(trimmed.slice(2))}
-          </h2>
-        );
-      }
-
-      // Tables: header row, separator row, body rows
-      const tableLines = para.split('\n').filter((l) => l.trim().startsWith('|'));
-      if (tableLines.length >= 2 && /^\|[\s:|-]+\|$/.test(tableLines[1].trim())) {
-        const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-        const head = cells(tableLines[0]);
-        const rows = tableLines.slice(2).map(cells);
-        return (
-          <div key={key} className="overflow-x-auto my-2.5">
-            <table className="w-full text-left border-collapse text-[12px]">
-              <thead><tr>{head.map((h, i) => <th key={i} className="border border-outline px-2 py-1 bg-primary-fixed/40 font-bold">{parseInlineStyles(h)}</th>)}</tr></thead>
-              <tbody>{rows.map((row, r) => (
-                <tr key={r}>{row.map((c, i) => <td key={i} className="border border-outline px-2 py-1">{parseInlineStyles(c)}</td>)}</tr>
-              ))}</tbody>
-            </table>
-          </div>
-        );
-      }
-
-      // Numbered lists
-      if (/^\d+[.)]\s/.test(trimmed)) {
-        const lines = para.split('\n').filter((l) => /^\d+[.)]\s/.test(l.trim()));
-        if (lines.length > 0) {
-          return (
-            <ol key={key} className="list-decimal pl-5 space-y-1.5 my-2.5">
-              {lines.map((line, lIdx) => (
-                <li key={lIdx}>{parseInlineStyles(line.replace(/^\d+[.)]\s+/, ''))}</li>
-              ))}
-            </ol>
-          );
-        }
-      }
-
-      // Bullet lists
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        const lines = para.split('\n');
-        return (
-          <ul key={key} className="list-disc pl-5 space-y-1.5 my-2.5">
-            {lines.map((line, lIdx) => {
-              const cleanLine = line.replace(/^[-*]\s+/, '');
-              return <li key={lIdx}>{parseInlineStyles(cleanLine)}</li>;
-            })}
-          </ul>
-        );
-      }
-
-      // Normal paragraph
-      return (
-        <p key={key} className="mb-2 last:mb-0 leading-relaxed">
-          {parseInlineStyles(para)}
-        </p>
-      );
-    });
-  });
 };
 
 const AIAssistant = () => {
@@ -775,7 +641,7 @@ const AIAssistant = () => {
                     return (
                       <div key={msg.id} className="flex justify-end">
                         <div className="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-br-md bg-primary text-white text-[14px] leading-relaxed">
-                          {renderFormattedText(msg.text)}
+                          <MarkdownText text={msg.text} />
                         </div>
                       </div>
                     );
@@ -789,7 +655,7 @@ const AIAssistant = () => {
                             <div className="w-2 h-2 rounded-full bg-primary typing-dot" style={{ animationDelay: '0.2s' }} />
                             <div className="w-2 h-2 rounded-full bg-primary typing-dot" style={{ animationDelay: '0.4s' }} />
                           </div>
-                        ) : renderFormattedText(msg.text)}
+                        ) : <MarkdownText text={msg.text} />}
                       </div>
                       {msg.text && !msg.isStreaming && (
                         <button

@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import MarkdownText from '../../components/ui/MarkdownText';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 import { getAllNotes } from '../../api/notesApi';
 import { cleanTitle } from '../../utils/cleanText';
@@ -331,7 +332,7 @@ const QuizResults = () => {
                       <div className="p-3.5 rounded-lg bg-primary-fixed/40 border-l-2 border-primary flex gap-2 mt-3 text-[13px] font-semibold">
                         <div className="text-secondary leading-relaxed">
                           <span className="font-bold text-primary">Explanation: </span>
-                          {item.explanation}
+                          <MarkdownText text={item.explanation} className="inline [&>p]:inline" />
                         </div>
                       </div>
                     )}

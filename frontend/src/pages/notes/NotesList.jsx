@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import * as notesApi from '../../api/notesApi';
 import { formatRelativeTime } from '../../utils/formatDate';
+import { stripMarkdown } from '../../utils/cleanText';
 import { handleApiError } from '../../utils/handleApiError';
 import { useDebounce } from '../../hooks/useDebounce';
 import { ROUTES } from '../../constants/routes';
@@ -53,7 +54,7 @@ const STATUS_BADGE = {
 };
 
 const summarySnippet = (note) => {
-  const text = typeof note.summary === 'string' ? note.summary.replace(/\s+/g, ' ').trim() : '';
+  const text = typeof note.summary === 'string' ? stripMarkdown(note.summary) : '';
   if (text) return text;
   const status = statusOf(note);
   if (status === 'pending') return 'AI is reading this PDF. The summary and topics will appear here when processing finishes. This page updates automatically.';

@@ -12,6 +12,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
+import MarkdownText from '../../components/ui/MarkdownText';
 
 const NoteDetail = () => {
  const { id } = useParams();
@@ -85,10 +86,7 @@ const NoteDetail = () => {
  }
  };
 
- const summaryParagraphs =
- typeof note?.summary === 'string'
- ? note.summary.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
- : [];
+ const summaryText = typeof note?.summary === 'string' ? note.summary.trim() : '';
  const topics = Array.isArray(note?.extractedTopics) ? note.extractedTopics : [];
  // Fit the page to the preview width. Without this the browser PDF
  // viewer opens at 100% zoom, wider than the column, so the page is
@@ -270,8 +268,8 @@ const NoteDetail = () => {
  <span className="text-[13px] font-bold text-primary uppercase tracking-wider">AI Summary</span>
  </div>
  <div className="text-sm text-secondary leading-relaxed space-y-2 font-medium">
- {summaryParagraphs.length > 0 ? (
- summaryParagraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)
+ {summaryText ? (
+ <MarkdownText text={summaryText} />
  ) : (
  <p className="text-secondary italic text-[13px]">
  {note.processingStatus === 'pending'
