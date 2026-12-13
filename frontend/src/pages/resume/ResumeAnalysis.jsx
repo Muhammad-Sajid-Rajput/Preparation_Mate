@@ -167,11 +167,82 @@ const ResumeAnalysis = () => {
             </div>
             <p className="text-[13px] text-secondary font-semibold">
               {analysis.jobDescriptionProvided || analysis.hasJobDescription
-                ? 'Scored against the job description you provided, plus format and length checks. It is an estimate, not a guarantee from any employer system.'
-                : 'Scored against the target role you entered, plus format and length checks. Add a job description for a closer keyword comparison. It is an estimate, not a guarantee from any employer system.'}
+                ? 'Hybrid score: deterministic keyword, gap, and formatting checks blended with AI judgement. It is an estimate, not a guarantee from any employer system.'
+                : 'No job description provided: keyword match uses the target role only and carries less weight. Add a job description for a closer comparison. It is an estimate, not a guarantee from any employer system.'}
             </p>
           </div>
         </Card>
+
+        {analysis.scoreBreakdown && (
+          <Card className="!p-5 text-left">
+            <h3 className="text-[12px] font-bold text-primary mb-1">How this score is calculated</h3>
+            <p className="text-[13px] font-semibold text-secondary mb-4">
+              {analysis.scoreBreakdown.basis === 'job-description'
+                ? 'Keyword match, employment history, and formatting are computed directly from your resume text and the job description. AI judgement covers relevance and wording only.'
+                : 'No job description was provided, so keyword match is checked against the target role only and carries less weight. Add a job description for a closer comparison.'}
+            </p>
+            <div className="space-y-3">
+              {[
+                ['Keyword match', analysis.scoreBreakdown.keyword, analysis.scoreBreakdown.weights?.keyword],
+                ['Experience and gaps', analysis.scoreBreakdown.experience, analysis.scoreBreakdown.weights?.experience],
+                ['Formatting', analysis.scoreBreakdown.formatting, analysis.scoreBreakdown.weights?.formatting],
+                ['AI judgement', analysis.scoreBreakdown.aiJudgement, analysis.scoreBreakdown.weights?.aiJudgement],
+              ].map(([label, part, weight]) => (
+                <div key={label}>
+                  <div className="flex items-center justify-between text-[13px] font-bold">
+                    <span>{label} <span className="text-secondary font-semibold">({weight}% of score)</span></span>
+                    <span className="text-primary">{typeof part?.score === 'number' ? `${part.score} / 100` : 'Unknown'}</span>
+                  </div>
+                  <div className="mt-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden" role="progressbar" aria-label={label} aria-valuenow={part?.score ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full rounded-full" style={{ width: `${part?.score ?? 0}%`, background: 'rgb(var(--c-primary))' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {analysis.scoreBreakdown.keyword?.matchedKeywords?.length > 0 && (
+              <div className="mt-4">
+                <p className="text-[12px] font-bold text-secondary mb-2">
+                  Matched keywords ({analysis.scoreBreakdown.keyword.matchedKeywords.length} of {analysis.scoreBreakdown.keyword.keywordsChecked} checked)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {analysis.scoreBreakdown.keyword.matchedKeywords.map((kw) => (
+                    <Badge key={kw} variant="success" className="normal-case text-[12px] font-bold">{kw}</Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-4 text-[13px] font-semibold text-secondary space-y-1">
+              {analysis.scoreBreakdown.experience?.datedHistoryFound ? (
+                <p>
+                  Dated experience found: {Math.floor((analysis.scoreBreakdown.experience.totalMonths || 0) / 12)} years {(analysis.scoreBreakdown.experience.totalMonths || 0) % 12} months across {analysis.scoreBreakdown.experience.rangesFound} role{analysis.scoreBreakdown.experience.rangesFound === 1 ? '' : 's'}.
+                </p>
+              ) : (
+                <p>No dated employment ranges were found in the extracted text, so experience is scored as unknown rather than zero. Add month and year dates to each role.</p>
+              )}
+              {(analysis.scoreBreakdown.experience?.gaps || []).map((gap, idx) => (
+                <p key={idx}>Employment gap: {gap.months} months, {gap.from} to {gap.to}. Be ready to explain it briefly.</p>
+              ))}
+              {analysis.scoreBreakdown.experience?.datedHistoryFound && !(analysis.scoreBreakdown.experience?.gaps?.length) && (
+                <p>No employment gaps longer than three months were found.</p>
+              )}
+            </div>
+
+            {analysis.scoreBreakdown.formatting?.checks?.length > 0 && (
+              <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                {analysis.scoreBreakdown.formatting.checks.map((check) => (
+                  <li key={check.label} className="flex items-center gap-2 text-[13px] font-semibold text-secondary">
+                    <span aria-hidden="true" className={`material-symbols-outlined text-[16px] ${check.passed ? 'text-emerald-600' : 'text-red-500'}`}>
+                      {check.passed ? 'check_circle' : 'cancel'}
+                    </span>
+                    {check.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        )}
 
         {analysis.previous && typeof analysis.previous.atsScore === 'number' && scorePercent !== null && (
           <Card className="!p-5 text-left">
