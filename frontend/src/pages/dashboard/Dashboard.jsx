@@ -9,528 +9,536 @@ import TodaysMission from '../../components/planner/TodaysMission';
 import ReviewToday from '../../components/dashboard/ReviewToday';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import { clearGetCache } from '../../api/axiosInstance';
+import { ROUTES } from '../../constants/routes';
 
-// Derives a synthetic activity feed from real notes + quiz data
-const buildActivityFeed = (notes = [], quizzes = []) => {
- const noteItems = notes.slice(0, 4).map((n) => ({
- id: `note-${n.id || n._id}`,
- type: 'upload',
- text: `Uploaded notes:"${n.title}"`,
- timestamp: n.createdAt,
- meta: `${n.chunkCount || 0} chunks indexed`,
- }));
+// A topic needs at least this many answered questions before the
+// dashboard calls it weak. Below that it is not enough data yet,
+// the same rule the Knowledge Gaps page uses.
+const MIN_ATTEMPTS = 3;
 
- const quizItems = quizzes.slice(0, 4).map((q) => ({
- id: `quiz-${q.id || q._id}`,
- type: 'quiz',
- text: `Completed quiz:"${q.title}"`,
- timestamp: q.createdAt || q.completedAt,
- meta: q.results?.score != null ? `Score: ${Math.round(q.results.score)}%` : 'No score yet',
- }));
+const scoreOf = (quiz) => quiz?.results?.score ?? quiz?.score ?? null;
 
- return [...noteItems, ...quizItems]
- .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
- .slice(0, 12);
+const formatTime = (iso, nowMs) => {
+  const diffMins = Math.floor((nowMs - new Date(iso)) / 60000);
+  if (Number.isNaN(diffMins)) return '';
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+  const days = Math.floor(diffHours / 24);
+  return days === 1 ? '1 day ago' : `${days} days ago`;
 };
 
-// Short day labels for the streak widget
-const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-// Shimmer skeleton row for knowledge gaps loading state
 const GapSkeleton = () => (
- <div className="space-y-2">
- <div className="flex justify-between items-center">
- <div className="h-3.5 w-32 bg-primary-fixed-dim/60 rounded animate-shimmer" />
- <div className="h-3.5 w-12 bg-primary-fixed-dim/60 rounded animate-shimmer" />
- </div>
- <div className="h-1.5 w-full bg-primary-fixed-dim/40 rounded-full animate-shimmer" />
- </div>
+  <div className="space-y-2" aria-hidden="true">
+    <div className="flex justify-between items-center">
+      <div className="h-3.5 w-32 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+      <div className="h-3.5 w-12 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+    </div>
+    <div className="h-1.5 w-full bg-primary-fixed-dim/40 rounded-full animate-shimmer" />
+  </div>
+);
+
+const SectionTitle = ({ children, action }) => (
+  <div className="flex items-center justify-between mb-4">
+    <div className="pm-section-label">
+      <h3 className="text-[13px] font-bold text-on-surface">{children}</h3>
+    </div>
+    {action}
+  </div>
 );
 
 const Dashboard = () => {
- const navigate = useNavigate();
- const { user, refreshUser } = useContext(AuthContext);
- const { notes, notesError, fetchNotes } = useOutletContext();
+  const navigate = useNavigate();
+  const { user, refreshUser } = useContext(AuthContext);
+  const { notes, notesError, fetchNotes } = useOutletContext();
 
- // Real stats state with"--" defaults
- const [notesCount, setNotesCount] = useState('--');
- const [quizCount, setQuizCount] = useState('--');
- const [avgScore, setAvgScore] = useState('--');
- const [avgScoreCount, setAvgScoreCount] = useState(0);
+  const [quizzes, setQuizzes] = useState([]);
+  const [quizzesLoading, setQuizzesLoading] = useState(true);
+  const [gaps, setGaps] = useState([]);
+  const [gapsTopicCount, setGapsTopicCount] = useState(null);
+  const [gapsLoading, setGapsLoading] = useState(true);
+  const [plan, setPlan] = useState(null);
+  const [planLoaded, setPlanLoaded] = useState(false);
+  const [readinessScore, setReadinessScore] = useState(null);
+  const [loadErrors, setLoadErrors] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [nowMs] = useState(() => Date.now());
 
- // Activity feed
- const [activities, setActivities] = useState([]);
- const [activitiesLoading, setActivitiesLoading] = useState(true);
+  useEffect(() => {
+    const noteError = (label) => setLoadErrors((prev) => [...new Set([...prev, label])]);
+    refreshUser().catch(() => {});
 
- // Quizzes state
- const [quizzes, setQuizzes] = useState([]);
- const [quizzesLoading, setQuizzesLoading] = useState(true);
+    getGapsReport()
+      .then((report) => {
+        const topicsList = report?.topics || [];
+        setGapsTopicCount(topicsList.length);
+        setGaps(
+          topicsList
+            .map((t) => ({
+              name: t.name,
+              mastery: t.mastery,
+              noteId: t.noteId,
+              noteTitle: t.noteTitle,
+              correct: t.correct,
+              attempts: t.attempts,
+            }))
+            .filter((t) => t.mastery < 60)
+            .sort((a, b) => a.mastery - b.mastery)
+            .slice(0, 5)
+        );
+      })
+      .catch(() => noteError('knowledge gaps'))
+      .finally(() => setGapsLoading(false));
 
- // Gaps state
- const [gaps, setGaps] = useState([]);
- const [gapsTopicCount, setGapsTopicCount] = useState(null);
- const [gapsLoading, setGapsLoading] = useState(true);
+    quizzesApi.getAllQuizHistory()
+      .then((history) => setQuizzes(Array.isArray(history) ? history : []))
+      .catch(() => noteError('quiz history'))
+      .finally(() => setQuizzesLoading(false));
 
- // Planner states
- const [plan, setPlan] = useState(null);
- const [loadErrors, setLoadErrors] = useState([]);
- const [reloadKey, setReloadKey] = useState(0);
- const [readinessScore, setReadinessScore] = useState('--');
+    plannerApi.getPlan()
+      .then((planData) => {
+        setPlan(planData);
+        const expired = Boolean(planData) && (planData.expired || planData.status === 'expired');
+        // Readiness is a current-state number. An ended plan has
+        // none, so it is never fetched or shown for one.
+        if (planData && !expired) {
+          plannerApi.getReadinessScore()
+            .then((data) => {
+              if (data && typeof data.score === 'number') setReadinessScore(data.score);
+            })
+            .catch(() => noteError('readiness score'));
+        }
+      })
+      .catch((err) => {
+        setPlan(null);
+        if (err?.response?.status !== 404) noteError('study plan');
+      })
+      .finally(() => setPlanLoaded(true));
+    // refreshUser identity is stable via AuthContext; reloadKey is the
+    // explicit retry trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
 
- // Fetch statistics and list data on mount (excluding notes)
- useEffect(() => {
- setLoadErrors([]);
- const noteError = (label) => setLoadErrors((prev) => [...new Set([...prev, label])]);
- // Refresh user profile to ensure streak is up-to-date
- refreshUser().catch(() => {});
+  const notesLoaded = notes !== null && notes !== undefined;
+  const notesCount = notesLoaded ? notes.length : '--';
+  const quizHistoryFailed = loadErrors.includes('quiz history');
+  const scored = quizzes.map(scoreOf).filter((s) => typeof s === 'number');
+  const quizCount = quizHistoryFailed ? '--' : quizzesLoading ? '--' : quizzes.length;
+  const avgScore = quizHistoryFailed || scored.length === 0
+    ? '--'
+    : `${Math.round(scored.reduce((a, b) => a + b, 0) / scored.length)}%`;
 
- // A. Fetch gaps report
- getGapsReport()
- .then((report) => {
- const topicsList = report?.topics || [];
- setGapsTopicCount(topicsList.length);
- setGaps(
- topicsList
- .map((t) => ({ name: t.name, mastery: t.mastery, noteId: t.noteId, correct: t.correct, attempts: t.attempts }))
- .filter((t) => t.mastery < 60)
- .sort((a, b) => a.mastery - b.mastery)
- .slice(0, 10)
- );
- })
- .catch(() => noteError('knowledge gaps'))
- .finally(() => setGapsLoading(false));
+  const planExpired = Boolean(plan) && (plan.expired || plan.status === 'expired');
+  const daysLeft = plan?.examDate
+    ? Math.max(0, Math.ceil((new Date(plan.examDate) - nowMs) / 86400000))
+    : 0;
+  const planDaysLabel = planExpired
+    ? 'Plan ended'
+    : plan?.examToday
+      ? 'Exam today'
+      : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
 
- // B. Fetch quizzes
- quizzesApi.getAllQuizHistory()
- .then((history) => {
- setQuizzes(Array.isArray(history) ? history : []);
- })
- .catch(() => noteError('quiz history'))
- .finally(() => setQuizzesLoading(false));
+  const weeklyHours = (() => {
+    if (!plan || planExpired || !plan.tasks) return '--';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startOfWeek = new Date(today);
+    const dayOfWeek = today.getDay();
+    startOfWeek.setDate(today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1));
+    const mins = plan.tasks
+      .filter((t) => t.completed && t.completedAt && new Date(t.completedAt) >= startOfWeek)
+      .reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
+    return `${(mins / 60).toFixed(1)}h`;
+  })();
 
- // C. Fetch planner tasks
- plannerApi.getPlan()
- .then((planData) => {
- setPlan(planData);
- if (planData) {
- plannerApi.getReadinessScore()
- .then(data => {
- if (data && typeof data.score !== 'undefined') {
- setReadinessScore(data.score);
- }
- })
- .catch(() => noteError('readiness score'));
- }
- })
- .catch((err) => {
- setPlan(null);
- if (err?.response?.status !== 404) noteError('study plan');
- });
- }, [reloadKey]);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const displayName = user?.name?.split(' ')[0] || 'there';
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: 'long', day: 'numeric', month: 'long',
+  });
+  const streak = user?.studyStreak ?? 0;
+  const last7Days = Array.isArray(user?.last7Days) && user.last7Days.length === 7
+    ? user.last7Days
+    : Array.from({ length: 7 }, () => ({ date: null, active: false }));
 
- // Reactively update notes statistics and activity feed
- useEffect(() => {
- if (notes !== null) {
- setNotesCount(notes.length);
- const quizzesList = Array.isArray(quizzes) ? quizzes : [];
- if (loadErrors.includes('quiz history')) {
- setQuizCount('--');
- setAvgScore('--');
- } else if (quizzesList.length > 0) {
- setQuizCount(quizzesList.length);
- const scored = quizzesList.map((q) => q.results?.score ?? q.score).filter((s) => typeof s === 'number');
- setAvgScore(scored.length ? `${Math.round(scored.reduce((a, b) => a + b, 0) / scored.length)}%` : '--');
- setAvgScoreCount(scored.length);
- } else {
- setQuizCount(0);
- setAvgScore('--');
- }
- setActivities(buildActivityFeed(notes, quizzesList));
- setActivitiesLoading(quizzesLoading);
- }
- }, [notes, quizzes, quizzesLoading, loadErrors]);
+  const noNotes = notesLoaded && notes.length === 0;
+  const latestNote = notesLoaded && notes.length > 0 ? notes[0] : null;
+  const latestQuiz = quizzes.length > 0 ? quizzes[0] : null;
+  const recentQuizzes = quizzes.slice(0, 4);
 
- const getWeeklyHoursValue = () => {
- if (!plan || !plan.tasks) return '--';
- const today = new Date();
- today.setHours(0, 0, 0, 0);
- const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday...
- // Start of current week (assuming Monday start)
- const startOfWeek = new Date(today);
- const diff = today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
- startOfWeek.setDate(diff);
- startOfWeek.setHours(0,0,0,0);
+  const activities = [
+    ...(notesLoaded ? notes.slice(0, 4).map((n) => ({
+      id: `note-${n.id || n._id}`,
+      type: 'upload',
+      text: `Uploaded notes: "${n.title}"`,
+      timestamp: n.createdAt,
+      meta: `${n.chunkCount || 0} chunks indexed`,
+    })) : []),
+    ...quizzes.slice(0, 4).map((q) => ({
+      id: `quiz-${q.id || q._id}`,
+      type: 'quiz',
+      text: `Completed quiz: "${q.title}"`,
+      timestamp: q.createdAt || q.completedAt,
+      meta: scoreOf(q) != null ? `Score: ${Math.round(scoreOf(q))}%` : 'No score yet',
+    })),
+  ].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 6);
 
- const weeklyTasks = plan.tasks.filter(t => 
- t.completed && 
- t.completedAt && 
- new Date(t.completedAt) >= startOfWeek
- );
- const totalMins = weeklyTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
- const hrs = (totalMins / 60).toFixed(1);
- return `${hrs}h`;
- };
+  const quickActions = [
+    { icon: 'upload_file', label: 'Upload Notes', sub: 'PDF only', to: ROUTES.NOTES },
+    { icon: 'auto_awesome', label: 'Take a Quiz', sub: 'From your notes', to: ROUTES.QUIZ_GENERATE },
+    { icon: 'forum', label: 'Ask AI', sub: 'Chat with Assistant', to: ROUTES.CHAT },
+    { icon: 'event_note', label: "Today's Plan", sub: 'Review schedule', to: ROUTES.PLANNER },
+  ];
 
- const formatTime = (iso) => {
- const d = new Date(iso);
- const now = new Date();
- const diffMs = now - d;
- const diffMins = Math.floor(diffMs / 60000);
- if (diffMins < 1) return 'just now';
- if (diffMins < 60) return `${diffMins}m ago`;
- const diffHours = Math.floor(diffMins / 60);
- if (diffHours < 24) return `${diffHours}h ago`;
- return `${Math.floor(diffHours / 24)}d ago`;
- };
+  return (
+    <div className="space-y-5">
+      {(loadErrors.length > 0 || notesError) && (
+        <ErrorBanner
+          message={`Could not load ${[...loadErrors, ...(notesError ? ['notes'] : [])].join(', ')}. Sections below may be incomplete, this does not mean they are empty.`}
+          onRetry={() => { clearGetCache(); fetchNotes(true); setLoadErrors([]); setReloadKey((k) => k + 1); }}
+        />
+      )}
 
- // Greeting based on time of day
- const getGreeting = () => {
- const hour = new Date().getHours();
- if (hour < 12) return 'Good morning';
- if (hour < 17) return 'Good afternoon';
- return 'Good evening';
- };
+      {/* Greeting and streak */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="text-left">
+          <h2 className="text-[24px] font-bold tracking-tight text-on-surface leading-tight">
+            {greeting}, {displayName}.
+          </h2>
+          <p className="text-[14px] text-secondary mt-1">
+            {todayLabel}. {noNotes
+              ? 'Upload a note to start studying.'
+              : 'Here is where your studying stands today.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 self-start md:self-auto">
+          <div className="flex flex-col items-center">
+            <div className="flex items-center gap-1 text-amber-600">
+              <span aria-hidden="true" className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
+              <span className="font-data-mono text-[22px] font-bold leading-none">{streak}</span>
+            </div>
+            <span className="text-[12px] text-secondary font-semibold mt-0.5">day streak</span>
+          </div>
+          <div className="flex gap-1.5" aria-label="Last 7 days of recorded activity">
+            {last7Days.map((day, i) => {
+              const label = day.date
+                ? new Date(`${day.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' })
+                : ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i];
+              return (
+                <div
+                  key={day.date || i}
+                  className="flex flex-col items-center gap-1"
+                  title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}
+                >
+                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-amber-500' : 'bg-primary-fixed'}`} />
+                  <span className="text-[12px] font-bold text-secondary">{label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
- const displayName = user?.name?.split(' ')[0] || 'there';
- const streak = user?.studyStreak ?? 0;
+      {/* Zero notes: one clear first step. History stays below. */}
+      {noNotes && (
+        <section className="premium-card text-left" aria-label="Upload your first note">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <span aria-hidden="true" className="material-symbols-outlined text-primary !text-[36px] shrink-0">upload_file</span>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-[16px] font-bold text-on-surface">Upload your first note</h3>
+              <p className="text-[13px] text-secondary mt-0.5">
+                Your library is empty. Upload a PDF and Preparation Mate will summarise it,
+                find its topics, and build quizzes from it.
+                {quizzes.length > 0 ? ' Your past quiz history below is kept.' : ''}
+              </p>
+            </div>
+            <button
+              onClick={() => navigate(ROUTES.NOTES)}
+              className="min-h-[44px] px-5 rounded-lg bg-primary text-white text-[13px] font-bold shrink-0 hover:bg-primary/90 transition-colors"
+            >
+              Upload Notes
+            </button>
+          </div>
+        </section>
+      )}
 
- // Last 7 UTC days from real recorded activity. Today fills only
- // after a qualifying activity, never by assumption.
- const last7Days = Array.isArray(user?.last7Days) && user.last7Days.length === 7
- ? user.last7Days
- : Array.from({ length: 7 }, () => ({ date: null, active: false }));
- const nextMilestone = streak < 7 ? 7 : streak < 30 ? 30 : null;
+      {/* Today first: mission handles active, ended, and no plan */}
+      <TodaysMission />
+      <ReviewToday />
 
- const daysLeft = plan?.examDate ? Math.max(0, Math.ceil((new Date(plan.examDate) - new Date()) / (1000 * 60 * 60 * 24))) : 0;
- const planExpired = Boolean(plan) && (plan.expired || plan.meta?.expired || plan.status === 'expired');
- const planDaysLabel = planExpired ? 'Plan ended' : plan?.examToday ? 'Exam today' : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`;
+      {/* Continue where you left off */}
+      {(latestNote || latestQuiz) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {latestNote && (
+            <button
+              onClick={() => navigate(`/app/notes/${latestNote.id || latestNote._id}`)}
+              className="premium-card text-left hover:border-primary/50 transition-all"
+            >
+              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
+              <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{latestNote.title}</p>
+              <p className="text-[12px] text-secondary font-semibold mt-0.5">
+                {(latestNote.processingStatus || 'ready') === 'pending'
+                  ? 'Still processing'
+                  : latestNote.processingStatus === 'failed'
+                    ? 'Processing failed, open to retry'
+                    : 'Open note, summary and topics'}
+              </p>
+            </button>
+          )}
+          {latestQuiz && (
+            <button
+              onClick={() => navigate(ROUTES.QUIZZES)}
+              className="premium-card text-left hover:border-primary/50 transition-all"
+            >
+              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
+              <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{latestQuiz.title || 'Quiz'}</p>
+              <p className="text-[12px] text-secondary font-semibold mt-0.5">
+                {scoreOf(latestQuiz) != null
+                  ? `Scored ${Math.round(scoreOf(latestQuiz))}%. Open quiz history to review.`
+                  : 'Not scored yet. Open quiz history to continue.'}
+              </p>
+            </button>
+          )}
+        </div>
+      )}
 
- return (
- <div className="space-y-5">
- {(loadErrors.length > 0 || notesError) && (
- <ErrorBanner
- message={`Could not load ${[...loadErrors, ...(notesError ? ['notes'] : [])].join(', ')}. Sections below may be incomplete, this does not mean they are empty.`}
- onRetry={() => { clearGetCache(); fetchNotes(true); setReloadKey((k) => k + 1); }}
- />
- )}
+      {/* Stats: current library first, lifetime history labelled */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${planLoaded && plan ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-4`}>
+        <StatCard
+          title="Notes in library"
+          onClick={() => navigate(ROUTES.NOTES)}
+          value={notesCount}
+          icon="description"
+          accentColor="#0F52BA"
+        />
+        <StatCard
+          title="Quizzes taken (lifetime)"
+          onClick={() => navigate(ROUTES.QUIZZES)}
+          value={quizCount}
+          icon="quiz"
+          accentColor="#7C3AED"
+        />
+        <StatCard
+          title={scored.length ? `Avg score, lifetime (${scored.length} scored)` : 'Avg score (lifetime)'}
+          onClick={() => navigate(ROUTES.QUIZZES)}
+          value={avgScore}
+          icon="emoji_events"
+          accentColor="#D97706"
+        />
+        <StatCard
+          title="Planned time done this week"
+          onClick={() => navigate(ROUTES.PLANNER)}
+          value={weeklyHours}
+          icon="schedule"
+          accentColor="#16A34A"
+        />
+        {planLoaded && plan && (planExpired ? (
+          <div className="premium-card flex flex-col justify-between !pt-[14px] !pb-3 !px-4 text-left">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[13px] text-secondary font-semibold">Study plan</span>
+              <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-secondary">event_busy</span>
+            </div>
+            <p className="text-[15px] font-bold text-on-surface leading-tight">Plan ended</p>
+            <button
+              onClick={() => navigate(ROUTES.PLANNER_CREATE)}
+              className="text-primary text-[12px] font-bold hover:underline text-left mt-1 min-h-[24px]"
+            >
+              Create a new plan
+            </button>
+          </div>
+        ) : (
+          <div className="premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 text-left">
+            <div
+              className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
+              style={{
+                background: readinessScore === null ? '#5B6775'
+                  : readinessScore >= 70 ? '#16A34A'
+                    : readinessScore >= 40 ? '#D97706'
+                      : '#DC2626',
+              }}
+            />
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[12px] uppercase tracking-wider text-secondary font-bold">Exam readiness</span>
+              <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-secondary">assessment</span>
+            </div>
+            <span className="font-data-mono text-[22px] font-bold tabular-nums tracking-tight text-on-surface leading-none">
+              {readinessScore !== null ? `${readinessScore}%` : '--'}
+            </span>
+            <span className="text-[12px] text-secondary font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
+              {plan.examName} · {planDaysLabel}
+            </span>
+          </div>
+        ))}
+      </div>
 
+      {/* Weakest topics and quick actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 premium-card flex flex-col text-left">
+          <SectionTitle
+            action={(
+              <button
+                onClick={() => navigate(ROUTES.GAPS)}
+                className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5 min-h-[24px]"
+              >
+                View All
+                <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">chevron_right</span>
+              </button>
+            )}
+          >
+            Weakest Topics
+          </SectionTitle>
+          <div className="space-y-5">
+            {gapsLoading ? (
+              <>
+                <GapSkeleton />
+                <GapSkeleton />
+                <GapSkeleton />
+              </>
+            ) : gaps.length === 0 ? (
+              <p className="text-body text-secondary py-2">
+                {noNotes
+                  ? 'No topics to practise yet. Upload a note and take a quiz, and weak topics from that note will appear here.'
+                  : gapsTopicCount === 0
+                    ? 'No topics measured yet. Take a quiz from a note and your weak topics will appear here.'
+                    : 'No weak topics right now. Every measured topic from your current notes is at 60% mastery or above.'}
+              </p>
+            ) : (
+              gaps.map((topic) => {
+                const enoughData = (topic.attempts || 0) >= MIN_ATTEMPTS;
+                const colorClass = !enoughData
+                  ? 'text-secondary'
+                  : topic.mastery < 40 ? 'text-[#DC2626]' : 'text-[#D97706]';
+                const barColor = !enoughData
+                  ? 'bg-outline-variant'
+                  : topic.mastery < 40 ? 'bg-[#DC2626]' : 'bg-[#D97706]';
+                return (
+                  <div key={`${topic.noteId || 'note'}-${topic.name}`} className="space-y-2">
+                    <div className="flex justify-between items-center gap-3 text-[13px]">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-on-surface truncate">{topic.name}</p>
+                        {topic.noteTitle && (
+                          <p className="text-[12px] text-secondary truncate">From {topic.noteTitle}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className={`font-data-mono font-bold ${colorClass}`}>
+                          {enoughData
+                            ? `${topic.correct ?? 0}/${topic.attempts} · ${topic.mastery}%`
+                            : 'Not enough data yet'}
+                        </span>
+                        <button
+                          onClick={() => navigate(ROUTES.QUIZ_GENERATE, {
+                            state: { noteId: topic.noteId, topic: topic.name },
+                          })}
+                          className="px-3 min-h-[32px] bg-primary text-white rounded-full text-[12px] font-bold hover:bg-primary/90 transition-colors"
+                        >
+                          Practice
+                        </button>
+                      </div>
+                    </div>
+                    <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-full h-1.5 overflow-hidden">
+                      <div className={`h-1.5 rounded-full ${barColor}`} style={{ width: `${topic.mastery}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
 
- {/* ROW 1: WELCOME + STREAK */}
- <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
- <div className="md:col-span-12 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
- <div className="flex flex-col text-left">
- <h2 className="text-[24px] font-bold tracking-tight text-on-surface leading-tight">
- {getGreeting()}, {displayName}.
- </h2>
- <p className="text-[14px] text-secondary mt-1">
- {notesCount === 0 && quizCount === 0 ? 'Your study desk is ready. Start by uploading a note.' :"Here is where your studying stands today."}
- </p>
- </div>
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="premium-card text-left">
+            <SectionTitle>Quick Actions</SectionTitle>
+            <div className="grid grid-cols-2 gap-3">
+              {quickActions.map((action) => (
+                <button
+                  key={action.label}
+                  onClick={() => navigate(action.to)}
+                  className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-colors"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">{action.icon}</span>
+                  <span className="text-[13px] font-bold text-on-surface">{action.label}</span>
+                  <span className="text-[12px] text-secondary">{action.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
- {/* 7-day Streak Widget */}
- <div className="flex items-center gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3">
- <div className="flex flex-col items-center">
- <div className="flex items-center gap-1 text-amber-600">
- <span aria-hidden="true" className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
- <span className="font-data-mono text-[22px] font-bold leading-none">{streak}</span>
- </div>
- <span className="text-[12px] text-secondary font-semibold mt-0.5">day streak</span>
- </div>
- <div className="flex flex-col gap-1.5">
- <div className="flex gap-1.5">
- {last7Days.map((day, i) => {
- const isToday = i === 6;
- const label = day.date
- ? new Date(`${day.date}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' })
- : DAY_LABELS[i];
- return (
- <div key={day.date || i} className="flex flex-col items-center gap-1"
- title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}>
- <div
- className={`w-3 h-3 rounded-full transition-all ${isToday ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-amber-500' : 'bg-primary-fixed'}`}
- />
- <span className="text-[12px] font-bold text-secondary">{label}</span>
- </div>
- );
- })}
- </div>
- <p className="text-[12px] font-semibold text-secondary max-w-[240px]">
- Counts note uploads, quizzes, chat, planner tasks, interview answers, and resume reviews. Days run on UTC.
- {nextMilestone ? ` Next milestone: ${streak} of ${nextMilestone} days.` : ''}
- </p>
- </div>
- </div>
- </div>
- </div>
+          <div className="premium-card text-left flex-1">
+            <SectionTitle
+              action={recentQuizzes.length > 0 ? (
+                <button
+                  onClick={() => navigate(ROUTES.QUIZZES)}
+                  className="text-primary text-[12px] font-bold hover:underline min-h-[24px]"
+                >
+                  All quizzes
+                </button>
+              ) : null}
+            >
+              Recent Quizzes
+            </SectionTitle>
+            {quizzesLoading ? (
+              <div className="space-y-3" aria-hidden="true">
+                <div className="h-3.5 w-40 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+                <div className="h-3.5 w-32 bg-primary-fixed-dim/40 rounded animate-shimmer" />
+              </div>
+            ) : recentQuizzes.length === 0 ? (
+              <p className="text-body text-secondary">
+                No quizzes yet. Generate one from a note and it will show up here.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {recentQuizzes.map((quiz) => (
+                  <li key={quiz.id || quiz._id} className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-on-surface truncate">{quiz.title || 'Quiz'}</p>
+                      <p className="text-[12px] text-secondary">{formatTime(quiz.createdAt || quiz.completedAt, nowMs)}</p>
+                    </div>
+                    <span className="font-data-mono text-[13px] font-bold text-on-surface shrink-0">
+                      {scoreOf(quiz) != null ? `${Math.round(scoreOf(quiz))}%` : 'Not scored'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
 
- {/* TODAY FIRST: full mission with next task and Start actions */}
- <TodaysMission />
-
- <ReviewToday />
-
- {/* CONTINUE: last note and last quiz, from real data */}
- {(notes?.length > 0 || quizzes.length > 0) && (
- <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
- {notes?.length > 0 && (
- <button onClick={() => navigate(`/app/notes/${notes[0].id || notes[0]._id}`)}
- className="premium-card text-left hover:border-primary/50 transition-all">
- <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
- <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{notes[0].title}</p>
- <p className="text-[12px] text-secondary font-semibold mt-0.5">
- {notes[0].processingStatus === 'pending' ? 'Still processing' : notes[0].processingStatus === 'failed' ? 'Processing failed, open to retry' : 'Open note, summary and topics'}
- </p>
- </button>
- )}
- {quizzes.length > 0 && (
- <button onClick={() => navigate('/app/quizzes')}
- className="premium-card text-left hover:border-primary/50 transition-all">
- <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
- <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{quizzes[0].title || 'Quiz'}</p>
- <p className="text-[12px] text-secondary font-semibold mt-0.5">
- {(quizzes[0].results?.score ?? quizzes[0].score) != null
- ? `Scored ${Math.round(quizzes[0].results?.score ?? quizzes[0].score)}%. Open quiz history to review.`
- : 'Not scored yet. Open quiz history to continue.'}
- </p>
- </button>
- )}
- </div>
- )}
-
- {/* ROW 2: STAT CARDS — 5 columns if plan exists, else 4 */}
- <div className={`grid grid-cols-1 sm:grid-cols-2 ${plan ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-4`}>
- <StatCard
- className=""
- title="Notes uploaded"
- onClick={() => navigate('/app/notes')}
- value={notesCount}
- icon="description"
- accentColor="#0F52BA"
- trend="none"
- />
- <StatCard
- className=""
- title="Quizzes taken"
- onClick={() => navigate('/app/quizzes')}
- value={quizCount}
- icon="quiz"
- accentColor="#7C3AED"
- trend="none"
- />
- <StatCard
- className=""
- title={avgScoreCount ? `Avg score (${avgScoreCount} scored)` : 'Avg score'}
- onClick={() => navigate('/app/quizzes')}
- value={avgScore}
- icon="emoji_events"
- accentColor="#D97706"
- trend="none"
- />
- <StatCard
- className=""
- title="Planned time done this week"
- onClick={() => navigate('/app/planner')}
- value={getWeeklyHoursValue()}
- icon="schedule"
- accentColor="#16A34A"
- trend="none"
- />
- {plan && (
- <div className="premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4">
- <div
- className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
- style={{
- background: readinessScore === '--' ? '#5B6775'
- : readinessScore >= 70 ? '#16A34A'
- : readinessScore >= 40 ? '#D97706'
- : '#DC2626'
- }}
- />
- <div className="flex items-center justify-between mb-1 select-none">
- <span className="text-[12px] uppercase tracking-wider text-secondary font-bold">
- EXAM READINESS
- </span>
- <span aria-hidden="true" className="material-symbols-outlined !text-[18px]" style={{
- color: readinessScore === '--' ? '#5B6775'
- : readinessScore >= 70 ? '#16A34A'
- : readinessScore >= 40 ? '#D97706'
- : '#DC2626'
- }}>
- assessment
- </span>
- </div>
- <div className="flex flex-col mt-0.5 text-left">
- <span className="font-data-mono text-[22px] font-bold tabular-nums tracking-tight text-on-surface leading-none">
- {readinessScore !== '--' ? `${readinessScore}%` : '--'}
- </span>
- <span className="text-[12px] text-secondary font-semibold mt-1 truncate" title={`${plan.examName} · ${planDaysLabel}`}>
- {plan.examName} · {planDaysLabel} · from task completion and topic mastery
- </span>
- </div>
- </div>
- )}
- </div>
-
- {/* ROW 3: KNOWLEDGE GAPS + QUICK ACTIONS */}
- <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
- {/* Knowledge Gaps */}
- <div className="lg:col-span-7 premium-card flex flex-col">
- <div className="flex items-center justify-between mb-4">
- <div className="pm-section-label">
- <h3 className="text-[13px] font-bold text-on-surface">Knowledge Gaps</h3>
- </div>
- <button
- onClick={() => navigate('/app/gaps')}
- className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5"
- >
- View All
- <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">chevron_right</span>
- </button>
- </div>
- <div className="space-y-6 text-left">
- {gapsLoading ? (
- <>
- <GapSkeleton />
- <GapSkeleton />
- <GapSkeleton />
- </>
- ) : gaps.length === 0 ? (
- <div className="text-body text-secondary py-4">
- {gapsTopicCount === 0 ? 'No topics measured yet. Take a quiz from a note and your weak topics will appear here.' : 'No weak topics right now. Every measured topic is at 60% mastery or above.'}
- </div>
- ) : (
- gaps.map((topic, index) => {
- const colorClass = topic.mastery < 40 ? 'text-[#DC2626]' : 'text-[#D97706]';
- const barColor = topic.mastery < 40 ? 'bg-[#DC2626]' : 'bg-[#D97706]';
- return (
- <div key={index} className="space-y-2">
- <div className="flex justify-between items-center text-[13px]">
- <span className="font-semibold text-on-surface">{topic.name}</span>
- <div className="flex items-center gap-4">
- <span className={`font-data-mono font-bold ${colorClass}`}>
- {topic.attempts ? `${topic.correct ?? 0}/${topic.attempts} · ` : ''}{topic.mastery}%
- </span>
- <button
- onClick={() =>
- navigate('/app/quizzes/generate', {
- state: { noteId: topic.noteId, topic: topic.name },
- })
- }
- className="px-3 py-1 bg-primary text-white rounded-full text-[12px] font-bold duration-200 transition-all"
- >
- Practice
- </button>
- </div>
- </div>
- <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-full h-1.5 overflow-hidden">
- <div
- className={`h-1.5 rounded-full ${barColor}`}
- style={{ width: `${topic.mastery}%` }}
- />
- </div>
- </div>
- );
- })
- )}
- </div>
- </div>
-
- {/* Quick Actions */}
- <div className="lg:col-span-5 flex flex-col gap-4">
- <div className="premium-card flex-1">
- <div className="pm-section-label mb-5">
- <h3 className="text-[13px] font-bold text-on-surface">Quick Actions</h3>
- </div>
- <div className="grid grid-cols-2 gap-3 text-left">
- <button
- onClick={() => navigate('/app/notes')}
- className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-all duration-200"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">upload_file</span>
- <span className="text-[13px] font-bold text-on-surface">Upload Notes</span>
- <span className="text-[12px] text-secondary">PDF only</span>
- </button>
- <button
- onClick={() => navigate('/app/quizzes/generate')}
- className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-all duration-200"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">auto_awesome</span>
- <span className="text-[13px] font-bold text-on-surface">Take a Quiz</span>
- <span className="text-[12px] text-secondary">AI Generated</span>
- </button>
- <button
- onClick={() => navigate('/app/chat')}
- className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-all duration-200"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">forum</span>
- <span className="text-[13px] font-bold text-on-surface">Ask AI</span>
- <span className="text-[12px] text-secondary">Chat with Assistant</span>
- </button>
- <button
- onClick={() => navigate('/app/planner')}
- className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-all duration-200"
- >
- <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">event_note</span>
- <span className="text-[13px] font-bold text-on-surface">Today's Plan</span>
- <span className="text-[12px] text-secondary">Review schedule</span>
- </button>
- </div>
- </div>
- </div>
- </div>
-
- {/* ROW 4: RECENT ACTIVITY */}
- <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
- {/* Recent Activity */}
- <div className="lg:col-span-12 premium-card text-left">
- <div className="pm-section-label mb-4">
- <h3 className="text-[13px] font-bold text-on-surface">Recent Activity</h3>
- </div>
- <div className="space-y-4">
- {activitiesLoading ? (
- <div className="space-y-4">
- {[...Array(3)].map((_, i) => (
- <div key={i} className="flex gap-4 items-center">
- <div className="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim/60 animate-shimmer shrink-0" />
- <div className="flex flex-col gap-1.5 flex-1">
- <div className="h-3 w-48 bg-primary-fixed-dim/60 rounded animate-shimmer" />
- <div className="h-2.5 w-28 bg-primary-fixed-dim/40 rounded animate-shimmer" />
- </div>
- </div>
- ))}
- </div>
- ) : activities.length === 0 ? (
- <div className="py-6 text-center">
- <span aria-hidden="true" className="material-symbols-outlined text-secondary/40 text-4xl mb-2 block">
- inbox
- </span>
- <p className="text-body text-secondary">
- No activity yet. Upload some notes or take a quiz!
- </p>
- </div>
- ) : (
- activities.map((act) => (
- <div key={act.id} className="flex gap-4 items-center animate-fade-in">
- <div
- className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-primary'
- : act.type === 'upload' ? 'bg-green-500'
- : 'bg-outline-variant'
- }`}
- />
- <div className="flex flex-col">
- <p className="text-body font-semibold text-on-surface">{act.text}</p>
- <p className="text-[12px] text-secondary">
- {act.meta} • {formatTime(act.timestamp)}
- </p>
- </div>
- </div>
- ))
- )}
- </div>
- </div>
-
- </div>
- </div>
- );
+      {/* Recent activity */}
+      <div className="premium-card text-left">
+        <SectionTitle>Recent Activity</SectionTitle>
+        {quizzesLoading && !notesLoaded ? (
+          <div className="space-y-4" aria-hidden="true">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="flex gap-4 items-center">
+                <div className="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim/60 animate-shimmer shrink-0" />
+                <div className="h-3 w-48 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+              </div>
+            ))}
+          </div>
+        ) : activities.length === 0 ? (
+          <p className="text-body text-secondary py-2">
+            No activity yet. Upload a note or take a quiz and it will appear here.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {activities.map((act) => (
+              <div key={act.id} className="flex gap-4 items-center">
+                <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-primary' : 'bg-green-500'}`} />
+                <div className="min-w-0">
+                  <p className="text-body font-semibold text-on-surface truncate">{act.text}</p>
+                  <p className="text-[12px] text-secondary">{act.meta} · {formatTime(act.timestamp, nowMs)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default Dashboard;
