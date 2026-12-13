@@ -385,22 +385,29 @@ const KnowledgeGaps = () => {
     </div>
   );
 
-  const renderEmpty = () => (
+  const renderEmpty = () => {
+    const zeroNotes = report?.noteCount === 0;
+    return (
     <section className="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-5 py-10 text-center">
-      <h2 className="text-[18px] font-bold text-on-surface">No quiz answers yet</h2>
+      <h2 className="text-[18px] font-bold text-on-surface">{zeroNotes ? 'No notes in your library' : 'No quiz answers yet'}</h2>
       <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-secondary">
-        Knowledge gaps appear after you answer quiz questions. Start from a note, take a short quiz, then come back to see what needs practice.
+        {zeroNotes
+          ? 'Upload a note and take a quiz from it. Knowledge gaps from deleted notes are history, so nothing is shown here until new answers exist.'
+          : 'Knowledge gaps appear after you answer quiz questions. Start from a note, take a short quiz, then come back to see what needs practice.'}
       </p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         <Button variant="primary" onClick={() => navigate(ROUTES.NOTES)}>
-          Go to my notes
+          {zeroNotes ? 'Upload a note' : 'Go to my notes'}
         </Button>
-        <Button variant="secondary" onClick={() => navigate(ROUTES.QUIZ_GENERATE)}>
-          Generate a quiz
-        </Button>
+        {!zeroNotes && (
+          <Button variant="secondary" onClick={() => navigate(ROUTES.QUIZ_GENERATE)}>
+            Generate a quiz
+          </Button>
+        )}
       </div>
     </section>
-  );
+    );
+  };
 
   const renderReviewQueue = () => {
     if (!reviewQueue.length) return null;

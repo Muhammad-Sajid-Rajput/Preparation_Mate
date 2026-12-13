@@ -103,8 +103,8 @@ const Profile = () => {
 
   const statItems = [
     { label: 'Notes', value: stats ? stats.notesCount : '--' },
-    { label: 'Quizzes taken', value: stats ? stats.quizCount : '--' },
-    { label: 'Average score', value: stats?.avgScore != null ? `${stats.avgScore}%` : '--' },
+    { label: 'Quizzes taken (lifetime)', value: stats ? stats.quizCount : '--' },
+    { label: 'Average score (lifetime)', value: stats?.avgScore != null ? `${stats.avgScore}%` : '--' },
     { label: 'Study streak', value: `${stats?.streak ?? user?.studyStreak ?? 0} days` },
   ];
 

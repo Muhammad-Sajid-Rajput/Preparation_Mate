@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Award, ClipboardList, ChevronRight } from 'lucide-react';
 import * as quizzesApi from '../../api/quizzesApi';
 import { handleApiError } from '../../utils/handleApiError';
@@ -13,6 +13,8 @@ import { loadSessionState, clearSessionState } from '../../utils/sessionState';
 
 const QuizHistory = () => {
  const navigate = useNavigate();
+ const { notes } = useOutletContext() || {};
+ const hasNotes = Array.isArray(notes) && notes.length > 0;
  const [history, setHistory] = useState([]);
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState(null);
@@ -216,7 +218,7 @@ const QuizHistory = () => {
  {item.subject || item.title || 'Quiz'}
  </span>
  <span className="text-[12px] text-secondary font-semibold mt-1 truncate max-w-full">
- {item.noteTitle ? `From: ${item.noteTitle}` : 'Custom Quiz'}
+ {item.noteTitle ? `From: ${item.noteTitle}${item.noteDeleted ? ' (note deleted)' : ''}` : 'Custom Quiz'}
  </span>
  </div>
  <div className="hidden sm:flex sm:col-span-2 flex-col gap-1 items-center justify-center py-2">
@@ -266,11 +268,12 @@ const QuizHistory = () => {
  subtitle="Test your knowledge and track your scores"
  action={
  <button
- onClick={() => navigate('/app/quizzes/generate')}
+ onClick={() => navigate(hasNotes ? '/app/quizzes/generate' : ROUTES.NOTES)}
+ title={hasNotes ? undefined : 'Upload a note first'}
  className="h-btn_height_default px-4 premium-btn-primary rounded-lg flex items-center gap-2 font-bold transition-all duration-200 text-[13px]"
  >
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">auto_awesome</span>
- Generate Quiz
+ {hasNotes ? 'Generate Quiz' : 'Upload a note first'}
  </button>
  }
  />

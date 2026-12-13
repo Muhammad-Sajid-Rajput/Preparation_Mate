@@ -38,7 +38,7 @@ const CommandPalette = ({ notes }) => {
   const items = useMemo(() => {
     const actions = [
       { id: 'action-upload', group: 'Actions', label: 'Upload a note', icon: 'upload_file', run: () => navigate(ROUTES.NOTES) },
-      { id: 'action-quiz', group: 'Actions', label: 'Generate a quiz', icon: 'auto_awesome', run: () => navigate(ROUTES.QUIZ_GENERATE) },
+      { id: 'action-quiz', group: 'Actions', label: (notes || []).length ? 'Generate a quiz' : 'Upload a note first', icon: 'auto_awesome', run: () => navigate((notes || []).length ? ROUTES.QUIZ_GENERATE : ROUTES.NOTES) },
       { id: 'action-plan', group: 'Actions', label: 'Create a study plan', icon: 'edit_calendar', run: () => navigate(ROUTES.PLANNER_CREATE) },
       { id: 'action-chat', group: 'Actions', label: 'Ask AI', icon: 'smart_toy', run: () => navigate(ROUTES.CHAT) },
       { id: 'action-interview', group: 'Actions', label: 'Start interview practice', icon: 'record_voice_over', run: () => navigate(ROUTES.INTERVIEW) },

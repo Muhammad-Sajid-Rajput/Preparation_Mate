@@ -21,6 +21,7 @@ const ActivePlan = () => {
   const [error, setError] = useState(null);
   const [recalculating, setRecalculating] = useState(false);
   const [showAutoRecalcBanner, setShowAutoRecalcBanner] = useState(false);
+  const [showPastPlan, setShowPastPlan] = useState(false);
 
   // Selected date on the calendar, formatted as YYYY-MM-DD (default: today)
   const [selectedDate, setSelectedDate] = useState(toLocalDateString());
@@ -356,7 +357,10 @@ const ActivePlan = () => {
           </div>
 
           <div className="flex items-center gap-4 shrink-0 self-end sm:self-auto">
-            {/* Readiness score badge */}
+            {/* Readiness score badge: current plans only. An ended
+                plan shows its frozen score as small history text in
+                the summary below, not as a live-looking ring. */}
+            {!expired && (
             <div className="flex flex-col items-center justify-center p-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl min-w-[100px] text-center select-none ">
               <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">Readiness</span>
               <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-[13px] ${
@@ -367,6 +371,7 @@ const ActivePlan = () => {
                 {readinessScore === null ? 'Not yet' : `${readinessScore}%`}
               </div>
             </div>
+            )}
 
             <div className="flex items-center gap-2">
               {expired ? (
@@ -437,14 +442,15 @@ const ActivePlan = () => {
               Plan ended
             </span>
             <p className="text-[13px] text-secondary font-semibold mt-1">
-              Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with readiness frozen at {(summary?.readinessScore ?? readinessScore) === null ? 'not calculated' : `${summary?.readinessScore ?? readinessScore}%`}. This plan is read-only now.
+              Target date was {formatDate(summary?.targetDate || plan.examDate)}. You completed {summary?.completedTasks ?? meta.completedTasks} of {summary?.totalTasks ?? meta.totalTasks} tasks, with final readiness (history) at {(summary?.readinessScore ?? readinessScore) === null ? 'not calculated' : `${summary?.readinessScore ?? readinessScore}%`}. This plan is read-only now.
             </p>
           </div>
-          <Link to={ROUTES.PLANNER_CREATE} className="shrink-0">
-            <button className="h-btn_height_default px-4 premium-btn-primary rounded-lg font-bold text-[13px]  duration-200">
-              Create New Plan
-            </button>
-          </Link>
+          <button
+            onClick={() => setShowPastPlan((v) => !v)}
+            aria-expanded={showPastPlan}
+            className="shrink-0 h-btn_height_default px-4 border border-primary-fixed-dim rounded-lg font-bold text-[13px] text-secondary duration-200">
+            {showPastPlan ? 'Hide past plan' : 'View past plan'}
+          </button>
         </div>
       )}
 
@@ -540,7 +546,9 @@ const ActivePlan = () => {
         </p>
       )}
 
-      {/* MAIN GRID */}
+      {/* MAIN GRID: ended plans collapse calendar/tasks behind
+          the View past plan toggle above. */}
+      {(!expired || showPastPlan) && (
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {/* LEFT COLUMN - Calendar */}
         <div className="md:col-span-4 w-full">
@@ -851,6 +859,7 @@ const ActivePlan = () => {
           )}
         </div>
       </div>
+      )}
 
       {/* How confident do you feel? Modal */}
       {showConfidenceModal && confidenceTask && createPortal(

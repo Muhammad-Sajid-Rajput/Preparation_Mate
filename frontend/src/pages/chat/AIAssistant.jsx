@@ -557,17 +557,14 @@ const AIAssistant = () => {
       <select
         aria-label="Choose which notes to ask about"
         value={contextNote?.id || ''}
-        disabled={isStreaming}
+        disabled={isStreaming || readyNotes.length === 0}
         onChange={(e) => {
           const note = readyNotes.find((n) => String(n.id) === e.target.value);
           changeContextNote(note ? { id: note.id, title: note.title } : null);
         }}
         className="h-10 max-w-[220px] sm:max-w-[300px] rounded-lg border border-outline bg-surface px-3 text-[13px] font-semibold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
       >
-        <option value="">All notes</option>
-        {contextNote && !readyNotes.some((n) => String(n.id) === String(contextNote.id)) && (
-          <option value={contextNote.id}>{contextNote.title}</option>
-        )}
+        <option value="">{readyNotes.length ? 'All notes' : 'No notes'}</option>
         {readyNotes.map((n) => (
           <option key={n.id} value={n.id}>{n.title}</option>
         ))}
@@ -631,8 +628,10 @@ const AIAssistant = () => {
         <div>
           <h1 className="text-[24px] font-bold text-on-surface leading-tight tracking-tight">AI Assistant</h1>
           <p className="text-[14px] text-secondary mt-1">
-            {contextNote
+            {contextNote && readyNotes.some((n) => String(n.id) === String(contextNote.id))
               ? 'Answers focus on the selected note, with sources when excerpts are used.'
+              : activeSession?.noteDeleted
+                ? 'The note for this chat was deleted. Answers are general study help, with no note sources.'
               : readyNotes.length > 0
                 ? 'Answers search across all your ready notes. Choose one note to focus.'
                 : 'General study help until you upload a note.'}

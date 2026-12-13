@@ -13,11 +13,10 @@ import PageHeader from '../../components/layout/PageHeader';
 const QuizGenerate = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { noteId, noteTitle, topic, topics: handedOffTopics } = location.state || {};
+  const { noteId, topic, topics: handedOffTopics } = location.state || {};
 
   // Form State
   const [selectedNoteId, setSelectedNoteId] = useState(noteId || '');
-  const [selectedNoteTitle, setSelectedNoteTitle] = useState(noteTitle || '');
   const [count, setCount] = useState(10);
   const [difficulty, setDifficulty] = useState(DIFFICULTY.MEDIUM);
   const [topics, setTopics] = useState(() => [...new Set([...(Array.isArray(handedOffTopics) ? handedOffTopics : []), ...(topic ? [topic] : [])])]);
@@ -46,6 +45,7 @@ const QuizGenerate = () => {
       .getAllNotes()
       .then((data) => {
         setNotes(data || []);
+        setSelectedNoteId((prev) => (prev && !(data || []).some((n) => String(n.id) === String(prev)) ? '' : prev));
       })
       .catch(() => {
         setNotesError('Failed to load notes');
@@ -55,15 +55,6 @@ const QuizGenerate = () => {
       });
   }, []);
 
-  // Sync selectedNoteTitle if selectedNoteId changes and we have notes list
-  useEffect(() => {
-    if (selectedNoteId && notes.length > 0) {
-      const match = notes.find((n) => String(n.id) === String(selectedNoteId));
-      if (match) {
-        setSelectedNoteTitle(match.title);
-      }
-    }
-  }, [selectedNoteId, notes]);
 
 
   useEffect(() => {
@@ -121,7 +112,7 @@ const QuizGenerate = () => {
     setTopics((prev) => prev.filter((t) => t !== topicToRemove));
   };
 
-  const hasSelectedNoteInList = notes.some((n) => String(n.id) === String(selectedNoteId));
+  const noNotes = !loadingNotes && !notesError && notes.length === 0;
 
   return (
     <div className="flex flex-col font-sans antialiased text-on-surface">
@@ -207,11 +198,6 @@ const QuizGenerate = () => {
                             className="w-full h-11 pl-10 pr-10 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
                           >
                             <option value="">Select a note...</option>
-                            {selectedNoteId && selectedNoteTitle && !hasSelectedNoteInList && (
-                              <option value={selectedNoteId}>
-                                {selectedNoteTitle}
-                              </option>
-                            )}
                             {notes.map((n) => (
                               <option key={n.id} value={n.id}>
                                 {n.title}
@@ -359,10 +345,12 @@ const QuizGenerate = () => {
                 </Button>
                 <Button
                   variant="primary"
+                  disabled={noNotes}
+                  title={noNotes ? 'Upload a note first' : undefined}
                   onClick={handleGenerate}
                   className="px-6 flex items-center gap-2"
                 >
-                  Generate Quiz
+                  {noNotes ? 'Upload a note first' : 'Generate Quiz'}
                   <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </Button>
               </div>
