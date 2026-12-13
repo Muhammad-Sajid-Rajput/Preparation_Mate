@@ -46,6 +46,10 @@ resetState()
 const eq = (a, b) => String(a) === String(b)
 function matches(doc, filter) {
   for (const [key, cond] of Object.entries(filter)) {
+    if (key === '$or') {
+      if (!cond.some((sub) => matches(doc, sub))) return false
+      continue
+    }
     const value = doc[key]
     if (cond && typeof cond === 'object' && !(cond instanceof Date) && !Array.isArray(cond)
         && Object.keys(cond).some((k) => k.startsWith('$'))) {
@@ -53,6 +57,8 @@ function matches(doc, filter) {
         if (op === '$lt' && !(value < operand)) return false
         if (op === '$in' && !operand.some((o) => eq(o, value))) return false
         if (op === '$ne' && eq(value, operand)) return false
+        if (op === '$eq' && !eq(value, operand)) return false
+        if (op === '$exists' && ((value !== undefined) !== operand)) return false
       }
     } else if (!eq(value, cond)) return false
   }
@@ -62,6 +68,7 @@ const chain = (result) => ({
   select: () => chain(result),
   limit: () => chain(result),
   sort: () => chain(result),
+  maxTimeMS: () => chain(result),
   lean: async () => result,
   then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
 })
@@ -299,6 +306,7 @@ test('server wires the sweeper on startup and on an interval', () => {
 
 test('retrieval returns nothing for a failed or pending note', async () => {
   resetState()
+  retrievalService.invalidateReadyNoteCache()
   addNote({ processingStatus: 'failed' })
   state.chunks.push({ noteId: N1, userId: U, text: 'orphan', chunkIndex: 0, embedding: [1, 0] })
   const out = await retrievalService.retrieveRelevantChunks(U, N1, [1, 0])
@@ -308,6 +316,7 @@ test('retrieval returns nothing for a failed or pending note', async () => {
 
 test('retrieval scopes vector and manual search to ready notes only', async () => {
   resetState()
+  retrievalService.invalidateReadyNoteCache()
   addNote({ processingStatus: 'ready' })
   addNote({ _id: N2, processingStatus: 'failed' })
   state.vectorChunks = [{ text: 'ready chunk', chunkIndex: 0, noteId: N1, score: 0.9 }]

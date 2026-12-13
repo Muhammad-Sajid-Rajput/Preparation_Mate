@@ -59,11 +59,15 @@ router.delete('/:id', async (req, res, next) => {
   try {
     const review = await ResumeReview.findOne({ _id: req.params.id, userId: req.user._id })
     if (!review) return res.status(404).json({ success: false, error: 'Resume review not found' })
+    // DB row first, stored file second (same order as note delete):
+    // a refresh during slow storage cleanup must not resurrect the
+    // review, and a storage failure leaves an orphan file, never a
+    // live review pointing at a deleted file.
+    await ResumeReview.deleteOne({ _id: review._id, userId: req.user._id })
     if (review.publicId) {
       await fileUploader.deleteFile(review.publicId, review.resourceType, review.deliveryType).catch((err) =>
         console.error('[resume] stored file deletion failed:', err.message))
     }
-    await ResumeReview.deleteOne({ _id: review._id, userId: req.user._id })
     res.json({ success: true, data: { message: 'Resume review deleted' } })
   } catch (err) { next(err) }
 })

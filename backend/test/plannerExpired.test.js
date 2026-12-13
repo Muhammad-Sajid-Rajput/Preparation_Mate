@@ -44,6 +44,13 @@ class FakeStudyPlan {
   }
   static async findByIdAndDelete(id) { state.planDeletes.push(id); state.plan = null }
   static async findByIdAndUpdate(id, fields) { state.planUpdates.push({ id, fields }) }
+  static async findOneAndUpdate(q, update) {
+    // Create-before-delete replace: plan fields update in place.
+    state.planUpdates.push({ id: q._id, fields: update.$set })
+    if (!state.plan || state.plan._id !== q._id) return null
+    Object.assign(state.plan, update.$set)
+    return state.plan
+  }
   static async create(fields) {
     state.planCreates.push(fields)
     const plan = { ...fields, _id: 'new-plan', createdAt: new Date() }
@@ -81,17 +88,23 @@ class FakeTask {
   }
   static async deleteMany(q) {
     state.taskDeleteMany.push(q)
-    state.tasks = state.tasks.filter((t) =>
-      !(t.planId === q.planId && (q.completed === undefined || t.completed === q.completed)))
+    const ids = q._id?.$in ? new Set(q._id.$in.map(String)) : null
+    state.tasks = state.tasks.filter((t) => {
+      if (ids && !ids.has(String(t._id))) return true
+      if (q.planId && t.planId !== q.planId) return true
+      if (q.completed !== undefined && t.completed !== q.completed) return true
+      return false
+    })
   }
   static async insertMany(docs) {
     state.taskInserts.push(docs)
-    docs.forEach((doc, i) => {
+    const inserted = docs.map((doc, i) => {
       const task = { ...doc, _id: `inserted-${state.tasks.length + i}` }
       task.toObject = () => ({ ...doc, _id: task._id })
       state.tasks.push(task)
+      return task
     })
-    return docs
+    return inserted
   }
 }
 
@@ -296,8 +309,13 @@ test('successful create validates metadata, dedupes, then replaces old plan', as
   const plan = await planner.createPlan({
     userId: 'user1', examName: 'B'.repeat(150), examDate: dayStr(10), dailyTargetHours: 2,
   })
-  assert.strictEqual(state.planCreates[0].examName.length, 100)
-  assert.deepStrictEqual(state.planDeletes, ['plan1'])
+  // Create before delete: no plan document is deleted, the existing
+  // plan is updated in place after the new tasks are inserted, and
+  // only the old task ids are removed.
+  assert.deepStrictEqual(state.planCreates, [])
+  assert.deepStrictEqual(state.planDeletes, [])
+  assert.strictEqual(state.planUpdates.at(-1).fields.examName.length, 100)
+  assert.deepStrictEqual(state.taskDeleteMany, [{ _id: { $in: ['t1'] } }])
   assert.strictEqual(state.taskInserts[0].length, 1)
   assert.deepStrictEqual(state.taskInserts[0][0].metadata,
     { suggestedPages: 'Pages 1-20', questionCount: 100 })
@@ -316,9 +334,11 @@ test('recalculate reschedules overdue tasks and clears stuck critical health', a
   ])
   const result = await planner.recalculatePlan('user1')
   assert.strictEqual(result.tasksScheduled, 2)
-  // Every incomplete task was deleted for rescheduling, overdue included,
-  // with no date filter stranding it in the past.
-  assert.deepStrictEqual(state.taskDeleteMany, [{ planId: 'plan1', completed: false }])
+  // Every incomplete task sent to the AI was replaced, overdue
+  // included, deleted by exact id after the new schedule inserted.
+  assert.deepStrictEqual(state.taskDeleteMany,
+    [{ _id: { $in: ['overdue', 'today'] }, planId: 'plan1', completed: false }])
+  assert.strictEqual(result.tasksKeptUnchanged, 0)
   const inserted = state.taskInserts[0]
   assert.ok(inserted.every((t) => t.dateAssigned > dayDate(0)))
   // Completed history survives.
@@ -327,6 +347,26 @@ test('recalculate reschedules overdue tasks and clears stuck critical health', a
   assert.strictEqual(update.healthStatus, 'on_track')
   assert.strictEqual(update.recoveryMode, false)
   assert.strictEqual(update.recalcNeeded, false)
+})
+
+test('recalculate past the 200 cap keeps the extra tasks and says so', async () => {
+  reset(); makePlan(30)
+  for (let i = 0; i < 205; i++) {
+    makeTask(`t${i}`, 1 + (i % 20), { title: `Task ${i}`, priority: i < 5 ? 'low' : 'medium' })
+  }
+  state.aiText = JSON.stringify([
+    { date: dayStr(1), title: 'Rescheduled task', type: 'read' },
+  ])
+  const result = await planner.recalculatePlan('user1')
+  // Only the 200 tasks sent to the AI are replaced; the other 5 are
+  // kept exactly as scheduled instead of silently deleted.
+  assert.strictEqual(result.tasksBefore, 200)
+  assert.strictEqual(result.tasksKeptUnchanged, 5)
+  assert.match(result.message, /5 lower priority tasks were kept/)
+  assert.strictEqual(state.taskDeleteMany.length, 1)
+  assert.strictEqual(state.taskDeleteMany[0]._id.$in.length, 200)
+  const kept = state.tasks.filter((t) => /^t\d+$/.test(t._id))
+  assert.strictEqual(kept.length, 5)
 })
 
 test('readiness endpoint returns null for expired plans, no stale percentage', async () => {

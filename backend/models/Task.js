@@ -1,8 +1,8 @@
 const mongoose = require('mongoose')
 
 const taskSchema = new mongoose.Schema({
-  planId:         { type: mongoose.Schema.Types.ObjectId, ref: 'StudyPlan' },
-  userId:         { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  planId:         { type: mongoose.Schema.Types.ObjectId, ref: 'StudyPlan', required: true },
+  userId:         { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 
   // Core fields
   title:          { type: String, required: true },

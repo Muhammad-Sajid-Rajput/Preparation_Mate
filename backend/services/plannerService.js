@@ -70,6 +70,33 @@ const getDaysUntilExam = (examDate, now = new Date()) => {
 const httpError = (message, statusCode) =>
   Object.assign(new Error(message), { statusCode })
 
+// One plan mutation (create or recalculate) per user at a time. Two
+// concurrent creates used to delete each other's tasks mid-flight and
+// leave an empty or half-replaced schedule. The guard is in-process,
+// which matches the single-instance deploy constraint; the loser gets
+// a 409 before any AI work, so its reserved quota unit is refunded.
+const plannerMutationsInFlight = new Set()
+const withPlannerLock = async (userId, fn) => {
+  const key = String(userId)
+  if (plannerMutationsInFlight.has(key)) {
+    throw Object.assign(
+      new Error('A plan update is already in progress. Please wait for it to finish.'),
+      { statusCode: 409, refundQuota: true }
+    )
+  }
+  plannerMutationsInFlight.add(key)
+  try {
+    return await fn()
+  } finally {
+    plannerMutationsInFlight.delete(key)
+  }
+}
+
+// Recalculate sends at most this many incomplete tasks to the AI.
+// Tasks past the cap are kept exactly as they are and reported in the
+// response, never silently deleted with the rescheduled set.
+const RECALC_TASK_CAP = 200
+
 // Validates and normalizes create/edit input. Runs before quota and AI in
 // the route, and again in createPlan so no caller can skip it.
 const validatePlanInput = ({
@@ -250,7 +277,10 @@ exports.getSuggestedTopics = async (userId) => {
 
 // ─── CREATE PLAN ────────────────────────────────────────
 
-exports.createPlan = async (input) => {
+exports.createPlan = async (input) =>
+  withPlannerLock(input?.userId, () => createPlanLocked(input))
+
+const createPlanLocked = async (input) => {
   const { userId } = input
   // All input validation happens before the AI call and long before the
   // existing plan is touched, so a bad request cannot destroy it.
@@ -405,15 +435,56 @@ Rules:
     )
   }
 
+  // Create before delete, so a failure can never lose the old
+  // schedule. StudyPlan.userId is unique, so a second plan document
+  // cannot exist beside the old one; instead the new tasks are
+  // inserted under the existing plan first, the plan fields are then
+  // updated in place, and only then are the old tasks (captured by
+  // id before the insert) deleted. Any failure before the delete
+  // leaves the old schedule intact, with the new tasks rolled back.
+  // A failure in the final delete leaves duplicates, never a loss.
+  // (A multi-document transaction would need a replica set, which a
+  // standalone MongoDB does not provide; this ordering gives the
+  // same no-loss guarantee on either topology.)
   const existing = await StudyPlan.findOne({ userId })
+  let plan
   if (existing) {
-    await Task.deleteMany({ planId: existing._id })
-    await StudyPlan.findByIdAndDelete(existing._id)
+    const oldTaskIds = (await Task.find({ planId: existing._id }).select('_id').lean())
+      .map((t) => t._id)
+    const inserted = await Task.insertMany(
+      taskDocs.map(doc => ({ ...doc, planId: existing._id })))
+    try {
+      plan = await StudyPlan.findOneAndUpdate(
+        { _id: existing._id, userId },
+        { $set: { ...planFields, recalcNeeded: false, lastHealthCheck: null, createdAt: new Date() } },
+        { returnDocument: 'after', runValidators: true }
+      )
+      if (!plan) throw new Error('Existing plan disappeared during replacement')
+    } catch (err) {
+      await Task.deleteMany({ _id: { $in: inserted.map((t) => t._id) } }).catch(() => {})
+      throw err
+    }
+    await Task.deleteMany({ _id: { $in: oldTaskIds } }).catch((err) =>
+      console.error('[planner] old task cleanup after plan replace failed:', err.message))
+  } else {
+    try {
+      plan = await StudyPlan.create(planFields)
+    } catch (err) {
+      // A create on another instance won the unique-userId race.
+      if (err.code === 11000) {
+        throw Object.assign(
+          new Error('A plan was just created. Please refresh and try again.'),
+          { statusCode: 409 })
+      }
+      throw err
+    }
+    try {
+      await Task.insertMany(taskDocs.map(doc => ({ ...doc, planId: plan._id })))
+    } catch (err) {
+      await StudyPlan.findByIdAndDelete(plan._id).catch(() => {})
+      throw err
+    }
   }
-
-  const plan = await StudyPlan.create(planFields)
-
-  await Task.insertMany(taskDocs.map(doc => ({ ...doc, planId: plan._id })))
 
   const allTasks = await Task.find({ planId: plan._id })
     .sort({ dateAssigned: 1 })
@@ -684,7 +755,10 @@ exports.assertRecalculable = async (userId) => {
   return plan
 }
 
-exports.recalculatePlan = async (userId) => {
+exports.recalculatePlan = async (userId) =>
+  withPlannerLock(userId, () => recalculatePlanLocked(userId))
+
+const recalculatePlanLocked = async (userId) => {
   const plan = await exports.assertRecalculable(userId)
 
   const today = new Date()
@@ -722,11 +796,16 @@ exports.recalculatePlan = async (userId) => {
   const isTight = totalMinsNeeded > totalMinsAvailable
 
   // One line per incomplete task, overdue first, so nothing is silently
-  // dropped by topic deduplication.
-  const taskSummary = sortTasksByPriority(incompleteTasks)
+  // dropped by topic deduplication. Past RECALC_TASK_CAP, only the
+  // first cap-many tasks (overdue and high priority first) are sent
+  // to the AI and replaced; the rest stay exactly as they are and are
+  // counted in the response. They used to be deleted with the rest.
+  const sortedIncomplete = sortTasksByPriority(incompleteTasks)
     .sort((a, b) => (dateStrOf(a.dateAssigned) < getTodayStr() ? 0 : 1)
       - (dateStrOf(b.dateAssigned) < getTodayStr() ? 0 : 1))
-    .slice(0, 200).map(t => ({
+  const tasksToReschedule = sortedIncomplete.slice(0, RECALC_TASK_CAP)
+  const tasksKeptUnchanged = sortedIncomplete.length - tasksToReschedule.length
+  const taskSummary = tasksToReschedule.map(t => ({
     title:    String(t.title || '').slice(0, 300),
     topic:    String(t.topic || t.title || '').slice(0, 200),
     type:     t.type,
@@ -807,13 +886,6 @@ Rules:
     throw Object.assign(new Error('AI returned no valid tasks. Your existing schedule was kept.'), { statusCode: 502 })
   }
 
-  // Delete every old incomplete task (overdue, today, and future) now
-  // that its replacement schedule is validated. Deleting only future
-  // tasks used to duplicate today's tasks and strand the overdue ones.
-  await Task.deleteMany({
-    planId: plan._id, completed: false,
-  })
-
   // Fetch note IDs to link source notes for rescheduled tasks
   const notes = await Note.find({ userId }).select('title extractedTopics')
   const getNoteForTopic = (topicName) => {
@@ -826,8 +898,7 @@ Rules:
       : { id: null, title: null };
   };
 
-  // Insert new tasks
-  await Task.insertMany(newTaskData.map(t => {
+  const newTaskDocs = newTaskData.map(t => {
     const noteRef = getNoteForTopic(t.topic);
     return {
       planId:        plan._id,
@@ -846,7 +917,21 @@ Rules:
       whyThisMatters:  t.whyThisMatters,
       expectedImpact:  t.expectedImpact,
     };
-  }))
+  })
+
+  // Validate, then insert the replacement schedule before deleting
+  // anything: an insert failure keeps the old schedule, and the
+  // delete that follows removes only the exact tasks that were sent
+  // to the AI (overdue, today, and future), never the ones past the
+  // cap and never a task completed or added in the meantime. A
+  // delete failure leaves duplicates, never a loss.
+  for (const doc of newTaskDocs) await new Task(doc).validate()
+  await Task.insertMany(newTaskDocs)
+  await Task.deleteMany({
+    _id: { $in: tasksToReschedule.map((t) => t._id) },
+    planId: plan._id, completed: false,
+  }).catch((err) =>
+    console.error('[planner] old task cleanup after recalculate failed:', err.message))
 
   await StudyPlan.findByIdAndUpdate(plan._id, {
     healthStatus: 'on_track',
@@ -856,12 +941,17 @@ Rules:
   })
 
   const outcome = isTight ? 'tight' : 'ok'
+  const keptNote = tasksKeptUnchanged > 0
+    ? ` ${tasksKeptUnchanged} lower priority task${tasksKeptUnchanged === 1 ? ' was' : 's were'} kept as scheduled, because only ${RECALC_TASK_CAP} tasks can be rescheduled at once.`
+    : ''
   return {
-    message: isTight
+    message: (isTight
       ? `Schedule compressed. Focused on ${weakNames.slice(0,3).join(', ') || 'priority topics'}.`
-      : `Rescheduled ${newTaskData.length} tasks across ${daysLeft} days. Back on track.`,
+      : `Rescheduled ${newTaskData.length} tasks across ${daysLeft} days. Back on track.`) + keptNote,
     isTight,
     tasksScheduled: newTaskData.length,
+    tasksBefore: tasksToReschedule.length,
+    tasksKeptUnchanged,
     outcome,
   }
 }
@@ -954,6 +1044,7 @@ exports._test = {
   dateStrOf, isExamDatePast, isPlanExpired, isExamToday, getDaysUntilExam,
   validatePlanInput, validateAITasks, sanitizeTaskMetadata,
   sortTasksByPriority, computeReadiness, buildNoteTitleMap,
+  withPlannerLock, RECALC_TASK_CAP,
 }
 
 // Move one incomplete task to a chosen day (overdue rescue). Dates are

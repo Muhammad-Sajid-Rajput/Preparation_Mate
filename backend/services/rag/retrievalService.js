@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const NoteChunk = require('../../models/NoteChunk');
 const Note = require('../../models/Note');
 const { cosineSimilarity } = require('./vectorService');
+const { createLimiter } = require('../../utils/concurrency');
 const { EMBED_MODEL, EMBED_DIMENSIONS, VECTOR_INDEX_NAME } = require('../../config/ai');
 
 // Embedding version guard: vectors from a different model or with a
@@ -23,7 +24,40 @@ exports.isCompatibleChunk = isCompatibleChunk;
 // so 0.65 here corresponds to a raw cosine of about 0.30, the manual threshold.
 const MIN_ATLAS_SCORE = 0.65;
 const MIN_COSINE_SCORE = 0.30;
-const MAX_MANUAL_SCAN = 2000;
+// Manual fallback bound. Each chunk carries a 3,072-dimension vector,
+// so the old 2,000-chunk unsorted scan loaded tens of megabytes and
+// cosine-scanned it on every chat message, multiplied by concurrent
+// chats. 500 chunks (about five fully embedded notes) with a
+// deterministic breadth-first order (chunk 0 of every note, then
+// chunk 1, and so on) keeps coverage across notes instead of only
+// the first note Mongo happened to return, and at most 2 scans run
+// at once; further chats queue instead of multiplying the cost.
+// Creating the Atlas vector_index removes this path almost entirely.
+const MAX_MANUAL_SCAN = 500;
+const manualScanLimiter = createLimiter(2);
+
+// Ready-note IDs change rarely but were reloaded on every message.
+// Cache them briefly per user; note create/ready/failed/delete and
+// account deletion invalidate the entry, so the TTL is only a
+// backstop for changes made outside this process.
+const READY_NOTE_CACHE_TTL_MS = 15000;
+const readyNoteCache = new Map();
+const invalidateReadyNoteCache = (userId) => {
+  if (userId) readyNoteCache.delete(String(userId));
+  else readyNoteCache.clear();
+};
+exports.invalidateReadyNoteCache = invalidateReadyNoteCache;
+
+const readyNoteIdsFor = async (userObjectId) => {
+  const key = String(userObjectId);
+  const cached = readyNoteCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.ids;
+  const readyNotes = await Note.find({ userId: userObjectId, processingStatus: 'ready' })
+    .select('_id').lean();
+  const ids = readyNotes.map((n) => n._id);
+  readyNoteCache.set(key, { ids, expiresAt: Date.now() + READY_NOTE_CACHE_TTL_MS });
+  return ids;
+};
 
 /**
  * Retrieve the most relevant chunks for a query, scoped to one user.
@@ -48,10 +82,8 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
     if (!ready) return [];
     readyNoteIds = [new mongoose.Types.ObjectId(noteId.toString())];
   } else {
-    const readyNotes = await Note.find({ userId: userObjectId, processingStatus: 'ready' })
-      .select('_id').lean();
-    if (readyNotes.length === 0) return [];
-    readyNoteIds = readyNotes.map((n) => n._id);
+    readyNoteIds = await readyNoteIdsFor(userObjectId);
+    if (readyNoteIds.length === 0) return [];
   }
 
   if (!Array.isArray(queryEmbedding) || queryEmbedding.length === 0) return [];
@@ -103,26 +135,43 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
   }
 
   if (!chunks || chunks.length === 0) {
-    // Version guard applied per chunk below (isCompatibleChunk), so
-    // legacy chunks without a stored model are judged by dimension.
-    const query = { userId: userObjectId, noteId: { $in: readyNoteIds } };
-    const allChunks = await NoteChunk.find(query)
-      .select('text chunkIndex noteId embedding embeddingModel embeddingDimensions')
-      .limit(MAX_MANUAL_SCAN)
-      .lean();
-    chunks = allChunks
-      .filter((chunkDoc) => isCompatibleChunk(chunkDoc, queryEmbedding))
-      .map((chunkDoc) => ({
-        text: chunkDoc.text,
-        chunkIndex: chunkDoc.chunkIndex,
-        noteId: chunkDoc.noteId,
-        score: cosineSimilarity(chunkDoc.embedding, queryEmbedding),
-      }))
-      .filter((c) => c.score >= MIN_COSINE_SCORE)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit);
+    // Bounded, sorted, concurrency-capped manual scan (see
+    // MAX_MANUAL_SCAN). The version filter runs in Mongo so
+    // incompatible-model vectors are never loaded; legacy chunks
+    // without a stored model pass it and are judged by dimension in
+    // isCompatibleChunk. One extra row is fetched so truncation is
+    // detected and logged instead of silently incomplete.
+    chunks = await manualScanLimiter.run(async () => {
+      const query = { userId: userObjectId, noteId: { $in: readyNoteIds }, ...versionFilter };
+      const scanned = await NoteChunk.find(query)
+        .select('text chunkIndex noteId embedding embeddingModel embeddingDimensions')
+        .sort({ chunkIndex: 1, noteId: 1 })
+        .limit(MAX_MANUAL_SCAN + 1)
+        .maxTimeMS(10000)
+        .lean();
+      if (scanned.length > MAX_MANUAL_SCAN) {
+        console.warn(
+          `[retrievalService] Manual vector scan truncated at ${MAX_MANUAL_SCAN} chunks ` +
+          `for user ${userObjectId}; create the Atlas ${VECTOR_INDEX_NAME} for full coverage.`
+        );
+        scanned.length = MAX_MANUAL_SCAN;
+      }
+      return scanned
+        .filter((chunkDoc) => isCompatibleChunk(chunkDoc, queryEmbedding))
+        .map((chunkDoc) => ({
+          text: chunkDoc.text,
+          chunkIndex: chunkDoc.chunkIndex,
+          noteId: chunkDoc.noteId,
+          score: cosineSimilarity(chunkDoc.embedding, queryEmbedding),
+        }))
+        .filter((c) => c.score >= MIN_COSINE_SCORE)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit);
+    });
   }
 
   return chunks;
 };
+
+exports._test = { MAX_MANUAL_SCAN, manualScanLimiter, readyNoteCache, READY_NOTE_CACHE_TTL_MS };
 

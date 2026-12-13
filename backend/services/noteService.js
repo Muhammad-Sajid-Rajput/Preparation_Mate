@@ -8,6 +8,8 @@ const { embedTexts, selectChunksToEmbed } = require('./ai/embeddingService')
 const fileUploader = require('./storage/cloudinaryService')
 const { EMBED_MODEL } = require('../config/ai')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
+const { createLimiter } = require('../utils/concurrency')
+const { invalidateReadyNoteCache } = require('./rag/retrievalService')
 
 // A note still pending this long after its last update is stuck: the
 // process that owned it died (restart/deploy) or hung. The sweeper marks
@@ -21,14 +23,59 @@ const stalePendingFilter = (now = new Date()) => ({
   updatedAt: { $lt: new Date(now.getTime() - STALE_PENDING_MS) },
 })
 
+// Processing concurrency cap. Uploads used to fire one unbounded
+// background pipeline each (up to 100 embedding calls plus two
+// generations), so a burst of uploads multiplied provider load and
+// memory. At most this many notes process at once; the rest queue
+// in arrival order and stay honestly pending.
+const NOTE_PROCESSING_CONCURRENCY = Math.min(8, Math.max(1,
+  parseInt(process.env.NOTE_PROCESSING_CONCURRENCY, 10) || 2))
+const processingLimiter = createLimiter(NOTE_PROCESSING_CONCURRENCY)
+exports.NOTE_PROCESSING_CONCURRENCY = NOTE_PROCESSING_CONCURRENCY
+
+// Heartbeat: while a note is queued or processing, touch updatedAt
+// every minute so the 30-minute sweeper only claims notes whose
+// owner process actually died, never slow-but-alive work. The update
+// is conditional on pending, so it cannot resurrect a deleted or
+// finished note.
+const HEARTBEAT_MS = 60 * 1000
+const startHeartbeat = (note) => {
+  const timer = setInterval(() => {
+    Note.updateOne(
+      { _id: note._id, userId: note.userId, processingStatus: 'pending' },
+      { $set: { updatedAt: new Date() } }
+    ).catch(() => {})
+  }, HEARTBEAT_MS)
+  if (timer.unref) timer.unref()
+  return () => clearInterval(timer)
+}
+
+// One queued/running pipeline per note: a duplicate enqueue (double
+// reprocess click racing the conditional flip, revive racing create)
+// is dropped instead of embedding the same note twice.
+const enqueuedNoteIds = new Set()
+const enqueueNoteProcessing = (note, text) => {
+  const key = String(note._id)
+  if (enqueuedNoteIds.has(key)) return Promise.resolve({ duplicate: true })
+  enqueuedNoteIds.add(key)
+  const stopHeartbeat = startHeartbeat(note)
+  return processingLimiter.run(() => processNoteInBackground(note, text))
+    .finally(() => {
+      stopHeartbeat()
+      enqueuedNoteIds.delete(key)
+      invalidateReadyNoteCache(note.userId)
+    })
+}
+exports.enqueueNoteProcessing = enqueueNoteProcessing
+
 // Mark stale pending notes failed and delete any chunks they managed to
 // write, so orphan chunks from a dead pipeline are never retrieved.
 // Each note is claimed with a conditional update, so a note that finished
 // (or was deleted) between the scan and the claim is left alone.
 exports.sweepStalePendingNotes = async (now = new Date()) => {
-  const stale = await Note.find(stalePendingFilter(now)).select('_id').limit(100).lean()
+  const stale = await Note.find(stalePendingFilter(now)).select('_id userId').limit(100).lean()
   let swept = 0
-  for (const { _id } of stale) {
+  for (const { _id, userId } of stale) {
     const claimed = await Note.findOneAndUpdate(
       { _id, ...stalePendingFilter(now) },
       { $set: { processingStatus: 'failed' } },
@@ -36,6 +83,7 @@ exports.sweepStalePendingNotes = async (now = new Date()) => {
     )
     if (!claimed) continue
     await NoteChunk.deleteMany({ noteId: _id })
+    invalidateReadyNoteCache(userId)
     swept++
   }
   if (swept > 0) console.log(`[notes] Sweeper marked ${swept} stale pending note(s) failed`)
@@ -156,8 +204,8 @@ exports.createNote = async (userId, title, fileBuffer, filename, subject = '') =
     throw err
   }
 
-  // 4. Process background tasks
-  processNoteInBackground(note, text).catch(err => {
+  // 4. Process background tasks (concurrency-capped queue)
+  enqueueNoteProcessing(note, text).catch(err => {
     console.error(`Error processing note ${note._id} in background:`, err)
   })
 
@@ -218,7 +266,21 @@ async function processNoteInBackground(note, text) {
         embeddingModel: EMBED_MODEL,
         embeddingDimensions: Array.isArray(embeddings[i]) ? embeddings[i].length : null,
       }))
+      // Reprocess/revive cleanup: remove any chunks from a previous
+      // run before inserting the new set, so duplicates never
+      // accumulate and citations cannot drift to stale excerpts.
+      // Done after embeddings succeed, right before the insert, to
+      // keep the no-chunks window as small as possible.
+      await NoteChunk.deleteMany({ noteId: note._id })
+      if (!(await stillPending())) {
+        await cleanupChunks()
+        return { aborted: true }
+      }
       await NoteChunk.insertMany(chunkDocs)
+    } else {
+      // No chunks this run: stale chunks from a previous run must
+      // not stay retrievable under a ready note with chunkCount 0.
+      await NoteChunk.deleteMany({ noteId: note._id })
     }
 
     // B. AI Summary and Topics
@@ -288,6 +350,7 @@ exports.deleteNote = async (noteId, userId) => {
   // Cleanup after this point is best-effort: a failure leaves an
   // orphan file or chunks, never a resurrected note.
   await Note.deleteOne({ _id: noteId })
+  invalidateReadyNoteCache(userId)
 
   const ChatSession = require('../models/ChatSession')
   const Quiz = require('../models/Quiz')
@@ -326,8 +389,10 @@ exports.reprocessNote = async (noteId, userId) => {
     { returnDocument: 'after' }
   )
   if (!note) return null
-  processNoteInBackground(note, note.extractedText || '').catch(err => {
+  enqueueNoteProcessing(note, note.extractedText || '').catch(err => {
     console.error(`Error reprocessing note ${note._id} in background:`, err)
   })
   return note
 }
+
+exports._test = { processingLimiter, HEARTBEAT_MS, enqueuedNoteIds }

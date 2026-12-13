@@ -190,6 +190,10 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   res.flushHeaders()
 
   let clientGone = false
+  // Aborting this signal stops provider work when the client
+  // disconnects or the stream idles out, instead of leaving the AI
+  // stream running (and billing) with nobody reading it.
+  const abortController = new AbortController()
   const send = (data) => { if (!clientGone) res.write(`data: ${JSON.stringify(data)}\n\n`) }
   // Heartbeat comments keep proxies from killing an idle SSE socket
   // while the provider is thinking; clients ignore comment lines.
@@ -197,7 +201,11 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
     if (!clientGone) res.write(': heartbeat\n\n')
   }, AI_SSE_HEARTBEAT_MS)
   if (heartbeat.unref) heartbeat.unref()
-  res.on('close', () => { clientGone = true; clearInterval(heartbeat) })
+  res.on('close', () => {
+    clientGone = true
+    clearInterval(heartbeat)
+    abortController.abort()
+  })
   let fullText = ''
   let sources = []
 
@@ -214,10 +222,14 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
     // ── 2. Embed the user query ───────────────────────────
     const queryVector = await embedText(message, { userId, endpoint: '/chat/message', feature: 'chat' })
+    // Client left during embedding: its usage is already recorded;
+    // do not start retrieval or generation nobody will read.
+    if (clientGone) return
 
     // ── 3. Retrieve relevant chunks (Atlas, manual fallback, thresholded) ──
     const { retrieveRelevantChunks } = require('./rag/retrievalService')
     let chunks = await retrieveRelevantChunks(userId, effectiveNoteId, queryVector, { limit: 5 })
+    if (clientGone) return
 
     // Resolve note titles for citations
     const noteIds = [...new Set(chunks.map(c => c.noteId?.toString()).filter(Boolean))]
@@ -327,9 +339,11 @@ Be clear, educational, and concise.`
     try {
       stream = await createChatCompletion(messages, {
         stream: true,
+        signal: abortController.signal,
         usageContext: { endpoint: '/chat/message', feature: 'chat', userId },
       })
     } catch (groqErr) {
+      if (clientGone) return
       send({ type: 'error', content: groqErr.code === 'AI_DAILY_SPEND_CEILING'
         ? groqErr.message
         : 'AI temporarily unavailable. Please try again in a moment.' })
@@ -341,29 +355,45 @@ Be clear, educational, and concise.`
     // Idle timeout: a stream that produces nothing for this long is
     // dead, not slow. Surface an honest error instead of hanging the
     // socket (and the reserved quota) forever. Partial text is not
-    // persisted as a completed answer.
+    // persisted as a completed answer. On idle timeout or client
+    // disconnect the provider stream is aborted and the iterator is
+    // returned, which records the partial usage in the provider
+    // layer instead of leaving work running uncounted.
     const iterator = stream[Symbol.asyncIterator]()
-    for (;;) {
-      if (clientGone) break
-      let timer
-      const idle = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(Object.assign(
-          new Error('AI response timed out. Please try again in a moment.'),
-          { statusCode: 504, code: 'AI_SSE_IDLE_TIMEOUT' }
-        )), AI_SSE_IDLE_TIMEOUT_MS)
-        if (timer.unref) timer.unref()
-      })
-      let next
-      try {
-        next = await Promise.race([iterator.next(), idle])
-      } finally {
-        clearTimeout(timer)
+    let streamDone = false
+    try {
+      for (;;) {
+        if (clientGone) break
+        let timer
+        const idle = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Object.assign(
+            new Error('AI response timed out. Please try again in a moment.'),
+            { statusCode: 504, code: 'AI_SSE_IDLE_TIMEOUT' }
+          )), AI_SSE_IDLE_TIMEOUT_MS)
+          if (timer.unref) timer.unref()
+        })
+        let next
+        try {
+          next = await Promise.race([iterator.next(), idle])
+        } finally {
+          clearTimeout(timer)
+        }
+        if (next.done) { streamDone = true; break }
+        const token = next.value.choices[0]?.delta?.content || ''
+        if (token) {
+          fullText += token
+          send({ type: 'text', content: token })
+        }
       }
-      if (next.done) break
-      const token = next.value.choices[0]?.delta?.content || ''
-      if (token) {
-        fullText += token
-        send({ type: 'text', content: token })
+    } finally {
+      if (!streamDone) {
+        abortController.abort()
+        // Bounded wait: abort should unblock the provider iterator,
+        // but a stuck provider must not hang this request forever.
+        await Promise.race([
+          Promise.resolve(iterator.return?.()).catch(() => {}),
+          new Promise((resolve) => { const t = setTimeout(resolve, 2000); if (t.unref) t.unref() }),
+        ])
       }
     }
     if (clientGone) return
@@ -399,8 +429,10 @@ Be clear, educational, and concise.`
     // every chat to the Groq main model with no tokens.
 
   } catch (err) {
-    send({ type: 'error', content: err.message || 'Something went wrong.' })
-    res.write('data: [DONE]\n\n')
+    if (!clientGone) {
+      send({ type: 'error', content: err.message || 'Something went wrong.' })
+      res.write('data: [DONE]\n\n')
+    }
 
   } finally {
     clearInterval(heartbeat)

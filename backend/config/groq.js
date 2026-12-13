@@ -178,10 +178,21 @@ const createChatCompletion = async (messages, opts = {}) => {
     for (let attempt = 0; attempt < GROQ_KEYS.length && !budget.exhausted; attempt++) {
       const apiKey = getNextGroqKey()
       const client = getClient(apiKey)
-      // AbortSignal bounds the call itself; for streams it is cleared
-      // once the stream is created so it cannot kill a live stream.
-      // Idle time between chunks is bounded by the SSE layer.
+      // AbortSignal bounds the call itself. The creation timeout is
+      // cleared once the stream exists so it cannot kill a live
+      // stream, but a caller signal (client disconnect, SSE idle
+      // timeout) stays wired for the stream's whole life: aborting
+      // it terminates the provider fetch instead of leaving the
+      // stream running and billing after the client is gone.
       const controller = new AbortController()
+      const onExternalAbort = () => controller.abort()
+      if (opts.signal) {
+        if (opts.signal.aborted) controller.abort()
+        else opts.signal.addEventListener('abort', onExternalAbort, { once: true })
+      }
+      const detachExternalAbort = () => {
+        if (opts.signal) opts.signal.removeEventListener('abort', onExternalAbort)
+      }
       const timer = setTimeout(() => controller.abort(), AI_CALL_TIMEOUT_MS)
       if (timer.unref) timer.unref()
       try {
@@ -196,6 +207,7 @@ const createChatCompletion = async (messages, opts = {}) => {
           temperature: 0.7,
         }, { signal: controller.signal }), AI_CALL_TIMEOUT_MS)
         if (!stream) {
+          detachExternalAbort()
           // Attribute accounting to the model that actually ran.
           response.modelUsed = response.model || modelName
           return response
@@ -203,6 +215,7 @@ const createChatCompletion = async (messages, opts = {}) => {
         async function* trackedStream() {
           let outputText = ''
           let usage = null
+          let logged = false
           try {
             for await (const chunk of response) {
               if (chunk.usage) usage = chunk.usage
@@ -210,15 +223,30 @@ const createChatCompletion = async (messages, opts = {}) => {
               yield chunk
             }
             await logAttempt(modelName, 'success', { usage, outputText })
+            logged = true
           } catch (err) {
             await logAttempt(modelName, 'error', { usage, outputText, errorMessage: err.message })
+            logged = true
             throw err
+          } finally {
+            detachExternalAbort()
+            // Consumer abandoned the stream (client disconnect or
+            // idle timeout calls iterator.return()): neither the
+            // success nor the error path ran, so record the partial
+            // spend here instead of undercounting it. Exactly once.
+            if (!logged) {
+              await logAttempt(modelName, 'error', {
+                usage, outputText,
+                errorMessage: 'Stream abandoned before completion',
+              }).catch(() => {})
+            }
           }
         }
         const tracked = trackedStream()
         tracked.modelUsed = modelName
         return tracked
       } catch (err) {
+        detachExternalAbort()
         lastError = err
         if (!(err instanceof AttemptCapError)) {
           await logAttempt(modelName, 'error', { errorMessage: err.message }).catch(() => {})
@@ -235,7 +263,12 @@ const createChatCompletion = async (messages, opts = {}) => {
     }
     if (budget.exhausted) break
   }
-  // All keys + all models exhausted: fallback to Gemini
+  // All keys + all models exhausted: fallback to Gemini. Never fall
+  // back for a caller that already went away: that would start new
+  // provider work nobody will read.
+  if (opts.signal?.aborted) {
+    throw lastError || Object.assign(new Error('Request aborted'), { code: 'AI_ABORTED' })
+  }
   if (opts.isFallback) {
     throw lastError || new Error('All Groq models and keys exhausted.')
   }
@@ -259,7 +292,7 @@ const createChatCompletion = async (messages, opts = {}) => {
       const geminiResult = await generateStream(prompt, {
         isFallback: true, attemptBudget: budget, maxOutputTokens: maxTokens,
         endpoint: opts.usageContext?.endpoint, feature: opts.usageContext?.feature,
-        userId: opts.usageContext?.userId,
+        userId: opts.usageContext?.userId, signal: opts.signal,
       });
       
       // Wrap Gemini stream to match Groq stream chunks format

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 
 const studyPlanSchema = new mongoose.Schema({
-  userId:          { type: mongoose.Schema.Types.ObjectId, ref: 'User', unique: true },
+  userId:          { type: mongoose.Schema.Types.ObjectId, ref: 'User', unique: true, required: true },
   examName:        { type: String, required: true, maxlength: 100 },
   examDate:        { type: Date, required: true },
   dailyTargetHours:{ type: Number, default: 2 },

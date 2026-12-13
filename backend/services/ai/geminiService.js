@@ -232,6 +232,11 @@ const generateStream = async (prompt, opts = {}) => {
   for (const modelName of modelChain) {
     let keyAttempts = 0;
     while (keyAttempts < apiKeys.length && !budget.exhausted) {
+      // Caller went away before this attempt: do not start new
+      // provider work nobody will read.
+      if (opts.signal?.aborted) {
+        throw Object.assign(new Error('Request aborted'), { code: 'AI_ABORTED' });
+      }
       keyAttempts++;
       const apiKey = getNextKey();
 
@@ -250,6 +255,7 @@ const generateStream = async (prompt, opts = {}) => {
         async function* trackedStream() {
           let outputText = '';
           let usage = null;
+          let logged = false;
           try {
             for await (const chunk of result.stream) {
               if (chunk.usageMetadata) usage = chunk.usageMetadata;
@@ -257,9 +263,24 @@ const generateStream = async (prompt, opts = {}) => {
               yield chunk;
             }
             await logAttempt(modelName, 'success', { usage, outputText });
+            logged = true;
           } catch (err) {
             await logAttempt(modelName, 'error', { usage, outputText, errorMessage: err.message });
+            logged = true;
             throw err;
+          } finally {
+            // Consumer abandoned the stream (client disconnect or
+            // idle timeout): record the partial spend exactly once
+            // instead of undercounting it. The Gemini SDK has no
+            // AbortSignal, so stopping consumption is the strongest
+            // stop available; the provider may still finish
+            // server-side, which this row now accounts for.
+            if (!logged) {
+              await logAttempt(modelName, 'error', {
+                usage, outputText,
+                errorMessage: 'Stream abandoned before completion',
+              }).catch(() => {});
+            }
           }
         }
 
@@ -279,7 +300,10 @@ const generateStream = async (prompt, opts = {}) => {
     }
   }
 
-  // FALLBACK TO GROQ IF GEMINI FAILS
+  // FALLBACK TO GROQ IF GEMINI FAILS (never for a caller that left)
+  if (opts.signal?.aborted) {
+    throw lastError || Object.assign(new Error('Request aborted'), { code: 'AI_ABORTED' });
+  }
   if (opts.isFallback) {
     const error = new Error(`All Gemini streaming models and keys exhausted. Last error: ${lastError?.message}`);
     error.statusCode = 503;
@@ -294,7 +318,7 @@ const generateStream = async (prompt, opts = {}) => {
     const groqResponseStream = await createChatCompletion(
       [{ role: 'user', content: cappedPrompt }],
       { stream: true, maxTokens: maxOutputTokens, isFallback: true, attemptBudget: budget,
-        usageContext: { endpoint, feature: featureName, userId } }
+        usageContext: { endpoint, feature: featureName, userId }, signal: opts.signal }
     );
 
     // Wrap Groq stream to match Gemini stream format

@@ -119,8 +119,12 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
     throw err
   }
 
-  // Format to match frontend expected fields
+  // Format to match frontend expected fields. Storage internals
+  // stay server-side; the signed fileUrl is all the client needs.
   const reviewObj = review.toObject()
+  delete reviewObj.publicId
+  delete reviewObj.resourceType
+  delete reviewObj.deliveryType
   reviewObj.id = reviewObj._id.toString()
   reviewObj.fileName = fileName
   reviewObj.role = targetRole

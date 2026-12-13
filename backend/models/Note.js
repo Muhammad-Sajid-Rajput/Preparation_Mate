@@ -22,6 +22,8 @@ const noteSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 noteSchema.index({ userId: 1, createdAt: -1 })
+// Ready-note lookups for retrieval and planner suggestions.
+noteSchema.index({ userId: 1, processingStatus: 1 })
 // Stale-pending sweeper scan.
 noteSchema.index({ processingStatus: 1, updatedAt: 1 })
 // One copy of a file per user. Partial so legacy notes without a hash
