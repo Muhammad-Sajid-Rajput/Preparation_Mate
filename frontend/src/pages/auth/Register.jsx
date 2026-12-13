@@ -46,6 +46,8 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [confirmationCode, setConfirmationCode] = useState('');
+  // No silent default: the learner picks what they are preparing for.
+  const [goal, setGoal] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState(null);
@@ -70,6 +72,7 @@ const Register = () => {
 
     if (!fullName.trim()) errs.name = 'Full name is required';
     if (emailErr) errs.email = emailErr;
+    if (!goal) errs.goal = 'Choose what you are preparing for';
 
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
@@ -123,7 +126,7 @@ const Register = () => {
       name: fullName,
       email: email,
       password: password,
-      goal: 'both', // default goal
+      goal,
     });
     setLoading(false);
 
@@ -275,6 +278,52 @@ const Register = () => {
                       <p className="text-[13px] text-red-500 font-bold">{fieldErrors.email}</p>
                     )}
                   </div>
+
+                  <fieldset className="space-y-1.5">
+                    <legend className="text-sm font-semibold text-on-surface select-none">
+                      What are you preparing for?
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      {[
+                        ['exam', 'An exam'],
+                        ['interview', 'Interviews'],
+                        ['both', 'Exam and interviews'],
+                        ['learning', 'General learning'],
+                      ].map(([value, label]) => (
+                        <label
+                          key={value}
+                          className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
+                            goal === value
+                              ? 'border-primary bg-primary/10 text-primary'
+                              : 'border-primary-fixed-dim text-on-surface hover:border-primary'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="goal"
+                            value={value}
+                            checked={goal === value}
+                            onChange={() => {
+                              setGoal(value);
+                              setFieldErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.goal;
+                                return next;
+                              });
+                            }}
+                            className="accent-primary"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                    {fieldErrors.goal && (
+                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.goal}</p>
+                    )}
+                    <p className="text-[12px] text-secondary font-medium">
+                      You can change this later in your profile.
+                    </p>
+                  </fieldset>
 
                   <button
                     type="submit"

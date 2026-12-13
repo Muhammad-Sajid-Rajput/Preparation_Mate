@@ -1,15 +1,13 @@
-import React, { createContext } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import React from 'react';
+import { Toaster } from 'react-hot-toast';
 
-export const ToastContext = createContext(null);
+// Toasts are fired through react-hot-toast directly everywhere; this
+// provider only mounts the Toaster. (It used to also publish a
+// context value nothing consumed.)
 
 export const ToastProvider = ({ children }) => {
-  const showSuccess = (msg) => toast.success(msg);
-  const showError = (msg) => toast.error(msg);
-  const showInfo = (msg) => toast(msg);
-
   return (
-    <ToastContext.Provider value={{ success: showSuccess, error: showError, info: showInfo }}>
+    <>
       {children}
       <Toaster
         position="top-right"
@@ -40,6 +38,6 @@ export const ToastProvider = ({ children }) => {
           },
         }}
       />
-    </ToastContext.Provider>
+    </>
   );
 };

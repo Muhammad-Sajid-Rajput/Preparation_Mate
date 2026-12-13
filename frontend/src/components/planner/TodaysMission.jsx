@@ -66,7 +66,9 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  daysLeft = Math.max(0, mission.daysLeft || 0);
  }
 
- const totalMins = todayTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
+ // Only real estimates count; a missing estimate is unknown, not 30.
+ const estimatedTasks = todayTasks.filter((t) => typeof t.estimatedMins === 'number' && t.estimatedMins > 0);
+ const totalMins = estimatedTasks.reduce((sum, t) => sum + t.estimatedMins, 0);
  const completedCount = todayTasks.filter((t) => t.completed).length;
  const totalCount = todayTasks.length;
  const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -90,6 +92,11 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  const remaining = mins % 60;
  return remaining > 0 ? `${hrs}h ${remaining}m` : `${hrs}h`;
  };
+ const totalMinsLabel = estimatedTasks.length === 0
+ ? 'no time estimates'
+ : estimatedTasks.length < todayTasks.length
+ ? `${formatMins(totalMins)} estimated (${estimatedTasks.length} of ${todayTasks.length} tasks)`
+ : formatMins(totalMins);
 
  if (loading) {
  return (
@@ -185,7 +192,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </button>
  </div>
  <p className="text-xs text-on-surface font-bold mb-2">
- {totalCount} tasks · {formatMins(totalMins)} · {completedCount} complete
+ {totalCount} tasks · {totalMinsLabel} · {completedCount} complete
  </p>
  <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-1">
  <div
@@ -243,7 +250,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  ) : (
  <>
  <div className="mt-3 flex justify-between items-end text-[12px] font-bold text-secondary">
- <span>{formatMins(totalMins)} of study today</span>
+ <span>{totalMinsLabel} of study today</span>
  <span>{completedCount} of {totalCount} complete</span>
  </div>
 
@@ -267,10 +274,12 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  : 'text-secondary';
  const isSelected = (task.id || task._id) === selectedTaskId;
  return (
- <div
+ <button
+ type="button"
  key={task.id || task._id}
+ aria-pressed={isSelected}
  onClick={() => setSelectedTaskId(task.id || task._id)}
- className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer transition-all duration-200 ${
+ className={`flex w-full items-center justify-between p-3 border rounded-xl cursor-pointer transition-all duration-200 text-left ${
  isSelected
  ? 'border-primary bg-primary-fixed/20 shadow-sm ring-1 ring-primary/20'
  : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-lowest'
@@ -283,12 +292,14 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </span>
  </div>
  <div className="flex items-center gap-2 shrink-0">
- <span className="text-[12px] font-bold text-secondary">{task.estimatedMins || 30} min</span>
+ {typeof task.estimatedMins === 'number' && task.estimatedMins > 0 && (
+ <span className="text-[12px] font-bold text-secondary">{task.estimatedMins} min</span>
+ )}
  {task.completed && (
  <span aria-hidden="true" className="material-symbols-outlined text-success text-[14px] font-bold">check</span>
  )}
  </div>
- </div>
+ </button>
  );
  })}
  </div>

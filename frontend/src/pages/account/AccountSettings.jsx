@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { updatePassword, deleteMe } from '../../api/userApi';
-import * as notesApi from '../../api/notesApi';
-import * as quizzesApi from '../../api/quizzesApi';
+import { updatePassword, deleteMe, exportMyData } from '../../api/userApi';
 import { handleApiError } from '../../utils/handleApiError';
 import { validatePassword } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
@@ -118,11 +116,8 @@ const AccountSettings = () => {
   const handleDownloadExport = async () => {
     setExporting(true);
     try {
-      const [notes, quizzes] = await Promise.all([
-        notesApi.getAllNotes(),
-        quizzesApi.getAllQuizHistory(),
-      ]);
-      const blob = new Blob([JSON.stringify({ notes, quizzes }, null, 2)], { type: 'application/json' });
+      const data = await exportMyData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -218,7 +213,7 @@ const AccountSettings = () => {
       <SettingsSection title="Your data" description="Take a copy of your study data with you.">
         <ActionRow
           title="Download my data"
-          description="Your notes and quiz history in a JSON file."
+          description="Profile, notes with extracted text, quizzes and results, topic mastery, study plan and tasks, chat, interview sessions, and resume reviews in one JSON file. Passwords, tokens, storage links, and note embeddings are not included."
         >
           <Button
             variant="secondary"

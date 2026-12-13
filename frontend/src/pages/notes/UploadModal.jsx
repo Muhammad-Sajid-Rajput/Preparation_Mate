@@ -7,30 +7,26 @@ import { operationErrorMessage } from '../../utils/handleApiError';
 import { validateFile } from '../../utils/validators';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
-const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) => {
+const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
   const navigate = useNavigate();
   const abortRef = useRef(null);
   const [uploadedNote, setUploadedNote] = useState(null);
   const [duplicate, setDuplicate] = useState(null);
-  // A file dropped on the notes page seeds the modal pre-selected. The
-  // parent remounts this component per open, so initial state is enough.
-  const [file, setFile] = useState(() => (
-    initialFile && !validateFile(initialFile, 'notes') ? initialFile : null
-  ));
-  const [title, setTitle] = useState(() => (
-    file ? file.name.replace(/\.[^/.]+$/, '') : ''
-  ));
+  const [file, setFile] = useState(null);
+  const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
   const [uploadState, setUploadState] = useState('idle');
   // idle | uploading | processing | success | error | duplicate
   const [progress, setProgress] = useState(0);
-  const [error, setError] = useState(() => (
-    initialFile ? validateFile(initialFile, 'notes') : null
-  ));
+  const [error, setError] = useState(null);
 
   // Drag state
   const [dragOver, setDragOver] = useState(false);
+  const dialogRef = useFocusTrap(isOpen, () => {
+    if (uploadState !== 'uploading' && uploadState !== 'processing') onClose();
+  });
 
   useEffect(() => {
     if (!isOpen || uploadState !== 'success' || !uploadedNote?.id) return undefined;
@@ -168,6 +164,10 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
       onClick={handleModalClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Upload notes"
         className="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col relative shadow-[0_20px_50px_rgba(91,106,248,0.15)] transition-all"
         onClick={(e) => e.stopPropagation()}
       >
@@ -176,6 +176,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
           <h2 className="text-[16px] font-bold text-primary ">Upload Notes</h2>
           {(uploadState !== 'uploading' && uploadState !== 'processing') && (
             <button
+              type="button"
+              aria-label="Close upload dialog"
               onClick={handleModalClose}
               className="text-secondary hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30"
             >
@@ -196,7 +198,9 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
           <div className="space-y-4">
             {/* DROP ZONE */}
             {!file ? (
-              <div
+              <button
+                type="button"
+                aria-label="Choose a PDF file to upload, or drop one here"
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -224,7 +228,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
                   </span>
                 </p>
                 <p className="text-[13px] text-secondary font-medium">Max 20 MB · PDF only</p>
-              </div>
+              </button>
             ) : (
               /* FILE SELECTED STATE */
               <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
@@ -258,8 +262,9 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
             {/* FORM FIELDS */}
             <div className="space-y-4 text-left">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-primary ">Title (optional)</label>
+                <label htmlFor="upload-title" className="text-[13px] font-bold text-primary ">Title (optional)</label>
                 <input
+                  id="upload-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
@@ -268,8 +273,9 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[13px] font-bold text-primary ">Subject tag</label>
+                <label htmlFor="upload-subject" className="text-[13px] font-bold text-primary ">Subject tag</label>
                 <input
+                  id="upload-subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"

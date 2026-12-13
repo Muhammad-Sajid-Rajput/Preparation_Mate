@@ -5,7 +5,7 @@ import { breadcrumbsForPath } from '../../constants/nav';
 import { getTheme, setTheme } from '../../utils/theme';
 
 
-const Topbar = ({ onToggleMobileMenu, notes }) => {
+const Topbar = ({ notes }) => {
   const location = useLocation();
   const { user, logout } = useContext(AuthContext);
 
@@ -49,14 +49,6 @@ const Topbar = ({ onToggleMobileMenu, notes }) => {
     <header className="relative z-40 h-topbar_height glass-nav flex items-center justify-between px-4 md:px-6 shrink-0">
       {/* LEFT: Mobile menu + Breadcrumb */}
       <div className="flex items-center gap-3">
-        {onToggleMobileMenu && (
-          <button
-            onClick={onToggleMobileMenu}
-            className="md:hidden p-1 text-on-primary-fixed-variant hover:text-primary transition-all active:scale-95 duration-200"
-          >
-            <span aria-hidden="true" className="material-symbols-outlined">menu</span>
-          </button>
-        )}
 
         <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-1.5 rounded-lg transition hover:opacity-80 md:hidden">
           <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-primary">bolt</span>

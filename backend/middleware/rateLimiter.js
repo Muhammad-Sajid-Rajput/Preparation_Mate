@@ -10,9 +10,27 @@ const { verifyAccessToken } = require('../utils/credentials')
 const ipKey = (req) => {
   const ip = String(req.ip || req.socket?.remoteAddress || 'unknown')
   if (!ip.includes(':')) return `ip:${ip}`
-  const bare = ip.replace(/^::ffff:/i, '')
-  if (!bare.includes(':')) return `ip:${bare}`
-  return `ip:${bare.split(':').slice(0, 4).join(':')}::/64`
+  // Strip zone id, then unwrap IPv4-mapped forms (::ffff:1.2.3.4).
+  let bare = ip.split('%')[0].toLowerCase()
+  const mapped = bare.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped) return `ip:${mapped[1]}`
+  // Expand :: compression first: taking the first four colon groups of
+  // a compressed address (2001:db8::1 vs 2001:db8:0:0:...:1) used to
+  // mint different keys for hosts inside the same /64.
+  const [head, tail] = bare.split('::')
+  let groups
+  if (tail === undefined) {
+    groups = bare.split(':')
+  } else {
+    const headGroups = head ? head.split(':') : []
+    const tailGroups = tail ? tail.split(':') : []
+    const missing = Math.max(0, 8 - headGroups.length - tailGroups.length)
+    groups = [...headGroups, ...Array(missing).fill('0'), ...tailGroups]
+  }
+  const prefix = groups.slice(0, 4)
+    .map((g) => parseInt(g || '0', 16).toString(16))
+    .join(':')
+  return `ip:${prefix}::/64`
 }
 const userOrIpKey = (req) => (req.user?._id ? `user:${req.user._id}` : ipKey(req))
 

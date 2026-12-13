@@ -59,6 +59,7 @@ const Dashboard = () => {
   const [quizzesLoading, setQuizzesLoading] = useState(true);
   const [gaps, setGaps] = useState([]);
   const [gapsTopicCount, setGapsTopicCount] = useState(null);
+  const [gapsJudgedCount, setGapsJudgedCount] = useState(null);
   const [gapsLoading, setGapsLoading] = useState(true);
   const [plan, setPlan] = useState(null);
   const [planLoaded, setPlanLoaded] = useState(false);
@@ -75,6 +76,7 @@ const Dashboard = () => {
       .then((report) => {
         const topicsList = report?.topics || [];
         setGapsTopicCount(topicsList.length);
+        setGapsJudgedCount(topicsList.filter((t) => (t.attempts || 0) >= MIN_ATTEMPTS).length);
         setGaps(
           topicsList
             .map((t) => ({
@@ -85,7 +87,9 @@ const Dashboard = () => {
               correct: t.correct,
               attempts: t.attempts,
             }))
-            .filter((t) => t.mastery < 60)
+            // Minimum-data rule first: a topic with 1-2 answers is
+            // not weak yet, however low its percentage looks.
+            .filter((t) => (t.attempts || 0) >= MIN_ATTEMPTS && t.mastery < 60)
             .sort((a, b) => a.mastery - b.mastery)
             .slice(0, 5)
         );
@@ -141,17 +145,28 @@ const Dashboard = () => {
       ? 'Exam today'
       : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
 
-  const weeklyHours = (() => {
-    if (!plan || planExpired || !plan.tasks) return '--';
+  // Planned time done: only tasks that carry a real estimate count.
+  // A missing estimate is unknown time, not an invented 30 minutes.
+  const weekly = (() => {
+    if (!plan || planExpired || !plan.tasks) return { value: '--', label: 'Planned time done this week' };
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const startOfWeek = new Date(today);
     const dayOfWeek = today.getDay();
     startOfWeek.setDate(today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1));
-    const mins = plan.tasks
-      .filter((t) => t.completed && t.completedAt && new Date(t.completedAt) >= startOfWeek)
-      .reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
-    return `${(mins / 60).toFixed(1)}h`;
+    const done = plan.tasks.filter(
+      (t) => t.completed && t.completedAt && new Date(t.completedAt) >= startOfWeek);
+    const estimated = done.filter((t) => typeof t.estimatedMins === 'number' && t.estimatedMins > 0);
+    if (done.length > 0 && estimated.length === 0) {
+      return { value: '--', label: `Planned time done this week (${done.length} done, no estimates)` };
+    }
+    const mins = estimated.reduce((sum, t) => sum + t.estimatedMins, 0);
+    return {
+      value: `${(mins / 60).toFixed(1)}h`,
+      label: estimated.length < done.length
+        ? `Planned time done this week (${estimated.length} of ${done.length} tasks estimated)`
+        : 'Planned time done this week',
+    };
   })();
 
   const hour = new Date().getHours();
@@ -326,9 +341,9 @@ const Dashboard = () => {
           accentColor="#D97706"
         />
         <StatCard
-          title="Planned time done this week"
+          title={weekly.label}
           onClick={() => navigate(ROUTES.PLANNER)}
-          value={weeklyHours}
+          value={weekly.value}
           icon="schedule"
           accentColor="#16A34A"
         />
@@ -396,11 +411,15 @@ const Dashboard = () => {
               </>
             ) : gaps.length === 0 ? (
               <p className="text-body text-secondary py-2">
-                {noNotes
-                  ? 'No topics to practise yet. Upload a note and take a quiz, and weak topics from that note will appear here.'
-                  : gapsTopicCount === 0
-                    ? 'No topics measured yet. Take a quiz from a note and your weak topics will appear here.'
-                    : 'No weak topics right now. Every measured topic from your current notes is at 60% mastery or above.'}
+                {loadErrors.includes('knowledge gaps')
+                  ? 'Knowledge gaps could not be loaded, so this section cannot say whether you have weak topics. Use the retry above.'
+                  : noNotes
+                    ? 'No topics to practise yet. Upload a note and take a quiz, and weak topics from that note will appear here.'
+                    : gapsTopicCount === 0
+                      ? 'No topics measured yet. Take a quiz from a note and your weak topics will appear here.'
+                      : gapsJudgedCount === 0
+                        ? `No topic has ${MIN_ATTEMPTS} answered questions yet, so none can be called weak. Answer a few more quiz questions and this will fill in.`
+                        : `No weak topics among the ${gapsJudgedCount} topic${gapsJudgedCount === 1 ? '' : 's'} with at least ${MIN_ATTEMPTS} answers. Each is at 60% mastery or above.`}
               </p>
             ) : (
               gaps.map((topic) => {
@@ -484,7 +503,9 @@ const Dashboard = () => {
               </div>
             ) : recentQuizzes.length === 0 ? (
               <p className="text-body text-secondary">
-                No quizzes yet. Generate one from a note and it will show up here.
+                {quizHistoryFailed
+                  ? 'Quiz history could not be loaded. This does not mean you have no quizzes.'
+                  : 'No quizzes yet. Generate one from a note and it will show up here.'}
               </p>
             ) : (
               <ul className="space-y-3">

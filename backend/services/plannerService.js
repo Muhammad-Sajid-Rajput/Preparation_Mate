@@ -317,7 +317,7 @@ const createPlanLocked = async (input) => {
 You are a study planner for learners in any field and at any level, for example school, university, medicine, law, business, engineering, arts, or professional certification.
 Generate a complete day-by-day task schedule.
 
-EXAM: ${examName}
+EXAM NAME (data block below):\n${delimitUntrusted('exam name', examName)}
 EXAM DATE: ${new Date(examDate).toISOString().split('T')[0]}
 TODAY: ${today.toISOString().split('T')[0]}
 DAYS AVAILABLE: ${daysAvailable}
@@ -822,7 +822,7 @@ const recalculatePlanLocked = async (userId) => {
   const prompt = `
 You are a study planner. Reschedule incomplete study tasks.
 
-EXAM: ${plan.examName}
+EXAM NAME (data block below):\n${delimitUntrusted('exam name', plan.examName)}
 EXAM DATE: ${new Date(plan.examDate).toISOString().split('T')[0]}
 TODAY: ${today.toISOString().split('T')[0]}
 DAYS LEFT: ${daysLeft}

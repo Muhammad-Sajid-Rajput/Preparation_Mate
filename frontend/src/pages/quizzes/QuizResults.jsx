@@ -57,17 +57,17 @@ const QuizResults = () => {
 
   if (!results || !quiz) return null;
 
-  const scorePercent = results.score || 0;
+  const scorePercent = typeof results.score === 'number' ? results.score : null;
   const correctCount = results.correct || 0;
   const incorrectCount = results.incorrect || 0;
   const skippedCount = results.skipped || 0;
   const totalCount = quiz.questions?.length || correctCount + incorrectCount + skippedCount;
   
-  const gradeTitle = getScoreLabel(scorePercent);
-  const gradeColor = getScoreColor(scorePercent);
+  const gradeTitle = scorePercent === null ? 'No score recorded' : getScoreLabel(scorePercent);
+  const gradeColor = getScoreColor(scorePercent ?? 0);
 
   // Circumference for radius 37 is 232.478
-  const strokeDashoffset = calcStrokeDashoffset(scorePercent, 37);
+  const strokeDashoffset = calcStrokeDashoffset(scorePercent ?? 0, 37);
 
   const completedAt = results.completedAt || results.submittedAt || results.createdAt || quiz.completedAt || null;
   const formatTimeTaken = (seconds) => {
@@ -111,7 +111,7 @@ const QuizResults = () => {
             ></circle>
           </svg>
           <span className="text-2xl font-bold" style={{ color: gradeColor }}>
-            {scorePercent}%
+            {scorePercent === null ? '--' : `${scorePercent}%`}
           </span>
         </div>
         {/* Score Details */}
@@ -239,7 +239,7 @@ const QuizResults = () => {
             <div className="flex gap-2">
               <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
                 className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-secondary'}`}>
-                Wrong only ({results.questionReview.filter((q) => !q.isCorrect).length})
+                Wrong or skipped ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
               {noteExists && quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
@@ -250,7 +250,7 @@ const QuizResults = () => {
             </div>
           </div>
           {wrongOnly && results.questionReview.every((q) => q.isCorrect) && (
-            <p className="text-[13px] font-semibold text-emerald-700">No wrong answers in this quiz.</p>
+            <p className="text-[13px] font-semibold text-emerald-700">No wrong or skipped answers in this quiz.</p>
           )}
 
           {results.questionReview.map((item, idx) => { if (wrongOnly && item.isCorrect) return null;
@@ -279,9 +279,13 @@ const QuizResults = () => {
                 <button type="button" aria-expanded={isExpanded} className="flex w-full justify-between items-center text-[13px] text-secondary font-bold" onClick={() => toggleExpand(idx)}>
                   <span className="flex items-center gap-2">
                     <span>Question {idx + 1}</span>
-                    <Badge variant={item.isCorrect ? 'success' : 'danger'}>
-                      {item.isCorrect ? 'Correct' : 'Incorrect'}
-                    </Badge>
+                    {item.isCorrect ? (
+                      <Badge variant="success">Correct</Badge>
+                    ) : item.userAnswer === '-1' || item.userAnswer === '' || item.userAnswer == null ? (
+                      <Badge variant="gray">Skipped</Badge>
+                    ) : (
+                      <Badge variant="danger">Incorrect</Badge>
+                    )}
                   </span>
                   <span aria-hidden="true" className="material-symbols-outlined text-primary">
                     {isExpanded ? 'expand_less' : 'expand_more'}

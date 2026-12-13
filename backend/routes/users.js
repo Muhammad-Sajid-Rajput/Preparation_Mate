@@ -8,6 +8,15 @@ const User     = require('../models/User')
 const { deleteAccountCascade } = require('../services/accountService')
 const { clearRefreshCookieOptions } = require('../config/cookies')
 const { withActivity } = require('../utils/activity')
+const Note = require('../models/Note')
+const Quiz = require('../models/Quiz')
+const QuizResult = require('../models/QuizResult')
+const TopicMastery = require('../models/TopicMastery')
+const StudyPlan = require('../models/StudyPlan')
+const Task = require('../models/Task')
+const ChatSession = require('../models/ChatSession')
+const InterviewSession = require('../models/InterviewSession')
+const ResumeReview = require('../models/ResumeReview')
 const router   = express.Router()
 
 router.use(verifyToken)
@@ -24,6 +33,56 @@ router.get('/me', (req, res) => {
   delete u.otpExpiresAt
   delete u.otpAttempts
   res.json({ success: true, data: withActivity(u) })
+})
+
+// GET /api/users/me/export
+// Complete export of the account's own data: profile, notes (with
+// extracted text and summary), quizzes and results, topic mastery,
+// study plan and tasks, chat sessions, interview sessions, and resume
+// reviews. Storage internals (publicId, delivery type, signed file
+// URLs) and credential material are excluded; note chunk embeddings
+// are derived data and are not included.
+router.get('/me/export', async (req, res, next) => {
+  try {
+    const userId = req.user._id
+    const stripStorage = (rows) => rows.map((row) => {
+      const { publicId, resourceType, deliveryType, fileUrl, ...rest } = row
+      return rest
+    })
+    const [notes, quizzes, quizResults, topicMastery, studyPlan, tasks,
+      chatSessions, interviewSessions, resumeReviews] = await Promise.all([
+      Note.find({ userId }).sort({ createdAt: -1 }).lean(),
+      Quiz.find({ userId }).sort({ createdAt: -1 }).lean(),
+      QuizResult.find({ userId }).sort({ createdAt: -1 }).lean(),
+      TopicMastery.find({ userId }).sort({ topic: 1 }).lean(),
+      StudyPlan.findOne({ userId }).lean(),
+      Task.find({ userId }).sort({ dateAssigned: 1 }).lean(),
+      ChatSession.find({ userId }).sort({ lastUpdated: -1 }).lean(),
+      InterviewSession.find({ userId }).sort({ createdAt: -1 }).lean(),
+      ResumeReview.find({ userId }).sort({ createdAt: -1 }).lean(),
+    ])
+    const profile = req.user.toObject()
+    for (const key of ['passwordHash', 'refreshTokenHash', 'prevRefreshTokenHash',
+      'prevRefreshTokenRotatedAt', 'tokenVersion', 'otpHash', 'otpExpiresAt', 'otpAttempts']) {
+      delete profile[key]
+    }
+    res.json({
+      success: true,
+      data: {
+        exportedAt: new Date().toISOString(),
+        profile: withActivity(profile),
+        notes: stripStorage(notes),
+        quizzes,
+        quizResults,
+        topicMastery,
+        studyPlan,
+        tasks,
+        chatSessions,
+        interviewSessions,
+        resumeReviews: stripStorage(resumeReviews),
+      },
+    })
+  } catch (err) { next(err) }
 })
 
 // PATCH /api/users/me

@@ -97,9 +97,10 @@ const Profile = () => {
     setError(null);
   };
 
-  const getInitials = (fullName) => {
-    if (!fullName) return 'SA';
-    return fullName.split(' ').filter(Boolean).map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+  const getInitials = (fullName, email) => {
+    const source = (fullName || '').trim() || (email || '').trim();
+    if (!source) return '?';
+    return source.split(/[\s@._-]+/).filter(Boolean).map((n) => n[0]).join('').toUpperCase().slice(0, 2) || '?';
   };
 
   const statItems = [
@@ -143,7 +144,7 @@ const Profile = () => {
       <section aria-label="Your account" className="premium-card !p-5 sm:!p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="w-14 h-14 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-lg font-bold">
-            {getInitials(user?.name)}
+            {getInitials(user?.name, user?.email)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">

@@ -55,6 +55,20 @@ router.get('/history', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
+// GET /api/career/resume/history/:id - one own past review in full,
+// so past reviews in the UI open the same report as a fresh analysis.
+router.get('/history/:id', async (req, res, next) => {
+  try {
+    const review = await ResumeReview.findOne({ _id: req.params.id, userId: req.user._id }).lean()
+    if (!review) return res.status(404).json({ success: false, error: 'Resume review not found' })
+    const { publicId, resourceType, deliveryType, fileUrl, ...rest } = review
+    res.json({
+      success: true,
+      data: { ...rest, id: review._id.toString(), role: review.targetRole },
+    })
+  } catch (err) { next(err) }
+})
+
 // DELETE /api/career/resume/:id
 router.delete('/:id', async (req, res, next) => {
   try {

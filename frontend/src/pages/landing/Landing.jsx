@@ -194,9 +194,9 @@ const ProductPreview = () => (
     </div>
     <div aria-hidden="true" className="absolute -right-8 bottom-20 hidden rotate-[3deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-xl backdrop-blur lg:block">
       <p className="flex items-center gap-2 text-[13px] font-extrabold text-on-surface">
-        <Icon name="dark_mode" className="text-[20px] text-primary" /> Dark mode and PWA
+        <Icon name="dark_mode" className="text-[20px] text-primary" /> Dark mode, mobile ready
       </p>
-      <p className="mt-0.5 text-[12px] font-semibold text-secondary">Installable, easy on late night eyes.</p>
+      <p className="mt-0.5 text-[12px] font-semibold text-secondary">Mobile friendly, easy on late night eyes.</p>
     </div>
   </div>
 );
@@ -224,7 +224,7 @@ const bento = [
   },
   {
     icon: 'smart_toy', title: 'AI chat with sources', span: 'lg:col-span-2',
-    desc: 'Ask questions over your notes. Answers carry numbered sources that open the cited section.',
+    desc: 'Ask questions over your notes. Answers carry numbered sources naming the note and excerpt they came from.',
   },
   {
     icon: 'calendar_today', title: 'Planner around your exam', span: 'lg:col-span-2',
@@ -252,7 +252,7 @@ const loop = [
 
 const honesty = [
   { icon: 'visibility_off', title: 'Answers hidden until submit', desc: 'Quiz and interview answers are never sent to your browser before you finish. No peeking, no inflated scores.' },
-  { icon: 'format_quote', title: 'Citations, not confidence', desc: 'Chat answers cite the note section they came from. If your notes do not cover it, the app says so.' },
+  { icon: 'format_quote', title: 'Citations, not confidence', desc: 'Chat answers name the note excerpt they came from. If your notes do not cover it, the app says so.' },
   { icon: 'percent', title: 'Every number shows its evidence', desc: 'Mastery shows correct over total. Scores explain what they are based on. Estimates are labelled as estimates.' },
   { icon: 'block', title: 'No fake progress', desc: 'No staged loading checkmarks, no invented streaks, no testimonials we made up. Activity counts only when you actually study.' },
 ];
@@ -262,7 +262,8 @@ const faqs = [
   { q: 'Are the quiz answers really hidden?', a: 'Yes. Correct answers and explanations stay on the server until you submit. Interview model answers are also withheld until your answer is evaluated.' },
   { q: 'How does the review queue decide what is due?', a: 'From your real mastery and last attempt on each topic. Each item shows why it is due, for example a low score from several days ago.' },
   { q: 'Can I practice interviews by speaking?', a: 'Yes, in browsers with speech recognition support. You see and can edit the transcript before submitting, and scoring is on content, not accent. Typing always works too.' },
-  { q: 'Does it work on my phone?', a: 'Yes. The layout is mobile friendly with a bottom tab bar, and the app can be installed as a PWA with an offline shell. Dark mode is built in for late night study.' },
+  { q: 'Does it work on my phone?', a: 'Yes. The layout is mobile friendly with a bottom tab bar, and an offline shell keeps the already loaded app available without a connection. Dark mode is built in for late night study.' },
+  { q: 'Is it free?', a: 'Yes, accounts are free to start. AI features have daily limits (uploads, quizzes, chat messages, plans, interviews, and resume reviews) that reset each day, and the app tells you when you reach one. There is no paid tier to unlock more today.' },
   { q: 'What happens after my exam date passes?', a: 'Your plan becomes a read only summary instead of showing negative days and recovery warnings. You can start a fresh plan whenever you are ready.' },
 ];
 
@@ -512,7 +513,7 @@ const Landing = () => {
               </p>
               <ul className="mt-6 space-y-3 text-sm font-bold text-on-surface">
                 {[
-                  'First run checklist walks you from upload to first quiz',
+                  'Upload one note and the dashboard points to your next step',
                   'Dashboard opens on today: mission, review queue, streak',
                   'Overdue planner tasks move to today in one tap',
                 ].map((item) => (
@@ -708,6 +709,9 @@ const Landing = () => {
             <ul className="mt-4 space-y-2.5 text-sm font-bold text-secondary">
               <li><a href="#honesty" className="transition hover:text-primary">Built honestly</a></li>
               <li><a href="#faq" className="transition hover:text-primary">FAQ</a></li>
+              <li><Link to="/privacy" className="transition hover:text-primary">Privacy</Link></li>
+              <li><Link to="/terms" className="transition hover:text-primary">Terms</Link></li>
+              <li><Link to="/contact" className="transition hover:text-primary">Contact</Link></li>
               {authVerifying ? (
                 <li aria-hidden="true"><span className="block h-5 w-28 animate-pulse rounded bg-surface-container" /></li>
               ) : isAuthenticated ? (
@@ -724,7 +728,7 @@ const Landing = () => {
         <div className="border-t border-outline-variant">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[13px] font-semibold text-secondary sm:flex-row sm:px-6 lg:px-8">
             <span>&copy; {new Date().getFullYear()} Preparation Mate. All rights reserved.</span>
-            <span>Dark mode ready · Installable PWA · Works on mobile</span>
+            <span>Dark mode ready · Works on mobile · Free with daily AI limits</span>
           </div>
         </div>
       </footer>

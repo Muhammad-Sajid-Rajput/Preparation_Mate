@@ -1,4 +1,4 @@
-import React, { Suspense, useState, useEffect, useCallback } from 'react';
+import React, { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
@@ -58,7 +58,13 @@ const AppShell = () => {
     window.addEventListener('pm:sw-update', onUpdate);
     return () => window.removeEventListener('pm:sw-update', onUpdate);
   }, []);
+  const missionFetchedAt = useRef(0);
   useEffect(() => {
+    // The due-today badge only changes when tasks change (dashboard or
+    // planner) or with time. Refetching on every navigation was waste.
+    const taskSurface = ['/app/dashboard', '/app/planner'].includes(location.pathname);
+    if (!taskSurface && Date.now() - missionFetchedAt.current < 60000) return undefined;
+    missionFetchedAt.current = Date.now();
     let active = true;
     plannerApi.getTodaysMission()
       .then((mission) => {

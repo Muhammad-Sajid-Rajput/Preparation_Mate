@@ -9,7 +9,7 @@ import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import MarkdownText from '../../components/ui/MarkdownText';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
-import { getResumeHistory } from '../../api/careerApi';
+import { getResumeHistory, getResumeReview } from '../../api/careerApi';
 
 const ResumeAnalysis = () => {
   const location = useLocation();
@@ -22,9 +22,25 @@ const ResumeAnalysis = () => {
   }, [analysis, id]);
 
   const [history, setHistory] = useState([]);
+  const [historyError, setHistoryError] = useState(false);
+  const [openingId, setOpeningId] = useState(null);
   useEffect(() => {
-    getResumeHistory().then((data) => setHistory(Array.isArray(data) ? data : [])).catch(() => setHistory([]));
+    getResumeHistory()
+      .then((data) => setHistory(Array.isArray(data) ? data : []))
+      .catch(() => setHistoryError(true));
   }, []);
+  const openPastReview = async (reviewId) => {
+    if (String(reviewId) === String(id)) return;
+    setOpeningId(reviewId);
+    try {
+      const past = await getResumeReview(reviewId);
+      navigate(ROUTES.RESUME_RESULTS.replace(':id', reviewId), { state: { analysis: past } });
+    } catch {
+      setHistoryError(true);
+    } finally {
+      setOpeningId(null);
+    }
+  };
 
   // Redirect guard if no analysis and nothing restorable after a refresh
   useEffect(() => {
@@ -46,7 +62,9 @@ const ResumeAnalysis = () => {
     });
   };
 
-  const scorePercent = analysis.atsScore || 0;
+  // A missing score stays missing. Defaulting to 0 would label the
+  // review a total failure the analysis never claimed.
+  const scorePercent = typeof analysis.atsScore === 'number' ? analysis.atsScore : null;
   
   // Sort missing keywords: High priority first
   const missingKeywordsSorted = [...(analysis.missingKeywords || [])].sort((a, b) => {
@@ -71,8 +89,8 @@ const ResumeAnalysis = () => {
               onClick={handleDownload}
               className="h-8 text-[13px] font-semibold flex items-center gap-1 px-3"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">download</span>
-              Download Report
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">print</span>
+              Print / save as PDF
             </Button>
             <Button
               variant="primary"
@@ -96,9 +114,11 @@ const ResumeAnalysis = () => {
           <div className="flex flex-col items-center shrink-0 border-b md:border-b-0 md:border-r border-outline-variant pb-4 md:pb-0 md:pr-8">
             <div className="flex items-baseline">
               <span className="text-[48px] font-bold text-primary font-data-mono leading-none">
-                {scorePercent}
+                {scorePercent === null ? '--' : scorePercent}
               </span>
-              <span className="text-[18px] font-bold text-secondary">/100</span>
+              {scorePercent !== null && (
+                <span className="text-[18px] font-bold text-secondary">/100</span>
+              )}
             </div>
             <span className="text-[12px] font-bold  text-primary mt-1 whitespace-nowrap">
               ATS Match Score
@@ -110,14 +130,18 @@ const ResumeAnalysis = () => {
             <div className="flex items-center gap-3">
               <Badge
                 variant={
-                  scorePercent >= 80
+                  scorePercent === null
+                    ? 'gray'
+                    : scorePercent >= 80
                     ? 'success'
                     : scorePercent >= 60
                     ? 'warning'
                     : 'danger'
                 }
               >
-                {scorePercent >= 80
+                {scorePercent === null
+                  ? 'No score recorded'
+                  : scorePercent >= 80
                   ? 'Strong match'
                   : scorePercent >= 60
                   ? 'Moderate match'
@@ -126,7 +150,7 @@ const ResumeAnalysis = () => {
               <div className="flex-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-1000"
-                  style={{ width: `${scorePercent}%`, background: 'rgb(var(--c-primary))' }}
+                  style={{ width: `${scorePercent ?? 0}%`, background: 'rgb(var(--c-primary))' }}
                 ></div>
               </div>
             </div>
@@ -149,7 +173,7 @@ const ResumeAnalysis = () => {
           </div>
         </Card>
 
-        {analysis.previous && typeof analysis.previous.atsScore === 'number' && (
+        {analysis.previous && typeof analysis.previous.atsScore === 'number' && scorePercent !== null && (
           <Card className="!p-5 text-left">
             <h3 className="text-[12px] font-bold text-primary  mb-2">Compared with your previous review</h3>
             <p className="text-[13px] font-semibold text-secondary">
@@ -330,17 +354,38 @@ const ResumeAnalysis = () => {
           </Card>
         )}
 
-        {history.length > 1 && (
+        {(history.length > 0 || historyError) && (
           <Card className="!p-5 text-left print:hidden">
             <h3 className="text-[12px] font-bold text-primary  mb-3">Your past reviews</h3>
-            <ul className="space-y-2">
-              {history.map((h) => (
-                <li key={h.id} className="flex items-center justify-between gap-3 text-[13px] font-semibold text-secondary">
-                  <span>{formatDate(h.createdAt)} · {h.targetRole}</span>
-                  <span className="font-bold text-primary">{typeof h.atsScore === 'number' ? `${h.atsScore} / 100` : 'No score'}</span>
-                </li>
-              ))}
-            </ul>
+            {historyError && history.length === 0 ? (
+              <p className="text-[13px] font-semibold text-secondary">
+                Past reviews could not be loaded. This does not mean you have none.
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {history.map((h) => {
+                  const isCurrent = String(h.id) === String(id);
+                  return (
+                    <li key={h.id}>
+                      <button
+                        type="button"
+                        disabled={isCurrent || openingId === h.id}
+                        onClick={() => openPastReview(h.id)}
+                        aria-label={isCurrent
+                          ? `Current review, ${h.targetRole}`
+                          : `Open review from ${formatDate(h.createdAt)} for ${h.targetRole}`}
+                        className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-[13px] font-semibold text-secondary transition-colors hover:bg-surface-container-low disabled:cursor-default disabled:opacity-70"
+                      >
+                        <span>{formatDate(h.createdAt)} · {h.targetRole}{isCurrent ? ' · current' : ''}</span>
+                        <span className="font-bold text-primary">
+                          {openingId === h.id ? 'Opening...' : typeof h.atsScore === 'number' ? `${h.atsScore} / 100` : 'No score'}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </Card>
         )}
       </div>

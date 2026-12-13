@@ -14,14 +14,9 @@ export const APP_CONFIG = {
   // so a misconfigured deploy cannot silently call the visitor's
   // own machine.
   apiBaseUrl: (configuredApiUrl || 'http://localhost:5000/api').replace(/\/+$/, ''),
-  appName: 'Preparation Mate',
   maxFileSizeNotes: 20 * 1024 * 1024,    // 20MB
   maxFileSizeResume: 5 * 1024 * 1024,    // 5MB
   acceptedFileTypes: ['application/pdf'],
-  quizQuestionCounts: [5, 10, 15],
-  difficultyLevels: ['Easy', 'Medium', 'Hard'],
-  experienceLevels: ['entry', 'mid', 'senior'],
-  streakDays: 7,
   // Per-operation client timeouts. The default suits ordinary reads
   // and writes. AI generation and large uploads legitimately run far
   // longer (the backend allows up to 8 provider attempts at 30s each,

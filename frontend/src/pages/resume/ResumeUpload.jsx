@@ -120,7 +120,9 @@ const ResumeUpload = () => {
                 Upload your resume
               </label>
               {!file ? (
-                <div
+                <button
+                  type="button"
+                  aria-label="Choose a PDF resume to upload, or drop one here"
                   onClick={() => document.getElementById('resume-file-input').click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); const dropped = e.dataTransfer.files?.[0]; if (dropped) handleFileSelect(dropped); }}
@@ -140,7 +142,7 @@ const ResumeUpload = () => {
                     <span>Drop your PDF resume here or <span className="text-primary font-bold underline">Browse</span></span>
                   </div>
                   <p className="text-[12px] text-secondary font-semibold">Max 5 MB · PDF only</p>
-                </div>
+                </button>
               ) : (
                 <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">

@@ -44,6 +44,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                 }`
               }
               title={item.name}
+              aria-label={item.name}
             >
               <span aria-hidden="true" className="material-symbols-outlined">{item.icon}</span>
             </NavLink>

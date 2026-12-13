@@ -34,7 +34,7 @@ class ErrorBoundary extends React.Component {
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-on-surface">Something went wrong</h1>
               <p className="text-on-surface-variant text-sm">
-                An unexpected error occurred. This has been noted and we'll look into it.
+                An unexpected error occurred in this browser tab. Nothing was sent anywhere automatically, so reloading is the fastest way back.
               </p>
             </div>
 

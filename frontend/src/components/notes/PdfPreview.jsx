@@ -122,7 +122,14 @@ const PdfPreview = ({ url }) => {
  </div>
  </div>
  )}
- <canvas ref={canvasRef} className={`block mx-auto bg-white shadow-sm ${status === 'ready' ? '' : 'invisible'}`} />
+ <canvas
+ ref={canvasRef}
+ role="img"
+ aria-label={status === 'ready' ? `PDF preview, page ${page} of ${numPages}. Use Open Original for selectable text.` : 'PDF preview'}
+ className={`block mx-auto bg-white shadow-sm ${status === 'ready' ? '' : 'invisible'}`}
+ >
+ PDF preview page {page} of {numPages}. Use Open Original to read the document text.
+ </canvas>
  </div>
  </div>
  );

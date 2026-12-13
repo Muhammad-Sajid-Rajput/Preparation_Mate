@@ -1,7 +1,7 @@
 import api from './axiosInstance'
 
-export const getMe = async () => {
-  const res = await api.get('/users/me')
+export const exportMyData = async () => {
+  const res = await api.get('/users/me/export')
   return res.data
 }
 export const updateMe = async (data) => {

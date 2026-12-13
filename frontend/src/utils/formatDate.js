@@ -34,12 +34,6 @@ export const formatDate = (iso) => {
   })
 }
 
-export const formatTime = (iso) => {
-  return new Date(iso).toLocaleTimeString('en-US', {
-    hour: '2-digit', minute: '2-digit'
-  })
-}
-
 export const daysFromNow = (iso) => {
   const diff = new Date(iso) - new Date()
   return Math.ceil(diff / (1000 * 60 * 60 * 24))

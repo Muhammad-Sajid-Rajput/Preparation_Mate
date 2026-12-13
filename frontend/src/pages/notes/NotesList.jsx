@@ -81,13 +81,25 @@ const NotesList = () => {
 
   const debouncedSearch = useDebounce(search, 300);
 
-  // Poll while any note is still processing so badges settle on their own.
-  const hasPending = notes.some((n) => statusOf(n) === 'pending');
+  // Poll only the pending notes (usually one) instead of refetching
+  // the whole library every 8 seconds, and merge each result in.
+  const pendingIds = notes.filter((n) => statusOf(n) === 'pending')
+    .map((n) => String(n.id || n._id)).join(',');
   useEffect(() => {
-    if (!hasPending) return undefined;
-    const id = setInterval(() => { if (!document.hidden) fetchNotes(true); }, 8000);
+    if (!pendingIds) return undefined;
+    const ids = pendingIds.split(',').slice(0, 5);
+    const id = setInterval(async () => {
+      if (document.hidden) return;
+      const fresh = await Promise.all(ids.map((noteId) => (
+        notesApi.getNoteById(noteId, { forceFresh: true }).catch(() => null)
+      )));
+      const byId = new Map(fresh.filter(Boolean).map((n) => [String(n.id || n._id), n]));
+      if (byId.size) {
+        setNotes((prev) => (prev || []).map((n) => byId.get(String(n.id || n._id)) || n));
+      }
+    }, 8000);
     return () => clearInterval(id);
-  }, [hasPending, fetchNotes]);
+  }, [pendingIds, setNotes]);
 
 
   // Library stats from the full loaded list (AppShell pages through every

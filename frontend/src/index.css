@@ -20,6 +20,7 @@
   --c-background: 222 232 243;
   --c-on-background: 0 9 38;
   --c-primary: 15 82 186;
+  --c-primary-dark: 10 63 143;
   --c-on-primary: 255 255 255;
   --c-primary-container: 58 123 255;
   --c-on-primary-container: 255 255 255;
@@ -77,6 +78,7 @@
   --c-background: 5 10 20;
   --c-on-background: 230 238 248;
   --c-primary: 58 123 255;
+  --c-primary-dark: 30 79 163;
   --c-on-primary: 255 255 255;
   --c-primary-container: 30 79 163;
   --c-on-primary-container: 255 255 255;
@@ -282,9 +284,6 @@ html, body {
   animation-delay: 250ms;
 }
 
-.animation-delay-300 {
-  animation-delay: 300ms;
-}
 
 .animation-delay-350 {
   animation-delay: 350ms;
@@ -414,6 +413,14 @@ select:focus,
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible {
   box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
+}
+
+/* Forced-colors mode strips box-shadow rings; use a real outline. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { NAV_ITEMS } from '../../constants/nav';
 import { ROUTES } from '../../constants/routes';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 // Ctrl/Cmd+K palette: notes already loaded in AppShell context, nav
 // destinations from the shared config, and quick actions. No backend.
@@ -31,6 +32,7 @@ const CommandPalette = ({ notes }) => {
     };
   }, []);
 
+  const dialogRef = useFocusTrap(open, () => setOpen(false));
   useEffect(() => {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open ]);
@@ -107,6 +109,7 @@ const CommandPalette = ({ notes }) => {
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Search and commands"

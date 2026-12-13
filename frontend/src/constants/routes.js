@@ -6,6 +6,9 @@ export const ROUTES = {
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   PASSWORD_RESET_SUCCESS: '/password-reset-success',
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
+  CONTACT: '/contact',
 
   // App
   DASHBOARD: '/app/dashboard',

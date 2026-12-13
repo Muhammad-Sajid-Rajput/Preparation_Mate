@@ -12,6 +12,7 @@ import ErrorBanner from '../../components/ui/ErrorBanner';
 import PageHeader from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import TodaysMission from '../../components/planner/TodaysMission';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 const ActivePlan = () => {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ const ActivePlan = () => {
   const [confidenceTask, setConfidenceTask] = useState(null);
   const [confidenceBefore, setConfidenceBefore] = useState(null);
   const [confidenceAfter, setConfidenceAfter] = useState(null);
+  const confidenceDialogRef = useFocusTrap(showConfidenceModal, () => setShowConfidenceModal(false));
 
   const fetchPlan = useCallback(async (isInitial = false) => {
     try {
@@ -337,8 +339,11 @@ const ActivePlan = () => {
   const tomorrowTasks = tasksList.filter(t => t.dateAssigned && formatDateString(t.dateAssigned) === tomorrowStr);
   const dayAfterTasks = tasksList.filter(t => t.dateAssigned && formatDateString(t.dateAssigned) === dayAfterStr);
 
-  const tomorrowMins = tomorrowTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
-  const dayAfterMins = dayAfterTasks.reduce((sum, t) => sum + (t.estimatedMins || 30), 0);
+  const estimatedMinsOf = (tasks) => tasks
+    .filter((t) => typeof t.estimatedMins === 'number' && t.estimatedMins > 0)
+    .reduce((sum, t) => sum + t.estimatedMins, 0);
+  const tomorrowMins = estimatedMinsOf(tomorrowTasks);
+  const dayAfterMins = estimatedMinsOf(dayAfterTasks);
 
   const readinessScore = typeof plan.readinessScore === 'number' ? plan.readinessScore : null;
   const overdueList = tasksList
@@ -546,7 +551,7 @@ const ActivePlan = () => {
                 <div className="min-w-0">
                   <p className="text-[13px] font-bold text-on-surface truncate">{task.title}</p>
                   <p className="text-[12px] font-semibold text-secondary">
-                    Was due {formatDate(task.dateAssigned)} · {task.estimatedMins || 30} min planned
+                    Was due {formatDate(task.dateAssigned)}{typeof task.estimatedMins === 'number' && task.estimatedMins > 0 ? ` · ${task.estimatedMins} min planned` : ''}
                   </p>
                 </div>
                 <button onClick={() => handleMoveToToday(task)}
@@ -617,10 +622,13 @@ const ActivePlan = () => {
                 const isExam = cell.dateStr === examDateStr;
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={`active-${idx}`}
                     onClick={() => setSelectedDate(cell.dateStr)}
-                    className="flex flex-col items-center justify-center h-9 cursor-pointer group"
+                    aria-pressed={isSelected}
+                    aria-label={`${cell.dateStr}${isToday ? ', today' : ''}${isExam ? ', exam day' : ''}`}
+                    className="flex flex-col items-center justify-center h-9 cursor-pointer group rounded-lg"
                   >
                     {isExam ? (
                       <div
@@ -671,7 +679,7 @@ const ActivePlan = () => {
                         })()}
                       </div>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -729,9 +737,13 @@ const ActivePlan = () => {
                   >
                     <div className="flex items-center gap-3 truncate flex-grow">
                       {/* Checkbox (disabled on an ended, read-only plan) */}
-                      <div
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={Boolean(task.completed)}
+                        aria-label={`${task.completed ? 'Mark incomplete' : 'Mark complete'}: ${task.title}`}
+                        disabled={expired}
                         onClick={() => handleToggleTask(task)}
-                        aria-disabled={expired}
                         title={expired ? 'This plan has ended' : undefined}
                         className={`w-[16px] h-[16px] border border-primary-fixed-dim rounded-[4px] flex items-center justify-center transition-colors shrink-0 ${
                           expired ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'
@@ -747,7 +759,7 @@ const ActivePlan = () => {
                             check
                           </span>
                         )}
-                      </div>
+                      </button>
 
                       {/* Type Icon */}
                       {(() => {
@@ -779,10 +791,12 @@ const ActivePlan = () => {
                               {task.metadata.suggestedPages}
                             </span>
                           )}
-                          <span className="text-[12px] font-bold text-secondary flex items-center gap-0.5">
-                            <span aria-hidden="true" className="material-symbols-outlined text-[12px] align-middle">schedule</span>
-                            {task.estimatedMins || 30} min
-                          </span>
+                          {typeof task.estimatedMins === 'number' && task.estimatedMins > 0 && (
+                            <span className="text-[12px] font-bold text-secondary flex items-center gap-0.5">
+                              <span aria-hidden="true" className="material-symbols-outlined text-[12px] align-middle">schedule</span>
+                              {task.estimatedMins} min
+                            </span>
+                          )}
                           {typeof task.confidenceGain === 'number' && (
                             <span className="text-[12px] font-bold text-primary">
                               Confidence {task.confidenceBefore} to {task.confidenceAfter} ({task.confidenceGain > 0 ? '+' : ''}{task.confidenceGain})
@@ -859,20 +873,22 @@ const ActivePlan = () => {
             <div className="border-t border-primary-fixed-dim/20 pt-4 text-left">
               <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Upcoming Schedule</h4>
               <div className="space-y-2">
-                <div 
+                <button
+                  type="button"
                   onClick={() => setSelectedDate(tomorrowStr)}
-                  className="p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all  hover:"
+                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
                 >
                   <span className="text-on-surface">Tomorrow</span>
                   <span className="text-secondary font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
-                </div>
-                <div 
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSelectedDate(dayAfterStr)}
-                  className="p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all  hover:"
+                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
                 >
                   <span className="text-on-surface">Day after tomorrow</span>
                   <span className="text-secondary font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
-                </div>
+                </button>
               </div>
             </div>
           )}
@@ -887,6 +903,7 @@ const ActivePlan = () => {
           onClick={closeConfidenceModal}
         >
           <div
+            ref={confidenceDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Rate your confidence"

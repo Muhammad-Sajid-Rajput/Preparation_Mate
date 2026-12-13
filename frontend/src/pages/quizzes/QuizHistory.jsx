@@ -139,8 +139,12 @@ const QuizHistory = () => {
  );
 
  /* Summary stats calculations */
- const avgScore = history.length
- ? Math.round(history.reduce((s, i) => s + (i.score || 0), 0) / history.length)
+ // Unscored quizzes are excluded from the average, never counted
+ // as 0. The label below shows the scored denominator.
+ const scoredHistory = history.filter(
+ (i) => typeof (i.score ?? i.results?.score) === 'number');
+ const avgScore = scoredHistory.length
+ ? Math.round(scoredHistory.reduce((s, i) => s + (i.score ?? i.results?.score), 0) / scoredHistory.length)
  : null;
  const totalQ = history.reduce((s, i) => s + (i.totalQuestions || i.questions?.length || 0), 0);
 
@@ -202,12 +206,15 @@ const QuizHistory = () => {
  {/* Rows */}
  <div className="divide-y divide-outline-variant">
  {history.map((item) => {
- const score = item.score || item.results?.score || 0;
+ const score = typeof (item.score ?? item.results?.score) === 'number'
+ ? (item.score ?? item.results?.score) : null;
  return (
- <div
+ <button
+ type="button"
  key={item.id}
  onClick={() => handleRowClick(item)}
- className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-outline-variant hover:bg-surface-container-low transition-colors group cursor-pointer"
+ aria-label={`Open quiz ${item.subject || item.title || 'Quiz'}${score === null ? ', not scored yet' : `, scored ${score}%`}`}
+ className="grid w-full grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-outline-variant hover:bg-surface-container-low transition-colors group cursor-pointer text-left"
  >
  <div className="col-span-7 sm:col-span-5 flex min-w-0 flex-col justify-center py-2 text-left">
  <span className="text-on-surface font-bold text-[13px] truncate max-w-full">
@@ -228,25 +235,32 @@ const QuizHistory = () => {
  <div
  className="h-full rounded-full"
  style={{
- width: `${score}%`,
- backgroundColor: getScoreColor(score)
+ width: `${score ?? 0}%`,
+ backgroundColor: score === null ? 'transparent' : getScoreColor(score)
  }}
  ></div>
  </div>
+ {score === null ? (
+ <span className="text-[12px] font-bold text-secondary px-2 py-0.5 rounded-full border border-outline-variant">
+ Not scored
+ </span>
+ ) : (
  <span className={`text-[12px] font-bold ${getScoreTextClass(score)} px-2 py-0.5 rounded-full border`}>
  {score}%
  </span>
+ )}
  </div>
  <div className="col-span-2 flex items-center justify-end gap-2">
  <span className="text-[12px] text-secondary font-semibold whitespace-nowrap">
  {formatRelativeTime(item.completedAt || item.createdAt)}
  </span>
  <ChevronRight
- className="w-4 h-4 text-gray-300 group-hover:text-primary group- transition-all duration-150 shrink-0"
+ aria-hidden="true"
+ className="w-4 h-4 text-gray-300 group-hover:text-primary transition-all duration-150 shrink-0"
  strokeWidth={2}
  />
  </div>
- </div>
+ </button>
  );
  })}
  </div>
@@ -299,7 +313,7 @@ const QuizHistory = () => {
  )}
 
  {!loading && !error && history.length > 0 && (
- <p className="shrink-0 text-[13px] font-medium text-secondary">{history.length} {history.length === 1 ? 'quiz' : 'quizzes'} · {avgScore}% average score · {totalQ} questions answered</p>
+ <p className="shrink-0 text-[13px] font-medium text-secondary">{history.length} {history.length === 1 ? 'quiz' : 'quizzes'} · {avgScore === null ? 'no scored quizzes yet' : `${avgScore}% average across ${scoredHistory.length} scored`} · {totalQ} questions answered</p>
  )}
 
  {error && history.length > 0 && (

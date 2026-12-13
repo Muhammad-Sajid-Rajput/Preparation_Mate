@@ -49,6 +49,9 @@ const ResumeAnalysis = lazy(() => import('../pages/resume/ResumeAnalysis'));
 
 // 404 Page
 const NotFound = lazy(() => import('../pages/NotFound'));
+const PrivacyPage = lazy(() => import('../pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('../pages/legal/LegalPages').then((m) => ({ default: m.TermsPage })));
+const ContactPage = lazy(() => import('../pages/legal/LegalPages').then((m) => ({ default: m.ContactPage })));
 
 const AppRoutes = () => {
   return (
@@ -61,6 +64,9 @@ const AppRoutes = () => {
         <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
         <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
         <Route path={ROUTES.PASSWORD_RESET_SUCCESS} element={<PasswordResetSuccess />} />
+        <Route path={ROUTES.PRIVACY} element={<PrivacyPage />} />
+        <Route path={ROUTES.TERMS} element={<TermsPage />} />
+        <Route path={ROUTES.CONTACT} element={<ContactPage />} />
 
         {/* App Shell Protected Routes */}
         <Route element={<ProtectedRoute />}>

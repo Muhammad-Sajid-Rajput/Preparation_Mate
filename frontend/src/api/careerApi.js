@@ -31,3 +31,8 @@ export const getResumeHistory = async () => {
   const res = await api.get('/career/resume/history')
   return res.data
 }
+
+export const getResumeReview = async (id) => {
+  const res = await api.get(`/career/resume/history/${id}`)
+  return res.data
+}

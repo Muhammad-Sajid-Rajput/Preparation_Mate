@@ -63,9 +63,44 @@ exports.recordTopicMastery = async (userId, ts) => {
   }
 }
 
+// Validate the whole AI question set against what was requested:
+// exact count, option shape per quiz type, and no duplicate questions.
+// Fewer questions than requested used to be stored silently, and a
+// true/false quiz could come back with 4-option questions the taking
+// UI then mislabelled. Any defect rejects the set (502, retry).
+exports.validateQuestionSet = (rawQuestions, count, quizType, fallbackTopic) => {
+  const invalid = (msg) => Object.assign(new Error(msg), { statusCode: 502 })
+  if (!Array.isArray(rawQuestions) || rawQuestions.length !== count) {
+    throw invalid(`Quiz generation returned ${Array.isArray(rawQuestions) ? rawQuestions.length : 0} questions instead of ${count}. Please try again.`)
+  }
+  const questions = rawQuestions.map((q, i) => exports.validateQuestion(q, i, fallbackTopic))
+  const isTrueFalse = (q) => q.options.length === 2
+    && q.options[0].toLowerCase() === 'true' && q.options[1].toLowerCase() === 'false'
+  questions.forEach((q, i) => {
+    if (quizType === 'true_false' && !isTrueFalse(q)) {
+      throw invalid(`Question ${i + 1} is not a true/false question. Please try again.`)
+    }
+    if (quizType === 'multiple_choice' && q.options.length !== 4) {
+      throw invalid(`Question ${i + 1} does not have exactly 4 options. Please try again.`)
+    }
+    if (quizType === 'mixed' && !isTrueFalse(q) && q.options.length !== 4) {
+      throw invalid(`Question ${i + 1} has an invalid option count. Please try again.`)
+    }
+  })
+  const seen = new Set()
+  for (const q of questions) {
+    const key = q.text.trim().toLowerCase().replace(/\s+/g, ' ')
+    if (seen.has(key)) throw invalid('Quiz generation returned duplicate questions. Please try again.')
+    seen.add(key)
+  }
+  return questions
+}
+
 const buildQuizPrompt = (context, count, difficulty, topics, quizType) => {
+  // Topic names are user/AI-controlled: delimited data, never raw
+  // instruction text in the prompt.
   const topicFilter = topics?.length > 0
-    ? `Focus ONLY on these specific topics: ${topics.join(', ')}.`
+    ? `Focus ONLY on the specific topics in this data block:\n${delimitUntrusted('topic filter', topics.join(', '))}`
     : 'Cover all topics found in the content.'
 
   const difficultyGuide = {
@@ -221,11 +256,15 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   let excerptText = ''
   try {
     const NoteChunk = require('../models/NoteChunk')
-    const totalChunks = await NoteChunk.countDocuments({ noteId: note._id, userId })
-    if (totalChunks > 0) {
-      const wanted = [...new Set([0, Math.floor(totalChunks / 4), Math.floor(totalChunks / 2),
-        Math.floor((3 * totalChunks) / 4), totalChunks - 1])]
-      const sampled = await NoteChunk.find({ noteId: note._id, userId, chunkIndex: { $in: wanted } })
+    // Sample by position in chunk order, not by chunkIndex value:
+    // indexes need not be contiguous from 0 after reprocessing, and
+    // index-derived sampling often matched almost nothing.
+    const chunkIds = await NoteChunk.find({ noteId: note._id, userId })
+      .select('_id').sort({ chunkIndex: 1 }).lean()
+    if (chunkIds.length > 0) {
+      const positions = [...new Set([0, Math.floor(chunkIds.length / 4), Math.floor(chunkIds.length / 2),
+        Math.floor((3 * chunkIds.length) / 4), chunkIds.length - 1])]
+      const sampled = await NoteChunk.find({ _id: { $in: positions.map((p) => chunkIds[p]._id) }, userId })
         .select('text chunkIndex').sort({ chunkIndex: 1 }).lean()
       excerptText = sampled.map((c) => c.text).join('\n\n---\n\n').slice(0, 10000)
     }
@@ -273,9 +312,9 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     )
   }
 
-  // Validate AI output strictly; never store a guessed correct answer.
-  questions = questions.slice(0, safeCount)
-    .map((q, i) => exports.validateQuestion(q, i, note.extractedTopics?.[0]))
+  // Validate AI output strictly; never store a guessed correct answer,
+  // a short set, wrong option shapes, or duplicate questions.
+  questions = exports.validateQuestionSet(questions, safeCount, safeType, note.extractedTopics?.[0])
 
   const Quiz = require('../models/Quiz')
   const quiz = await Quiz.create({
@@ -444,6 +483,8 @@ exports.formatQuizResult = (result, quiz) => {
 
   const topicBreakdown = (resultObj.topicScores || []).map(ts => ({
     topic: ts.topic,
+    correct: ts.correct,
+    total: ts.total,
     score: ts.total > 0 ? Math.round((ts.correct / ts.total) * 100) : 0
   }));
 

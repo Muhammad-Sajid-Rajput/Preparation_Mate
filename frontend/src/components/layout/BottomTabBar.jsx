@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { MOBILE_TABS, MOBILE_DRAWER } from '../../constants/nav';
@@ -11,6 +12,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
 
   const toggleDrawer = () => setDrawerOpen(!drawerOpen);
   const closeDrawer = () => setDrawerOpen(false);
+  const drawerRef = useFocusTrap(drawerOpen, closeDrawer);
 
   const mainTabs = MOBILE_TABS;
   const drawerLinks = MOBILE_DRAWER;
@@ -55,18 +57,19 @@ const BottomTabBar = ({ dueTodayCount }) => {
         </button>
       </nav>
 
-      {/* Drawer Overlay */}
+      {/* Drawer: rendered only while open so closed-drawer controls
+          are never focusable while invisible. */}
+      {drawerOpen && (
       <div
-        className={`fixed inset-0 bg-black/40 z-50 transition-opacity duration-300 md:hidden ${
-          drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
+        className="fixed inset-0 bg-black/40 z-50 md:hidden"
         onClick={closeDrawer}
       >
-        {/* Drawer Content */}
         <div
-          className={`absolute bottom-0 w-full bg-surface-container-lowest rounded-t-3xl transition-transform duration-300 ease-out flex flex-col max-h-[85%] ${
-            drawerOpen ? 'translate-y-0' : 'translate-y-full'
-          }`}
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="absolute bottom-0 w-full bg-surface-container-lowest rounded-t-3xl flex flex-col max-h-[85%]"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Handle Bar */}
@@ -115,6 +118,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 };
