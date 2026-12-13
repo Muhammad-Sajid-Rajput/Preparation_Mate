@@ -294,7 +294,14 @@ exports.deleteNote = async (noteId, userId) => {
   const Task = require('../models/Task')
   const cleanup = [
     NoteChunk.deleteMany({ noteId }),
-    ChatSession.updateMany({ noteId, userId }, { $set: { noteId: null, noteTitle: null } }),
+    // Chats about this note go with it. General chats (noteId null)
+    // and chats about other notes are untouched.
+    ChatSession.deleteMany({ noteId, userId }).then((result) => {
+      if (result?.deletedCount) {
+        console.log(`[notes] deleted ${result.deletedCount} chat session(s) for note ${noteId}`)
+      }
+      return result
+    }),
     Quiz.updateMany({ noteId, userId }, { $set: { noteId: null } }),
     Task.updateMany({ sourceNoteId: noteId, userId }, { $set: { sourceNoteId: null } }),
   ]

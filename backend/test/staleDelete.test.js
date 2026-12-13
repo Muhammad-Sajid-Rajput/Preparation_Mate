@@ -14,7 +14,7 @@ Module._load = function (request, ...rest) {
     deleteOne: async () => { order.push('note') },
   }
   if (request.endsWith('models/NoteChunk')) return { deleteMany: async () => { order.push('chunks') } }
-  if (request.endsWith('models/ChatSession')) return { updateMany: async () => { order.push('chats') } }
+  if (request.endsWith('models/ChatSession')) return { deleteMany: async () => { order.push('chats'); return { deletedCount: 1 } } }
   if (request.endsWith('models/Quiz')) return { updateMany: async () => { order.push('quizzes') } }
   if (request.endsWith('models/Task')) return { updateMany: async () => { order.push('tasks') } }
   if (request.endsWith('utils/pdfParser')) return { extractText: async () => ({ text: '', pageCount: 1 }) }

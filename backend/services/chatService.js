@@ -9,6 +9,56 @@ const existingNoteIdsFor = async (userId) => new Set(
   (await Note.find({ userId }).select('_id').lean()).map(n => n._id.toString())
 )
 
+const sourceNoteIdsFor = (session) => [...new Set(
+  (session?.messages || [])
+    .flatMap(m => (m.sources || []).map(s => s.noteId).filter(Boolean).map(String))
+)]
+
+// A chat belongs to a deleted note when it is linked to a note that
+// no longer exists. Legacy chats unlinked by the old delete flow
+// (noteId nulled) are recognised by their citations: every cited
+// note is gone. General chats with no citations, and chats citing
+// at least one surviving note, are kept.
+const isOrphanSession = (session, existingNoteIds) => {
+  if (session?.noteId) return !existingNoteIds.has(String(session.noteId))
+  const cited = sourceNoteIdsFor(session)
+  return cited.length > 0 && cited.every(id => !existingNoteIds.has(id))
+}
+exports.isOrphanSession = isOrphanSession
+
+// Query-time purge so chats orphaned before the delete cascade
+// existed disappear on the next list load, no migration needed.
+exports.purgeOrphanSessions = async (userId) => {
+  const existing = await existingNoteIdsFor(userId)
+  const userObjectId = new mongoose.Types.ObjectId(userId.toString())
+  const existingObjectIds = [...existing]
+    .filter(id => mongoose.Types.ObjectId.isValid(id))
+    .map(id => new mongoose.Types.ObjectId(id))
+  const linked = await ChatSession.deleteMany({
+    userId: userObjectId,
+    noteId: { $nin: [...existingObjectIds, null] },
+  })
+  const legacy = await ChatSession.find({ userId: userObjectId, noteId: null })
+    .select('_id messages.sources.noteId')
+    .lean()
+  const legacyOrphanIds = legacy
+    .filter(s => isOrphanSession(s, existing))
+    .map(s => s._id)
+  let legacyDeleted = 0
+  if (legacyOrphanIds.length > 0) {
+    const result = await ChatSession.deleteMany({
+      _id: { $in: legacyOrphanIds },
+      userId: userObjectId,
+    })
+    legacyDeleted = result?.deletedCount || 0
+  }
+  const total = (linked?.deletedCount || 0) + legacyDeleted
+  if (total > 0) {
+    console.log(`[chat] purged ${total} orphan chat session(s) for user ${userId}`)
+  }
+  return total
+}
+
 // A session document must stay far below MongoDB's 16MB limit: keep at
 // most the newest MAX_MESSAGES messages, and cap each stored message.
 // User text is already capped at 4000 chars by the route; assistant
@@ -21,6 +71,7 @@ exports.MAX_MESSAGE_CHARS = MAX_MESSAGE_CHARS
 // List view: metadata and a short preview only, never full histories.
 // Fetch one session (getSession) for its messages.
 exports.getSessions = async (userId, noteId) => {
+  await exports.purgeOrphanSessions(userId)
   const query = { userId: new mongoose.Types.ObjectId(userId.toString()) }
   if (noteId !== undefined) {
     if (noteId === 'null' || noteId === 'none' || !noteId) {
@@ -60,10 +111,15 @@ exports.getSessions = async (userId, noteId) => {
 exports.getSession = async (userId, sessionId) => {
   const session = await ChatSession.findOne({ _id: sessionId, userId }).lean()
   if (!session) return null
+  const existing = await existingNoteIdsFor(userId)
+  if (isOrphanSession(session, existing)) {
+    await ChatSession.deleteOne({ _id: sessionId, userId })
+    return null
+  }
   // Legacy sessions may hold more than the cap; return the newest slice.
   return {
     ...session,
-    noteDeleted: isNoteDeleted(session.noteId, await existingNoteIdsFor(userId)),
+    noteDeleted: isNoteDeleted(session.noteId, existing),
     id: session._id.toString(),
     messages: (session.messages || []).slice(-MAX_MESSAGES),
   }
@@ -113,9 +169,14 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   // Ownership checks before streaming starts, so callers get a real 404.
   const ownedSession = await ChatSession.findOne({ _id: sessionId, userId })
   if (!ownedSession) throw Object.assign(new Error('Session not found'), { statusCode: 404, refundQuota: true })
-  // A context note deleted since the chat started (including the
-  // all-notes-deleted state) falls back to general mode instead of
-  // failing: history stays usable, no citations are invented.
+  // The note this chat belongs to was deleted: the chat goes with
+  // it, so it cannot be continued from a stale open tab.
+  if (isOrphanSession(ownedSession, await existingNoteIdsFor(userId))) {
+    await ChatSession.deleteOne({ _id: sessionId, userId })
+    throw Object.assign(new Error('Session not found'), { statusCode: 404, refundQuota: true })
+  }
+  // A context note deleted since a general chat started falls back
+  // to general mode instead of failing: no citations are invented.
   let effectiveNoteId = noteId || null
   if (effectiveNoteId) {
     const ownedNote = await Note.findOne({ _id: effectiveNoteId, userId }).select('_id')

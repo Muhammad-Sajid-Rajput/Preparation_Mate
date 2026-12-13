@@ -204,12 +204,17 @@ const AIAssistant = () => {
     notesApi.getAllNotes()
       .then((data) => {
         setNotes(data || []);
+        // A context note deleted since navigation must not stay
+        // selected: its chats were deleted with it.
+        if (noteId && !(data || []).some((n) => String(n.id) === String(noteId))) {
+          setContextNote(null);
+        }
       })
       .catch(() => toast.error('Could not load your notes list.'))
       .finally(() => {
         setLoadingNotes(false);
       });
-  }, []);
+  }, [noteId]);
 
   // Initialize and resolve context note from router state
   useEffect(() => {
@@ -630,8 +635,6 @@ const AIAssistant = () => {
           <p className="text-[14px] text-secondary mt-1">
             {contextNote && readyNotes.some((n) => String(n.id) === String(contextNote.id))
               ? 'Answers focus on the selected note, with sources when excerpts are used.'
-              : activeSession?.noteDeleted
-                ? 'The note for this chat was deleted. Answers are general study help, with no note sources.'
               : readyNotes.length > 0
                 ? 'Answers search across all your ready notes. Choose one note to focus.'
                 : 'General study help until you upload a note.'}

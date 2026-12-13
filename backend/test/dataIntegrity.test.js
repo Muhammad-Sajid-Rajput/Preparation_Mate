@@ -164,6 +164,8 @@ const ChatSessionStub = {
   findOne: () => chain(state.chatSessionDoc),
   create: async (d) => d,
   deleteOne: async () => ({ deletedCount: 1 }),
+  deleteMany: async () => ({ deletedCount: 0 }),
+  find: () => chain([]),
   updateMany: async () => ({}),
 }
 const stubs = {
