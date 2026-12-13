@@ -296,7 +296,7 @@ Instructions:
 - If explaining a concept, structure it clearly
 - Do not say "according to your notes" repeatedly, just answer naturally`
     } else {
-      // No relevant chunks found — still helpful but honest
+      // No relevant chunks found: still helpful but honest
       systemPrompt = `You are an intelligent study assistant for a university student.
 ${contextNote
           ? `The student has uploaded a note titled "${contextNote.title}" covering: ${contextNote.extractedTopics?.join(', ') || 'various topics'}.

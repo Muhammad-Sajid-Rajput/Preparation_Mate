@@ -39,7 +39,7 @@ router.get('/history', async (req, res, next) => {
       return {
         id: r._id,
         quizId: r.quizId._id,
-        title: r.quizId.title,
+        title: quizService.cleanTitle(r.quizId.title),
         quizType: r.quizId.quizType,
         difficulty: r.quizId.difficulty || 'medium',
         noteTitle: r.quizId.noteTitle || '',

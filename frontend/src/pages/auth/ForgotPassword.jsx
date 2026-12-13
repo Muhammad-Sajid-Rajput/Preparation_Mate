@@ -19,7 +19,7 @@ const ForgotPassword = () => {
     try {
       await forgotPassword(email);
     } catch {
-      // Always show success — security best practice (prevents email enumeration)
+      // Always show success: security best practice (prevents email enumeration)
     } finally {
       setLoading(false);
       setSubmitted(true);

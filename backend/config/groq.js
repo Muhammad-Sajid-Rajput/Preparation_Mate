@@ -167,7 +167,7 @@ const createChatCompletion = async (messages, opts = {}) => {
     }
     if (budget.exhausted) break
   }
-  // All keys + all models exhausted — fallback to Gemini
+  // All keys + all models exhausted: fallback to Gemini
   if (opts.isFallback) {
     throw lastError || new Error('All Groq models and keys exhausted.')
   }

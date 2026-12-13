@@ -73,7 +73,7 @@ const buildQuizPrompt = (context, count, difficulty, topics, quizType) => {
     hard:   'Analysis and synthesis. Multi-concept reasoning required.',
   }[difficulty?.toLowerCase()] || 'Applied understanding.'
 
-  // TYPE-SPECIFIC RULES — this is what was missing
+  // TYPE-SPECIFIC RULES: this is what was missing
   let typeRule = ''
   let typeExample = ''
 
@@ -94,12 +94,12 @@ QUIZ TYPE: True/False ONLY.
 }`
   } else if (quizType === 'mixed') {
     typeRule = `
-QUIZ TYPE: Mixed — alternate between multiple-choice and true/false.
+QUIZ TYPE: Mixed: alternate between multiple-choice and true/false.
 - Roughly half the questions should be True/False
 - Remaining questions should be 4-option multiple choice
 - For True/False: options = ["True", "False"], correctIndex = 0 or 1
 - For MCQ: options = 4 items, correctIndex = 0-3
-- Vary the types throughout — do not cluster all T/F at the start
+- Vary the types throughout: do not cluster all T/F at the start
 `
     typeExample = `{ "text": "...", "options": ["True","False"], "correctIndex": 1, ... }
 { "text": "...", "options": ["A","B","C","D"], "correctIndex": 2, ... }`
@@ -127,7 +127,7 @@ You are a university-level quiz generator creating an exam.
 
 ${typeRule}
 
-DIFFICULTY: ${difficulty?.toUpperCase() || 'MEDIUM'} — ${difficultyGuide}
+DIFFICULTY: ${difficulty?.toUpperCase() || 'MEDIUM'}: ${difficultyGuide}
 
 TOPIC FILTER: ${topicFilter}
 
@@ -147,7 +147,8 @@ CRITICAL RULES:
 2. Every question MUST follow the ${quizType === 'true_false' || quizType === 'true-false' ? 'True/False' : quizType === 'mixed' ? 'Mixed' : 'Multiple Choice'} format strictly
 3. No duplicate questions
 4. Explanations must be 1-2 sentences maximum
-5. Return ONLY the JSON array — absolutely no other text
+5. Return ONLY the JSON array: absolutely no other text
+6. Do not use em dashes anywhere in questions or explanations. Use commas, colons, or full stops.
 `
 }
 
@@ -227,7 +228,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
   const { generateWithFallback } = require('./ai/geminiService')
   const { text: raw } = await generateWithFallback(prompt, { userId, endpoint: '/quizzes/generate', feature: 'quiz' })
 
-  // Robust JSON parse — strip any accidental markdown fences
+  // Robust JSON parse: strip any accidental markdown fences
   let questions
   try {
     const clean = raw
@@ -253,7 +254,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     userId,
     noteId: note._id,
     noteTitle: note.title,
-    title: `${note.title} — Quiz`,
+    title: `${note.title}: Quiz`,
     quizType: safeType,
     difficulty: finalDifficulty,
     targetTopics: safeTopics,
@@ -342,6 +343,10 @@ exports.submitQuiz = async (userId, quizId, answers) => {
   return result
 }
 
+// Older quizzes were titled with an em dash; show a colon instead.
+const cleanTitle = (title) => (title || '').replace(/\s*\u2014\s*/g, ': ');
+exports.cleanTitle = cleanTitle;
+
 // Taking payload: never include correct answers or explanations.
 exports.formatQuizForTaking = (quiz) => {
   if (!quiz) return null;
@@ -366,9 +371,9 @@ exports.formatQuizForTaking = (quiz) => {
   return {
     id,
     _id: id,
-    title: quizObj.title,
+    title: cleanTitle(quizObj.title),
     quizType: quizObj.quizType,
-    subject: quizObj.title,
+    subject: cleanTitle(quizObj.title),
     targetTopics: quizObj.targetTopics || [],
     noteId: quizObj.noteId ? quizObj.noteId.toString() : null,
     questions: formattedQuestions

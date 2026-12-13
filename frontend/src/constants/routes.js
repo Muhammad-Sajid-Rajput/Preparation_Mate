@@ -29,7 +29,7 @@ export const ROUTES = {
 
 }
 
-// Helper — builds route with params:
+// Helper: builds route with params:
 // buildRoute(ROUTES.NOTE_DETAIL, { id: '123' })
 // → '/app/notes/123'
 export const buildRoute = (route, params = {}) => {

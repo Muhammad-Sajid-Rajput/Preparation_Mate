@@ -11,6 +11,7 @@ import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
 import { getAllNotes } from '../../api/notesApi';
+import { cleanTitle } from '../../utils/cleanText';
 
 const QuizResults = () => {
   const location = useLocation();
@@ -83,7 +84,7 @@ const QuizResults = () => {
     <div className="space-y-5 font-sans antialiased text-on-surface">
       <PageHeader
         icon={ClipboardList}
-        title={`${quiz.title || quiz.subject || 'Quiz'}: Results`}
+        title={`${cleanTitle(quiz.title || quiz.subject || 'Quiz')}: Results`}
         subtitle={completedAt ? `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : 'Your submitted answers and topic breakdown'}
       />
 
@@ -117,7 +118,7 @@ const QuizResults = () => {
             {gradeTitle}
           </h2>
           <p className="text-[13px] text-secondary font-semibold mt-1 mb-3">
-            {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {quiz.title || quiz.subject || 'Quiz'}
+            {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {cleanTitle(quiz.title || quiz.subject || 'Quiz')}
           </p>
           <div className="flex gap-2 justify-center sm:justify-start flex-wrap">
             <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
