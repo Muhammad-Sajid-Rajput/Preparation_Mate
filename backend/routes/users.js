@@ -36,7 +36,7 @@ router.patch('/me', async (req, res, next) => {
       update.name = body.name.trim()
     }
     if ('goalPreference' in body) {
-      if (!['exam', 'interview', 'both'].includes(body.goalPreference))
+      if (!['exam', 'interview', 'both', 'learning'].includes(body.goalPreference))
         return res.status(400).json({ success: false, error: 'Invalid goal preference' })
       update.goalPreference = body.goalPreference
     }

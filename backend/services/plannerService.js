@@ -280,7 +280,7 @@ exports.createPlan = async (input) => {
     .join('\n')
 
   const prompt = `
-You are a university exam study planner.
+You are a study planner for learners in any field and at any level, for example school, university, medicine, law, business, engineering, arts, or professional certification.
 Generate a complete day-by-day task schedule.
 
 EXAM: ${examName}
@@ -306,16 +306,16 @@ Return ONLY a valid JSON array:
 [
   {
     "date": "YYYY-MM-DD",
-    "title": "Read: Testing Chapter 1",
+    "title": "Read: Chapter 1",
     "type": "read",
-    "topic": "Software Testing",
+    "topic": "Topic name from the plan",
     "estimatedMins": 45,
     "priority": "high",
-    "sourceNoteTitle": "Software Engineering Notes",
+    "sourceNoteTitle": "Title of the source note",
     "metadata": {
       "suggestedPages": "Pages 1-20"
     },
-    "goal": "Improve Software Testing Fundamentals",
+    "goal": "Improve understanding of this topic",
     "whyThisMatters": "Explain in one sentence why this task matters for the exam, without inventing statistics.",
     "expectedImpact": "Describe the expected benefit qualitatively, without invented percentages or scores."
   }
@@ -746,7 +746,7 @@ DAILY HOURS: ${plan.dailyTargetHours}h
 TIME TIGHT: ${isTight ? 'YES' : 'NO'}
 RECOVERY MODE ACTIVATED: ${plan.recoveryMode ? 'YES' : 'NO'}
 
-${plan.recoveryMode ? 'CRITICAL: Recovery Mode is active because the student has missed multiple study days. Please compress the remaining schedule, prioritize weak topics, remove low-value review sessions, and focus strictly on high-impact concepts to guide them back to exam readiness.' : ''}
+${plan.recoveryMode ? 'CRITICAL: Recovery Mode is active because the learner has missed multiple study days. Please compress the remaining schedule, prioritize weak topics, remove low-value review sessions, and focus strictly on high-impact concepts to guide them back to exam readiness.' : ''}
 
 ${DATA_ONLY_INSTRUCTION}
 ${delimitUntrusted('weak topics', weakNames.join(', ') || 'none')}
@@ -763,7 +763,7 @@ Return ONLY a JSON array starting from ${tomorrowStr}:
     "topic": "Topic name",
     "estimatedMins": 30,
     "priority": "high|medium|low",
-    "goal": "Improve Software Testing Fundamentals",
+    "goal": "Improve understanding of this topic",
     "whyThisMatters": "Explain in one sentence why this task matters for the exam, without inventing statistics.",
     "expectedImpact": "Describe the expected benefit qualitatively, without invented percentages or scores."
   }

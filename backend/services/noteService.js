@@ -222,10 +222,10 @@ async function processNoteInBackground(note, text) {
     }
 
     // B. AI Summary and Topics
-    const summaryPrompt = `Analyze the text from a study document inside the data block. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 12000))}`
+    const summaryPrompt = `Analyze the text from a study document inside the data block. The document can be from any field or level, for example school, university, medicine, law, business, engineering, or arts. Provide a summary of key takeaways and topics based on these excerpts sampled from across the document. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 12000))}`
     const { text: summary } = await generateWithFallback(summaryPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
 
-    const topicsPrompt = `Analyze the text inside the data block and extract 3 to 6 major topics/concepts discussed. Return ONLY a JSON array of strings containing the topics. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 6000))}`
+    const topicsPrompt = `Analyze the text inside the data block and extract 3 to 6 major topics or concepts discussed, whatever the field or level of the document. Return ONLY a JSON array of strings containing the topics. ${DATA_ONLY_INSTRUCTION}\n\n${delimitUntrusted('document excerpts', sampleAcrossDocument(text, 6000))}`
     const { text: topicsRaw } = await generateWithFallback(topicsPrompt, { userId: note.userId, endpoint: '/notes/upload', feature: 'pdf' })
     let topics
     try {

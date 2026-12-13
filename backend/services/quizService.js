@@ -114,16 +114,16 @@ QUIZ TYPE: Multiple Choice ONLY.
 - All 4 options must be plausible distractors.
 `
     typeExample = `{
-  "text": "What does CSS stand for?",
-  "options": ["Cascading Style Sheets", "Computer Style Syntax", "Creative Style System", "Coded Style Sheets"],
+  "text": "Question text based only on the source material?",
+  "options": ["Correct option", "Plausible wrong option", "Plausible wrong option", "Plausible wrong option"],
   "correctIndex": 0,
-  "topic": "CSS",
-  "explanation": "CSS stands for Cascading Style Sheets."
+  "topic": "Topic from the source material",
+  "explanation": "One or two sentences explaining the correct answer."
 }`
   }
 
   return `
-You are a university-level quiz generator creating an exam.
+You are a quiz generator for learners in any field and at any level, for example school, university, medicine, law, business, engineering, arts, or professional certification. Match the level and vocabulary of the source material, and base every question only on that material.
 
 ${typeRule}
 

@@ -84,7 +84,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
     const otpHash      = await bcrypt.hash(otp, 10)
 
     const user = await User.create({
-      name: name.trim(), email, passwordHash, goalPreference: ['exam','interview','both'].includes(goal) ? goal : 'exam',
+      name: name.trim(), email, passwordHash, goalPreference: ['exam','interview','both','learning'].includes(goal) ? goal : 'exam',
       otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), otpAttempts: 0,
     })
 

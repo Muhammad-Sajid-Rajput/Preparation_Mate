@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   otpHash:              String,
   otpExpiresAt:         Date,
   otpAttempts:          { type: Number, default: 0 },
-  goalPreference:   { type: String, enum: ['exam', 'interview', 'both'], default: 'exam' },
+  goalPreference:   { type: String, enum: ['exam', 'interview', 'both', 'learning'], default: 'exam' },
   studyStreak:      { type: Number, default: 0 },
   lastActiveDate:   Date,
   // UTC dates (YYYY-MM-DD) with real study activity, newest last, capped.
