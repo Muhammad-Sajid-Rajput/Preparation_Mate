@@ -116,7 +116,8 @@ router.get('/report', async (req, res, next) => {
       success: true,
       data: {
         topics,
-        summary
+        summary,
+        noteCount: notes.length
       }
     })
   } catch (err) { next(err) }
@@ -157,6 +158,7 @@ router.get('/review-queue', async (req, res, next) => {
       success: true,
       data: {
         queue: buildReviewQueue(topics),
+        noteCount: notes.length,
         rule: 'Weaker topics come back sooner: mastery below 40 every day, 40 to 59 every 2 days, 60 to 79 every 4 days, 80 and above every 7 days.',
       },
     })

@@ -201,13 +201,14 @@ const validateAITasks = (taskData, { fromStr = null, toStr = null } = {}) => {
 // ─── GET SUGGESTED TOPICS ───────────────────────────────
 
 exports.getSuggestedTopics = async (userId) => {
-  const [notes, weakTopics] = await Promise.all([
+  const [notes, live] = await Promise.all([
     Note.find({ userId, processingStatus: 'ready' })
       .select('title extractedTopics'),
-    TopicMastery.find({ userId, weakFlag: true })
-      .sort({ masteryScore: 1 })
-      .select('topic masteryScore'),
+    liveMasteries(userId),
   ])
+  // Weak topics from deleted notes are history, not plan material.
+  const weakTopics = live.filter(t => t.weakFlag)
+    .sort((a, b) => a.masteryScore - b.masteryScore)
 
   const weakNames = new Set(weakTopics.map(t => t.topic))
 
@@ -705,8 +706,9 @@ exports.recalculatePlan = async (userId) => {
     return { message: 'All tasks are complete.', isTight: false, quotaRefund: true }
   }
 
-  const weakTopics = await TopicMastery.find({ userId, weakFlag: true })
-    .sort({ masteryScore: 1 }).limit(5)
+  const weakTopics = (await liveMasteries(userId))
+    .filter(t => t.weakFlag)
+    .sort((a, b) => a.masteryScore - b.masteryScore).slice(0, 5)
   const weakNames = weakTopics.slice(0, 5).map(t => String(t.topic || '').slice(0, 100))
 
   const totalMinsNeeded = incompleteTasks.reduce(

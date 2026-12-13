@@ -7,6 +7,8 @@ const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
 const { aiRoutes, quizSubmitLimiter } = require('../middleware/rateLimiter')
 const { parsePagination } = require('../utils/pagination')
+const Note = require('../models/Note')
+const { isNoteDeleted } = require('../utils/noteState')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -17,12 +19,16 @@ router.get('/history', async (req, res, next) => {
     const results = await QuizResult.find({ userId: req.user._id })
       .populate({
         path: 'quizId',
-        select: 'title quizType questions difficulty noteTitle'
+        select: 'title quizType questions difficulty noteTitle noteId'
       })
       .sort({ completedAt: -1 })
       .skip(parsePagination(req.query).skip)
       .limit(parsePagination(req.query).limit)
 
+    const existingNoteIds = new Set(
+      (await Note.find({ userId: req.user._id }).select('_id').lean())
+        .map(n => n._id.toString())
+    )
     // Clean outputs to match frontend format
     const formatted = results.map(r => {
       if (!r.quizId) return null;
@@ -37,6 +43,7 @@ router.get('/history', async (req, res, next) => {
         quizType: r.quizId.quizType,
         difficulty: r.quizId.difficulty || 'medium',
         noteTitle: r.quizId.noteTitle || '',
+        noteDeleted: isNoteDeleted(r.quizId.noteId, existingNoteIds),
         score: r.score,
         completedAt: r.completedAt,
         questions: formattedQuiz.questions,

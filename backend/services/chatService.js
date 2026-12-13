@@ -3,6 +3,11 @@ const ChatSession = require('../models/ChatSession')
 const Note = require('../models/Note')
 const { AI_SSE_HEARTBEAT_MS, AI_SSE_IDLE_TIMEOUT_MS } = require('../config/ai')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
+const { annotateNoteDeleted, isNoteDeleted } = require('../utils/noteState')
+
+const existingNoteIdsFor = async (userId) => new Set(
+  (await Note.find({ userId }).select('_id').lean()).map(n => n._id.toString())
+)
 
 // A session document must stay far below MongoDB's 16MB limit: keep at
 // most the newest MAX_MESSAGES messages, and cap each stored message.
@@ -46,7 +51,10 @@ exports.getSessions = async (userId, noteId) => {
       },
     } },
   ])
-  return sessions.map((s) => ({ ...s, id: s._id.toString() }))
+  const existing = await existingNoteIdsFor(userId)
+  return annotateNoteDeleted(
+    sessions.map((s) => ({ ...s, id: s._id.toString() })), existing
+  )
 }
 
 exports.getSession = async (userId, sessionId) => {
@@ -55,6 +63,7 @@ exports.getSession = async (userId, sessionId) => {
   // Legacy sessions may hold more than the cap; return the newest slice.
   return {
     ...session,
+    noteDeleted: isNoteDeleted(session.noteId, await existingNoteIdsFor(userId)),
     id: session._id.toString(),
     messages: (session.messages || []).slice(-MAX_MESSAGES),
   }
@@ -104,9 +113,13 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
   // Ownership checks before streaming starts, so callers get a real 404.
   const ownedSession = await ChatSession.findOne({ _id: sessionId, userId })
   if (!ownedSession) throw Object.assign(new Error('Session not found'), { statusCode: 404, refundQuota: true })
-  if (noteId) {
-    const ownedNote = await Note.findOne({ _id: noteId, userId }).select('_id')
-    if (!ownedNote) throw Object.assign(new Error('Note not found'), { statusCode: 404, refundQuota: true })
+  // A context note deleted since the chat started (including the
+  // all-notes-deleted state) falls back to general mode instead of
+  // failing: history stays usable, no citations are invented.
+  let effectiveNoteId = noteId || null
+  if (effectiveNoteId) {
+    const ownedNote = await Note.findOne({ _id: effectiveNoteId, userId }).select('_id')
+    if (!ownedNote) effectiveNoteId = null
   }
 
   // SSE headers
@@ -133,8 +146,8 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
     // ── 1. Get context note info ──────────────────────────
     let contextNote = null
-    if (noteId) {
-      contextNote = await Note.findOne({ _id: noteId, userId })
+    if (effectiveNoteId) {
+      contextNote = await Note.findOne({ _id: effectiveNoteId, userId })
         .select('title extractedTopics summary processingStatus')
     }
 
@@ -143,7 +156,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
 
     // ── 3. Retrieve relevant chunks (Atlas, manual fallback, thresholded) ──
     const { retrieveRelevantChunks } = require('./rag/retrievalService')
-    let chunks = await retrieveRelevantChunks(userId, noteId || null, queryVector, { limit: 5 })
+    let chunks = await retrieveRelevantChunks(userId, effectiveNoteId, queryVector, { limit: 5 })
 
     // Resolve note titles for citations
     const noteIds = [...new Set(chunks.map(c => c.noteId?.toString()).filter(Boolean))]
@@ -160,7 +173,7 @@ exports.streamMessage = async (res, sessionId, message, userId, noteId) => {
       chunks = [{
         text: contextNote.summary,
         noteTitle: contextNote.title,
-        noteId: noteId,
+        noteId: effectiveNoteId,
         chunkIndex: null,
         isSummary: true,
       }]
@@ -228,7 +241,7 @@ ${contextNote
           ? `The student has uploaded a note titled "${contextNote.title}" covering: ${contextNote.extractedTopics?.join(', ') || 'various topics'}.
 However, the specific answer to this question was not found in those notes.
 Answer from your general knowledge and mention that this topic may not be covered in the uploaded material.`
-          : `The student has not selected a specific note. Answer from your general knowledge as a helpful study assistant.`}
+          : `The student has no note context for this question (none selected, or the linked note was deleted). Answer from your general knowledge as a helpful study assistant. Do not cite or imply sources from their notes.`}
 
 Be clear, educational, and concise.`
     }
