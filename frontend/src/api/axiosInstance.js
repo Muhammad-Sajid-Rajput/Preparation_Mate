@@ -8,14 +8,66 @@ const api = axios.create({
   withCredentials: true, // send the httpOnly refresh cookie
 })
 
-api.interceptors.request.use((config) => {
+const storedToken = () => {
   try {
     const raw = localStorage.getItem('pm_token')
-    const token = raw ? JSON.parse(raw) : null
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
+    return raw ? JSON.parse(raw) : null
+  } catch { return null }
+}
+
+// Access tokens live 15 minutes. Sending an expired one guarantees a
+// 401 in the console and the server log before the response
+// interceptor refreshes and retries, so check the JWT expiry first
+// and refresh proactively (single-flight) when it is expired or
+// about to expire. Auth calls are excluded: login/register must not
+// wait on a refresh, and refresh itself must not recurse.
+const tokenExpiryMs = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : null
+  } catch { return null }
+}
+
+let refreshPromise = null
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = api.post('/auth/refresh')
+      .then((res) => {
+        const token = res.data?.accessToken
+        if (!token) throw new Error('No access token in refresh response')
+        localStorage.setItem('pm_token', JSON.stringify(token))
+        return token
+      })
+      .finally(() => { refreshPromise = null })
+  }
+  return refreshPromise
+}
+
+api.interceptors.request.use(async (config) => {
+  let token = storedToken()
+  const isAuthCall = config.url?.includes('/auth/')
+  if (token && !isAuthCall) {
+    const exp = tokenExpiryMs(token)
+    if (exp !== null && exp - Date.now() < 30 * 1000) {
+      try {
+        token = await refreshAccessToken()
+      } catch (refreshErr) {
+        // Rejected refresh means the session is really gone; clear it
+        // and let the request go out unauthenticated so the normal
+        // 401 handling (redirect to login) still applies. A network
+        // failure keeps the stored session.
+        const status = refreshErr?.response?.status
+        if (status === 401 || status === 403) {
+          localStorage.removeItem('pm_token')
+          localStorage.removeItem('pm_user')
+          token = null
+        }
+      }
     }
-  } catch { /* malformed stored token: send request without it */ }
+  }
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
   return config
 })
 
@@ -36,8 +88,6 @@ const mapMongoIds = (obj) => {
   return obj
 }
 
-let refreshPromise = null
-
 api.interceptors.response.use(
   (response) => {
     // Auto-unwrap the standard { success, data } envelope.
@@ -57,17 +107,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
       original._retried = true
       try {
-        if (!refreshPromise) {
-          refreshPromise = api.post('/auth/refresh')
-            .then((res) => {
-              const token = res.data?.accessToken
-              if (!token) throw new Error('No access token in refresh response')
-              localStorage.setItem('pm_token', JSON.stringify(token))
-              return token
-            })
-            .finally(() => { refreshPromise = null })
-        }
-        const token = await refreshPromise
+        const token = await refreshAccessToken()
         original.headers = { ...original.headers, Authorization: `Bearer ${token}` }
         return api(original)
       } catch (refreshErr) {
