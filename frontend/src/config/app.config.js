@@ -22,5 +22,17 @@ export const APP_CONFIG = {
   difficultyLevels: ['Easy', 'Medium', 'Hard'],
   experienceLevels: ['entry', 'mid', 'senior'],
   streakDays: 7,
-  apiTimeout: 30000,
+  // Per-operation client timeouts. The default suits ordinary reads
+  // and writes. AI generation and large uploads legitimately run far
+  // longer (the backend allows up to 8 provider attempts at 30s each,
+  // and a 20 MB upload on a slow connection takes minutes), so they
+  // get their own ceilings and the UI copy promises no less. A client
+  // timeout must never fire while the server is still creating work,
+  // or the user retries and pays for a duplicate.
+  apiTimeouts: {
+    default: 30000,
+    aiGenerate: 300000,
+    upload: 300000,
+    resumeAnalyze: 360000,
+  },
 }

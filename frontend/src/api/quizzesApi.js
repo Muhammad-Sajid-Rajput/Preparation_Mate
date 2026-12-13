@@ -1,4 +1,5 @@
 import api from './axiosInstance'
+import { APP_CONFIG } from '../config/app.config'
 
 export const getQuizHistory = async (page = 1, limit = 50) => {
   const res = await api.get('/quizzes/history', { params: { page, limit } })
@@ -23,7 +24,7 @@ export const getAllQuizHistory = async () => {
   return all
 }
 export const generateQuiz = async (data) => {
-  const res = await api.post('/quizzes/generate', data)
+  const res = await api.post('/quizzes/generate', data, { timeout: APP_CONFIG.apiTimeouts.aiGenerate })
   return res.data
 }
 export const submitQuiz = async (id, answers) => {

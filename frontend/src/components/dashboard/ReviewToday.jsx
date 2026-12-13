@@ -11,8 +11,10 @@ const ReviewToday = () => {
 
  useEffect(() => {
  let active = true;
+ // gapsApi already unwraps the { success, data } envelope, so the
+ // resolved value IS the payload ({ queue, rule }), not a response.
  gapsApi.getReviewQueue()
- .then((res) => { if (active) setData(res?.data || null); })
+ .then((payload) => { if (active) setData(payload || null); })
  .catch(() => { if (active) setData(null); });
  return () => { active = false; };
  }, []);

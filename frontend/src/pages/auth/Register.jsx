@@ -5,12 +5,43 @@ import { validateEmail, validatePassword } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import * as authApi from '../../api/authApi';
+import { handleApiError } from '../../utils/handleApiError';
+
+// A refresh on the OTP step used to lose the whole registration flow:
+// step and email lived only in component state. Persist just the
+// pending-verification email (never the password) for this tab
+// session so a refresh resumes at the code step. It is cleared on
+// successful verification or when the user starts over.
+const PENDING_KEY = 'pm_pending_registration';
+const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const loadPendingRegistration = () => {
+  try {
+    const raw = sessionStorage.getItem(PENDING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.email || typeof parsed.email !== 'string') return null;
+    if (!parsed.savedAt || Date.now() - parsed.savedAt > PENDING_MAX_AGE_MS) {
+      sessionStorage.removeItem(PENDING_KEY);
+      return null;
+    }
+    return parsed;
+  } catch { return null; }
+};
+const savePendingRegistration = (email) => {
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ email, savedAt: Date.now() }));
+  } catch { /* storage blocked: refresh resume just will not work */ }
+};
+const clearPendingRegistration = () => {
+  try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+};
 
 const Register = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
+  const [pending] = useState(loadPendingRegistration);
+  const [step, setStep] = useState(pending ? 3 : 1);
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(pending?.email || '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -22,6 +53,7 @@ const Register = () => {
   const { register, verifyEmail } = useAuth();
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState('');
+  const [emailSent, setEmailSent] = useState(null);
 
   // Strength meter counts the actual password rules met (0-4 segments).
   const ruleChecks = [
@@ -71,14 +103,13 @@ const Register = () => {
       setLoading(true);
       setApiError(null);
       try {
+        // check-email only validates the address shape. It never
+        // reveals whether an account exists, so there is no
+        // duplicate-account branch to handle here.
         await authApi.checkEmail(email);
         setStep(2);
       } catch (err) {
-        if (err.response?.status === 409) {
-          setApiError('An account with this email already exists.');
-        } else {
-          setApiError('Failed to verify email. Please try again.');
-        }
+        setApiError(handleApiError(err).message || 'Failed to verify email. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -97,6 +128,12 @@ const Register = () => {
     setLoading(false);
 
     if (result.success) {
+      // A duplicate email also returns success (201) so registration
+      // cannot enumerate accounts: the owner gets sign-in guidance by
+      // email instead of a code. The OTP step copy stays honest for
+      // both cases, and emailSent says whether any email went out.
+      setEmailSent(result.data?.emailSent !== false);
+      savePendingRegistration(email.trim().toLowerCase());
       setStep(3); // Advance to OTP step
     } else {
       setApiError(result.message);
@@ -118,6 +155,7 @@ const Register = () => {
       const result = await verifyEmail(email, confirmationCode);
       setLoading(false);
       if (result.success) {
+        clearPendingRegistration();
         navigate(result.signedIn ? ROUTES.DASHBOARD : ROUTES.LOGIN, { replace: true });
       } else {
         setApiError(result.message || 'Invalid or expired code. Please try again.');
@@ -130,11 +168,24 @@ const Register = () => {
     setResendMsg('');
     try {
       await authApi.resendOtp(email);
-      setResendMsg('A new code has been sent to your email.');
+      // The backend answer is deliberately generic, so the copy is too.
+      setResendMsg('If this email has an unverified account, a new code has been sent.');
+      savePendingRegistration(email.trim().toLowerCase());
     } catch {
       setResendMsg('Failed to resend. Please try again.');
     }
     setResending(false);
+  };
+
+  const handleStartOver = () => {
+    clearPendingRegistration();
+    setConfirmationCode('');
+    setPassword('');
+    setConfirmPassword('');
+    setResendMsg('');
+    setEmailSent(null);
+    setApiError(null);
+    setStep(1);
   };
 
   const handleFieldChange = (setter, field) => (e) => {
@@ -370,7 +421,11 @@ const Register = () => {
                 </div>
                 <h2 className="text-xl font-bold text-on-surface mb-2 tracking-tight text-center">Check your email</h2>
                 <p className="text-[13px] text-secondary font-semibold mb-5 leading-relaxed">
-                  We sent a 6-digit confirmation code to <span className="font-bold text-on-surface">{email}</span>.
+                  {emailSent === false ? (
+                    <>We could not send an email to <span className="font-bold text-on-surface">{email}</span> just now. Use Resend below to try again, or sign in if you already have an account.</>
+                  ) : (
+                    <>If a new account can be created for <span className="font-bold text-on-surface">{email}</span>, a 6-digit confirmation code is on its way. If you already have an account, check your inbox for sign-in guidance instead of a code.</>
+                  )}
                 </p>
 
                 <form className="space-y-4" onSubmit={handleStep3Submit}>
@@ -433,6 +488,17 @@ const Register = () => {
                 {resendMsg && (
                   <p className="text-center text-[13px] mt-2 text-green-600 font-bold">{resendMsg}</p>
                 )}
+                <p className="text-center text-[13px] text-secondary font-semibold mt-4 select-none">
+                  Already have an account?{' '}
+                  <Link to="/login" className="font-bold text-primary hover:underline">Sign in</Link>
+                  {' '}or{' '}
+                  <Link to={ROUTES.FORGOT_PASSWORD} className="font-bold text-primary hover:underline">reset your password</Link>
+                </p>
+                <p className="text-center text-[13px] text-secondary font-semibold mt-2 select-none">
+                  <button type="button" onClick={handleStartOver} className="font-bold text-primary hover:underline">
+                    Use a different email
+                  </button>
+                </p>
               </>
             )}
 

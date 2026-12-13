@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Calendar as CalendarIcon, BookOpen, ClipboardList, RefreshCw, CheckSquare } from 'lucide-react';
 import * as plannerApi from '../../api/plannerApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { handleApiError, operationErrorMessage } from '../../utils/handleApiError';
 import { formatDate, daysFromNow, toLocalDateString, localDateStringPlusDays } from '../../utils/formatDate';
 import { ROUTES, buildRoute } from '../../constants/routes';
 import EmptyState from '../../components/ui/EmptyState';
@@ -91,6 +91,23 @@ const ActivePlan = () => {
     }
   };
 
+  // Cancelling the confidence modal leaves the task incomplete and
+  // records nothing. Previously both buttons completed the task, so
+  // opening the modal was a one-way door.
+  const closeConfidenceModal = useCallback(() => {
+    setShowConfidenceModal(false);
+    setConfidenceTask(null);
+    setConfidenceBefore(null);
+    setConfidenceAfter(null);
+  }, []);
+
+  useEffect(() => {
+    if (!showConfidenceModal) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') closeConfidenceModal(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showConfidenceModal, closeConfidenceModal]);
+
   const performToggleTask = async (task, newCompleted, beforeVal, afterVal) => {
     // Optimistic Update
     setPlan((prev) => {
@@ -147,7 +164,9 @@ const ActivePlan = () => {
       toast.success(result.data?.message || result.message || 'Plan updated.');
       await fetchPlan(false);
     } catch (err) {
-      toast.error(handleApiError(err).message);
+      toast.error(operationErrorMessage(err,
+        'Recalculation took longer than expected and may still finish on the server. Refresh the plan before recalculating again.'));
+      fetchPlan(false);
     } finally {
       setRecalculating(false);
     }
@@ -863,11 +882,20 @@ const ActivePlan = () => {
 
       {/* How confident do you feel? Modal */}
       {showConfidenceModal && confidenceTask && createPortal(
-        <div className="app-overlay z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
+        <div
+          className="app-overlay z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in"
+          onClick={closeConfidenceModal}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Rate your confidence"
+            className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">How confident do you feel?</h3>
             <p className="text-[13px] text-secondary font-bold mb-4">
-              Optional: rate confidence for"{confidenceTask.title}" before and after. Skip rating to just complete it. No rating is recorded unless you pick numbers.
+              Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it, or cancel to leave it incomplete. No rating is recorded unless you pick numbers.
             </p>
             
             {/* Confidence Before Rating */}
@@ -912,12 +940,18 @@ const ActivePlan = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-primary-fixed-dim/20 pt-3">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-primary-fixed-dim/20 pt-3">
+              <button
+                type="button"
+                onClick={closeConfidenceModal}
+                className="px-4 h-btn_height_default text-[12px] font-bold text-secondary hover:text-error rounded-lg transition-all"
+              >
+                Cancel
+              </button>
               <button
                 onClick={() => {
                   performToggleTask(confidenceTask, true, null, null);
-                  setShowConfidenceModal(false);
-                  setConfidenceTask(null);
+                  closeConfidenceModal();
                 }}
                 className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-secondary bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg transition-all"
               >
@@ -926,8 +960,7 @@ const ActivePlan = () => {
               <button
                 onClick={() => {
                   performToggleTask(confidenceTask, true, confidenceBefore, confidenceAfter);
-                  setShowConfidenceModal(false);
-                  setConfidenceTask(null);
+                  closeConfidenceModal();
                 }}
                 className="px-5 h-btn_height_default text-[12px] font-bold premium-btn-primary rounded-lg  transition-all"
               >

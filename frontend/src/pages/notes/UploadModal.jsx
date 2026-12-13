@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import * as notesApi from '../../api/notesApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { operationErrorMessage } from '../../utils/handleApiError';
 import { validateFile } from '../../utils/validators';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
@@ -132,7 +132,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
         return;
       }
       setUploadState('error');
-      setError(handleApiError(err).message);
+      setError(operationErrorMessage(err,
+        'The upload took longer than expected and may still finish on the server. Check My Notes for this file before uploading it again.'));
     } finally {
       abortRef.current = null;
     }
@@ -322,7 +323,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
               </div>
               <div className="flex justify-between items-center">
                 <p className="text-secondary text-[13px] font-bold">
-                  Uploading...{' '}
+                  Uploading, large files on a slow connection can take a few minutes...{' '}
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </p>
                 <button

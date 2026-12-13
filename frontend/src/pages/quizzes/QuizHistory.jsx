@@ -291,7 +291,7 @@ const QuizHistory = () => {
  <p className="text-[12px] text-secondary font-semibold">{answered} of {total} answered in this browser tab session.</p>
  </div>
  <div className="flex gap-2">
- <button onClick={() => navigate(`/app/quizzes/${id}`, { state: { quiz: saved.quiz } })}
+ <button onClick={() => navigate(`/app/quizzes/${id}`)}
  className="px-4 h-10 bg-primary text-white rounded-lg text-[13px] font-bold">Resume</button>
  <button onClick={() => { clearSessionState(key); setUnfinished((prev) => prev.filter((x) => x.key !== key)); }}
  className="px-4 h-10 border border-primary-fixed-dim rounded-lg text-[13px] font-bold text-secondary">Discard</button>

@@ -3,7 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
 import * as notesApi from '../../api/notesApi';
 import * as quizzesApi from '../../api/quizzesApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { operationErrorMessage } from '../../utils/handleApiError';
 import { DIFFICULTY } from '../../constants/enums';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -84,7 +84,8 @@ const QuizGenerate = () => {
         state: { quiz }
       });
     } catch (err) {
-      setError(handleApiError(err).message);
+      setError(operationErrorMessage(err,
+        'Generation took longer than expected and may still finish on the server. Check Quiz History before generating another quiz, so you do not spend quota twice.'));
       setGenerating(false);
     }
   };
@@ -155,7 +156,7 @@ const QuizGenerate = () => {
               <div className="space-y-2">
                 <h3 className="text-sm font-bold text-on-surface">Generating Quiz</h3>
                 <p className="text-[13px] text-secondary font-semibold">
-                  Generating your quiz from the selected note. This can take up to a minute. {elapsed}s elapsed
+                  Generating your quiz from the selected note. Usually under a minute, but it can take up to 5 minutes if the AI provider is slow. Keep this page open and do not start another quiz meanwhile. {elapsed}s elapsed
                 </p>
               </div>
             </div>

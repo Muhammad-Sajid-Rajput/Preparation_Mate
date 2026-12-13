@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import { setupInterview } from '../../api/careerApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { operationErrorMessage } from '../../utils/handleApiError';
 import { EXPERIENCE_LEVEL, EXPERIENCE_LEVEL_LABEL } from '../../constants/enums';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -58,7 +58,8 @@ const InterviewSetup = () => {
         state: { session }
       });
     } catch (err) {
-      setError(handleApiError(err).message);
+      setError(operationErrorMessage(err,
+        'Question generation took longer than expected and may still finish on the server. Check Interview History before generating another set, so you do not spend quota twice.'));
       setGenerating(false);
     }
   };
@@ -93,6 +94,9 @@ const InterviewSetup = () => {
               </p>
               <p className="text-[13px] text-secondary font-bold mt-1.5">
                 Tailored for {role} · {EXPERIENCE_LEVEL_LABEL[level] || level} level
+              </p>
+              <p className="text-[13px] text-secondary font-semibold mt-1.5">
+                Usually under a minute, but it can take up to 5 minutes if the AI provider is slow. Keep this page open and do not start another set meanwhile.
               </p>
             </div>
             {/* Progress dots animation */}

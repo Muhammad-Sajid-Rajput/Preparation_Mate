@@ -1,4 +1,5 @@
 import api from './axiosInstance'
+import { APP_CONFIG } from '../config/app.config'
 
 export const getSuggestedTopics = async () => {
   const res = await api.get('/planner/suggested-topics')
@@ -17,11 +18,11 @@ export const getPlan = async () => {
   return res.data
 }
 export const createPlan = async (data) => {
-  const res = await api.post('/planner/plan', data)
+  const res = await api.post('/planner/plan', data, { timeout: APP_CONFIG.apiTimeouts.aiGenerate })
   return res.data
 }
 export const recalculatePlan = async () => {
-  const res = await api.post('/planner/recalculate')
+  const res = await api.post('/planner/recalculate', null, { timeout: APP_CONFIG.apiTimeouts.aiGenerate })
   return res.data
 }
 export const updateTask = async (taskId, completed, confidenceBefore = null, confidenceAfter = null) => {

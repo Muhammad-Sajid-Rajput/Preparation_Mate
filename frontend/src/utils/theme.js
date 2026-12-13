@@ -18,6 +18,12 @@ const applyTheme = (theme) => {
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#070D18' : '#0F52BA');
 };
 
+// Apply the saved (or OS) theme. Called once before first render in
+// main.jsx; index.html carries the same rule inline so the correct
+// theme is on <html> before paint, with no flash and no dead first
+// toggle click.
+export const initTheme = () => applyTheme(getTheme());
+
 export const setTheme = (theme) => {
   try { localStorage.setItem(KEY, theme); } catch { /* ignore */ }
   applyTheme(theme);

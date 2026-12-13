@@ -62,8 +62,9 @@ export const AuthProvider = ({ children }) => {
   const register = useCallback(async (formData) => {
     try {
       const res = await authApi.register(formData)
-      // register returns only { userId }: no token issued until email verified
-      return { success: true, data: res.data }
+      // register returns { userId, emailSent } (already unwrapped by
+      // authApi): no token is issued until the email is verified.
+      return { success: true, data: res }
     } catch (err) {
       return { success: false, ...handleApiError(err) }
     }

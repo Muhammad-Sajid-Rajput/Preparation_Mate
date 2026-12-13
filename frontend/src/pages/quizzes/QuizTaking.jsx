@@ -23,11 +23,23 @@ const QuizTaking = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { id } = useParams();
-  const restored = !location.state?.quiz ? loadSessionState(`pm_quiz_taking_${id}`) : null;
+  // Always load the saved attempt for this quiz ID, even when the quiz
+  // also arrives via router state (Resume used to pass the quiz that
+  // way, which skipped the restore, restarted blank, and then the
+  // save effect below overwrote the saved answers with the blank
+  // state). Saved progress only applies to the same quiz.
+  const saved = loadSessionState(`pm_quiz_taking_${id}`);
+  const restored = saved?.quiz && String(saved.quiz.id || saved.quiz._id || id) === String(id)
+    ? saved
+    : null;
   const quiz = location.state?.quiz || restored?.quiz || null;
   const { refreshUser } = useAuth();
 
-  const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex || 0);
+  const [currentIndex, setCurrentIndex] = useState(() => {
+    const total = quiz?.questions?.length || 0;
+    const savedIndex = Number.isInteger(restored?.currentIndex) ? restored.currentIndex : 0;
+    return total > 0 ? Math.min(Math.max(savedIndex, 0), total - 1) : 0;
+  });
   const [answers, setAnswers] = useState(restored?.answers || {});
   const [flagged, setFlagged] = useState(restored?.flagged || {});
   const [startedAt] = useState(restored?.startedAt || Date.now());

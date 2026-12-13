@@ -3,7 +3,7 @@ import { APP_CONFIG } from '../config/app.config'
 
 const api = axios.create({
   baseURL:  APP_CONFIG.apiBaseUrl,
-  timeout:  APP_CONFIG.apiTimeout,
+  timeout:  APP_CONFIG.apiTimeouts.default,
   headers:  { 'Content-Type': 'application/json' },
   withCredentials: true, // send the httpOnly refresh cookie
 })

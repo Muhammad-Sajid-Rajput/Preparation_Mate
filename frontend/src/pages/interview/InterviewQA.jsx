@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { setupInterview, evaluateAnswer } from '../../api/careerApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { setupInterview, evaluateAnswer, getInterviewHistory } from '../../api/careerApi';
+import { handleApiError, isTimeoutError, operationErrorMessage } from '../../utils/handleApiError';
 import { formatDate } from '../../utils/formatDate';
 import { ROUTES } from '../../constants/routes';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -18,7 +18,13 @@ const InterviewQA = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { id } = useParams();
-  const restored = !location.state?.session ? loadSessionState(`pm_interview_${id}`) : null;
+  // Always load saved progress for this session ID, even when the
+  // session arrives via router state (history row click), or typed
+  // answers are dropped and then overwritten by the save effect.
+  const saved = loadSessionState(`pm_interview_${id}`);
+  const restored = saved?.session && String(saved.session.id || saved.session._id || id) === String(id)
+    ? saved
+    : null;
   const session = location.state?.session || restored?.session || null;
 
   // Guard: if no session and nothing restorable, back to setup
@@ -28,12 +34,17 @@ const InterviewQA = () => {
     }
   }, [session, navigate]);
 
-  const [reviewed, setReviewed] = useState(() => restored?.reviewed ||
-    Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id, true])));
+  const [reviewed, setReviewed] = useState(() => ({
+    ...(restored?.reviewed || {}),
+    ...Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id, true])),
+  }));
   const [answers, setAnswers] = useState(restored?.answers || {});
-  const [evaluations, setEvaluations] = useState(() => restored?.evaluations ||
-    Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id,
-      { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer, rubric: q.rubric, userAnswer: q.userAnswer }])));
+  // Server-reviewed results win over any older saved copy.
+  const [evaluations, setEvaluations] = useState(() => ({
+    ...(restored?.evaluations || {}),
+    ...Object.fromEntries((session?.qas || []).filter(q => q.reviewed).map(q => [q.id,
+      { score: q.score, feedback: q.feedback, modelAnswer: q.modelAnswer, rubric: q.rubric, userAnswer: q.userAnswer }])),
+  }));
 
   useEffect(() => {
     if (session) saveSessionState(`pm_interview_${id}`, { session, reviewed, answers, evaluations });
@@ -90,6 +101,7 @@ const InterviewQA = () => {
     setHighlightId(null);
     let succeeded = 0;
     const failedNow = [];
+    const alreadyDone = []; // 409: evaluated elsewhere or by a timed-out request
     for (let i = 0; i < queue.length; i += 1) {
       const qa = queue[i];
       setEvalProgress({ done: i, total: queue.length });
@@ -107,22 +119,65 @@ const InterviewQA = () => {
         succeeded += 1;
       } catch (err) {
         const { message, status } = handleApiError(err);
+        if (status === 409 && /already been evaluated/i.test(message)) {
+          // Already scored on the server (another tab, or an earlier
+          // request that timed out here but completed there). Retrying
+          // can only 409 again, so recover the saved result below
+          // instead of leaving a retry-into-409 dead end.
+          alreadyDone.push({ qa, answerText });
+          continue;
+        }
         failedNow.push(qa);
         setFailures((prev) => ({
           ...prev,
           [qa.id]: status === 409
-            ? 'This question was already evaluated, so it cannot be scored again. Its result is saved in your history.'
-            : (message || 'Evaluation failed. Please try again.'),
+            ? 'This question is already being evaluated. Wait a moment, then retry.'
+            : isTimeoutError(err)
+              ? 'Evaluation took longer than expected and may still finish on the server. Retry in a moment: if it already scored, the saved result will be loaded instead of scoring twice.'
+              : (message || 'Evaluation failed. Please try again.'),
         }));
       }
+    }
+    // Recover the saved results for already-evaluated questions from
+    // history. If that read fails, still mark them evaluated (with no
+    // invented score) so they leave the retry queue for good.
+    let recovered = 0;
+    if (alreadyDone.length > 0) {
+      let serverQas = [];
+      try {
+        const history = await getInterviewHistory(1, 50);
+        const serverSession = (Array.isArray(history) ? history : [])
+          .find((s) => String(s.id) === String(session.id));
+        serverQas = serverSession?.qas || [];
+      } catch { /* placeholder recovery below */ }
+      const recoveredEvals = {};
+      for (const { qa, answerText } of alreadyDone) {
+        const serverQa = serverQas.find((q) => String(q.id) === String(qa.id) && q.reviewed);
+        recoveredEvals[qa.id] = serverQa
+          ? { score: serverQa.score, feedback: serverQa.feedback, modelAnswer: serverQa.modelAnswer, rubric: serverQa.rubric, userAnswer: serverQa.userAnswer || answerText }
+          : { alreadyEvaluated: true, userAnswer: answerText };
+        recovered += 1;
+      }
+      setEvaluations((prev) => ({ ...prev, ...recoveredEvals }));
+      setReviewed((prev) => ({
+        ...prev,
+        ...Object.fromEntries(alreadyDone.map(({ qa }) => [qa.id, true])),
+      }));
+      setFailures((prev) => {
+        const next = { ...prev };
+        for (const { qa } of alreadyDone) delete next[qa.id];
+        return next;
+      });
     }
     setEvalProgress(null);
     setEvaluatingAll(false);
     if (failedNow.length === 0) {
-      toast.success(`All ${succeeded} answers evaluated.`);
+      toast.success(recovered > 0
+        ? `${succeeded + recovered} answers evaluated. ${recovered} had already been scored, so the saved ${recovered === 1 ? 'result was' : 'results were'} loaded.`
+        : `All ${succeeded} answers evaluated.`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (succeeded > 0) {
-      toast.error(`${succeeded} evaluated, ${failedNow.length} failed. Your successful scores are kept. Retry evaluates only the failed questions.`);
+    } else if (succeeded + recovered > 0) {
+      toast.error(`${succeeded + recovered} evaluated, ${failedNow.length} failed. Your successful scores are kept. Retry evaluates only the failed questions.`);
     } else {
       toast.error('Evaluation failed. Your answers are still here, please try again.');
     }
@@ -163,8 +218,9 @@ const InterviewQA = () => {
         state: { session: newSession },
         replace: true
       });
-    } catch {
-      toast.error('Could not regenerate questions. Please try again.');
+    } catch (err) {
+      toast.error(operationErrorMessage(err,
+        'Regeneration took longer than expected and may still finish on the server. Check Interview History before regenerating again, so you do not spend quota twice.'));
     } finally {
       setIsRegenerating(false);
     }
@@ -227,11 +283,15 @@ const InterviewQA = () => {
       )}
 
       {/* Completed summary */}
-      {allEvaluated && averageScore != null && (
+      {allEvaluated && (
         <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 mb-6">
           <p className="text-[15px] font-bold text-on-surface">
-            Test complete. Average score {averageScore} / 10
-            <span className="text-secondary font-semibold"> across {scored.length} of {qas.length} questions</span>
+            {averageScore != null ? (
+              <>Test complete. Average score {averageScore} / 10
+              <span className="text-secondary font-semibold"> across {scored.length} of {qas.length} questions</span></>
+            ) : (
+              <>Test complete. Every question was already evaluated, so the saved results are in your interview history.</>
+            )}
           </p>
           <p className="text-[13px] font-semibold text-secondary mt-1">
             Review your feedback and the model answers below, or start a new interview.
@@ -319,6 +379,29 @@ const InterviewQA = () => {
                   </p>
                   <hr className="border-t border-outline-variant mb-4" />
                   {evaluations[qa.id] ? (
+                    evaluations[qa.id].alreadyEvaluated ? (
+                    <>
+                      <p className="text-[13px] font-bold text-primary mb-2">
+                        This question was already evaluated, so it cannot be scored again.
+                      </p>
+                      <p className="text-[13px] font-semibold text-secondary leading-relaxed max-w-3xl mb-4">
+                        Its saved score and feedback are in your interview history. It will not be sent for evaluation again.
+                      </p>
+                      <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface-container-lowest p-4 mb-4">
+                        <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
+                        <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
+                          {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this session.'}
+                        </p>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        onClick={() => navigate(ROUTES.INTERVIEW_HISTORY)}
+                        className="h-10 px-4 text-[13px] font-semibold"
+                      >
+                        View interview history
+                      </Button>
+                    </>
+                    ) : (
                     <>
                       {evaluations[qa.id].score != null && (
                         <p className="text-[13px] font-bold text-primary mb-2">
@@ -360,6 +443,7 @@ const InterviewQA = () => {
                         This question is scored once, so the model answer cannot be resubmitted. Use Regenerate for a fresh set to retry.
                       </p>
                     </>
+                    )
                   ) : (
                     <>
                       <label className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>

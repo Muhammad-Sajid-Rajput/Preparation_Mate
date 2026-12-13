@@ -3,7 +3,7 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { Calendar as CalendarIcon, ChevronDown, ChevronUp, BookOpen, Edit3 } from 'lucide-react';
 import { createPlan, getSuggestedTopics } from '../../api/plannerApi';
 import { getAllNotes } from '../../api/notesApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { operationErrorMessage } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
@@ -55,7 +55,7 @@ const CreatePlan = () => {
 
   // AI loading message cycler
   const [createElapsed, setCreateElapsed] = useState(0);
-  const loadingMessage = `Building your study plan. This can take up to a minute.${creating ? ` ${createElapsed}s elapsed` : ''}`;
+  const loadingMessage = `Building your study plan. Usually under a minute, but it can take up to 5 minutes if the AI provider is slow. Keep this page open and do not start another plan meanwhile.${creating ? ` ${createElapsed}s elapsed` : ''}`;
 
   useEffect(() => {
     // Fetch notes list
@@ -217,7 +217,8 @@ const CreatePlan = () => {
       });
       navigate(ROUTES.PLANNER);
     } catch (err) {
-      setError(handleApiError(err).message);
+      setError(operationErrorMessage(err,
+        'Plan generation took longer than expected and may still finish on the server. Check your Planner before creating another plan, so you do not replace a plan that was just made.'));
       setCreating(false);
     }
   };

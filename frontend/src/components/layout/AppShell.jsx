@@ -12,7 +12,9 @@ import CommandPalette from './CommandPalette';
 
 const AppShell = () => {
   const location = useLocation();
-  const isQuizTaking = /^\/app\/quizzes\/\d+$/.test(location.pathname);
+  // Quiz IDs are Mongo ObjectIds (24 hex chars), not numbers. The
+  // generate and results routes must not match.
+  const isQuizTaking = /^\/app\/quizzes\/[0-9a-fA-F]{24}$/.test(location.pathname);
   const isChat = location.pathname === '/app/chat';
   // Only chat is a fixed-height surface with its own message scroll.
   // Every other page flows with the single main page scroll.

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FileCheck } from 'lucide-react';
 import * as careerApi from '../../api/careerApi';
-import { handleApiError } from '../../utils/handleApiError';
+import { operationErrorMessage } from '../../utils/handleApiError';
 import { validateFile } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
@@ -89,7 +89,8 @@ const ResumeUpload = () => {
       }, 1000);
     } catch (err) {
       setUploadState('error');
-      setError(handleApiError(err).message);
+      setError(operationErrorMessage(err,
+        'Resume analysis took longer than expected and may still finish on the server. Wait a few minutes before analyzing again, so you do not spend quota twice on the same resume.'));
     }
   };
 
@@ -250,7 +251,7 @@ const ResumeUpload = () => {
                     Analyzing your resume...
                   </span>
                 </div>
-                <p className="text-[13px] text-secondary font-semibold">The server is reading your resume and scoring it against the target role. {elapsed}s elapsed. Keep this tab open.</p>
+                <p className="text-[13px] text-secondary font-semibold">The server is reading your resume and scoring it against the target role. Usually under a minute, but it can take up to 6 minutes if the AI provider is slow. {elapsed}s elapsed. Keep this tab open and do not start another analysis meanwhile.</p>
               </div>
             )}
 

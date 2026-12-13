@@ -1,4 +1,5 @@
 import api from './axiosInstance'
+import { APP_CONFIG } from '../config/app.config'
 
 const getNotes = async (page = 1, limit = 50, options = {}) => {
   const res = await api.get('/notes', { params: { page, limit }, forceFresh: Boolean(options.forceFresh) })
@@ -31,6 +32,7 @@ export const getNoteById = async (id, options = {}) => {
 export const uploadNote = async (formData, onProgress, signal) => {
   const res = await api.post('/notes/upload', formData, {
     signal,
+    timeout: APP_CONFIG.apiTimeouts.upload,
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress: (e) => {
       if (onProgress) {
