@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const mongoose = require('mongoose');
 const NoteChunk = require('../../models/NoteChunk');
 const Note = require('../../models/Note');
@@ -88,11 +89,9 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
 
   if (!Array.isArray(queryEmbedding) || queryEmbedding.length === 0) return [];
   if (queryEmbedding.length !== EMBED_DIMENSIONS) {
-    console.warn(
-      `[retrievalService] Query vector has ${queryEmbedding.length} dimensions, ` +
+    logger.warn('retrieval_service_log', { message: `[retrievalService] Query vector has ${queryEmbedding.length} dimensions, ` +
       `expected ${EMBED_DIMENSIONS} for ${EMBED_MODEL}. Only chunks with matching ` +
-      'dimensions will be considered; check GEMINI_EMBED_MODEL/GEMINI_EMBED_DIMENSIONS.'
-    );
+      'dimensions will be considered; check GEMINI_EMBED_MODEL/GEMINI_EMBED_DIMENSIONS.' });
   }
   const versionFilter = {
     $or: [
@@ -130,7 +129,7 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
       (typeof c.score !== 'number' || c.score >= MIN_ATLAS_SCORE)
       && isCompatibleChunk(c, queryEmbedding));
   } catch (err) {
-    console.error('[retrievalService] Atlas Vector Search failed, using manual similarity:', err.message);
+    logger.error('retrieval_service_log', { message: '[retrievalService] Atlas Vector Search failed, using manual similarity:', error: err.message });
     chunks = [];
   }
 
@@ -150,10 +149,8 @@ exports.retrieveRelevantChunks = async (userId, noteId, queryEmbedding, opts = {
         .maxTimeMS(10000)
         .lean();
       if (scanned.length > MAX_MANUAL_SCAN) {
-        console.warn(
-          `[retrievalService] Manual vector scan truncated at ${MAX_MANUAL_SCAN} chunks ` +
-          `for user ${userObjectId}; create the Atlas ${VECTOR_INDEX_NAME} for full coverage.`
-        );
+        logger.warn('retrieval_service_log', { message: `[retrievalService] Manual vector scan truncated at ${MAX_MANUAL_SCAN} chunks ` +
+          `for user ${userObjectId}; create the Atlas ${VECTOR_INDEX_NAME} for full coverage.` });
         scanned.length = MAX_MANUAL_SCAN;
       }
       return scanned

@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const mongoose = require('mongoose')
 const InterviewSession = require('../models/InterviewSession')
 const { generateWithFallback } = require('./ai/geminiService')
@@ -89,7 +90,7 @@ Array<{
     }
     qas = JSON.parse(responseText)
   } catch (err) {
-    console.error('Interview setup AI failed:', err.message)
+    logger.error('interview_service_log', { message: 'Interview setup AI failed:', error: err.message })
     throw Object.assign(
       new Error('AI interview setup is unavailable right now. Please try again.'),
       { statusCode: 502 }
@@ -249,7 +250,7 @@ Return ONLY a valid JSON object matching this structure:
     score = parsed.score
     rubric = exports.normalizeRubric(parsed.rubric)
   } catch (err) {
-    console.error('Answer evaluation failed:', err.message)
+    logger.error('interview_service_log', { message: 'Answer evaluation failed:', error: err.message })
     await releaseClaim()
     throw Object.assign(
       new Error('AI answer evaluation is unavailable right now. Please try again.'),

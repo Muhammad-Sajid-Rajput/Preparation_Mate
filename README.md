@@ -28,7 +28,7 @@ This project is organized as a monorepo containing a **Vite + React frontend** a
 
 | Component | Technology | Description |
 | :--- | :--- | :--- |
-| **Frontend** | React (Vite) | Single Page Application with Hot Module Replacement (HMR) |
+| **Frontend** | React 18 + Vite, React Router v7 | Single Page Application with Hot Module Replacement (HMR) |
 | **Styling** | Tailwind CSS v3 | Custom HSL color palettes, typography, and fluid sizing tokens |
 | **Backend** | Node.js + Express | RESTful API server handling authentication, parsing, and AI prompts |
 | **Database** | MongoDB + Mongoose | Document database for user data, plans, notes, quizzes, and chat logs |
@@ -86,10 +86,12 @@ Make sure you have:
 ### 1. Install Dependencies
 Run the install script from the root directory to install packages for the root, frontend, and backend projects:
 ```bash
-# Installs root helper dependencies (e.g., concurrently)
-npm install
+# Installs root helper dependencies (e.g., concurrently) exactly
+# from the lockfile. Use npm ci, not npm install, so local and
+# deployed dependencies cannot drift from the lockfiles.
+npm ci
 
-# Installs dependencies inside backend/ and frontend/
+# Installs dependencies inside backend/ and frontend/ (npm ci each)
 npm run install:all
 ```
 
@@ -110,11 +112,13 @@ Open `backend/.env` and fill in the required credentials:
 *   `GROQ_API_KEY_1`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3` (Rotated Groq API keys)
 *   `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (Cloudinary file storage configurations)
 *   SMTP configs (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`)
-*   `CLIENT_URL` (Frontend URL for CORS setup, e.g., `http://localhost:5173`)
+*   `CLIENT_URL` (Frontend origin for CORS and email links, e.g., `http://localhost:5173`. Bare origin with no trailing slash or path; a trailing slash is normalized at startup with a warning)
+*   `GEMINI_EMBED_DIMENSIONS` (embedding output dimensions, default `3072`; must match the Atlas `vector_index`, see below)
 *   `COOKIE_SAMESITE` (optional refresh-cookie policy: `strict`, `lax`, or `none`. Defaults to `strict` in development and `none` with `secure` in production, which cross-site hosting needs. Set `strict` if frontend and backend share one site)
 *   `TRUST_PROXY` (set to `1` behind one reverse proxy such as Render, so IP rate limiters see the real client IP. Leave unset when the backend is exposed directly)
 *   `DAILY_BUDGET_USD` with `AI_COST_PER_1K_TOKENS_USD` (daily AI spend ceiling, enforced from recorded tokens; both are required, see `backend/.env.example`)
-*   Daily Rate Limits (`DAILY_QUIZ_LIMIT`, `DAILY_CHAT_LIMIT`, `DAILY_RESUME_LIMIT`, `DAILY_PDF_LIMIT`)
+*   Daily Rate Limits (`DAILY_QUIZ_LIMIT`, `DAILY_CHAT_LIMIT`, `DAILY_RESUME_LIMIT`, `DAILY_PDF_LIMIT`, `DAILY_INTERVIEW_LIMIT`, `DAILY_PLANNER_LIMIT`)
+*   AI limits (`AI_CALL_TIMEOUT_MS`, `AI_MAX_ATTEMPTS_PER_REQUEST`, `AI_MAX_OUTPUT_TOKENS`, `AI_MAX_EMBED_CHUNKS_PER_NOTE`, `AI_MAX_PROMPT_CHARS`, `AI_SSE_HEARTBEAT_MS`, `AI_SSE_IDLE_TIMEOUT_MS`) and `NOTE_PROCESSING_CONCURRENCY` (parallel note jobs, default 2). Defaults and meanings are documented in `backend/.env.example`, which is the full list
 
 ### 3. Run Development Servers
 Start both the Vite dev server and the backend Express nodemon server concurrently with a single command:
@@ -123,7 +127,7 @@ npm run dev
 ```
 *   **Frontend** will be accessible at: [http://localhost:5173](http://localhost:5173)
 *   **Backend** API will be running at: [http://localhost:5000](http://localhost:5000)
-*   **API Health Check**: Verify status at [http://localhost:5000/api/health](http://localhost:5000/api/health)
+*   **API Health Check**: [http://localhost:5000/api/health](http://localhost:5000/api/health) pings the database and verifies the email transporter (cached, time-bounded), and reports `status`, per-check results, `version`, and `uptimeSeconds`. Database down returns HTTP 503; email down returns HTTP 200 with `"status": "degraded"` (restarting cannot fix SMTP credentials, so the platform must not restart-loop on it)
 
 ### 4. Production Deployment
 The frontend and backend deploy separately. There is no single
@@ -131,29 +135,48 @@ production command that hosts both: the frontend is a static build
 and the backend is the only long-running server.
 
 **Frontend (static hosting, for example Vercel):**
-1. Set the project root directory to `frontend`, build command
-   `npm run build`, output directory `dist`, Node 22.
+1. Set the project root directory to `frontend`, install command
+   `npm ci`, build command `npm run build`, output directory
+   `dist`, Node 22 (22.13 or newer; pinned by `engines` and
+   `frontend/.nvmrc`).
 2. Set `VITE_API_URL` in the hosting provider to the deployed
    backend API base URL including the `/api` suffix, for example
    `https://your-backend.example.com/api`. It is read at build time,
    production builds fail without it, and changing it requires a
    redeploy. See `frontend/.env.example`.
-3. `frontend/vercel.json` rewrites all routes to `/index.html` so
-   deep links into the single-page app do not 404. On another static
-   host, configure the equivalent SPA fallback rewrite.
+3. `frontend/vercel.json` carries the deploy rules: security
+   headers (CSP, frame denial, referrer and permissions policy),
+   immutable caching for hashed `/assets/*`, no-cache for the HTML
+   shell and `sw.js`, and an asset-aware SPA fallback. Deep links
+   rewrite to `/index.html`, but `/assets/*`, `/api/*`, and any
+   path with a file extension do not, so a missing or stale hashed
+   asset returns a real 404 instead of HTML with a 200. On another
+   static host, configure the equivalent headers and fallback. The
+   CSP allows `connect-src https:` because the API origin is chosen
+   at build time; tighten it to the exact backend origin if your
+   host lets you template headers.
 
 **Backend (for example Render):**
-1. Set the root directory to `backend`, build command
-   `npm install`, start command `npm start`, Node 22, and health
-   check path `/api/health`. The server listens on `$PORT`.
-2. Set the variables from `backend/.env.example`, with
+1. Either apply the Blueprint in `render.yaml` at the repo root
+   (Render dashboard, New, Blueprint; it prompts for every secret
+   value and stores none in git), or set the service up manually:
+   root directory `backend`, build command `npm ci`, start command
+   `npm start`, Node 22 (22.13 or newer), health check path
+   `/api/health`. The server listens on `$PORT`. This is
+   deploy-as-code only; there is no CI workflow.
+2. Run exactly **one** backend instance, always on. Cron jobs
+   (daily quota reset, streak check) and rate limiters run
+   in-process: a second instance runs every job twice, and a
+   sleeping free-tier instance misses the 23:00 UTC streak job
+   and cold-starts the first request.
+3. Set the variables from `backend/.env.example`, with
    `NODE_ENV=production`, `CLIENT_URL` set to the exact deployed
-   frontend origin, `TRUST_PROXY=1` (one reverse proxy in front of
+   frontend origin with no trailing slash or path, `TRUST_PROXY=1` (one reverse proxy in front of
    the app, so IP rate limiters see the real client IP), and
    `COOKIE_SAMESITE` left unset for cross-site hosting (production
    default `none` with `secure`) or set to `strict` when frontend
    and backend share one site.
-3. If MongoDB Atlas is used, add the backend host's outbound IP
+4. If MongoDB Atlas is used, add the backend host's outbound IP
    addresses to the Atlas Network Access list, or the backend
    cannot connect to the database.
 
@@ -204,13 +227,31 @@ The following scripts can be executed from the root folder:
 
 | Script | Description |
 | :--- | :--- |
-| `npm run install:all` | Installs npm modules inside both frontend and backend subfolders. |
+| `npm run install:all` | Installs npm modules inside both frontend and backend subfolders with `npm ci` (exact lockfile versions). |
 | `npm run dev` | Launches both the frontend dev server and backend Express server concurrently. |
 | `npm run dev:frontend` | Launches the frontend development server individually. |
 | `npm run dev:backend` | Launches the backend development server (with nodemon) individually. |
 | `npm run build:frontend` | Compiles the React production bundle into `frontend/dist`. |
 | `npm run start` | Starts the backend service only (the frontend deploys as a static build). |
 | `npm run preview:frontend` | Previews a production frontend build on `$PORT` (default 4173). |
+
+---
+
+## ✅ Tests
+
+```bash
+cd backend && npm test
+```
+
+211 backend tests (Node test runner, stubbed providers and
+database; no live services needed). The frontend has no test suite;
+verify it with `cd frontend && npm run build` and `npm run lint`.
+
+Backend logs are structured: one JSON object per line
+(`time`, `level`, `event`, plus fields), with secrets redacted
+before writing. Unhandled rejections and uncaught exceptions are
+logged the same way and shut the process down non-zero so the host
+restarts a clean instance.
 
 ---
 

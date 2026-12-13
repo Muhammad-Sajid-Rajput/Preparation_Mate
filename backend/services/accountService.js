@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const Note = require('../models/Note')
 const NoteChunk = require('../models/NoteChunk')
 const ChatSession = require('../models/ChatSession')
@@ -73,7 +74,7 @@ exports.deleteAccountCascade = async (userId) => {
   )
   for (const result of sweepResults) {
     if (result.status === 'rejected') {
-      console.error(`[accountService] post-delete sweep failed for user ${userId}:`, result.reason?.message || result.reason)
+      logger.error('account_service_log', { message: `[accountService] post-delete sweep failed for user ${userId}:`, error: result.reason?.message || result.reason })
     }
   }
 
@@ -86,7 +87,7 @@ exports.deleteAccountCascade = async (userId) => {
     }
   })
   const failed = results.filter((ok) => !ok).length
-  if (failed) console.error(`[accountService] ${failed} stored file(s) could not be deleted for user ${userId}`)
+  if (failed) logger.error('account_service_log', { message: `[accountService] ${failed} stored file(s) could not be deleted for user ${userId}` })
 
   return { filesDeleted: files.length - failed, filesFailed: failed }
 }

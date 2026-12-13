@@ -1,13 +1,84 @@
 const nodemailer = require('nodemailer')
+const { normalizeClientUrl } = require('../config/env')
 
+const isEmailConfigured = (env = process.env) => Boolean(
+  env.EMAIL_HOST && env.EMAIL_PORT && env.EMAIL_USER && env.EMAIL_PASS && env.EMAIL_FROM
+)
+
+// Timeouts are explicit: nodemailer's defaults let a dead SMTP host
+// hang an OTP request (and the health check) for minutes. Port 465
+// is implicit TLS; 587 upgrades with STARTTLS.
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
-  port: parseInt(process.env.EMAIL_PORT),
+  port: parseInt(process.env.EMAIL_PORT, 10),
+  secure: parseInt(process.env.EMAIL_PORT, 10) === 465,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 20000,
 })
+
+// Cached transporter verification for the health endpoint. A verify
+// opens a real SMTP connection and authenticates; running one per
+// platform probe would hammer the provider and could trip its rate
+// limits, so results are cached (success longer than failure, so a
+// fixed credential is noticed quickly) and concurrent callers share
+// one in-flight verify. The verify itself is time-bounded: a hung
+// SMTP host must not hang /api/health.
+const createEmailVerifier = (verify, {
+  isConfigured = () => true,
+  successTtlMs = 5 * 60 * 1000,
+  failureTtlMs = 60 * 1000,
+  timeoutMs = 3000,
+  now = () => Date.now(),
+} = {}) => {
+  let cache = null
+  let inFlight = null
+
+  return async () => {
+    if (!isConfigured()) {
+      return { status: 'not_configured', checkedAt: new Date(now()).toISOString() }
+    }
+    if (cache && now() - cache.at < cache.ttlMs) {
+      return { status: cache.status, checkedAt: cache.checkedAt, cached: true }
+    }
+    if (inFlight) return inFlight
+    inFlight = (async () => {
+      let timer
+      try {
+        await Promise.race([
+          verify(),
+          new Promise((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error(`Email verify timed out after ${timeoutMs}ms`)), timeoutMs)
+            if (timer.unref) timer.unref()
+          }),
+        ])
+        cache = { status: 'ok', at: now(), ttlMs: successTtlMs }
+      } catch {
+        cache = { status: 'error', at: now(), ttlMs: failureTtlMs }
+      } finally {
+        clearTimeout(timer)
+        inFlight = null
+      }
+      cache.checkedAt = new Date(cache.at).toISOString()
+      return { status: cache.status, checkedAt: cache.checkedAt, cached: false }
+    })()
+    return inFlight
+  }
+}
+
+const verifyEmailTransport = createEmailVerifier(
+  () => transporter.verify(),
+  { isConfigured: () => isEmailConfigured() }
+)
+
+exports.isEmailConfigured = isEmailConfigured
+exports.createEmailVerifier = createEmailVerifier
+exports.verifyEmailTransport = verifyEmailTransport
 
 exports.sendOTPEmail = async (to, otp, type) => {
   const subject = type === 'verify'
@@ -79,7 +150,7 @@ exports.sendPasswordChangedEmail = async (to) => {
 // registration (no account enumeration), so this email is how the
 // account owner learns what happened and how to get in.
 exports.sendAccountExistsEmail = async (to) => {
-  const loginLink = `${String(process.env.CLIENT_URL || '').replace(/\/$/, '')}/login`
+  const loginLink = `${normalizeClientUrl(process.env.CLIENT_URL)}/login`
   await transporter.sendMail({
     from:    process.env.EMAIL_FROM,
     to,

@@ -23,7 +23,7 @@ This directory contains the Vite-powered React frontend for the Preparation Mate
 *   **Core Framework**: React (Vite-powered for high-performance HMR)
 *   **Styling**: Tailwind CSS v3 (using tailored HSL palettes, customized fonts, and fluid sizing tokens)
 *   **Icons**: `lucide-react` (for UI icons) and `Material Symbols Outlined` (for high-fidelity fill-toggled indicators)
-*   **Routing**: React Router DOM (v6 nested routes)
+*   **Routing**: React Router DOM v7 (nested routes)
 *   **State Management**: React Context (e.g., `AuthContext`, `ToastContext`, etc.)
 *   **Toasts**: React Hot Toast (success/error notifications)
 *   **HTTP Client**: Axios (for API requests to the backend)
@@ -84,9 +84,10 @@ To run only the frontend (AI and account features need the backend API):
     ```bash
     cd frontend
     ```
-2.  Install dependencies inside this directory:
+2.  Install dependencies inside this directory, exactly from the
+    lockfile:
     ```bash
-    npm install
+    npm ci
     ```
 3.  Start the local Vite HMR server:
     ```bash
@@ -104,10 +105,20 @@ VITE_API_URL=https://your-backend.example.com/api npm run build
 Production builds fail when `VITE_API_URL` is unset, so a
 misconfigured deploy cannot silently call the visitor's localhost.
 This produces static bundles under the `dist/` directory.
-`vercel.json` in this directory rewrites all routes to
-`/index.html` for SPA deep links on Vercel; configure the
-equivalent fallback on other static hosts. Node 22.13 or newer is required
-(pinned in `engines` and `.nvmrc`).
+`vercel.json` in this directory carries the Vercel deploy rules:
+security headers (CSP, frame denial, referrer and permissions
+policy), immutable caching for hashed `/assets/*`, no-cache for
+the HTML shell and `sw.js`, and an asset-aware SPA fallback that
+rewrites deep links to `/index.html` but returns a real 404 for
+missing assets, `/api/*`, and any path with a file extension.
+Configure the equivalent headers and fallback on other static
+hosts, with install command `npm ci`, build command
+`npm run build`, and output directory `dist`. Node 22.13 or newer
+is required (pinned in `engines` and `.nvmrc`).
+
+The service worker caches only successful responses, and an update
+is offered as a prompt that is hidden during a quiz; accepting it
+in one tab never reloads another tab.
 
 ---
 

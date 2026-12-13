@@ -73,7 +73,7 @@ const validateGenerate = (req, res, next) => {
       type: req.body.quizType,
     })
     req.body = {
-      ...req.body,
+      ...(req.body || {}),
       count: clean.count,
       difficulty: clean.difficulty,
       topics: clean.topics,
@@ -87,7 +87,7 @@ const validateGenerate = (req, res, next) => {
 
 router.post('/generate', aiRoutes, validateGenerate, quotaGuard('quiz'), async (req, res, next) => {
   try {
-    const { noteId, count, difficulty, topics, quizType } = req.body
+    const { noteId, count, difficulty, topics, quizType } = req.body || {}
 
     const quiz = await quizService.generateQuiz({
       userId:     req.user._id,
@@ -108,7 +108,7 @@ router.post('/generate', aiRoutes, validateGenerate, quotaGuard('quiz'), async (
 // POST /api/quizzes/submit/:id
 router.post('/submit/:id', quizSubmitLimiter, async (req, res, next) => {
   try {
-    const { answers } = req.body
+    const { answers } = req.body || {}
     if (!answers) {
       return res.status(400).json({ success: false, error: 'Answers are required' })
     }

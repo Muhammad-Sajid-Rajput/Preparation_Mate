@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const ResumeReview = require('../models/ResumeReview')
 const pdfParser = require('../utils/pdfParser')
 const fileUploader = require('./storage/cloudinaryService')
@@ -55,7 +56,7 @@ ${delimitUntrusted('candidate resume', text.substring(0, 10000))}`
     }
     analysis = JSON.parse(responseText)
   } catch (err) {
-    console.error('Resume ATS analysis failed:', err.message)
+    logger.error('resume_service_log', { message: 'Resume ATS analysis failed:', error: err.message })
     throw Object.assign(
       new Error('AI resume analysis is unavailable right now. Please try again.'),
       { statusCode: 502 }

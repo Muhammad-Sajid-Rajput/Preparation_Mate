@@ -1,19 +1,21 @@
-const ApiUsageLog = require('../models/ApiUsageLog')
+const { logger } = require('../utils/logger')
+const { publicErrorMessage } = require('../utils/publicError')
 
-const errorHandler = async (err, req, res, next) => {
-  console.error(err)
-
-  if (err.provider) {
-    await ApiUsageLog.create({
-      provider:     err.provider,
-      endpoint:     req.path,
-      userId:       req.user?._id || null,
-      durationMs:   err.durationMs || 0,
-      status:       'error',
-      errorMessage: err.message,
-    }).catch(() => {})
-  }
-
+// Central error handler. Two rules beyond status mapping:
+// - If headers are already sent (an SSE stream that failed midway,
+//   a partially written response), a JSON error body cannot follow.
+//   Log and close the response instead of throwing
+//   ERR_HTTP_HEADERS_SENT inside the handler and masking the
+//   original error.
+// - Provider/internal messages never reach the client. Sub-500
+//   errors the app raised for the user keep their message; 5xx is
+//   generic except the allowlisted user-facing 503s (spend ceiling
+//   and friends, see utils/publicError). The full error, redacted,
+//   goes to the structured log. Provider attempts already record
+//   their own ApiUsageLog rows in the provider layer, so nothing is
+//   logged to the database here (that branch was dead and would
+//   have double-counted).
+const errorHandler = (err, req, res, _next) => {
   let status = err.statusCode || 500
   let message = err.message || 'Internal server error'
 
@@ -26,10 +28,21 @@ const errorHandler = async (err, req, res, next) => {
     status = 413; message = 'Request body too large'
   } else if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
     status = 400; message = 'Invalid JSON body'
+  } else if (status >= 500) {
+    message = publicErrorMessage(err, 'Internal server error')
   }
 
-  // Never leak internal error details to clients.
-  if (status >= 500) message = 'Internal server error'
+  logger[status >= 500 ? 'error' : 'warn']('http_error', {
+    status,
+    method: req.method,
+    path: req.path,
+    error: err,
+  })
+
+  if (res.headersSent) {
+    if (!res.writableEnded) res.end()
+    return
+  }
   res.status(status).json({ success: false, error: message })
 }
 

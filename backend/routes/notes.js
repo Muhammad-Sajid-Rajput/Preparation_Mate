@@ -55,8 +55,8 @@ router.post('/upload', uploadLimiter, rejectOversizeUpload('pdf'), quotaGuard('p
     const User = require('../models/User')
     await User.recordActivityFor(req.user._id).catch(() => {})
 
-    const title = req.body.title || req.file.originalname.replace(/\.[^/.]+$/, "")
-    const subject = req.body.subject || ""
+    const title = req.body?.title || req.file.originalname.replace(/\.[^/.]+$/, "")
+    const subject = req.body?.subject || ""
     const note = await noteService.createNote(req.user._id, title, req.file.buffer, req.file.originalname, subject)
 
     res.status(201).json({ success: true, data: withSignedFileUrl(note) })

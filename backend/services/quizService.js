@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const Quiz = require('../models/Quiz')
 const QuizResult = require('../models/QuizResult')
 const TopicMastery = require('../models/TopicMastery')
@@ -229,7 +230,7 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
       excerptText = sampled.map((c) => c.text).join('\n\n---\n\n').slice(0, 10000)
     }
   } catch (err) {
-    console.error('Quiz excerpt sampling failed, using summary only:', err.message)
+    logger.error('quiz_service_log', { message: 'Quiz excerpt sampling failed, using summary only:', error: err.message })
   }
   const context = [
     excerptText ? 'Document excerpts:\n' + excerptText : '',
@@ -359,7 +360,7 @@ exports.submitQuiz = async (userId, quizId, answers) => {
   // only 409); log it instead of losing the learner's result response.
   await Promise.all(topicScores.map((ts) =>
     exports.recordTopicMastery(userId, ts).catch((err) => {
-      console.error(`TopicMastery update failed for topic "${ts.topic}":`, err.message)
+      logger.error('quiz_service_log', { message: `TopicMastery update failed for topic "${ts.topic}":`, error: err.message })
     })
   ))
 

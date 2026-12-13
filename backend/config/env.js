@@ -1,5 +1,23 @@
 const { VALID_SAMESITE } = require('./cookies')
 
+// CLIENT_URL is an origin, but operators paste it with a trailing
+// slash (https://app.example.com/). Used raw, that breaks CORS
+// (browsers send Origin without the slash, so nothing matches) and
+// doubles the slash in password-reset links. Normalize once here
+// and use the result everywhere: trim, drop trailing slashes, and
+// reduce a parseable URL to its origin. Unparseable values pass
+// through slash-stripped so validateEnv can report them.
+const normalizeClientUrl = (value) => {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim().replace(/\/+$/, '')
+  if (!trimmed) return ''
+  try {
+    return new URL(trimmed).origin
+  } catch {
+    return trimmed
+  }
+}
+
 // TRUST_PROXY: unset/false/0 means no proxy is trusted. 'true' or a
 // positive integer trusts that many proxy hops (use 1 behind Render
 // or a similar single reverse proxy, so IP rate limiters see the
@@ -137,6 +155,13 @@ const validateEnv = (env = process.env) => {
   if (env.CLIENT_URL && !/^https?:\/\//.test(env.CLIENT_URL)) {
     missing.push('CLIENT_URL (must start with http:// or https://)')
   }
+  if (env.CLIENT_URL && normalizeClientUrl(env.CLIENT_URL) !== env.CLIENT_URL) {
+    warnings.push(
+      `CLIENT_URL "${env.CLIENT_URL}" is not a bare origin; `
+      + `using "${normalizeClientUrl(env.CLIENT_URL)}" for CORS and email links. `
+      + 'Set it to the exact frontend origin with no trailing slash or path.'
+    )
+  }
   // A localhost CLIENT_URL in production means CORS only allows a
   // local frontend and password-reset links point at the user's own
   // machine. It is the .env.example default, so reject it there
@@ -169,4 +194,4 @@ const validateEnv = (env = process.env) => {
   return true
 }
 
-module.exports = { validateEnv, parseTrustProxy }
+module.exports = { validateEnv, parseTrustProxy, normalizeClientUrl }

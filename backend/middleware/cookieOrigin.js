@@ -13,10 +13,15 @@
 // A Referer that disagrees with CLIENT_URL is blocked even when Origin
 // is absent. Sec-Fetch-Site is deliberately not used: the legitimate
 // cross-site frontend is cross-site too.
+const { normalizeClientUrl } = require('../config/env')
+
 const configuredOrigin = (env = process.env) => {
   if (!env.CLIENT_URL) return null
+  // Normalized so a trailing slash in CLIENT_URL cannot make the
+  // configured origin unmatchable.
+  const origin = normalizeClientUrl(env.CLIENT_URL)
   try {
-    return new URL(env.CLIENT_URL).origin
+    return new URL(origin).origin
   } catch {
     return null
   }

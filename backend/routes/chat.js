@@ -4,6 +4,7 @@ const chatService = require('../services/chatService')
 const { verifyToken } = require('../middleware/auth')
 const quotaGuard = require('../middleware/quotaGuard')
 const { chatLimiter } = require('../middleware/rateLimiter')
+const { publicErrorMessage } = require('../utils/publicError')
 const router = express.Router()
 
 router.use(verifyToken)
@@ -33,7 +34,7 @@ router.get('/sessions/:id', async (req, res, next) => {
 // POST /api/chat/sessions
 router.post('/sessions', async (req, res, next) => {
   try {
-    const { noteId } = req.body
+    const { noteId } = req.body || {}
     const session = await chatService.createSession(req.user._id, noteId)
     res.status(201).json({ success: true, data: session })
   } catch (err) { next(err) }
@@ -60,7 +61,7 @@ const validateMessage = (req, res, next) => {
 
 router.post('/message', chatLimiter, validateMessage, quotaGuard('chat'), async (req, res, next) => {
   try {
-    const { sessionId, text, noteId } = req.body
+    const { sessionId, text, noteId } = req.body || {}
 
     await chatService.streamMessage(
       res,
@@ -74,7 +75,7 @@ router.post('/message', chatLimiter, validateMessage, quotaGuard('chat'), async 
     // before any AI call; refund the reserved chat unit for those.
     if (!res.headersSent) await quotaGuard.refundIfEarly(req, err)
     if (res.headersSent) {
-      res.write(`data: ${JSON.stringify({ type: 'error', content: err.message })}\n\n`)
+      res.write(`data: ${JSON.stringify({ type: 'error', content: publicErrorMessage(err) })}\n\n`)
       res.end()
     } else {
       next(err)

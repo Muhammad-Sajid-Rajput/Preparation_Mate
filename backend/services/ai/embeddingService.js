@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { recordUsage } = require('./usageLog');
 const {
@@ -37,7 +38,7 @@ const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000, 
         throw err;
       }
       const delay = Math.min(initialDelay * Math.pow(2, attempt), 8000);
-      console.warn(`[embeddingService] Rate limited. Retrying in ${delay}ms... (Attempt ${attempt}/${maxRetries})`);
+      logger.warn('embedding_service_log', { message: `[embeddingService] Rate limited. Retrying in ${delay}ms... (Attempt ${attempt}/${maxRetries})` });
       await wait(delay);
     }
   }
@@ -94,7 +95,7 @@ const embedText = async (text, opts = {}) => {
       return result.embedding.values;
     } catch (err) {
       lastError = err;
-      console.error(`[embeddingService] Attempt failed:`, err.message);
+      logger.error('embedding_service_log', { message: `[embeddingService] Attempt failed:`, error: err.message });
       if (err instanceof AttemptCapError) break;
       if (!isRateLimitError(err)) {
         break;

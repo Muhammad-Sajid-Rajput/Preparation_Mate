@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { recordUsage } = require('./usageLog');
 
@@ -60,7 +61,7 @@ const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000, 
         throw err;
       }
       const delay = Math.min(initialDelay * Math.pow(2, attempt), 8000);
-      console.warn(`[geminiService] Rate limited. Retrying in ${delay}ms... (Attempt ${attempt}/${maxRetries})`);
+      logger.warn('gemini_service_log', { message: `[geminiService] Rate limited. Retrying in ${delay}ms... (Attempt ${attempt}/${maxRetries})` });
       await wait(delay);
     }
   }
@@ -142,7 +143,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
         };
       } catch (err) {
         lastError = err;
-        console.error(`[geminiService] Attempt failed on model ${modelName}:`, err.message);
+        logger.error('gemini_service_log', { message: `[geminiService] Attempt failed on model ${modelName}:`, error: err.message });
         if (err instanceof AttemptCapError) break;
         if (!isRateLimitError(err)) {
           break; // Break key attempts loop if not a rate limit error (go to fallback model)
@@ -159,7 +160,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
   }
 
   try {
-    console.warn(`[geminiService] Gemini exhausted. Falling back to Groq Llama model...`);
+    logger.warn('gemini_service_log', { message: `[geminiService] Gemini exhausted. Falling back to Groq Llama model...` });
     const { createChatCompletion, MODEL: GROQ_MODEL } = require('../../config/groq');
     const groqResponse = await createChatCompletion(
       [{ role: 'user', content: cappedPrompt }],
@@ -182,7 +183,7 @@ const generateWithFallback = async (prompt, opts = {}) => {
       tokensEstimated: tokens.tokensEstimated,
     };
   } catch (groqErr) {
-    console.error(`[geminiService] Groq fallback failed:`, groqErr.message);
+    logger.error('gemini_service_log', { message: `[geminiService] Groq fallback failed:`, error: groqErr.message });
     lastError = groqErr;
   }
 
@@ -291,7 +292,7 @@ const generateStream = async (prompt, opts = {}) => {
         };
       } catch (err) {
         lastError = err;
-        console.error(`[geminiService] Stream attempt failed on model ${modelName}:`, err.message);
+        logger.error('gemini_service_log', { message: `[geminiService] Stream attempt failed on model ${modelName}:`, error: err.message });
         if (err instanceof AttemptCapError) break;
         if (!isRateLimitError(err)) {
           break;
@@ -311,7 +312,7 @@ const generateStream = async (prompt, opts = {}) => {
   }
 
   try {
-    console.warn(`[geminiService] Gemini stream exhausted. Falling back to Groq stream...`);
+    logger.warn('gemini_service_log', { message: `[geminiService] Gemini stream exhausted. Falling back to Groq stream...` });
     const { createChatCompletion } = require('../../config/groq');
     // Groq logs its own stream row (actual model, usage when the
     // provider returns it) via usageContext, so no row is written here.
@@ -337,7 +338,7 @@ const generateStream = async (prompt, opts = {}) => {
       attempts: budget.used,
     };
   } catch (groqErr) {
-    console.error(`[geminiService] Groq stream fallback failed:`, groqErr.message);
+    logger.error('gemini_service_log', { message: `[geminiService] Groq stream fallback failed:`, error: groqErr.message });
     lastError = groqErr;
   }
 

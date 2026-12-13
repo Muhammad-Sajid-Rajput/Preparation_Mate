@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const User = require('../models/User')
 
 // Only users whose counters still belong to a previous UTC day (or were
@@ -30,9 +31,9 @@ async function resetQuotas() {
         'usageStats.plannerCount':   0,
       }
     })
-    console.log(`[CRON] Daily quotas reset for ${result?.modifiedCount ?? 0} stale users`)
+    logger.info('reset_quotas_log', { message: `[CRON] Daily quotas reset for ${result?.modifiedCount ?? 0} stale users` })
   } catch (err) {
-    console.error('[CRON] Quota reset failed:', err.message)
+    logger.error('reset_quotas_log', { message: '[CRON] Quota reset failed:', error: err.message })
   }
 }
 

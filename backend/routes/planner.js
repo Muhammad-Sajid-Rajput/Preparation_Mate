@@ -67,7 +67,7 @@ router.post('/plan', aiRoutes, validatePlan, quotaGuard('planner'), async (req, 
       examName, examDate, dailyTargetHours,
       weekdayHours, weekendHours,
       topics, sourceNotes,
-    } = req.body
+    } = req.body || {}
 
     const plan = await plannerService.createPlan({
       userId: req.user._id,
@@ -117,9 +117,9 @@ router.patch('/tasks/:taskId', async (req, res, next) => {
     const task = await plannerService.updateTask(
       req.params.taskId,
       req.user._id,
-      req.body.completed,
-      req.body.confidenceBefore,
-      req.body.confidenceAfter,
+      req.body?.completed,
+      req.body?.confidenceBefore,
+      req.body?.confidenceAfter,
     )
     res.json({ success: true, data: task })
   } catch (err) { next(err) }

@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const ApiUsageLog = require('../../models/ApiUsageLog')
 
 // Global daily AI spend ceiling, enforced before provider calls.
@@ -190,18 +191,14 @@ const assertWithinDailySpendCeiling = (opts = {}) => {
   if (ceilingUsd === null || ratePer1k === null) {
     if (env.NODE_ENV === 'production' && !warnedUnconfiguredProd) {
       warnedUnconfiguredProd = true
-      console.error(
-        '[spendCeiling] WARNING: AI spend ceiling is NOT enforced in production. ' +
+      logger.error('spend_ceiling_log', { message: '[spendCeiling] WARNING: AI spend ceiling is NOT enforced in production. ' +
         'Set both DAILY_BUDGET_USD and a non-zero AI_COST_PER_1K_TOKENS_USD to enforce it. ' +
-        'Until then, AI spend is bounded only by per-account quotas and provider keys.'
-      )
+        'Until then, AI spend is bounded only by per-account quotas and provider keys.' })
     } else if (ceilingUsd !== null && ratePer1k === null && !warnedMissingRate) {
       warnedMissingRate = true
-      console.warn(
-        '[spendCeiling] DAILY_BUDGET_USD is set but AI_COST_PER_1K_TOKENS_USD is not ' +
+      logger.warn('spend_ceiling_log', { message: '[spendCeiling] DAILY_BUDGET_USD is set but AI_COST_PER_1K_TOKENS_USD is not ' +
         'set to a positive number, so the daily spend ceiling cannot be enforced. ' +
-        'Set both to enforce it.'
-      )
+        'Set both to enforce it.' })
     }
     return Promise.resolve({
       enforced: false,

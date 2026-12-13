@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const crypto = require('crypto')
 const Note = require('../models/Note')
 const NoteChunk = require('../models/NoteChunk')
@@ -86,7 +87,7 @@ exports.sweepStalePendingNotes = async (now = new Date()) => {
     invalidateReadyNoteCache(userId)
     swept++
   }
-  if (swept > 0) console.log(`[notes] Sweeper marked ${swept} stale pending note(s) failed`)
+  if (swept > 0) logger.info('note_service_log', { message: `[notes] Sweeper marked ${swept} stale pending note(s) failed` })
   return swept
 }
 
@@ -206,7 +207,7 @@ exports.createNote = async (userId, title, fileBuffer, filename, subject = '') =
 
   // 4. Process background tasks (concurrency-capped queue)
   enqueueNoteProcessing(note, text).catch(err => {
-    console.error(`Error processing note ${note._id} in background:`, err)
+    logger.error('note_service_log', { message: `Error processing note ${note._id} in background:`, error: err })
   })
 
   return note
@@ -361,7 +362,7 @@ exports.deleteNote = async (noteId, userId) => {
     // and chats about other notes are untouched.
     ChatSession.deleteMany({ noteId, userId }).then((result) => {
       if (result?.deletedCount) {
-        console.log(`[notes] deleted ${result.deletedCount} chat session(s) for note ${noteId}`)
+        logger.info('note_service_log', { message: `[notes] deleted ${result.deletedCount} chat session(s) for note ${noteId}` })
       }
       return result
     }),
@@ -374,7 +375,7 @@ exports.deleteNote = async (noteId, userId) => {
   const results = await Promise.allSettled(cleanup)
   for (const result of results) {
     if (result.status === 'rejected') {
-      console.error(`[notes] cleanup after deleting note ${noteId} failed:`, result.reason?.message || result.reason)
+      logger.error('note_service_log', { message: `[notes] cleanup after deleting note ${noteId} failed:`, error: result.reason?.message || result.reason })
     }
   }
   return note
@@ -390,7 +391,7 @@ exports.reprocessNote = async (noteId, userId) => {
   )
   if (!note) return null
   enqueueNoteProcessing(note, note.extractedText || '').catch(err => {
-    console.error(`Error reprocessing note ${note._id} in background:`, err)
+    logger.error('note_service_log', { message: `Error reprocessing note ${note._id} in background:`, error: err })
   })
   return note
 }

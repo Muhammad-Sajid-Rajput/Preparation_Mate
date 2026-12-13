@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const express = require('express')
 const resumeService = require('../services/resumeService')
 const ResumeReview = require('../models/ResumeReview')
@@ -26,7 +27,7 @@ const validateAnalyze = async (req, res, next) => {
 // before multer buffers anything; post-reservation rejections refund.
 router.post('/analyze', uploadLimiter, rejectOversizeUpload('resume'), quotaGuard('resume'), validateUpload('resume'), validateAnalyze, async (req, res, next) => {
   try {
-    const { role, jobDescription } = req.body
+    const { role, jobDescription } = req.body || {}
 
     const result = await resumeService.analyzeResume(
       req.user._id,
@@ -66,7 +67,7 @@ router.delete('/:id', async (req, res, next) => {
     await ResumeReview.deleteOne({ _id: review._id, userId: req.user._id })
     if (review.publicId) {
       await fileUploader.deleteFile(review.publicId, review.resourceType, review.deliveryType).catch((err) =>
-        console.error('[resume] stored file deletion failed:', err.message))
+        logger.error('resume_log', { message: '[resume] stored file deletion failed:', error: err.message }))
     }
     res.json({ success: true, data: { message: 'Resume review deleted' } })
   } catch (err) { next(err) }

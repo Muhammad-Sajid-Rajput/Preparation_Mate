@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const mongoose = require('mongoose')
 const { generateWithFallback } = require('./ai/geminiService')
 const { PLANNER_MODEL } = require('../config/ai')
@@ -465,7 +466,7 @@ Rules:
       throw err
     }
     await Task.deleteMany({ _id: { $in: oldTaskIds } }).catch((err) =>
-      console.error('[planner] old task cleanup after plan replace failed:', err.message))
+      logger.error('planner_service_log', { message: '[planner] old task cleanup after plan replace failed:', error: err.message }))
   } else {
     try {
       plan = await StudyPlan.create(planFields)
@@ -931,7 +932,7 @@ Rules:
     _id: { $in: tasksToReschedule.map((t) => t._id) },
     planId: plan._id, completed: false,
   }).catch((err) =>
-    console.error('[planner] old task cleanup after recalculate failed:', err.message))
+    logger.error('planner_service_log', { message: '[planner] old task cleanup after recalculate failed:', error: err.message }))
 
   await StudyPlan.findByIdAndUpdate(plan._id, {
     healthStatus: 'on_track',

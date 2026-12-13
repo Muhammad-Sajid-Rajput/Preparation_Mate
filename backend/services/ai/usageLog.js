@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const ApiUsageLog = require('../../models/ApiUsageLog')
 const { noteRecordedUsage } = require('./spendCeiling')
 
@@ -86,7 +87,7 @@ const recordUsage = async ({
     // in-flight reservation for it so parallel checks stay accurate.
     noteRecordedUsage(tokens.tokensUsed)
   } catch (err) {
-    console.warn('[usageLog] Failed to record AI usage:', err.message)
+    logger.warn('usage_log_log', { message: '[usageLog] Failed to record AI usage:', error: err.message })
   }
   return tokens
 }

@@ -1,3 +1,4 @@
+const { logger } = require('../../utils/logger')
 const crypto = require('crypto');
 const cloudinary = require('../../config/cloudinary');
 
@@ -76,7 +77,7 @@ exports.uploadFile = (buffer, folder, filename) => {
       },
       (error, result) => {
         if (error) {
-          console.error('[cloudinaryService] Upload stream error:', error.message);
+          logger.error('cloudinary_service_log', { message: '[cloudinaryService] Upload stream error:', error: error.message });
           return reject(error);
         }
         resolve({

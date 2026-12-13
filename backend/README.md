@@ -33,7 +33,7 @@ cp .env.example .env
 | `JWT_REFRESH_SECRET`| `change_this_refresh_secret_min_32_chars` | Secret key for JWT refresh tokens. |
 | `JWT_ACCESS_EXPIRES`| `15m` | Lifetime duration for access tokens. |
 | `JWT_REFRESH_EXPIRES`| `7d` | Lifetime duration for refresh tokens. |
-| `CLIENT_URL` | `http://localhost:5173` | The URL of the frontend (for CORS configuration). |
+| `CLIENT_URL` | `http://localhost:5173` | The frontend origin (for CORS and email links). Bare origin, no trailing slash or path; a trailing slash is normalized at startup with a warning. |
 | `COOKIE_SAMESITE` | unset | Refresh-cookie SameSite policy (`strict`, `lax`, or `none`). Defaults to `strict` in development and `none` with `secure` in production for cross-site hosting. Set `strict` when frontend and backend share one site. |
 | `TRUST_PROXY` | unset | Set to `1` behind one reverse proxy (Render and similar) so IP rate limiters see the real client IP. Leave unset when exposed directly. |
 | `GEMINI_API_KEY_1` | `your_gemini_api_key_1` | Primary Google Gemini API Key for study parsing and chat. |
@@ -62,6 +62,17 @@ cp .env.example .env
 | `DAILY_CHAT_LIMIT` | `50` | Daily AI assistant messages rate limit per user. |
 | `DAILY_RESUME_LIMIT`| `2` | Daily resume scans rate limit per user. |
 | `DAILY_PDF_LIMIT` | `10` | Daily PDF notes uploads rate limit per user. |
+| `DAILY_INTERVIEW_LIMIT` | `20` | Daily mock interview rate limit per user. |
+| `DAILY_PLANNER_LIMIT` | `10` | Daily study planner rate limit per user. |
+| `GEMINI_EMBED_DIMENSIONS` | `3072` | Embedding output dimensions. Must match the Atlas `vector_index` `numDimensions`. |
+| `AI_CALL_TIMEOUT_MS` | `30000` | Per provider call timeout. |
+| `AI_MAX_ATTEMPTS_PER_REQUEST` | `8` | Total provider calls allowed for one request (key rotation, model chain, retries, fallback). |
+| `AI_MAX_OUTPUT_TOKENS` | `8192` | Output token ceiling for generations. |
+| `AI_MAX_EMBED_CHUNKS_PER_NOTE` | `100` | Max chunks embedded per uploaded PDF; past this, chunks are sampled evenly. |
+| `AI_MAX_PROMPT_CHARS` | `60000` | Max prompt characters sent to any provider. |
+| `AI_SSE_HEARTBEAT_MS` | `15000` | Chat SSE heartbeat interval. |
+| `AI_SSE_IDLE_TIMEOUT_MS` | `60000` | Max idle time between chat stream chunks before the stream is aborted. |
+| `NOTE_PROCESSING_CONCURRENCY` | `2` | Notes processed in parallel per instance (clamped 1 to 8). |
 
 ---
 
@@ -111,7 +122,7 @@ The API is structured under the prefix `/api`:
 | 🧠 **Knowledge Gaps**| `/api/gaps` | Statistics regarding subject weaknesses and target recommendations |
 | 🎙️ **Mock Interviews**| `/api/career/interview` | Setup simulator setups, request QA lists, and view history |
 | 📄 **ATS Resume Scan**| `/api/career/resume` | ATS scoring system scan, recommendations, and text parsing |
-| 🩺 **Health Check**  | `/api/health` | Check backend server status, database connection, and environment info |
+| 🩺 **Health Check**  | `/api/health` | Database ping plus cached, time-bounded email verification; reports `status` (`ok`/`degraded`/`unhealthy`), per-check results, `version`, and `uptimeSeconds`. Database down is HTTP 503; email down is HTTP 200 `degraded` so the host does not restart-loop over SMTP credentials. No environment info is exposed. |
 
 ---
 
@@ -146,7 +157,7 @@ tokens only.
 npm test
 ```
 
-115 backend tests (Node test runner, stubbed providers and database;
+211 backend tests (Node test runner, stubbed providers and database;
 no live services needed).
 
 ---
@@ -158,6 +169,14 @@ The backend features two background jobs managed via `node-cron` in `server.js`:
 1.  **Daily Quota Reset**: Runs daily at `00:00 UTC` to reset daily limits (Gemini/Groq API calls, PDF upload counts) for all users.
 2.  **Streak Verification**: Runs daily at `23:00 UTC` to verify active users and reset login streaks for inactive ones.
 
+**Single-instance constraint:** these jobs (and the in-memory rate
+limiters) run inside the server process, so production must run
+exactly **one** backend instance, always on. A second instance
+runs every job twice; a sleeping free-tier instance misses the
+23:00 UTC streak job and cold-starts the first request.
+`render.yaml` at the repo root pins `numInstances: 1` for this
+reason.
+
 ---
 
 ## 💻 Running Separately
@@ -168,8 +187,8 @@ If you prefer to run the backend separately from the root directory setup:
 # Navigate to backend directory (if not already there)
 cd backend
 
-# Install dependencies
-npm install
+# Install dependencies exactly from the lockfile
+npm ci
 
 # Start in development mode (with nodemon auto-restart)
 npm run dev
@@ -177,3 +196,19 @@ npm run dev
 # Start in production mode
 npm start
 ```
+
+## 🚀 Deployment
+
+Deploy-as-code lives in `render.yaml` at the repo root (Render
+Blueprint: root directory `backend`, build `npm ci`, start
+`npm start`, health check `/api/health`, one instance, every
+secret prompted in the dashboard and never stored in git). There
+is no CI workflow. Manual equivalent: same root/build/start/health
+settings, Node 22.13 or newer, `NODE_ENV=production`,
+`TRUST_PROXY=1` behind Render's proxy, `CLIENT_URL` set to the
+exact frontend origin with no trailing slash.
+
+Logs are structured JSON, one object per line (`time`, `level`,
+`event`, fields), with secrets redacted before writing. Unhandled
+rejections and uncaught exceptions are logged and shut the process
+down non-zero so the host restarts a clean instance.

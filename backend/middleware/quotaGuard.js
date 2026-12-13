@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const User = require('../models/User')
 
 const limitFromEnv = (value, fallback) => {
@@ -117,7 +118,7 @@ quotaGuard.refund = async (req) => {
     if (updated) req.user.usageStats = updated.usageStats
     return Boolean(updated)
   } catch (err) {
-    console.error('[quota] refund failed:', err.message)
+    logger.error('quota_guard_log', { message: '[quota] refund failed:', error: err.message })
     return false
   }
 }

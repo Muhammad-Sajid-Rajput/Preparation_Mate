@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const Groq = require('groq-sdk')
 
 const {
@@ -274,7 +275,7 @@ const createChatCompletion = async (messages, opts = {}) => {
   }
 
   try {
-    console.warn(`[config/groq] Groq exhausted. Falling back to Gemini...`);
+    logger.warn('groq_log', { message: `[config/groq] Groq exhausted. Falling back to Gemini...` });
     // Flattening adds turn markers and a preamble, so cap the messages
     // to the cap minus that overhead. Front-truncating the flattened
     // string would cut the final user turn off the end.
@@ -332,7 +333,7 @@ const createChatCompletion = async (messages, opts = {}) => {
       };
     }
   } catch (geminiErr) {
-    console.error(`[config/groq] Gemini fallback failed:`, geminiErr.message);
+    logger.error('groq_log', { message: `[config/groq] Gemini fallback failed:`, error: geminiErr.message });
     throw lastError || geminiErr;
   }
 }

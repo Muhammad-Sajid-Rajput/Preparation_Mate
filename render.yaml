@@ -1,0 +1,145 @@
+# Render Blueprint for the Preparation Mate backend.
+#
+# This is deploy-as-code, not CI: it only describes the Render
+# service. Applying it (Render dashboard > New > Blueprint) creates
+# or updates the service below; it runs no tests and needs no
+# GitHub Actions. The frontend deploys separately on Vercel
+# (frontend/vercel.json); it is deliberately not a second service
+# here, so applying this blueprint cannot create a duplicate site.
+#
+# Secrets are never stored in this file: every sensitive variable
+# is `sync: false`, which makes Render prompt for the value in the
+# dashboard. Non-secret defaults are pinned as values so a fresh
+# service behaves like backend/.env.example.
+#
+# IMPORTANT: numInstances must stay 1. Cron jobs (quota reset,
+# streak check) and rate limiters run in-process; a second instance
+# would run every job twice. The instance must also stay awake
+# (a sleeping free-tier service misses the 23:00 UTC streak job and
+# cold-starts the first request), so pick an always-on plan in the
+# dashboard when applying; no plan is pinned here.
+services:
+  - type: web
+    name: preparation-mate-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    numInstances: 1
+    autoDeploy: true
+    envVars:
+      # Runtime / topology
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      # Exact deployed frontend origin, no trailing slash or path
+      # (a trailing slash is normalized at startup, but set it bare).
+      - key: CLIENT_URL
+        sync: false
+      # Leave unset for cross-site hosting (production default is
+      # SameSite=None + Secure); set to strict only when frontend
+      # and backend share one site.
+      - key: COOKIE_SAMESITE
+        sync: false
+
+      # Database and auth secrets (dashboard-prompted, never in git)
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: JWT_ACCESS_EXPIRES
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES
+        value: 7d
+
+      # AI provider keys (at least one Gemini and one Groq required)
+      - key: GEMINI_API_KEY_1
+        sync: false
+      - key: GEMINI_API_KEY_2
+        sync: false
+      - key: GEMINI_API_KEY_3
+        sync: false
+      - key: GROQ_API_KEY_1
+        sync: false
+      - key: GROQ_API_KEY_2
+        sync: false
+      - key: GROQ_API_KEY_3
+        sync: false
+
+      # AI models (defaults from backend/.env.example)
+      - key: GEMINI_FLASH_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_PRO_MODEL
+        value: gemini-3-flash-preview
+      - key: GEMINI_PLANNER_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-2
+      # Must match the Atlas vector_index numDimensions.
+      - key: GEMINI_EMBED_DIMENSIONS
+        value: "3072"
+      - key: GROQ_MAIN_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FALLBACK_MODEL
+        value: llama-3.3-70b-versatile
+
+      # File storage and email (required in production)
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+
+      # Daily AI spend ceiling: set BOTH or it is not enforced
+      # (startup warns loudly while either is missing; 0 is rejected).
+      - key: DAILY_BUDGET_USD
+        sync: false
+      - key: AI_COST_PER_1K_TOKENS_USD
+        sync: false
+
+      # Per-user daily quotas
+      - key: DAILY_QUIZ_LIMIT
+        value: "20"
+      - key: DAILY_CHAT_LIMIT
+        value: "50"
+      - key: DAILY_RESUME_LIMIT
+        value: "2"
+      - key: DAILY_PDF_LIMIT
+        value: "10"
+      - key: DAILY_INTERVIEW_LIMIT
+        value: "20"
+      - key: DAILY_PLANNER_LIMIT
+        value: "10"
+
+      # AI cost/latency limits (defaults from backend/.env.example)
+      - key: AI_CALL_TIMEOUT_MS
+        value: "30000"
+      - key: AI_MAX_ATTEMPTS_PER_REQUEST
+        value: "8"
+      - key: AI_MAX_OUTPUT_TOKENS
+        value: "8192"
+      - key: AI_MAX_EMBED_CHUNKS_PER_NOTE
+        value: "100"
+      - key: AI_MAX_PROMPT_CHARS
+        value: "60000"
+      - key: AI_SSE_HEARTBEAT_MS
+        value: "15000"
+      - key: AI_SSE_IDLE_TIMEOUT_MS
+        value: "60000"
+      - key: NOTE_PROCESSING_CONCURRENCY
+        value: "2"

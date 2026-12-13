@@ -1,3 +1,4 @@
+const { logger } = require('../utils/logger')
 const express  = require('express')
 const bcrypt   = require('bcrypt')
 const crypto   = require('crypto')
@@ -16,6 +17,7 @@ const {
   signAccessToken, signRefreshToken, verifyRefreshToken,
 } = require('../utils/credentials')
 const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
+const { normalizeClientUrl } = require('../config/env')
 const { issueSession } = require('../utils/session')
 const sessionDeps = () => ({ signAccess, signRefresh, digestToken, cookieOptions: refreshCookieOptions })
 const router   = express.Router()
@@ -94,7 +96,7 @@ router.post('/register', ...registerLimiters, async (req, res, next) => {
       let emailSent = true
       await sendAccountExistsEmail(email).catch((err) => {
         emailSent = false
-        console.error('[auth] Account-exists email failed:', err.message)
+        logger.error('auth_log', { message: '[auth] Account-exists email failed:', error: err.message })
       })
       return res.status(201).json({
         success: true,
@@ -128,7 +130,7 @@ router.post('/register', ...registerLimiters, async (req, res, next) => {
     let emailSent = true
     await sendOTPEmail(email, otp, 'verify').catch((err) => {
       emailSent = false
-      console.error('[auth] OTP verification email failed:', err.message)
+      logger.error('auth_log', { message: '[auth] OTP verification email failed:', error: err.message })
     })
 
     res.status(201).json({ success: true, data: { userId: user._id, emailSent } })
@@ -164,7 +166,7 @@ router.post('/resend-otp', ...resendOtpLimiters, async (req, res, next) => {
     // on the mail send, so send latency cannot enumerate either. The
     // failure is logged instead of swallowed.
     sendOTPEmail(email, otp, 'verify').catch((err) => {
-      console.error('[auth] OTP resend email failed:', err.message)
+      logger.error('auth_log', { message: '[auth] OTP resend email failed:', error: err.message })
     })
     res.json(generic)
   } catch (err) { next(err) }
@@ -431,12 +433,12 @@ router.post('/forgot-password', ...forgotPasswordLimiters, async (req, res, next
           expires_at: new Date(Date.now() + 30 * 60 * 1000) // 30 min expiration
         })
 
-        const clientUrl = String(process.env.CLIENT_URL || '').replace(/\/$/, '')
+        const clientUrl = normalizeClientUrl(process.env.CLIENT_URL)
         const resetLink = clientUrl + '/reset-password?token' + '=' + rawToken
         // Not awaited: mail-send latency must not enumerate accounts,
         // and the generic response cannot report a send failure anyway.
         sendResetLinkEmail(user.email, resetLink).catch((err) => {
-          console.error('[auth] Password reset email failed:', err.message)
+          logger.error('auth_log', { message: '[auth] Password reset email failed:', error: err.message })
         })
       }
     } else {
@@ -523,7 +525,7 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
         { _id: resetToken._id, used_at: claimedAt },
         { $set: { used_at: null } }
       ).catch((rollbackErr) => {
-        console.error('[auth] Reset token rollback failed:', rollbackErr.message)
+        logger.error('auth_log', { message: '[auth] Reset token rollback failed:', error: rollbackErr.message })
       })
       throw err
     }
@@ -535,7 +537,7 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
     )
 
     await sendPasswordChangedEmail(user.email).catch((err) => {
-      console.error('[auth] Password changed email failed:', err.message)
+      logger.error('auth_log', { message: '[auth] Password changed email failed:', error: err.message })
     })
 
     res.clearCookie('refreshToken', clearRefreshCookieOptions())

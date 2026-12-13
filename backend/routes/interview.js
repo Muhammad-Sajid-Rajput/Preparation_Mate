@@ -16,7 +16,7 @@ router.use(verifyToken)
 const validateSetup = (req, res, next) => {
   try {
     const normalized = interviewService.validateSetupInput(req.body || {})
-    req.body = { ...req.body, ...normalized }
+    req.body = { ...(req.body || {}), ...normalized }
     next()
   } catch (err) {
     return res.status(err.statusCode || 400).json({ success: false, error: err.message })
@@ -44,7 +44,7 @@ router.post('/setup', aiRoutes, validateSetup, quotaGuard('interview'), async (r
 // POST /api/career/interview/evaluate
 router.post('/evaluate', aiRoutes, validateEvaluate, quotaGuard('interview'), async (req, res, next) => {
   try {
-    const { sessionId, questionId, answerText } = req.body
+    const { sessionId, questionId, answerText } = req.body || {}
     const result = await interviewService.evaluateAnswer(req.user._id, sessionId, questionId, answerText)
     res.json({ success: true, data: result })
   } catch (err) {

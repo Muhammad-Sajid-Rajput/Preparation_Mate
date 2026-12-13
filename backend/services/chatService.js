@@ -4,6 +4,8 @@ const Note = require('../models/Note')
 const { AI_SSE_HEARTBEAT_MS, AI_SSE_IDLE_TIMEOUT_MS } = require('../config/ai')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
 const { annotateNoteDeleted, isNoteDeleted } = require('../utils/noteState')
+const { publicErrorMessage } = require('../utils/publicError')
+const { logger } = require('../utils/logger')
 
 const existingNoteIdsFor = async (userId) => new Set(
   (await Note.find({ userId }).select('_id').lean()).map(n => n._id.toString())
@@ -54,7 +56,7 @@ exports.purgeOrphanSessions = async (userId) => {
   }
   const total = (linked?.deletedCount || 0) + legacyDeleted
   if (total > 0) {
-    console.log(`[chat] purged ${total} orphan chat session(s) for user ${userId}`)
+    logger.info('chat_service_log', { message: `[chat] purged ${total} orphan chat session(s) for user ${userId}` })
   }
   return total
 }
@@ -344,9 +346,9 @@ Be clear, educational, and concise.`
       })
     } catch (groqErr) {
       if (clientGone) return
-      send({ type: 'error', content: groqErr.code === 'AI_DAILY_SPEND_CEILING'
-        ? groqErr.message
-        : 'AI temporarily unavailable. Please try again in a moment.' })
+      logger.error('chat_stream_provider_error', { error: groqErr })
+      send({ type: 'error', content: publicErrorMessage(groqErr,
+        'AI temporarily unavailable. Please try again in a moment.') })
       res.write('data: [DONE]\n\n')
       res.end()
       return
@@ -430,7 +432,10 @@ Be clear, educational, and concise.`
 
   } catch (err) {
     if (!clientGone) {
-      send({ type: 'error', content: err.message || 'Something went wrong.' })
+      // Raw provider/internal messages stay in the server log; the
+      // stream only ever carries a user-facing message.
+      logger.error('chat_stream_error', { error: err })
+      send({ type: 'error', content: publicErrorMessage(err) })
       res.write('data: [DONE]\n\n')
     }
 

@@ -80,14 +80,27 @@ const isWithinRefreshGrace = (rotatedAt, now = Date.now()) => {
   return Number.isFinite(at) && now - at >= 0 && now - at <= REFRESH_ROTATION_GRACE_MS
 }
 
-const SENSITIVE_QUERY_PARAMS = ['token', 'code', 'password', 'otp', 'secret']
+const SENSITIVE_QUERY_PARAMS = new Set([
+  'token', 'code', 'password', 'otp', 'secret',
+  'refreshtoken', 'refresh_token', 'accesstoken', 'access_token',
+  'api_key', 'apikey', 'api-key', 'authorization', 'auth',
+  'client_secret', 'private_key', 'session', 'cookie',
+])
+
+// Exact names above plus anything containing a sensitive fragment,
+// so a future param like resetToken or gemini_api_key is redacted
+// without waiting for someone to add it to the list.
+const SENSITIVE_PARAM_FRAGMENT = /(token|secret|password|api[_-]?key|otp|authorization)/i
+
+const isSensitiveQueryParam = (name) =>
+  SENSITIVE_QUERY_PARAMS.has(name) || SENSITIVE_PARAM_FRAGMENT.test(name)
 
 // Redact sensitive query values before a URL reaches the access log.
 const redactSensitiveUrl = (url) => {
   if (typeof url !== 'string') return url
   return url.replace(/([?&][^=&#]+)=([^&#]*)/g, (match, key) => {
     const name = key.slice(1).toLowerCase()
-    return SENSITIVE_QUERY_PARAMS.includes(name) ? `${key}=[redacted]` : match
+    return isSensitiveQueryParam(name) ? `${key}=[redacted]` : match
   })
 }
 
