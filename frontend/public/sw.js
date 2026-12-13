@@ -2,7 +2,7 @@
    Caches the app shell and static assets only. API and auth requests
    are never cached, so offline mode can open the shell but cannot
    show stale account data. Bump VERSION to ship a new shell. */
-const VERSION = 'pm-shell-v1';
+const VERSION = 'pm-shell-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {

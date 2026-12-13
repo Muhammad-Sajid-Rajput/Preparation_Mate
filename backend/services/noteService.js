@@ -281,24 +281,32 @@ exports.deleteNote = async (noteId, userId) => {
   const note = await Note.findOne({ _id: noteId, userId })
   if (!note) return null
 
-  // Delete from Cloudinary
-  if (note.publicId) {
-    await fileUploader.deleteFile(note.publicId, note.resourceType, note.deliveryType)
-  }
+  // Delete the note record first. The UI removes the card
+  // optimistically, so while slow cleanup (Cloudinary network call,
+  // chunk sweep) ran before this line, a page refresh in that window
+  // listed the note again and it only vanished on the next refresh.
+  // Cleanup after this point is best-effort: a failure leaves an
+  // orphan file or chunks, never a resurrected note.
+  await Note.deleteOne({ _id: noteId })
 
-  // Delete chunk database records and detach references from other records
-  await NoteChunk.deleteMany({ noteId })
   const ChatSession = require('../models/ChatSession')
   const Quiz = require('../models/Quiz')
   const Task = require('../models/Task')
-  await Promise.all([
+  const cleanup = [
+    NoteChunk.deleteMany({ noteId }),
     ChatSession.updateMany({ noteId, userId }, { $set: { noteId: null, noteTitle: null } }),
     Quiz.updateMany({ noteId, userId }, { $set: { noteId: null } }),
     Task.updateMany({ sourceNoteId: noteId, userId }, { $set: { sourceNoteId: null } }),
-  ])
-
-  // Delete note
-  await Note.deleteOne({ _id: noteId })
+  ]
+  if (note.publicId) {
+    cleanup.push(fileUploader.deleteFile(note.publicId, note.resourceType, note.deliveryType))
+  }
+  const results = await Promise.allSettled(cleanup)
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      console.error(`[notes] cleanup after deleting note ${noteId} failed:`, result.reason?.message || result.reason)
+    }
+  }
   return note
 }
 
