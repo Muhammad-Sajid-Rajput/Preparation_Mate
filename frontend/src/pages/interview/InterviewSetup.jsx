@@ -13,9 +13,9 @@ import PageHeader from '../../components/layout/PageHeader';
 const InterviewSetup = () => {
   const navigate = useNavigate();
 
-  const [role, setRole] = useState('Software Engineer (Frontend)');
+  const [role, setRole] = useState('');
   const [level, setLevel] = useState(EXPERIENCE_LEVEL.MID);
-  const [specialization, setSpecialization] = useState('React.js, Node.js, REST APIs');
+  const [specialization, setSpecialization] = useState('');
   const [count, setCount] = useState(10);
   const [jobDescription, setJobDescription] = useState('');
   const [generating, setGenerating] = useState(false);
@@ -109,51 +109,18 @@ const InterviewSetup = () => {
             {/* Field 1: Role Selection */}
             <div className="space-y-2">
               <label className="block text-[13px] font-bold text-primary ">Target Role</label>
-              <div className="relative">
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all appearance-none cursor-pointer"
-                >
-                  <option value="Software Engineer (Frontend)">Software Engineer (Frontend)</option>
-                  <option value="Backend Developer">Backend Developer</option>
-                  <option value="Data Analyst">Data Analyst</option>
-                  <option value="Product Manager">Product Manager</option>
-                  <option value="DevOps Engineer">DevOps Engineer</option>
-                </select>
-                <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-secondary">expand_more</span>
-              </div>
-
-              {/* Quick-pick Chips */}
-              <div className="flex flex-wrap gap-2 pt-1 ">
-                <button
-                  type="button"
-                  onClick={() => setRole('Software Engineer (Frontend)')}
-                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Software Engineer (Frontend)' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
-                  }`}
-                >
-                  Software Eng {role === 'Software Engineer (Frontend)' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('Data Analyst')}
-                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Data Analyst' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
-                  }`}
-                >
-                  Data Analyst {role === 'Data Analyst' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('Product Manager')}
-                  className={`px-3 py-1 rounded-full text-[12px] flex items-center gap-1 font-bold transition-all duration-200 ${
-                    role === 'Product Manager' ? 'bg-primary text-white shadow-sm' : 'bg-primary-fixed/30 text-secondary border border-outline-variant hover:bg-primary-fixed/50'
-                  }`}
-                >
-                  Product Manager {role === 'Product Manager' && <span aria-hidden="true" className="material-symbols-outlined text-[12px]">check</span>}
-                </button>
-              </div>
+              <input
+                type="text"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                maxLength={200}
+                required
+                className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
+                placeholder="e.g. Nurse, Sales Executive, Civil Engineer, Teacher"
+              />
+              <p className="text-secondary text-[12px] font-bold">
+                Any field works. Type the exact role you are interviewing for.
+              </p>
             </div>
 
             {/* Field 2: Experience Level */}
@@ -177,19 +144,19 @@ const InterviewSetup = () => {
               </div>
             </div>
 
-            {/* Field 3: Specialization */}
+            {/* Field 3: Focus areas */}
             <div>
-              <label className="block text-[13px] font-bold text-primary  mb-2">Specialization (optional)</label>
+              <label className="block text-[13px] font-bold text-primary  mb-2">Focus areas (optional)</label>
               <input
                 type="text"
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
                 className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
-                placeholder="React.js, Node.js, REST APIs"
+                placeholder="e.g. patient care, sales targets, site supervision, lesson planning"
               />
               <p className="text-secondary text-[12px] font-bold mt-2 flex items-center gap-1">
                 <span aria-hidden="true" className="material-symbols-outlined text-[14px]">info</span>
-                Helps tailor questions to your tech stack
+                Helps tailor questions to the skills and topics this role needs
               </p>
             </div>
 

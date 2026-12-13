@@ -21,7 +21,7 @@ exports.analyzeResume = async (userId, fileBuffer, fileName, targetRole, jobDesc
     // Score-bearing prompt: resume and job description are delimited
     // data, so text inside the resume cannot instruct the reviewer
     // to raise its own score. Scores are range-validated below.
-    const prompt = `Perform an ATS match review on the candidate resume in the data block.
+    const prompt = `Perform an ATS match review on the candidate resume in the data block. The target role can be in any field, for example healthcare, sales, engineering, education, finance, hospitality, or software. Judge keywords and strengths against that field only, and do not assume a software or technology role.
 Target Role: ${targetRole}
 ${DATA_ONLY_INSTRUCTION}
 

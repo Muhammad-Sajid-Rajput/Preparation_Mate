@@ -24,3 +24,13 @@ test('parsed preview reports real parser facts without contact values', () => {
   assert.strictEqual(preview.hasGitHub, true)
   assert.strictEqual(JSON.stringify(preview).includes('a@b.com'), false)
 })
+
+test('setup accepts roles from any field, not only software', () => {
+  const out = validateSetupInput({ role: 'Staff Nurse', experienceLevel: 'entry', specialization: 'patient care' })
+  assert.strictEqual(out.role, 'Staff Nurse')
+  assert.strictEqual(out.specialization, 'patient care')
+  assert.throws(
+    () => validateSetupInput({ role: 'Teacher', specialization: 42 }),
+    (e) => e.statusCode === 400 && /Focus areas/.test(e.message)
+  )
+})

@@ -15,7 +15,7 @@ const ResumeUpload = () => {
   const location = useLocation();
 
   const [file, setFile] = useState(null);
-  const [targetRole, setTargetRole] = useState(location.state?.role || 'Frontend Developer');
+  const [targetRole, setTargetRole] = useState(location.state?.role || '');
   const [jobDescription, setJobDescription] = useState('');
   const [showJD, setShowJD] = useState(false);
   
@@ -94,12 +94,13 @@ const ResumeUpload = () => {
   };
 
   return (
-    <div className="w-full max-w-[640px] mx-auto py-2 text-left select-none -mt-4 font-sans">
+    <div className="w-full max-w-[640px] mx-auto text-left select-none font-sans">
       {/* Page Header */}
       <PageHeader
         icon={FileCheck}
         title="Resume Review"
         subtitle="ATS score and improvement suggestions"
+        className="!mb-3"
       />
 
       {error && uploadState !== 'uploading' && uploadState !== 'processing' && (
@@ -109,9 +110,9 @@ const ResumeUpload = () => {
       )}
 
       {/* Upload Card */}
-      <Card className="!p-6 mt-4 shadow-sm">
+      <Card className="!p-5 shadow-sm">
         {uploadState === 'idle' || uploadState === 'error' ? (
-          <form onSubmit={handleAnalyze} className="space-y-5">
+          <form onSubmit={handleAnalyze} className="space-y-4">
             {/* Section 1: Upload */}
             <section className="space-y-2">
               <label className="block text-[13px] font-bold text-primary ">
@@ -122,7 +123,7 @@ const ResumeUpload = () => {
                   onClick={() => document.getElementById('resume-file-input').click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); const dropped = e.dataTransfer.files?.[0]; if (dropped) handleFileSelect(dropped); }}
-                  className="w-full h-[160px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-outline-variant flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
+                  className="w-full h-[124px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-outline-variant flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
                 >
                   <input
                     id="resume-file-input"
@@ -131,7 +132,7 @@ const ResumeUpload = () => {
                     className="hidden"
                     onChange={handleFileChange}
                   />
-                  <span aria-hidden="true" className="material-symbols-outlined text-[36px] text-secondary">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[28px] text-secondary">
                     cloud_upload
                   </span>
                   <div className="text-[13px] font-bold text-secondary">
@@ -175,11 +176,11 @@ const ResumeUpload = () => {
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
                 className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                placeholder="e.g. Frontend Developer at a fintech startup"
+                placeholder="e.g. Nurse, Sales Executive, Civil Engineer, Teacher"
                 required
               />
               <p className="text-[12px] text-secondary font-semibold">
-                Be specific: include seniority and industry if you know them.
+                Any field works. Add seniority or industry if you know them, for example Senior Nurse in a hospital.
               </p>
             </section>
 
@@ -200,7 +201,7 @@ const ResumeUpload = () => {
                   <textarea
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full h-[110px] border border-primary-fixed-dim bg-surface-container-lowest rounded-lg p-3 text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
+                    className="w-full h-[90px] border border-primary-fixed-dim bg-surface-container-lowest rounded-lg p-3 text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
                     placeholder="Paste the full job posting here..."
                   ></textarea>
                   <p className="text-[12px] text-secondary font-semibold">
@@ -211,7 +212,7 @@ const ResumeUpload = () => {
             </section>
 
             {/* CTA Button */}
-            <div className="pt-4 border-t border-outline-variant">
+            <div className="pt-3 border-t border-outline-variant">
               <Button
                 type="submit"
                 variant="primary"

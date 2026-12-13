@@ -146,7 +146,7 @@ const InterviewHistory = () => {
             >
               <div className="space-y-1 min-w-0">
                 <h4 className="text-sm font-bold text-secondary truncate">
-                  {item.role || 'Software Engineer'}
+                  {item.role || 'Interview session'}
                 </h4>
                 <div className="flex flex-wrap items-center gap-2 text-[13px] text-secondary font-bold">
                   <span className="flex items-center">

@@ -34,7 +34,7 @@ exports.validateSetupInput = (data) => {
 
   if (data?.specialization !== undefined && data?.specialization !== null
       && typeof data.specialization !== 'string') {
-    throw Object.assign(new Error('Specialization must be a string'), { statusCode: 400 })
+    throw Object.assign(new Error('Focus areas must be a string'), { statusCode: 400 })
   }
   const specialization = typeof data?.specialization === 'string'
     ? data.specialization.trim().slice(0, 200) : 'General'
@@ -59,9 +59,9 @@ exports.setupInterview = async (userId, data) => {
   let qas = []
 
   try {
-    const prompt = `Generate exactly ${count} interview questions and model answers for a candidate applying for the role described in the data block. Experience level: ${experienceLevel}. ${DATA_ONLY_INSTRUCTION}
+    const prompt = `Generate exactly ${count} interview questions and model answers for a candidate applying for the role described in the data block. Experience level: ${experienceLevel}. The role can be in any field, for example healthcare, sales, engineering, education, finance, hospitality, or software. Tailor every question to that role, its field, the focus areas, and the job description if given. Do not assume a software or technology role, and do not ask coding or programming questions unless the role itself clearly requires them. Mix role-specific knowledge, practical scenarios from that workplace, and behavioral questions. ${DATA_ONLY_INSTRUCTION}
 
-${delimitUntrusted('role and specialization', `Role: ${role}\nSpecialization: ${specialization || 'General'}`)}\n\n${jobDescription ? delimitUntrusted('job description', jobDescription) : ''}
+${delimitUntrusted('role and focus areas', `Role: ${role}\nFocus areas: ${specialization || 'General'}`)}\n\n${jobDescription ? delimitUntrusted('job description', jobDescription) : ''}
 
 Return ONLY a valid JSON array matching this exact typescript signature:
 Array<{
