@@ -3,7 +3,7 @@ import PageHeader from '../../components/layout/PageHeader';
 
 // Shared pieces for the account pages (Profile and Settings).
 // Each page uses the same centered 640px column as the Career pages
-// (Resume Review, Interview Prep), with the same PageHeader and
+// (Resume Review, Interview Preparation), with the same PageHeader and
 // premium-card sections.
 // There is no settings sub-navigation; the sidebar ACCOUNT section and the
 // topbar avatar menu are how users move between these pages.

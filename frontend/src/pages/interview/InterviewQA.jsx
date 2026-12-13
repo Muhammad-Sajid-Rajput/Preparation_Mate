@@ -179,6 +179,7 @@ const InterviewQA = () => {
   return (
     <div className="space-y-5 font-sans antialiased text-on-surface">
       <PageHeader
+        className="max-w-4xl mx-auto w-full px-4"
         icon={Mic}
         title={`${session.role} · ${session.experienceLevel}`}
         subtitle={`${qas.length} questions generated · ${formatDate(session.createdAt || new Date())}`}

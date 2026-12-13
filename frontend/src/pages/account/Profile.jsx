@@ -15,7 +15,7 @@ import AccountPage, { SettingsSection, fieldClass, labelClass, helperClass } fro
 
 const GOALS = [
   { value: 'exam', label: 'Exam prep', hint: 'Quizzes and plans for an exam date' },
-  { value: 'interview', label: 'Interview prep', hint: 'Practice questions and resume review' },
+  { value: 'interview', label: 'Interview preparation', hint: 'Practice questions and resume review' },
   { value: 'both', label: 'Both', hint: 'Exam and interview preparation' },
 ];
 

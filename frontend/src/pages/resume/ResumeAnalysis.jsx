@@ -58,6 +58,7 @@ const ResumeAnalysis = () => {
     <div className="space-y-5 font-sans antialiased text-on-surface pm-resume-report">
       <style>{`@media print { body * { visibility: hidden; } .pm-resume-report, .pm-resume-report * { visibility: visible; } .pm-resume-report { position: absolute; inset: 0; } .pm-resume-report .print\\:hidden { display: none !important; } }`}</style>
       <PageHeader
+        className="max-w-[760px] mx-auto w-full px-4"
         icon={FileCheck}
         title={analysis.fileName || 'Resume Report'}
         subtitle={`Analyzed ${formatDate(analysis.createdAt || new Date())} · Target: ${analysis.role}`}

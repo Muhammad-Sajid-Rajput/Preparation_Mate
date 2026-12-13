@@ -117,6 +117,7 @@ const QuizGenerate = () => {
   return (
     <div className="flex flex-col font-sans antialiased text-on-surface">
       <PageHeader
+        className="max-w-3xl mx-auto w-full"
         icon={ClipboardList}
         title="Generate Quiz"
         subtitle="Create a custom assessment from your notes"

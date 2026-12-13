@@ -552,7 +552,7 @@ const Landing = () => {
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow="Career"
-              title="Exam prep today, interview prep tomorrow"
+              title="Exam preparation today, interview preparation tomorrow"
               sub="The same honest feedback loop, pointed at your next job."
             />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

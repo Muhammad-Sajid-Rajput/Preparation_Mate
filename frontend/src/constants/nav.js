@@ -17,7 +17,7 @@ export const NAV_SECTIONS = [
   {
     title: 'Career',
     items: [
-      { name: 'Interview Prep', path: ROUTES.INTERVIEW, icon: 'record_voice_over', mobile: 'drawer' },
+      { name: 'Interview Preparation', path: ROUTES.INTERVIEW, icon: 'record_voice_over', mobile: 'drawer' },
       { name: 'Resume Review', path: ROUTES.RESUME, icon: 'article', mobile: 'drawer' },
     ],
   },
@@ -81,12 +81,12 @@ export const breadcrumbsForPath = (path, noteTitle) => {
     return [crumb(study.label, study.to), crumb('Study Planner', ROUTES.PLANNER), current('Create plan')];
   }
   if (path === ROUTES.CHAT) return [crumb(study.label, study.to), current('AI Assistant')];
-  if (path === ROUTES.INTERVIEW) return [crumb(career.label, career.to), current('Interview Prep')];
+  if (path === ROUTES.INTERVIEW) return [crumb(career.label, career.to), current('Interview Preparation')];
   if (path === ROUTES.INTERVIEW_HISTORY) {
-    return [crumb(career.label, career.to), crumb('Interview Prep', ROUTES.INTERVIEW), current('History')];
+    return [crumb(career.label, career.to), crumb('Interview Preparation', ROUTES.INTERVIEW), current('History')];
   }
   if (/^\/app\/interview\/[^/]+$/.test(path)) {
-    return [crumb(career.label, career.to), crumb('Interview Prep', ROUTES.INTERVIEW), current('Session')];
+    return [crumb(career.label, career.to), crumb('Interview Preparation', ROUTES.INTERVIEW), current('Session')];
   }
   if (path === ROUTES.RESUME) return [crumb(career.label, career.to), current('Resume Review')];
   if (/^\/app\/resume\/[^/]+$/.test(path)) {

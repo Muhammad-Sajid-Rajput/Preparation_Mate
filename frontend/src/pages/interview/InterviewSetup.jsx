@@ -68,7 +68,7 @@ const InterviewSetup = () => {
       {/* Page Header */}
       <PageHeader
         icon={Mic}
-        title="Interview Prep"
+        title="Interview Preparation"
         subtitle="Practice for your target role"
       />
 

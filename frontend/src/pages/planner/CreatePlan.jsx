@@ -294,6 +294,7 @@ const CreatePlan = () => {
   return (
     <div className="space-y-6 font-sans antialiased text-on-surface">
       <PageHeader
+        className="max-w-[650px] mx-auto w-full px-4"
         icon={CalendarIcon}
         title={handedOff.editPlan ? 'Edit Study Plan' : 'Create Study Plan'}
         subtitle="Your day-by-day revision schedule"

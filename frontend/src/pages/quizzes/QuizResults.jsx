@@ -83,8 +83,9 @@ const QuizResults = () => {
   return (
     <div className="space-y-5 font-sans antialiased text-on-surface">
       <PageHeader
+        className="max-w-[760px] mx-auto w-full"
         icon={ClipboardList}
-        title={`${cleanTitle(quiz.title || quiz.subject || 'Quiz')}: Results`}
+        title={`Quiz Results: ${cleanTitle(quiz.title || quiz.subject || 'Quiz').replace(/: Quiz$/, '')}`}
         subtitle={completedAt ? `Completed ${new Date(completedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : 'Your submitted answers and topic breakdown'}
       />
 
