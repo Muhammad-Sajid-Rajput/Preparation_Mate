@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { NAV_ITEMS } from '../../constants/nav';
 import { ROUTES } from '../../constants/routes';
@@ -99,9 +100,9 @@ const CommandPalette = ({ notes }) => {
 
   let lastGroup = null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center p-0 sm:p-6"
+      className="app-overlay z-[100] bg-black/50 backdrop-blur-sm flex items-start justify-center p-0 sm:p-6"
       onClick={() => setOpen(false)}
       role="presentation"
     >
@@ -167,7 +168,8 @@ const CommandPalette = ({ notes }) => {
           Arrow keys to move, Enter to open, Esc to close.
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

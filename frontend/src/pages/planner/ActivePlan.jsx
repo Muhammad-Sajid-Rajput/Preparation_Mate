@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Calendar as CalendarIcon, BookOpen, ClipboardList, RefreshCw, CheckSquare } from 'lucide-react';
@@ -852,8 +853,8 @@ const ActivePlan = () => {
       </div>
 
       {/* How confident do you feel? Modal */}
-      {showConfidenceModal && confidenceTask && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
+      {showConfidenceModal && confidenceTask && createPortal(
+        <div className="app-overlay z-[10000] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20">
             <h3 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">How confident do you feel?</h3>
             <p className="text-[13px] text-secondary font-bold mb-4">
@@ -925,7 +926,8 @@ const ActivePlan = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -18,6 +18,13 @@ const AppShell = () => {
   // Every other page flows with the single main page scroll.
   const isFixedHeightPage = isChat;
   
+  // Publish sidebar width for portalled modal overlays (.app-overlay),
+  // which must cover the content area but not the sidebar.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--app-sidebar-w', isQuizTaking ? '60px' : '240px');
+    return () => document.documentElement.style.removeProperty('--app-sidebar-w');
+  }, [isQuizTaking]);
+
   const [notes, setNotes] = useState(null);
   const [notesLoading, setNotesLoading] = useState(true);
   const [notesError, setNotesError] = useState(null);

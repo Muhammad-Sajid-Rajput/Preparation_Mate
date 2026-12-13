@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import * as notesApi from '../../api/notesApi';
@@ -152,9 +153,9 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center backdrop-blur-sm font-sans transition-all duration-300"
+      className="app-overlay bg-black/50 z-50 flex items-center justify-center backdrop-blur-sm font-sans transition-all duration-300 p-4"
       onClick={handleModalClose}
     >
       <div
@@ -391,7 +392,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

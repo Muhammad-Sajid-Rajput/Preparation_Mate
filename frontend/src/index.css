@@ -450,3 +450,20 @@ button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:ho
 .dark input, .dark textarea, .dark select {
   color-scheme: dark;
 }
+
+/* Modal/dialog backdrop: covers the content area full height from the
+   top, but never the desktop sidebar. AppShell publishes the current
+   sidebar width (240px, 60px collapsed on quiz taking) as
+   --app-sidebar-w on <html>; mobile has no sidebar, so full width.
+   Overlays render through a portal to <body> so the scrollable <main>
+   stacking context cannot clip them below the topbar. */
+.app-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+@media (min-width: 768px) {
+  .app-overlay { left: var(--app-sidebar-w, 0px); }
+}
