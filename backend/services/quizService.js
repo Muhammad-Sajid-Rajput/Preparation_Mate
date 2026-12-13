@@ -370,6 +370,7 @@ exports.formatQuizForTaking = (quiz) => {
     quizType: quizObj.quizType,
     subject: quizObj.title,
     targetTopics: quizObj.targetTopics || [],
+    noteId: quizObj.noteId ? quizObj.noteId.toString() : null,
     questions: formattedQuestions
   };
 };

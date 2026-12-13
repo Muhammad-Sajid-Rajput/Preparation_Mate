@@ -43,7 +43,9 @@ router.get('/history', async (req, res, next) => {
         quizType: r.quizId.quizType,
         difficulty: r.quizId.difficulty || 'medium',
         noteTitle: r.quizId.noteTitle || '',
+        noteId: r.quizId.noteId ? r.quizId.noteId.toString() : null,
         noteDeleted: isNoteDeleted(r.quizId.noteId, existingNoteIds),
+        noteExists: Boolean(r.quizId.noteId) && existingNoteIds.has(r.quizId.noteId.toString()),
         score: r.score,
         completedAt: r.completedAt,
         questions: formattedQuiz.questions,
@@ -114,6 +116,11 @@ router.post('/submit/:id', quizSubmitLimiter, async (req, res, next) => {
 
     const result = await quizService.submitQuiz(req.user._id, req.params.id, answersArray)
     const formattedResult = quizService.formatQuizResult(result, quiz)
+    formattedResult.noteId = quiz.noteId ? quiz.noteId.toString() : null
+    formattedResult.noteExists = quiz.noteId
+      ? Boolean(await Note.exists({ _id: quiz.noteId, userId: req.user._id }))
+      : false
+    formattedResult.noteDeleted = !formattedResult.noteExists
     res.json({ success: true, data: formattedResult })
   } catch (err) { next(err) }
 })

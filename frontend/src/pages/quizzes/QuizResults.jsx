@@ -10,6 +10,7 @@ import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import PageHeader from '../../components/layout/PageHeader';
 import { saveSessionState, loadSessionState } from '../../utils/sessionState';
+import { getAllNotes } from '../../api/notesApi';
 
 const QuizResults = () => {
   const location = useLocation();
@@ -30,6 +31,26 @@ const QuizResults = () => {
   }, [results, quiz, navigate]);
 
   const [expandedIdx, setExpandedIdx] = useState(null);
+  const sourceNoteId = quiz?.noteId || results?.noteId || null;
+  const [noteExists, setNoteExists] = useState(() => {
+    if (!sourceNoteId) return false;
+    if (typeof quiz?.noteExists === 'boolean') return quiz.noteExists;
+    if (typeof results?.noteExists === 'boolean') return results.noteExists;
+    if (quiz?.noteDeleted || results?.noteDeleted) return false;
+    return true;
+  });
+
+  // Live check: a restored session can predate the note being deleted.
+  useEffect(() => {
+    if (!sourceNoteId) return;
+    let cancelled = false;
+    getAllNotes({ forceFresh: true })
+      .then((notes) => {
+        if (!cancelled) setNoteExists(notes.some((n) => String(n.id || n._id) === String(sourceNoteId)));
+      })
+      .catch(() => { /* keep the flag from the payload on a network error */ });
+    return () => { cancelled = true; };
+  }, [sourceNoteId]);
   const [wrongOnly, setWrongOnly] = useState(false);
 
   if (!results || !quiz) return null;
@@ -139,7 +160,8 @@ const QuizResults = () => {
         </Card>
       )}
 
-      {/* Next Steps Card */}
+      {/* Next Steps Card: only when the source note still exists */}
+      {noteExists && (
       <Card className="mb-4 !p-5">
         <h3 className="text-[15px] font-bold text-on-surface mb-4">
           What to do next
@@ -196,6 +218,7 @@ const QuizResults = () => {
           </Button>
         </div>
       </Card>
+      )}
 
       <div className="mb-4 text-center">
         <button onClick={() => navigate(ROUTES.QUIZZES)} className="text-[13px] font-bold text-primary hover:underline">
@@ -215,7 +238,7 @@ const QuizResults = () => {
                 className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-secondary'}`}>
                 Wrong only ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
-              {quiz.noteId && (
+              {noteExists && quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
                   className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold text-secondary">
                   Open source note
@@ -297,7 +320,7 @@ const QuizResults = () => {
                     </div>
 
                     <button
-                      onClick={() => navigate(ROUTES.CHAT, { state: { noteId: quiz.noteId, noteTitle: quiz.title || quiz.subject, draft: `Explain this quiz question to me: ${item.question}` } })}
+                      onClick={() => navigate(ROUTES.CHAT, { state: { noteId: noteExists ? quiz.noteId : null, noteTitle: noteExists ? (quiz.title || quiz.subject) : null, draft: `Explain this quiz question to me: ${item.question}` } })}
                       className="mt-3 px-3 h-9 rounded-lg bg-primary text-white text-[13px] font-bold"
                     >
                       Ask AI about this question
