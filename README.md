@@ -80,7 +80,7 @@ You can run and manage the entire application directly from this root directory.
 
 ### Prerequisites
 Make sure you have:
-*   [Node.js](https://nodejs.org/) 22 (Vite 8 requires `^20.19.0 || >=22.12.0`, pinned in the `engines` field of each `package.json`)
+*   [Node.js](https://nodejs.org/) 22.13 or newer (pinned in the `engines` field of each `package.json` and in `.nvmrc`)
 *   [MongoDB](https://www.mongodb.com/) installed and running locally, or have access to a MongoDB Atlas cluster URI.
 
 ### 1. Install Dependencies

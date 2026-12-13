@@ -121,7 +121,7 @@ test('production startup fails without cloudinary and email', () => {
     () => validateEnv({ ...baseEnv, NODE_ENV: 'production' }),
     /CLOUDINARY_CLOUD_NAME.*EMAIL_HOST|EMAIL_HOST.*CLOUDINARY/)
   const full = {
-    ...baseEnv, NODE_ENV: 'production',
+    ...baseEnv, NODE_ENV: 'production', CLIENT_URL: 'https://app.example.com',
     CLOUDINARY_CLOUD_NAME: 'c', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's',
     EMAIL_HOST: 'smtp.example.com', EMAIL_PORT: '587',
     EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_FROM: 'a@b.c',

@@ -14,6 +14,43 @@ const parseTrustProxy = (value) => {
   return null
 }
 
+// Only these NODE_ENV values are understood. Anything else (a typo
+// like "prodution", or "staging") would silently get development
+// behaviour everywhere the code checks NODE_ENV === 'production':
+// non-secure strict cookie, downgraded warnings, dev logs. Unset is
+// allowed and means development, matching those same checks.
+const VALID_NODE_ENVS = ['development', 'test', 'production']
+
+// The JWT secrets printed in backend/.env.example are public to anyone
+// with the repo. They are long enough to pass the length check, so
+// reject them (and obvious placeholder shapes) by name: copying the
+// example file and filling in only the database line must not produce
+// forgeable tokens.
+const PLACEHOLDER_SECRETS = new Set([
+  'change_this_access_secret_min_32_chars',
+  'change_this_refresh_secret_min_32_chars',
+])
+
+const isPlaceholderSecret = (value) => {
+  const normalized = String(value).trim().toLowerCase()
+  return PLACEHOLDER_SECRETS.has(normalized)
+    || /^(change[_-]?this|change[_-]?me|your[_-]|placeholder|example[_-])/.test(normalized)
+}
+
+const isLocalhostUrl = (value) => {
+  let hostname
+  try {
+    hostname = new URL(value).hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  } catch {
+    return false
+  }
+  return hostname === 'localhost'
+    || hostname.endsWith('.localhost')
+    || hostname === '127.0.0.1'
+    || hostname === '::1'
+    || hostname === '0.0.0.0'
+}
+
 // Startup validation: fail fast with the names of missing required variables.
 const REQUIRED = [
   'MONGODB_URI',
@@ -77,8 +114,29 @@ const validateEnv = (env = process.env) => {
   if (env.EMAIL_PORT && !/^\d+$/.test(String(env.EMAIL_PORT).trim())) {
     missing.push('EMAIL_PORT (must be a number)')
   }
+  if (env.NODE_ENV && !VALID_NODE_ENVS.includes(env.NODE_ENV)) {
+    missing.push(`NODE_ENV (must be development, test, or production; got "${env.NODE_ENV}")`)
+  }
   if (env.CLIENT_URL && !/^https?:\/\//.test(env.CLIENT_URL)) {
     missing.push('CLIENT_URL (must start with http:// or https://)')
+  }
+  // A localhost CLIENT_URL in production means CORS only allows a
+  // local frontend and password-reset links point at the user's own
+  // machine. It is the .env.example default, so reject it there
+  // instead of deploying a backend no real frontend can call.
+  if (env.NODE_ENV === 'production' && env.CLIENT_URL && isLocalhostUrl(env.CLIENT_URL)) {
+    missing.push('CLIENT_URL (must be the deployed frontend origin in production, not localhost)')
+  }
+  for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    if (env[name] && isPlaceholderSecret(env[name])) {
+      missing.push(`${name} (is the published .env.example placeholder; generate a long random secret)`)
+    }
+  }
+  // Identical access and refresh secrets collapse the two token
+  // types into one: a leaked access secret could mint refresh tokens.
+  if (env.JWT_ACCESS_SECRET && env.JWT_REFRESH_SECRET
+    && env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
+    missing.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (must be different secrets)')
   }
   for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
     if (env[name] && env[name].length < 32) {

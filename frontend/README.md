@@ -106,8 +106,8 @@ misconfigured deploy cannot silently call the visitor's localhost.
 This produces static bundles under the `dist/` directory.
 `vercel.json` in this directory rewrites all routes to
 `/index.html` for SPA deep links on Vercel; configure the
-equivalent fallback on other static hosts. Node 22 is required
-(Vite 8 needs `^20.19.0 || >=22.12.0`).
+equivalent fallback on other static hosts. Node 22.13 or newer is required
+(pinned in `engines` and `.nvmrc`).
 
 ---
 
