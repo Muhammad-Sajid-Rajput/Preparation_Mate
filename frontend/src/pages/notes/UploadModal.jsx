@@ -12,6 +12,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
   const navigate = useNavigate();
   const abortRef = useRef(null);
   const [uploadedNote, setUploadedNote] = useState(null);
+  const [duplicate, setDuplicate] = useState(null);
   // A file dropped on the notes page seeds the modal pre-selected. The
   // parent remounts this component per open, so initial state is enough.
   const [file, setFile] = useState(() => (
@@ -22,7 +23,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
   ));
   const [subject, setSubject] = useState('');
   const [uploadState, setUploadState] = useState('idle');
-  // idle | uploading | processing | success | error
+  // idle | uploading | processing | success | error | duplicate
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(() => (
     initialFile ? validateFile(initialFile, 'notes') : null
@@ -124,6 +125,12 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
         setError('Upload cancelled. The file was not sent.');
         return;
       }
+      if (err?.response?.status === 409 && err.response.data?.code === 'DUPLICATE_NOTE') {
+        setDuplicate(err.response.data.existing || null);
+        setUploadState('duplicate');
+        setProgress(0);
+        return;
+      }
       setUploadState('error');
       setError(handleApiError(err).message);
     } finally {
@@ -139,6 +146,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
     setUploadState('idle');
     setError(null);
     setUploadedNote(null);
+    setDuplicate(null);
   };
 
   const handleModalClose = () => {
@@ -372,6 +380,32 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess, initialFile = null }) =
                 onClick={() => { onClose(); resetModal(); navigate(`/app/notes/${uploadedNote.id}`); }}
                 className="px-4">View note</Button>
               <Button variant="secondary" onClick={handleModalClose} className="px-4">Done</Button>
+            </div>
+          </div>
+        )}
+
+        {/* DUPLICATE STATE */}
+        {uploadState === 'duplicate' && (
+          <div className="py-10 flex flex-col items-center justify-center text-center">
+            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <span aria-hidden="true" className="material-symbols-outlined text-primary !text-[24px]">content_copy</span>
+            </div>
+            <p className="text-sm font-bold text-secondary mb-1">You already uploaded this file</p>
+            <p className="text-[13px] text-secondary font-semibold mb-1">
+              {duplicate?.title || file?.name}
+            </p>
+            <p className="text-[13px] text-secondary font-medium mb-4">
+              {duplicate?.processingStatus === 'pending'
+                ? 'That copy is still processing. No quota was used for this attempt.'
+                : 'The existing copy is in your notes. No quota was used for this attempt.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {duplicate?.id && (
+                <Button variant="primary"
+                  onClick={() => { onClose(); resetModal(); navigate(`/app/notes/${duplicate.id}`); }}
+                  className="px-4">Open existing note</Button>
+              )}
+              <Button variant="secondary" onClick={handleModalClose} className="px-4">Cancel</Button>
             </div>
           </div>
         )}

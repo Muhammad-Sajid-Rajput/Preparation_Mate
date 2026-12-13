@@ -62,6 +62,14 @@ router.post('/upload', uploadLimiter, rejectOversizeUpload('pdf'), quotaGuard('p
     res.status(201).json({ success: true, data: withSignedFileUrl(note) })
   } catch (err) {
     await quotaGuard.refundIfEarly(req, err)
+    if (err.code === 'DUPLICATE_NOTE') {
+      return res.status(409).json({
+        success: false,
+        error: err.message,
+        code: 'DUPLICATE_NOTE',
+        existing: err.existing,
+      })
+    }
     next(err)
   }
 })

@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const Note = require('../models/Note')
 const NoteChunk = require('../models/NoteChunk')
 const pdfParser = require('../utils/pdfParser')
@@ -41,7 +42,35 @@ exports.sweepStalePendingNotes = async (now = new Date()) => {
   return swept
 }
 
+// Duplicate prevention: identity is the file bytes, not the name or
+// page count. The hash is checked before parsing, Cloudinary, or any AI
+// work, and the reserved quota unit is refunded on a duplicate.
+exports.hashFile = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex')
+
+const duplicateError = (existing) => Object.assign(
+  new Error('You already uploaded this file.'),
+  {
+    statusCode: 409,
+    code: 'DUPLICATE_NOTE',
+    refundQuota: true,
+    existing: {
+      id: String(existing._id),
+      title: existing.title,
+      processingStatus: existing.processingStatus,
+      createdAt: existing.createdAt || null,
+    },
+  }
+)
+exports.duplicateError = duplicateError
+
 exports.createNote = async (userId, title, fileBuffer, filename, subject = '') => {
+  const fileHash = exports.hashFile(fileBuffer)
+  const existing = await Note.findOne({ userId, fileHash })
+    .select('title processingStatus createdAt publicId resourceType deliveryType')
+  // A ready or still-processing copy blocks. A failed copy does not:
+  // re-uploading the same file retries it in place below.
+  if (existing && existing.processingStatus !== 'failed') throw duplicateError(existing)
+
   // 1. Extract text first, so a parse failure never leaves an uploaded orphan.
   const { text, pageCount } = await pdfParser.extractText(fileBuffer)
   if (!text || text.length > 500000) {
@@ -61,24 +90,69 @@ exports.createNote = async (userId, title, fileBuffer, filename, subject = '') =
     throw err
   }
 
-  // 3. Create note in pending state; clean up the upload if this fails.
+  // 3. Create the note in pending state, or revive the failed copy.
+  // Clean up the new upload if this fails. A duplicate-key error means
+  // a simultaneous upload of the same file won the race: report that
+  // note as the existing copy instead of a generic failure.
   let note
   try {
-    note = await Note.create({
-      userId,
-      title,
-      fileUrl: uploaded.url,
-      publicId: uploaded.publicId,
-      resourceType: uploaded.resourceType,
-      deliveryType: uploaded.deliveryType,
-      subject: subject || '',
-      pageCount,
-      extractedText: text,
-      processingStatus: 'pending'
-    })
+    if (existing) {
+      const oldPublicId = existing.publicId
+      const oldResourceType = existing.resourceType
+      const oldDeliveryType = existing.deliveryType
+      note = await Note.findOneAndUpdate(
+        { _id: existing._id, userId, fileHash, processingStatus: 'failed' },
+        { $set: {
+          title,
+          fileUrl: uploaded.url,
+          publicId: uploaded.publicId,
+          resourceType: uploaded.resourceType,
+          deliveryType: uploaded.deliveryType,
+          subject: subject || '',
+          pageCount,
+          extractedText: text,
+          summary: undefined,
+          extractedTopics: [],
+          chunkCount: 0,
+          processingStatus: 'pending',
+        } },
+        { returnDocument: 'after' }
+      )
+      if (!note) {
+        // The failed copy changed state under us (retry or delete race).
+        const current = await Note.findOne({ userId, fileHash })
+          .select('title processingStatus createdAt')
+        if (current && current.processingStatus !== 'failed') throw duplicateError(current)
+        throw Object.assign(new Error('This note changed while uploading. Please try again.'),
+          { statusCode: 409, refundQuota: true })
+      }
+      // Old stored file is replaced; remove it best-effort.
+      if (oldPublicId && oldPublicId !== uploaded.publicId) {
+        await fileUploader.deleteFile(oldPublicId, oldResourceType, oldDeliveryType).catch(() => {})
+      }
+    } else {
+      note = await Note.create({
+        userId,
+        title,
+        fileUrl: uploaded.url,
+        publicId: uploaded.publicId,
+        resourceType: uploaded.resourceType,
+        deliveryType: uploaded.deliveryType,
+        subject: subject || '',
+        fileHash,
+        pageCount,
+        extractedText: text,
+        processingStatus: 'pending'
+      })
+    }
   } catch (err) {
     await fileUploader.deleteFile(uploaded.publicId, uploaded.resourceType, uploaded.deliveryType).catch(() => {})
-    err.refundQuota = true
+    if (err.code === 11000) {
+      const winner = await Note.findOne({ userId, fileHash })
+        .select('title processingStatus createdAt')
+      if (winner) throw duplicateError(winner)
+    }
+    if (!err.refundQuota) err.refundQuota = true
     throw err
   }
 

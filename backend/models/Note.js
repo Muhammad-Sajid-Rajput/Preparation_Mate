@@ -8,6 +8,9 @@ const noteSchema = new mongoose.Schema({
   resourceType:     { type: String, enum: ['image','raw'], default: 'image' },
   deliveryType:     { type: String, enum: ['public','authenticated'], default: 'public' },
   subject:          { type: String, default: '' },
+  // SHA-256 of the uploaded file bytes. Legacy notes have none until
+  // scripts/backfill-note-hashes.js fills them in.
+  fileHash:         { type: String, maxlength: 64 },
   pageCount:       { type: Number, required: true },
   extractedText:   String,
   summary:         String,
@@ -21,5 +24,11 @@ const noteSchema = new mongoose.Schema({
 noteSchema.index({ userId: 1, createdAt: -1 })
 // Stale-pending sweeper scan.
 noteSchema.index({ processingStatus: 1, updatedAt: 1 })
+// One copy of a file per user. Partial so legacy notes without a hash
+// (field absent) never collide with each other.
+noteSchema.index(
+  { userId: 1, fileHash: 1 },
+  { unique: true, partialFilterExpression: { fileHash: { $type: 'string' } } }
+)
 
 module.exports = mongoose.model('Note', noteSchema)
