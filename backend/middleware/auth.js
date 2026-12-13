@@ -1,5 +1,5 @@
-const jwt = require('jsonwebtoken')
 const User = require('../models/User')
+const { verifyAccessToken } = require('../utils/credentials')
 
 const verifyToken = async (req, res, next) => {
   try {
@@ -8,7 +8,7 @@ const verifyToken = async (req, res, next) => {
       return res.status(401).json({ success: false, error: 'No token provided' })
 
     const token = header.split(' ')[1]
-    const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET)
+    const decoded = verifyAccessToken(token)
 
     const user = await User.findById(decoded._id).select('-passwordHash -refreshTokenHash -prevRefreshTokenHash')
     if (!user)

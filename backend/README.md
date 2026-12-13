@@ -56,8 +56,8 @@ cp .env.example .env
 | `EMAIL_USER` | `your_email@gmail.com` | SMTP credential username. |
 | `EMAIL_PASS` | `your_smtp_app_password` | SMTP credential password / app password. |
 | `EMAIL_FROM` | `Preparation Mate <noreply@preparationmate.com>` | Sender identity for platform transactional emails. |
-| `DAILY_BUDGET_USD` | unset | Daily AI spend ceiling in USD. Enforced only together with `AI_COST_PER_1K_TOKENS_USD`; unset means no ceiling. |
-| `AI_COST_PER_1K_TOKENS_USD` | unset | Operator-set price per 1k recorded tokens, used for the spend ceiling. No price is invented when unset. |
+| `DAILY_BUDGET_USD` | unset | Daily AI spend ceiling in USD. Enforced only together with `AI_COST_PER_1K_TOKENS_USD`; set both in production (startup warns loudly while either is missing, and 0 is rejected). |
+| `AI_COST_PER_1K_TOKENS_USD` | unset | Operator-set price per 1k recorded tokens, used for the spend ceiling. No price is invented when unset; 0 is rejected at startup. |
 | `DAILY_QUIZ_LIMIT` | `20` | Daily quiz creation rate limit per user. |
 | `DAILY_CHAT_LIMIT` | `50` | Daily AI assistant messages rate limit per user. |
 | `DAILY_RESUME_LIMIT`| `2` | Daily resume scans rate limit per user. |

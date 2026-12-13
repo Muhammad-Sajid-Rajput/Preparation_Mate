@@ -85,8 +85,11 @@ const validateEnv = (env = process.env) => {
     }
   }
   for (const name of ['AI_COST_PER_1K_TOKENS_USD', 'DAILY_BUDGET_USD']) {
-    if (env[name] && !(parseFloat(env[name]) >= 0)) {
-      missing.push(`${name} (must be a non-negative number)`)
+    // Zero is rejected, not treated as "disabled": a rate of 0 prices
+    // every token at $0 and a budget of 0 reads as a ceiling while
+    // enforcing nothing. Leave both unset to disable explicitly.
+    if (env[name] && !(parseFloat(env[name]) > 0)) {
+      missing.push(`${name} (must be a positive number; 0 does not disable the spend ceiling, leave it unset)`)
     }
   }
   if (parseTrustProxy(env.TRUST_PROXY) === null) {
@@ -98,6 +101,20 @@ const validateEnv = (env = process.env) => {
   // users later. In development, warn (returned for the caller to log)
   // so local work without those services still runs.
   const warnings = []
+  // Spend ceiling: both values are needed to enforce it. Missing either
+  // in production is not a startup failure (that would take the whole
+  // API down over a budget setting), but it must be loud: free accounts
+  // plus email-only verification means multi-account AI abuse would be
+  // bounded only by per-account quotas and the provider keys.
+  const spendConfigured = parseFloat(env.DAILY_BUDGET_USD) > 0
+    && parseFloat(env.AI_COST_PER_1K_TOKENS_USD) > 0
+  if (!spendConfigured) {
+    const msg = 'WARNING: AI daily spend ceiling is NOT enforced '
+      + '(set both DAILY_BUDGET_USD and a non-zero AI_COST_PER_1K_TOKENS_USD). '
+      + 'AI spend is bounded only by per-account quotas and provider keys.'
+    if (env.NODE_ENV === 'production') warnings.push(msg)
+    else if (env.DAILY_BUDGET_USD || env.AI_COST_PER_1K_TOKENS_USD) warnings.push(msg)
+  }
   const serviceGroups = [
     ['Cloudinary (note and resume uploads)', ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']],
     ['Email (OTP verification and password reset)', ['EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM']],

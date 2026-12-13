@@ -231,8 +231,8 @@ test('limiter and upload wiring is mounted on every route that needs it', () => 
   assert.match(app, /express\.json\(\{ limit: '100kb' \}\)/)
   assert.ok(!app.includes('10mb'), 'old 10MB JSON limit gone')
 
-  assert.match(read('routes/auth.js'), /router\.post\('\/refresh', refreshLimiter,/)
-  assert.match(read('routes/auth.js'), /router\.post\('\/logout', logoutLimiter,/)
+  assert.match(read('routes/auth.js'), /router\.post\('\/refresh', requireTrustedOrigin, refreshLimiter,/)
+  assert.match(read('routes/auth.js'), /router\.post\('\/logout', requireTrustedOrigin, logoutLimiter,/)
   assert.match(read('routes/chat.js'), /router\.post\('\/message', chatLimiter,/)
   assert.match(read('routes/quizzes.js'), /router\.post\('\/generate', aiRoutes,/)
   assert.match(read('routes/quizzes.js'), /router\.post\('\/submit\/:id', quizSubmitLimiter,/)

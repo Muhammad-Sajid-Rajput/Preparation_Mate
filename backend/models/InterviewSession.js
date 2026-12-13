@@ -11,6 +11,10 @@ const interviewSessionSchema = new mongoose.Schema({
     category:    { type: String, enum: ['Technical','Behavioral','Situational'] },
     difficulty:  String,
     reviewed:    { type: Boolean, default: false },
+    // Set while an evaluation is in flight (atomic pre-AI claim in
+    // interviewService); cleared on commit or AI failure. A claim
+    // older than the stale window may be taken over after a crash.
+    evaluatingAt: Date,
     userAnswer:  String,
     feedback:    String,
     score:       Number,

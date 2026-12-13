@@ -1,4 +1,5 @@
 const ApiUsageLog = require('../../models/ApiUsageLog')
+const { noteRecordedUsage } = require('./spendCeiling')
 
 // Honest AI usage accounting, shared by every provider path.
 //
@@ -81,6 +82,9 @@ const recordUsage = async ({
       status,
       errorMessage: errorMessage ? String(errorMessage).slice(0, 500) : undefined,
     })
+    // The recorded row now counts toward the spend ceiling; swap the
+    // in-flight reservation for it so parallel checks stay accurate.
+    noteRecordedUsage(tokens.tokensUsed)
   } catch (err) {
     console.warn('[usageLog] Failed to record AI usage:', err.message)
   }

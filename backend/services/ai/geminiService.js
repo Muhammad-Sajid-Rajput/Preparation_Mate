@@ -86,9 +86,13 @@ const buildModel = (apiKey, modelName, maxOutputTokens) => {
  */
 const generateWithFallback = async (prompt, opts = {}) => {
   const { forceQuality = false, userId = null, endpoint = '/ai/generate', feature = null, modelOverride = null } = opts;
-  await assertWithinDailySpendCeiling();
   const cappedPrompt = capPrompt(prompt);
   const maxOutputTokens = clampMaxOutputTokens(opts.maxOutputTokens);
+  // Reserve the estimated prompt + output tokens against the ceiling so
+  // parallel calls see each other's in-flight spend.
+  await assertWithinDailySpendCeiling({
+    estimatedTokens: Math.ceil(cappedPrompt.length / 4) + maxOutputTokens,
+  });
   const budget = opts.attemptBudget || createAttemptBudget();
   // Deduped: planner override defaults to flash, so the old chain was
   // [flash, pro, flash] and retried flash with every key twice.
@@ -200,9 +204,13 @@ const generateWithFallback = async (prompt, opts = {}) => {
  */
 const generateStream = async (prompt, opts = {}) => {
   const { forceQuality = false, userId = null, endpoint = '/chat/stream', feature = 'chat' } = opts;
-  await assertWithinDailySpendCeiling();
   const cappedPrompt = capPrompt(prompt);
   const maxOutputTokens = clampMaxOutputTokens(opts.maxOutputTokens);
+  // Reserve the estimated prompt + output tokens against the ceiling so
+  // parallel calls see each other's in-flight spend.
+  await assertWithinDailySpendCeiling({
+    estimatedTokens: Math.ceil(cappedPrompt.length / 4) + maxOutputTokens,
+  });
   const budget = opts.attemptBudget || createAttemptBudget();
   const modelChain = dedupeChain(forceQuality ? [PRO_MODEL, FLASH_MODEL] : [FLASH_MODEL, PRO_MODEL]);
   const featureName = feature || getFeatureFromEndpoint(endpoint);

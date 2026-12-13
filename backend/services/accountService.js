@@ -39,7 +39,11 @@ exports.deleteAccountCascade = async (userId) => {
     InterviewSession.deleteMany({ userId }),
     ResumeReview.deleteMany({ userId }),
     TopicMastery.deleteMany({ userId }),
-    ApiUsageLog.deleteMany({ userId }),
+    // Usage rows survive anonymized: deleting the account must not
+    // erase today's recorded spend from the daily ceiling total.
+    // Only aggregate accounting fields remain (provider, model,
+    // feature, tokens, date); the user link is removed.
+    ApiUsageLog.updateMany({ userId }, { $set: { userId: null } }),
     PasswordResetToken.deleteMany({ user_id: userId }),
   ])
   await User.findByIdAndDelete(userId)

@@ -21,6 +21,8 @@ const stubs = {
   InterviewSession: {
     create: async () => { calls.interviewCreate++; return { toObject: () => ({ qas: [] }) } },
     findOne: async () => interviewSession,
+    // Pre-AI evaluation claim and its release on AI failure.
+    findOneAndUpdate: async () => ({ _id: 's1' }),
   },
   ApiUsageLog: { aggregate: async () => stubs.aggregateRows, create: async () => ({}) },
   NoteChunk: {}, StudyPlan: {}, Task: {},

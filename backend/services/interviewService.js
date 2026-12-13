@@ -10,6 +10,11 @@ const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData
 // (the route runs this same check ahead of quotaGuard).
 exports.EXPERIENCE_LEVELS = ['entry', 'mid', 'senior']
 
+// How long an in-flight evaluation claim blocks a retry before it is
+// treated as abandoned (process crash mid-evaluation). Comfortably
+// above one AI call's timeout and retry budget.
+exports.EVALUATING_STALE_MS = 5 * 60 * 1000
+
 exports.normalizeExperienceLevel = (value) => {
   if (value === undefined || value === null || value === '') return 'entry'
   if (typeof value !== 'string') return null
@@ -129,7 +134,7 @@ exports.formatSession = (session) => {
   const obj = session.toObject ? session.toObject() : { ...session }
   obj.id = obj._id.toString()
   obj.qas = (obj.qas || []).map(qa => {
-    const { modelAnswer, ...rest } = qa
+    const { modelAnswer, evaluatingAt, ...rest } = qa
     return { ...rest, id: qa._id.toString(), ...(qa.reviewed ? { modelAnswer } : {}) }
   })
   obj.reviewedCount = obj.qas.filter(q => q.reviewed).length
@@ -151,6 +156,53 @@ exports.evaluateAnswer = async (userId, sessionId, questionId, answerText) => {
       new Error('This question has already been evaluated.'),
       { statusCode: 409, refundQuota: true }
     )
+  }
+
+  // Claim the question atomically BEFORE the AI call. Previously both
+  // of two parallel evaluations passed the check above, both spent an
+  // AI call and a quota unit, and only the final write was guarded, so
+  // the loser paid for a 409. Now the loser is rejected here, before
+  // any AI spend, with its quota refunded. A claim left behind by a
+  // crashed process goes stale after EVALUATING_STALE_MS and may be
+  // taken over; the final commit still requires owning the claim.
+  const claimAt = new Date()
+  const staleBefore = new Date(claimAt.getTime() - exports.EVALUATING_STALE_MS)
+  const claimed = await InterviewSession.findOneAndUpdate(
+    {
+      _id: sessionId,
+      userId,
+      qas: { $elemMatch: {
+        _id: questionId,
+        reviewed: { $ne: true },
+        $or: [
+          { evaluatingAt: { $exists: false } },
+          { evaluatingAt: null },
+          { evaluatingAt: { $lt: staleBefore } },
+        ],
+      } },
+    },
+    { $set: { 'qas.$.evaluatingAt': claimAt } },
+    { returnDocument: 'after' }
+  )
+  if (!claimed) {
+    // Distinguish gone from busy/already-done for an honest error.
+    const fresh = await InterviewSession.findOne({ _id: sessionId, userId })
+    const freshQa = fresh?.qas?.id(questionId)
+    if (!fresh) throw Object.assign(new Error('Interview session not found'), { statusCode: 404, refundQuota: true })
+    if (!freshQa) throw Object.assign(new Error('Question not found'), { statusCode: 404, refundQuota: true })
+    throw Object.assign(
+      new Error(freshQa.reviewed
+        ? 'This question has already been evaluated.'
+        : 'This question is already being evaluated. Please wait a moment.'),
+      { statusCode: 409, refundQuota: true }
+    )
+  }
+  const releaseClaim = async () => {
+    await InterviewSession.findOneAndUpdate(
+      { _id: sessionId, userId,
+        qas: { $elemMatch: { _id: questionId, evaluatingAt: claimAt } } },
+      { $set: { 'qas.$.evaluatingAt': null } }
+    ).catch(() => {})
   }
 
   let feedback
@@ -198,6 +250,7 @@ Return ONLY a valid JSON object matching this structure:
     rubric = exports.normalizeRubric(parsed.rubric)
   } catch (err) {
     console.error('Answer evaluation failed:', err.message)
+    await releaseClaim()
     throw Object.assign(
       new Error('AI answer evaluation is unavailable right now. Please try again.'),
       { statusCode: 502 }
@@ -205,23 +258,27 @@ Return ONLY a valid JSON object matching this structure:
   }
 
   if (typeof score !== 'number' || !Number.isFinite(score) || typeof feedback !== 'string' || !feedback.trim()) {
+    await releaseClaim()
     throw Object.assign(
       new Error('AI answer evaluation returned an invalid result. Please try again.'),
       { statusCode: 502 }
     )
   }
 
-  // Claim the question atomically: two concurrent evaluations both pass
-  // the check above, but only the first conditional update lands; the
-  // loser gets a 409 instead of overwriting the committed score.
-  const claimed = await InterviewSession.findOneAndUpdate(
+  // Commit only while still owning the pre-AI claim: if the claim went
+  // stale and another evaluation took over, this result must not
+  // overwrite theirs.
+  const committed = await InterviewSession.findOneAndUpdate(
     {
       _id: sessionId,
       userId,
-      qas: { $elemMatch: { _id: questionId, reviewed: { $ne: true } } },
+      qas: { $elemMatch: {
+        _id: questionId, reviewed: { $ne: true }, evaluatingAt: claimAt,
+      } },
     },
     { $set: {
       'qas.$.reviewed': true,
+      'qas.$.evaluatingAt': null,
       'qas.$.userAnswer': answerText.slice(0, 8000),
       'qas.$.feedback': feedback.slice(0, 5000),
       'qas.$.score': Math.min(10, Math.max(1, Math.round(score))),
@@ -229,7 +286,7 @@ Return ONLY a valid JSON object matching this structure:
     } },
     { returnDocument: 'after' }
   )
-  if (!claimed) {
+  if (!committed) {
     throw Object.assign(
       new Error('This question has already been evaluated.'),
       { statusCode: 409 }

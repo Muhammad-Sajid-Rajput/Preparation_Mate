@@ -1,6 +1,6 @@
 const express  = require('express')
 const { verifyToken } = require('../middleware/auth')
-const { passwordChangeLimiter } = require('../middleware/rateLimiter')
+const { passwordChangeLimiter, accountDeleteLimiter } = require('../middleware/rateLimiter')
 const {
   isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
 } = require('../utils/credentials')
@@ -20,6 +20,7 @@ router.get('/me', (req, res) => {
   delete u.prevRefreshTokenHash
   delete u.tokenVersion
   delete u.otpHash
+  delete u.otpExpiresAt
   delete u.otpAttempts
   res.json({ success: true, data: withActivity(u) })
 })
@@ -46,7 +47,7 @@ router.patch('/me', async (req, res, next) => {
       req.user._id,
       { $set: update },
       { returnDocument: 'after', runValidators: true,
-        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpAttempts' }
+        select: '-passwordHash -refreshTokenHash -prevRefreshTokenHash -tokenVersion -otpHash -otpExpiresAt -otpAttempts' }
     )
     if (!updated)
       return res.status(404).json({ success: false, error: 'User not found' })
@@ -81,7 +82,9 @@ router.patch('/me/password', passwordChangeLimiter, async (req, res, next) => {
 })
 
 // DELETE /api/users/me
-router.delete('/me', async (req, res, next) => {
+// Password-guessing limiter: a stolen access token must not get
+// unlimited tries at the deletion password.
+router.delete('/me', accountDeleteLimiter, async (req, res, next) => {
   try {
     const { password } = req.body || {}
     if (typeof password !== 'string' || !password)

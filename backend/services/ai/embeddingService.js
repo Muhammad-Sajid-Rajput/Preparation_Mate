@@ -52,8 +52,10 @@ const callWithBackoff = async (fn, budget, maxRetries = 3, initialDelay = 1000, 
  */
 const embedText = async (text, opts = {}) => {
   const { userId = null, endpoint = '/ai/embed', feature = 'chat' } = opts;
-  await assertWithinDailySpendCeiling();
   const cappedText = capPrompt(text);
+  await assertWithinDailySpendCeiling({
+    estimatedTokens: Math.max(1, Math.ceil(cappedText.length / 4)),
+  });
   // One embedding is one logical call: its retries share a small budget
   // (one try per key at most, backoff included). Batch size is bounded
   // separately by the per-note chunk cap in embedTexts.
@@ -132,7 +134,9 @@ const selectChunksToEmbed = (texts, cap = AI_MAX_EMBED_CHUNKS_PER_NOTE) => {
  * selected texts here; the cap applied again is then a no-op.
  */
 const embedTexts = async (texts, opts = {}) => {
-  await assertWithinDailySpendCeiling();
+  // Fail fast before the batch if the ceiling is already hit; each
+  // embedText below then checks and reserves for its own chunk.
+  await assertWithinDailySpendCeiling({ estimatedTokens: 1 });
   const selected = selectChunksToEmbed(texts, opts.maxChunks);
   const results = [];
   for (const { text } of selected) {

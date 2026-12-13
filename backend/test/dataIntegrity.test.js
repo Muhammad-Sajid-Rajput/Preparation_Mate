@@ -418,16 +418,19 @@ test('re-evaluating a reviewed question is a 409 before any AI call', async () =
   assert.strictEqual(state.generateCalls, 0)
 })
 
-test('losing the concurrent evaluation claim is a 409, score not overwritten', async () => {
+test('losing the concurrent evaluation claim is a 409 before any AI call, quota refunded', async () => {
   resetState()
   interviewWith({ question: 'Q', modelAnswer: 'A', reviewed: false })
   state.interviewClaim = null
   await assert.rejects(
     () => interviewService.evaluateAnswer(U, 's1', 'q1', 'my answer'),
-    (e) => e.statusCode === 409)
+    (e) => e.statusCode === 409 && e.refundQuota === true)
+  // The claim is taken before the AI call, so the loser spends nothing.
+  assert.strictEqual(state.generateCalls, 0)
   const [filter, update] = state.interviewUpdateArgs
   assert.deepStrictEqual(filter.qas.$elemMatch.reviewed, { $ne: true })
-  assert.strictEqual(update.$set['qas.$.score'], 8)
+  assert.ok(filter.qas.$elemMatch.$or.some((c) => 'evaluatingAt' in c))
+  assert.ok(update.$set['qas.$.evaluatingAt'] instanceof Date)
 })
 
 test('first evaluation claims atomically and reveals the model answer', async () => {

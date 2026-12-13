@@ -144,9 +144,13 @@ const flattenMessagesForGemini = (messages) => {
  */
 const createChatCompletion = async (messages, opts = {}) => {
   const { stream = false } = opts
-  await assertWithinDailySpendCeiling()
   const maxTokens = clampMaxOutputTokens(opts.maxTokens || 1024)
   const cappedMessages = capMessages(messages)
+  await assertWithinDailySpendCeiling({
+    estimatedTokens: Math.ceil(
+      cappedMessages.reduce((sum, m) => sum + String(m.content || '').length, 0) / 4
+    ) + maxTokens,
+  })
   const budget = opts.attemptBudget || createAttemptBudget()
   const models = dedupeChain([MAIN_MODEL, FALLBACK_MODEL])
   const start = Date.now()

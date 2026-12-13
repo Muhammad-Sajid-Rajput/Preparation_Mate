@@ -152,7 +152,49 @@ CRITICAL RULES:
 `
 }
 
+// Validate and normalize generate input. Non-string type/difficulty
+// (an object or array from a malformed client) used to reach
+// .toLowerCase() after quota was reserved and 500 with no refund.
+// Reject those as a 400 with refundQuota before any DB or AI work;
+// unknown strings keep the historical defaults.
+exports.validateGenerateInput = ({ count, difficulty, topics, type } = {}) => {
+  const invalid = (msg) => Object.assign(new Error(msg), { statusCode: 400, refundQuota: true })
+  if (difficulty !== undefined && difficulty !== null && typeof difficulty !== 'string') {
+    throw invalid('Difficulty must be a string.')
+  }
+  if (type !== undefined && type !== null && typeof type !== 'string') {
+    throw invalid('Quiz type must be a string.')
+  }
+  if (count !== undefined && count !== null
+      && typeof count !== 'number' && typeof count !== 'string') {
+    throw invalid('Question count must be a number.')
+  }
+  if (topics !== undefined && topics !== null && !Array.isArray(topics)) {
+    throw invalid('Topics must be an array.')
+  }
+  const normalizedType = (type || 'multiple_choice')
+    .toLowerCase()
+    .replace(/ /g, '_')
+    .replace('-', '_')
+  const normalizedDifficulty = (difficulty || 'medium').toLowerCase()
+  return {
+    count: Math.min(30, Math.max(1, parseInt(count) || 10)),
+    difficulty: ['easy', 'medium', 'hard'].includes(normalizedDifficulty)
+      ? normalizedDifficulty
+      : 'medium',
+    topics: (Array.isArray(topics) ? topics : [])
+      .filter((t) => typeof t === 'string' && t.trim()).slice(0, 10)
+      .map((t) => t.trim().slice(0, 100)),
+    type: ['multiple_choice', 'true_false', 'mixed'].includes(normalizedType)
+      ? normalizedType
+      : 'multiple_choice',
+  }
+}
+
 exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type }) => {
+  // Throws a refundable 400 on non-string type/difficulty before any
+  // database or AI work (the route also runs this ahead of quota).
+  const clean = exports.validateGenerateInput({ count, difficulty, topics, type })
 
   if (!noteId) {
     throw Object.assign(
@@ -204,25 +246,10 @@ exports.generateQuiz = async ({ userId, noteId, count, difficulty, topics, type 
     )
   }
 
-  // Normalize quizType to backend enum
-  const normalizedType = (type || 'multiple_choice')
-    .toLowerCase()
-    .replace(/ /g, '_')
-    .replace('-', '_')
-  // Accepts: 'multiple_choice', 'true_false', 'mixed'
-
-  // Normalize and validate difficulty to backend enum
-  const normalizedDifficulty = (difficulty || 'medium').toLowerCase()
-  const finalDifficulty = ['easy', 'medium', 'hard'].includes(normalizedDifficulty)
-    ? normalizedDifficulty
-    : 'medium'
-
-  const safeCount = Math.min(30, Math.max(1, parseInt(count) || 10))
-  const safeTopics = (Array.isArray(topics) ? topics : [])
-    .filter((t) => typeof t === 'string' && t.trim()).slice(0, 10)
-    .map((t) => t.trim().slice(0, 100))
-  const safeType = ['multiple_choice', 'true_false', 'mixed'].includes(normalizedType)
-    ? normalizedType : 'multiple_choice'
+  const safeCount = clean.count
+  const safeTopics = clean.topics
+  const safeType = clean.type
+  const finalDifficulty = clean.difficulty
   const prompt = buildQuizPrompt(context, safeCount, finalDifficulty, safeTopics, safeType)
 
   const { generateWithFallback } = require('./ai/geminiService')

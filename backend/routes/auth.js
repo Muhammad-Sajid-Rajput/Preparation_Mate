@@ -1,14 +1,18 @@
 const express  = require('express')
 const bcrypt   = require('bcrypt')
-const jwt      = require('jsonwebtoken')
 const crypto   = require('crypto')
 const User     = require('../models/User')
 const PasswordResetToken = require('../models/PasswordResetToken')
-const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail } = require('../utils/emailSender')
-const { authLimiter, forgotPasswordLimiter, otpLimiter, resetTokenLimiter, refreshLimiter, logoutLimiter } = require('../middleware/rateLimiter')
+const { sendOTPEmail, sendResetLinkEmail, sendPasswordChangedEmail, sendAccountExistsEmail } = require('../utils/emailSender')
+const {
+  registerLimiters, loginLimiters, resendOtpLimiters, forgotPasswordLimiters,
+  otpLimiters, resetTokenLimiter, refreshLimiter, logoutLimiter,
+} = require('../middleware/rateLimiter')
+const { requireTrustedOrigin } = require('../middleware/cookieOrigin')
 const {
   isValidPassword, PASSWORD_POLICY_ERROR, hashPassword, verifyPassword,
   digestToken, tokenMatchesDigest, classifyRefreshToken,
+  signAccessToken, signRefreshToken, verifyRefreshToken,
 } = require('../utils/credentials')
 const { refreshCookieOptions, clearRefreshCookieOptions } = require('../config/cookies')
 const { issueSession } = require('../utils/session')
@@ -41,17 +45,18 @@ const getValidResetToken = async (token) => {
   return { valid: true, resetToken }
 }
 
-const signAccess  = (id, tokenVersion = 0) =>
-  jwt.sign({ _id: id, tv: tokenVersion }, process.env.JWT_ACCESS_SECRET,
-    { expiresIn: process.env.JWT_ACCESS_EXPIRES || '15m' })
+// Pinned-algorithm, issuer/audience-carrying tokens (utils/credentials).
+const signAccess = signAccessToken
+const signRefresh = signRefreshToken
 
-const signRefresh = (id, tokenVersion = 0) =>
-  jwt.sign({ _id: id, tv: tokenVersion, jti: crypto.randomUUID() }, process.env.JWT_REFRESH_SECRET,
-    { expiresIn: process.env.JWT_REFRESH_EXPIRES || '7d' })
+// Per-account cap on password-reset tokens minted per hour, enforced in
+// the database so it survives restarts and complements the in-memory
+// per-account request limiter.
+const MAX_RESET_TOKENS_PER_ACCOUNT_PER_HOUR = 3
 
 
 // POST /api/auth/check-email
-router.post('/check-email', otpLimiter, async (req, res, next) => {
+router.post('/check-email', ...otpLimiters, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body?.email)
     if (!isValidEmail(email))
@@ -62,7 +67,7 @@ router.post('/check-email', otpLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/register
-router.post('/register', authLimiter, async (req, res, next) => {
+router.post('/register', ...registerLimiters, async (req, res, next) => {
   try {
     const { name, password, goal } = req.body || {}
     const email = normalizeEmail(req.body?.email)
@@ -75,18 +80,46 @@ router.post('/register', authLimiter, async (req, res, next) => {
     if (!isValidPassword(password))
       return res.status(400).json({ success: false, error: PASSWORD_POLICY_ERROR })
 
+    // Anti-enumeration: a duplicate email gets the same 201 shape and
+    // roughly the same timing as a fresh registration (same bcrypt work,
+    // an email is sent either way), so neither status nor response time
+    // reveals whether the account exists. The account owner is told by
+    // email instead; no account is created or changed. The returned
+    // userId for a duplicate is a random ObjectId-shaped value that
+    // identifies nothing.
+    const duplicateResponse = async () => {
+      await hashPassword(password)
+      await bcrypt.hash(crypto.randomInt(100000, 999999).toString(), 10)
+      let emailSent = true
+      await sendAccountExistsEmail(email).catch((err) => {
+        emailSent = false
+        console.error('[auth] Account-exists email failed:', err.message)
+      })
+      return res.status(201).json({
+        success: true,
+        data: { userId: crypto.randomBytes(12).toString('hex'), emailSent },
+      })
+    }
+
     const exists = await User.findOne({ email })
-    if (exists)
-      return res.status(409).json({ success: false, error: 'Unable to register with these details. Try logging in or resetting your password.' })
+    if (exists) return duplicateResponse()
 
     const passwordHash = await hashPassword(password)
     const otp          = crypto.randomInt(100000, 999999).toString()
     const otpHash      = await bcrypt.hash(otp, 10)
 
-    const user = await User.create({
-      name: name.trim(), email, passwordHash, goalPreference: ['exam','interview','both','learning'].includes(goal) ? goal : 'exam',
-      otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), otpAttempts: 0,
-    })
+    let user
+    try {
+      user = await User.create({
+        name: name.trim(), email, passwordHash, goalPreference: ['exam','interview','both','learning'].includes(goal) ? goal : 'exam',
+        otpHash, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000), otpAttempts: 0,
+      })
+    } catch (err) {
+      // Lost a registration race on the unique email index: same
+      // indistinguishable duplicate response, not a 500.
+      if (err?.code === 11000) return duplicateResponse()
+      throw err
+    }
 
     // An OTP email failure must not be silent: the account exists but
     // cannot be verified until a code arrives. Log it server-side and
@@ -102,7 +135,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/resend-otp
-router.post('/resend-otp', authLimiter, async (req, res, next) => {
+router.post('/resend-otp', ...resendOtpLimiters, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body?.email)
     if (!isValidEmail(email))
@@ -110,17 +143,26 @@ router.post('/resend-otp', authLimiter, async (req, res, next) => {
 
     const user = await User.findOne({ email })
     const generic = { success: true, data: { message: 'If applicable, a new code has been sent.' } }
-    if (!user || user.isVerified) return res.json(generic)
+    if (!user || user.isVerified) {
+      // Spend the same bcrypt time as the real path so response timing
+      // does not reveal whether an unverified account exists.
+      await bcrypt.hash(crypto.randomInt(100000, 999999).toString(), 10)
+      return res.json(generic)
+    }
 
     const otp     = crypto.randomInt(100000, 999999).toString()
     user.otpHash      = await bcrypt.hash(otp, 10)
     user.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000)
-    user.otpAttempts  = 0
+    // otpAttempts deliberately persists across resends: resetting it
+    // here gave an attacker a fresh guess budget with every new code.
+    // Attempts reset only on success, expiry, or burn (verify-email),
+    // and resends themselves are capped per account by the limiter.
     await user.save()
 
-    // Response stays generic (no account enumeration), but the
+    // Response stays generic (no account enumeration) and is not gated
+    // on the mail send, so send latency cannot enumerate either. The
     // failure is logged instead of swallowed.
-    await sendOTPEmail(email, otp, 'verify').catch((err) => {
+    sendOTPEmail(email, otp, 'verify').catch((err) => {
       console.error('[auth] OTP resend email failed:', err.message)
     })
     res.json(generic)
@@ -128,7 +170,7 @@ router.post('/resend-otp', authLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/verify-email
-router.post('/verify-email', otpLimiter, async (req, res, next) => {
+router.post('/verify-email', ...otpLimiters, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body?.email)
     const otp = req.body?.otp
@@ -193,7 +235,7 @@ router.post('/verify-email', otpLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/login
-router.post('/login', authLimiter, async (req, res, next) => {
+router.post('/login', ...loginLimiters, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body?.email)
     const password = req.body?.password
@@ -220,7 +262,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/refresh
-router.post('/refresh', refreshLimiter, async (req, res, next) => {
+router.post('/refresh', requireTrustedOrigin, refreshLimiter, async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
     if (typeof token !== 'string' || !token)
@@ -228,7 +270,7 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
 
     let decoded
     try {
-      decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
+      decoded = verifyRefreshToken(token)
     } catch {
       res.clearCookie('refreshToken', clearRefreshCookieOptions())
       return res.status(401).json({ success: false, error: 'Session expired' })
@@ -285,12 +327,12 @@ router.post('/refresh', refreshLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/logout
-router.post('/logout', logoutLimiter, async (req, res, next) => {
+router.post('/logout', requireTrustedOrigin, logoutLimiter, async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken
     if (token) {
       try {
-        const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
+        const decoded = verifyRefreshToken(token)
         const user = decoded && await User.findById(decoded._id)
         if (user?.refreshTokenHash && tokenMatchesDigest(token, user.refreshTokenHash)) {
           await User.findByIdAndUpdate(decoded._id, {
@@ -305,7 +347,7 @@ router.post('/logout', logoutLimiter, async (req, res, next) => {
 })
 
 // POST /api/auth/forgot-password
-router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) => {
+router.post('/forgot-password', ...forgotPasswordLimiters, async (req, res, next) => {
   try {
     const email = normalizeEmail(req.body?.email)
     if (!isValidEmail(email)) {
@@ -315,21 +357,43 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res, next) =>
 
     const user = await User.findOne({ email })
     if (user) {
-      // Generate a cryptographically secure random token
-      const rawToken = crypto.randomBytes(32).toString('hex')
-      // Store a SHA-256 hash so the raw token never touches the DB
-      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex')
-      
-      await PasswordResetToken.create({
+      // Per-account cap in the database (survives restarts, complements
+      // the in-memory limiter): past it, mint nothing and send nothing,
+      // with the same generic response either way.
+      const mintedLastHour = await PasswordResetToken.countDocuments({
         user_id: user._id,
-        token_hash: tokenHash,
-        expires_at: new Date(Date.now() + 30 * 60 * 1000) // 30 min expiration
+        created_at: { $gte: new Date(Date.now() - 60 * 60 * 1000) },
       })
+      if (mintedLastHour < MAX_RESET_TOKENS_PER_ACCOUNT_PER_HOUR) {
+        // Reissue invalidates every earlier unused token, so at most
+        // one reset link per account is ever live.
+        await PasswordResetToken.updateMany(
+          { user_id: user._id, used_at: null },
+          { $set: { used_at: new Date() } }
+        )
+        // Generate a cryptographically secure random token
+        const rawToken = crypto.randomBytes(32).toString('hex')
+        // Store a SHA-256 hash so the raw token never touches the DB
+        const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex')
 
-      const resetLink = `${process.env.CLIENT_URL}/reset-password?token=${rawToken}`
-      await sendResetLinkEmail(user.email, resetLink).catch((err) => {
-        console.error('[auth] Password reset email failed:', err.message)
-      })
+        await PasswordResetToken.create({
+          user_id: user._id,
+          token_hash: tokenHash,
+          expires_at: new Date(Date.now() + 30 * 60 * 1000) // 30 min expiration
+        })
+
+        const clientUrl = String(process.env.CLIENT_URL || '').replace(/\/$/, '')
+        const resetLink = clientUrl + '/reset-password?token' + '=' + rawToken
+        // Not awaited: mail-send latency must not enumerate accounts,
+        // and the generic response cannot report a send failure anyway.
+        sendResetLinkEmail(user.email, resetLink).catch((err) => {
+          console.error('[auth] Password reset email failed:', err.message)
+        })
+      }
+    } else {
+      // Match the token-hash work of the real path; the response is
+      // already identical, this narrows the timing gap.
+      crypto.createHash('sha256').update(crypto.randomBytes(32)).digest('hex')
     }
     // Always return generic success to prevent user enumeration
     res.json({ success: true, data: { message: 'If an account exists for this email, a password reset link has been sent.' } })
@@ -370,26 +434,49 @@ router.post('/reset-password', resetTokenLimiter, async (req, res, next) => {
 
     const user = await User.findById(resetToken.user_id)
     if (!user) {
-      return res.status(404).json({ success: false, error: 'User not found.' })
+      // Token for a deleted account: burn it and answer like any other
+      // invalid link instead of revealing the account is gone.
+      await PasswordResetToken.updateOne(
+        { _id: resetToken._id, used_at: null },
+        { $set: { used_at: new Date() } }
+      )
+      return res.status(400).json({ success: false, errorType: 'invalid', error: 'Invalid password reset link.' })
     }
 
+    // Hash before claiming, so a hashing failure leaves the token live.
+    const passwordHash = await hashPassword(newPassword)
+
     // Claim the token atomically so parallel submissions cannot both
-    // reset the password; exactly one wins.
+    // reset the password; exactly one wins. The burn is only committed
+    // once the new password is saved: if the save fails, the claim is
+    // rolled back and the link stays usable instead of stranding the
+    // user with a burned token and the old password.
+    const claimedAt = new Date()
     const claimed = await PasswordResetToken.findOneAndUpdate(
       { _id: resetToken._id, used_at: null, expires_at: { $gt: new Date() } },
-      { $set: { used_at: new Date() } },
+      { $set: { used_at: claimedAt } },
       { returnDocument: 'after' }
     )
     if (!claimed) {
       return res.status(400).json({ success: false, errorType: 'used', error: 'This password reset link has already been used.' })
     }
 
-    user.passwordHash = await hashPassword(newPassword)
-    // Revoke refresh tokens and invalidate active sessions.
-    user.refreshTokenHash = undefined
-    user.prevRefreshTokenHash = undefined
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1
-    await user.save()
+    try {
+      user.passwordHash = passwordHash
+      // Revoke refresh tokens and invalidate active sessions.
+      user.refreshTokenHash = undefined
+      user.prevRefreshTokenHash = undefined
+      user.tokenVersion = (user.tokenVersion ?? 0) + 1
+      await user.save()
+    } catch (err) {
+      await PasswordResetToken.updateOne(
+        { _id: resetToken._id, used_at: claimedAt },
+        { $set: { used_at: null } }
+      ).catch((rollbackErr) => {
+        console.error('[auth] Reset token rollback failed:', rollbackErr.message)
+      })
+      throw err
+    }
 
     // Invalidate all other active reset tokens for that user.
     await PasswordResetToken.updateMany(

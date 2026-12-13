@@ -1,5 +1,6 @@
 const rateLimit = require('express-rate-limit')
-const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
+const { verifyAccessToken } = require('../utils/credentials')
 
 // Key by account when the route is authenticated (verifyToken ran first),
 // so one user cannot dodge a limit by rotating IPs and users behind a
@@ -45,7 +46,7 @@ const verifiedUserOrIpKey = (req) => {
   const header = req.headers?.authorization
   if (header?.startsWith('Bearer ') && process.env.JWT_ACCESS_SECRET) {
     try {
-      const decoded = jwt.verify(header.split(' ')[1], process.env.JWT_ACCESS_SECRET)
+      const decoded = verifyAccessToken(header.split(' ')[1])
       if (decoded?._id) return `user:${decoded._id}`
     } catch { /* fall through to IP */ }
   }
@@ -127,23 +128,57 @@ const logoutLimiter = makeLimiter({
   message: 'Too many requests. Please try again in 15 minutes.',
 })
 
-// Strict limiter for auth endpoints: 5 attempts per 15 minutes per IP
-const authLimiter = makeLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 5,
+// Auth endpoints get two independent limiters each, with separate
+// buckets per endpoint: a per-IP ceiling (loose enough that users
+// behind a shared NAT do not lock each other out) and a per-account
+// ceiling keyed by the submitted email (so rotating IPs does not dodge
+// the cap, and one victim cannot be email-bombed from many addresses).
+// The account key is a hash of the normalized submitted email, applied
+// before any account lookup, so hitting it reveals nothing about
+// whether the account exists. Register, login, resend, and forgot each
+// have their own pair: exhausting one does not consume another.
+const emailAccountKey = (req) => {
+  const email = typeof req.body?.email === 'string'
+    ? req.body.email.trim().toLowerCase()
+    : ''
+  if (!email || email.length > 254 || !email.includes('@')) return null
+  const digest = crypto.createHash('sha256').update(email).digest('hex').slice(0, 32)
+  return `acct:${digest}`
+}
+
+const authLimitPair = ({ windowMs, ipMax, accountMax, message }) => [
+  makeLimiter({ windowMs, max: ipMax, message }),
+  makeLimiter({
+    windowMs,
+    max: accountMax,
+    message,
+    keyGenerator: emailAccountKey,
+    // No usable email in the body: the per-IP limiter and the route's
+    // own validation handle it; do not bucket all such requests together.
+    skip: (req) => emailAccountKey(req) === null,
+  }),
+]
+
+const registerLimiters = authLimitPair({
+  windowMs: 15 * 60 * 1000, ipMax: 20, accountMax: 5,
   message: 'Too many attempts. Please try again in 15 minutes.',
 })
-
-// Rate limiter specifically for forgot password requests: 5 requests per hour per IP
-const forgotPasswordLimiter = makeLimiter({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: 5,
+const loginLimiters = authLimitPair({
+  windowMs: 15 * 60 * 1000, ipMax: 30, accountMax: 10,
+  message: 'Too many attempts. Please try again in 15 minutes.',
+})
+const resendOtpLimiters = authLimitPair({
+  windowMs: 15 * 60 * 1000, ipMax: 20, accountMax: 3,
+  message: 'Too many code requests. Please try again in 15 minutes.',
+})
+const forgotPasswordLimiters = authLimitPair({
+  windowMs: 60 * 60 * 1000, ipMax: 10, accountMax: 3,
   message: 'Too many password reset requests. Please try again in an hour.',
 })
-
-const otpLimiter = makeLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
+// OTP verification and the generic check-email probe: per-IP plus
+// per-account, separate from the resend bucket.
+const otpLimiters = authLimitPair({
+  windowMs: 15 * 60 * 1000, ipMax: 30, accountMax: 10,
   message: 'Too many verification attempts. Please try again in 15 minutes.',
 })
 
@@ -156,6 +191,15 @@ const passwordChangeLimiter = makeLimiter({
   keyByUser: true,
 })
 
+// Account deletion requires the account password; limit guessing with
+// a stolen access token the same way password change is limited.
+const accountDeleteLimiter = makeLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many account deletion attempts. Please try again in 15 minutes.',
+  keyByUser: true,
+})
+
 // Reset-token validation and consumption.
 const resetTokenLimiter = makeLimiter({
   windowMs: 15 * 60 * 1000,
@@ -165,8 +209,10 @@ const resetTokenLimiter = makeLimiter({
 
 module.exports = {
   standard, readLimiter, writeLimiter, aiRoutes, chatLimiter, quizSubmitLimiter, uploadLimiter,
-  refreshLimiter, logoutLimiter, authLimiter, forgotPasswordLimiter,
-  otpLimiter, passwordChangeLimiter, resetTokenLimiter,
+  refreshLimiter, logoutLimiter,
+  registerLimiters, loginLimiters, resendOtpLimiters,
+  forgotPasswordLimiters, otpLimiters,
+  passwordChangeLimiter, accountDeleteLimiter, resetTokenLimiter,
   // Exported for tests.
-  makeLimiter, userOrIpKey, ipKey, verifiedUserOrIpKey,
+  makeLimiter, userOrIpKey, ipKey, verifiedUserOrIpKey, emailAccountKey,
 }

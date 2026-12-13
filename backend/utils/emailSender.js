@@ -73,3 +73,25 @@ exports.sendPasswordChangedEmail = async (to) => {
     text: `Your password has been changed successfully.\n\nIf you did not perform this action, please contact support immediately.`,
   })
 }
+
+// Sent when someone registers with an email that already has an
+// account. The register response stays indistinguishable from a new
+// registration (no account enumeration), so this email is how the
+// account owner learns what happened and how to get in.
+exports.sendAccountExistsEmail = async (to) => {
+  const loginLink = `${String(process.env.CLIENT_URL || '').replace(/\/$/, '')}/login`
+  await transporter.sendMail({
+    from:    process.env.EMAIL_FROM,
+    to,
+    subject: 'You already have a Preparation Mate account',
+    text: [
+      'Someone (hopefully you) tried to register a Preparation Mate account with this email address, but an account already exists for it.',
+      '',
+      `Log in here: ${loginLink}`,
+      'If you have not verified your email yet, log in and request a new verification code, or use the resend code option on the registration page.',
+      'If you forgot your password, use the forgot password option on the login page.',
+      '',
+      'If this was not you, you can safely ignore this email. No new account was created and your password was not changed.',
+    ].join('\n'),
+  })
+}

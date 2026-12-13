@@ -60,10 +60,29 @@ router.get('/history', async (req, res, next) => {
 })
 
 // POST /api/quizzes/generate
+// Runs before quotaGuard: a non-string quizType/difficulty (or other
+// malformed input) is a 400 here, never a 500 after quota reservation.
 const validateGenerate = (req, res, next) => {
   if (typeof req.body?.noteId !== 'string' || !mongoose.Types.ObjectId.isValid(req.body.noteId))
     return res.status(400).json({ success: false, error: 'A note must be selected to generate a quiz.' })
-  next()
+  try {
+    const clean = quizService.validateGenerateInput({
+      count: req.body.count,
+      difficulty: req.body.difficulty,
+      topics: req.body.topics,
+      type: req.body.quizType,
+    })
+    req.body = {
+      ...req.body,
+      count: clean.count,
+      difficulty: clean.difficulty,
+      topics: clean.topics,
+      quizType: clean.type,
+    }
+    next()
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ success: false, error: err.message })
+  }
 }
 
 router.post('/generate', aiRoutes, validateGenerate, quotaGuard('quiz'), async (req, res, next) => {
