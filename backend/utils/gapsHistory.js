@@ -15,10 +15,16 @@ const buildTopicHistory = (quizResults) => {
   const topicQuizzesMap = {}
   // topicName -> noteId
   const topicNoteMap = {}
+  // topicName -> [noteId, ...] every note a quiz on this topic came from
+  const topicNoteIdsMap = {}
 
   const record = (topic, dateStr, correct, total, quizId, noteIdStr) => {
     if (!topic || !(total > 0)) return
     if (noteIdStr && !topicNoteMap[topic]) topicNoteMap[topic] = noteIdStr
+    if (noteIdStr) {
+      if (!topicNoteIdsMap[topic]) topicNoteIdsMap[topic] = []
+      if (!topicNoteIdsMap[topic].includes(noteIdStr)) topicNoteIdsMap[topic].push(noteIdStr)
+    }
     if (!topicQuizzesMap[topic]) topicQuizzesMap[topic] = new Set()
     if (quizId) topicQuizzesMap[topic].add(quizId)
     if (!topicPerformanceMap[topic]) topicPerformanceMap[topic] = {}
@@ -60,7 +66,7 @@ const buildTopicHistory = (quizResults) => {
     })
   })
 
-  return { topicPerformanceMap, topicQuizzesMap, topicNoteMap }
+  return { topicPerformanceMap, topicQuizzesMap, topicNoteMap, topicNoteIdsMap }
 }
 
 // topicPerformanceMap entry -> sorted [{ date, score }] percentage points.
@@ -72,4 +78,16 @@ const historyPoints = (performanceByDate) =>
     }))
     .sort((a, b) => a.date.localeCompare(b.date))
 
-module.exports = { buildTopicHistory, historyPoints }
+// A topic is live only while at least one note it was measured from
+// still exists. Deleting every note behind a topic makes its mastery
+// history, not current state: it must leave gaps, review queue, and
+// readiness instead of offering Practice on a deleted note.
+const liveNoteIdForTopic = (topic, topicNoteIdsMap, existingNoteIds) => {
+  const ids = (topicNoteIdsMap || {})[topic] || []
+  return ids.find((id) => existingNoteIds.has(String(id))) || null
+}
+
+const filterLiveMasteries = (masteries, topicNoteIdsMap, existingNoteIds) =>
+  (masteries || []).filter((m) => liveNoteIdForTopic(m.topic, topicNoteIdsMap, existingNoteIds))
+
+module.exports = { buildTopicHistory, historyPoints, liveNoteIdForTopic, filterLiveMasteries }

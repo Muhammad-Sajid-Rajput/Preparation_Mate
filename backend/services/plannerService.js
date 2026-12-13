@@ -6,6 +6,30 @@ const Task       = require('../models/Task')
 const Note       = require('../models/Note')
 const TopicMastery = require('../models/TopicMastery')
 const { delimitUntrusted, DATA_ONLY_INSTRUCTION } = require('../utils/promptData')
+const { buildTopicHistory, filterLiveMasteries } = require('../utils/gapsHistory')
+
+// Mastery rows for topics whose source notes still exist. Topics from
+// deleted notes are history and must not move current readiness.
+const liveMasteries = async (userId) => {
+  const QuizResult = require('../models/QuizResult')
+  const [masteries, quizResults, notes] = await Promise.all([
+    TopicMastery.find({ userId }),
+    QuizResult.find({ userId })
+      .populate({ path: 'quizId', select: 'noteId questions.topic questions.correctIndex' })
+      .sort({ completedAt: 1 }),
+    Note.find({ userId }).select('_id').lean(),
+  ])
+  const { topicNoteIdsMap } = buildTopicHistory(quizResults)
+  const existingNoteIds = new Set(notes.map(n => n._id.toString()))
+  return filterLiveMasteries(masteries, topicNoteIdsMap, existingNoteIds)
+}
+
+const avgLiveMastery = async (userId) => {
+  const mastery = await liveMasteries(userId)
+  return mastery.length > 0
+    ? mastery.reduce((sum, t) => sum + t.masteryScore, 0) / mastery.length
+    : 50
+}
 
 // ─── HELPERS ────────────────────────────────────────────
 
@@ -459,11 +483,8 @@ exports.getPlan = async (userId) => {
   }
 
   // 3. Compute Readiness Score (Completion 50% + Mastery 40% + Time progress 10%)
-  const TopicMastery = require('../models/TopicMastery')
-  const mastery = await TopicMastery.find({ userId })
-  const avgMastery = mastery.length > 0
-    ? mastery.reduce((s, t) => s + t.masteryScore, 0) / mastery.length
-    : 50
+  // Mastery counts only topics from notes that still exist.
+  const avgMastery = await avgLiveMastery(userId)
   const daysLeft     = Math.max(0, daysUntilExam)
   const totalDays    = Math.max(1, daysUntilExam +
     Math.ceil((new Date() - new Date(plan.createdAt)) / 86400000))
@@ -897,16 +918,14 @@ exports.updateTask = async (taskId, userId, completed, confidenceBefore = null, 
 
 exports.getReadinessScore = async (userId) => {
   const plan = await StudyPlan.findOne({ userId, status: 'active' })
-  if (!plan) return 0
-  // Frozen at whatever it was when the plan ended.
-  if (isPlanExpired(plan)) return plan.readinessScore || 0
+  // No active plan, or the plan has ended: there is no current
+  // readiness to report. The ended plan keeps its frozen score in
+  // the plan summary as history; this endpoint returns null so
+  // current-state surfaces never show a stale percentage.
+  if (!plan || isPlanExpired(plan)) return null
 
   const tasks = await Task.find({ planId: plan._id })
-  const mastery = await TopicMastery.find({ userId })
-
-  const avgMastery = mastery.length > 0
-    ? mastery.reduce((s, t) => s + t.masteryScore, 0) / mastery.length
-    : 50
+  const avgMastery = await avgLiveMastery(userId)
 
   const score = computeReadiness({
     completedTasks: tasks.filter(t => t.completed).length,

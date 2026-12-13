@@ -3,7 +3,7 @@ const TopicMastery = require('../models/TopicMastery')
 const QuizResult = require('../models/QuizResult')
 const Note = require('../models/Note')
 const { verifyToken } = require('../middleware/auth')
-const { buildTopicHistory, historyPoints } = require('../utils/gapsHistory')
+const { buildTopicHistory, historyPoints, liveNoteIdForTopic, filterLiveMasteries } = require('../utils/gapsHistory')
 const { buildReviewQueue } = require('../utils/reviewQueue')
 const router = express.Router()
 
@@ -32,11 +32,16 @@ router.get('/report', async (req, res, next) => {
     // Build timeline data points per topic from stored topicScores
     // (see utils/gapsHistory: recomputing from a topic-only projection
     // stripped correctIndex and made every history point 0%).
-    const { topicPerformanceMap, topicQuizzesMap, topicNoteMap } =
+    const { topicPerformanceMap, topicQuizzesMap, topicNoteIdsMap } =
       buildTopicHistory(quizResults)
 
+    // Only topics measured from a note that still exists are current
+    // gaps. Deleted-note topics are history, not practice targets.
+    const existingNoteIds = new Set(notes.map(n => n._id.toString()))
+    const liveMasteries = filterLiveMasteries(masteries, topicNoteIdsMap, existingNoteIds)
+
     // Compile topics list
-    const topics = masteries.map(m => {
+    const topics = liveMasteries.map(m => {
       const name = m.topic
       const mastery = m.masteryScore || 0
 
@@ -56,8 +61,8 @@ router.get('/report', async (req, res, next) => {
       const quizCount = topicQuizzesMap[name] ? topicQuizzesMap[name].size : 0
 
       // Note associations
-      const noteId = topicNoteMap[name] || null
-      const noteTitle = noteId ? (noteMap[noteId] || 'Custom Note') : 'General Study'
+      const noteId = liveNoteIdForTopic(name, topicNoteIdsMap, existingNoteIds)
+      const noteTitle = noteMap[noteId] || 'Custom Note'
 
       // Generate AI Insights text
       let insights = 'Practice more quizzes to help AI outline your custom learning report.'
@@ -124,12 +129,17 @@ router.get('/review-queue', async (req, res, next) => {
   try {
     const userId = req.user._id
     const masteries = await TopicMastery.find({ userId })
-    const quizResults = await QuizResult.find({ userId })
-      .populate({ path: 'quizId', select: 'noteId questions.topic questions.correctIndex' })
-      .sort({ completedAt: 1 })
-    const { topicPerformanceMap, topicNoteMap } = buildTopicHistory(quizResults)
+    const [quizResults, notes] = await Promise.all([
+      QuizResult.find({ userId })
+        .populate({ path: 'quizId', select: 'noteId questions.topic questions.correctIndex' })
+        .sort({ completedAt: 1 }),
+      Note.find({ userId }).select('_id').lean(),
+    ])
+    const { topicPerformanceMap, topicNoteIdsMap } = buildTopicHistory(quizResults)
+    const existingNoteIds = new Set(notes.map(n => n._id.toString()))
+    const liveMasteries = filterLiveMasteries(masteries, topicNoteIdsMap, existingNoteIds)
 
-    const topics = masteries.map((m) => {
+    const topics = liveMasteries.map((m) => {
       const history = historyPoints(topicPerformanceMap[m.topic])
       const lastPoint = history[history.length - 1] || null
       return {
@@ -137,7 +147,7 @@ router.get('/review-queue', async (req, res, next) => {
         mastery: m.masteryScore || 0,
         attempts: m.attempts || 0,
         correct: m.correct || 0,
-        noteId: topicNoteMap[m.topic] || null,
+        noteId: liveNoteIdForTopic(m.topic, topicNoteIdsMap, existingNoteIds),
         lastAttemptAt: lastPoint ? `${lastPoint.date}T00:00:00Z` : m.lastUpdated,
         lastScore: lastPoint ? lastPoint.score : null,
       }

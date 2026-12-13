@@ -22,6 +22,8 @@ reset()
 
 const query = (arr) => {
   arr.select = () => query(arr)
+  arr.lean = () => query(arr)
+  arr.populate = () => query(arr)
   arr.limit = () => query(arr)
   const nativeSort = Array.prototype.sort
   arr.sort = function () { return query(this) }
@@ -108,6 +110,7 @@ Module._load = function (request, ...rest) {
   if (request.endsWith('models/Task')) return FakeTask
   if (request.endsWith('models/Note')) return { find: () => query([]) }
   if (request.endsWith('models/TopicMastery')) return { find: () => query([]) }
+  if (request.endsWith('models/QuizResult')) return { find: () => query([]) }
   if (request.endsWith('models/ApiUsageLog')) return {}
   if (request.endsWith('models/User')) {
     return { findById: async () => null, findByIdAndUpdate: async () => null }
@@ -326,9 +329,11 @@ test('recalculate reschedules overdue tasks and clears stuck critical health', a
   assert.strictEqual(update.recalcNeeded, false)
 })
 
-test('readiness score is frozen for expired plans', async () => {
+test('readiness endpoint returns null for expired plans, no stale percentage', async () => {
   reset(); makePlan(-1)
-  assert.strictEqual(await planner.getReadinessScore('user1'), 42)
+  // The frozen score stays in the plan summary as history; the
+  // current-readiness endpoint must not report it as current state.
+  assert.strictEqual(await planner.getReadinessScore('user1'), null)
   assert.deepStrictEqual(state.planUpdates, [])
 })
 
