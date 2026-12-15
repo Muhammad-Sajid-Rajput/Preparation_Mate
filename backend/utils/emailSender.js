@@ -1,9 +1,16 @@
 const nodemailer = require('nodemailer')
 const { normalizeClientUrl } = require('../config/env')
 
-const isEmailConfigured = (env = process.env) => Boolean(
+// Two transports: Resend over HTTPS when RESEND_API_KEY is set
+// (preferred on hosts that block outbound SMTP ports, such as
+// Render free web services), otherwise SMTP via nodemailer.
+const isResendConfigured = (env = process.env) => Boolean(
+  env.RESEND_API_KEY && env.EMAIL_FROM
+)
+const isSmtpConfigured = (env = process.env) => Boolean(
   env.EMAIL_HOST && env.EMAIL_PORT && env.EMAIL_USER && env.EMAIL_PASS && env.EMAIL_FROM
 )
+const isEmailConfigured = (env = process.env) => isResendConfigured(env) || isSmtpConfigured(env)
 
 // Timeouts are explicit: nodemailer's defaults let a dead SMTP host
 // hang an OTP request (and the health check) for minutes. Port 465
@@ -71,12 +78,58 @@ const createEmailVerifier = (verify, {
   }
 }
 
+// Resend has no ping endpoint. A sending-access key is rejected by
+// read endpoints with a restricted-key error, which still proves the
+// key is valid; an invalid key returns a different error. Treat only
+// the restricted response (or a successful read) as healthy.
+const verifyResend = async (fetchImpl = fetch) => {
+  const res = await fetchImpl('https://api.resend.com/domains', {
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+    signal: AbortSignal.timeout(5000),
+  })
+  if (res.ok) return
+  let name = ''
+  try { name = (await res.json())?.name || '' } catch { /* non-JSON error body */ }
+  if (name === 'restricted_api_key') return
+  throw new Error(`Resend verify failed with HTTP ${res.status}`)
+}
+
+const sendEmail = async ({ to, subject, text, html }) => {
+  if (!isResendConfigured()) {
+    await transporter.sendMail({ from: process.env.EMAIL_FROM, to, subject, text, html })
+    return
+  }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to: [to],
+      subject,
+      ...(text ? { text } : {}),
+      ...(html ? { html } : {}),
+    }),
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) {
+    let detail = ''
+    try { detail = (await res.json())?.message || '' } catch { /* non-JSON error body */ }
+    throw new Error(`Resend send failed with HTTP ${res.status}${detail ? `: ${detail}` : ''}`)
+  }
+}
+
 const verifyEmailTransport = createEmailVerifier(
-  () => transporter.verify(),
+  () => (isResendConfigured() ? verifyResend() : transporter.verify()),
   { isConfigured: () => isEmailConfigured() }
 )
 
 exports.isEmailConfigured = isEmailConfigured
+exports.isResendConfigured = isResendConfigured
+exports.verifyResend = verifyResend
+exports.sendEmail = sendEmail
 exports.createEmailVerifier = createEmailVerifier
 exports.verifyEmailTransport = verifyEmailTransport
 
@@ -89,8 +142,7 @@ exports.sendOTPEmail = async (to, otp, type) => {
     ? `Your verification code is: ${otp}\n\nExpires in 10 minutes.`
     : `Your password reset code is: ${otp}\n\nExpires in 10 minutes.`
 
-  await transporter.sendMail({
-    from:    process.env.EMAIL_FROM,
+  await sendEmail({
     to,
     subject,
     text,
@@ -115,8 +167,7 @@ exports.sendResetLinkEmail = async (to, resetLink) => {
       </p>
     </div>
   `
-  await transporter.sendMail({
-    from:    process.env.EMAIL_FROM,
+  await sendEmail({
     to,
     subject: 'Reset your Preparation Mate password',
     html,
@@ -136,8 +187,7 @@ exports.sendPasswordChangedEmail = async (to) => {
       </p>
     </div>
   `
-  await transporter.sendMail({
-    from:    process.env.EMAIL_FROM,
+  await sendEmail({
     to,
     subject: 'Password Changed Successfully',
     html,
@@ -151,8 +201,7 @@ exports.sendPasswordChangedEmail = async (to) => {
 // account owner learns what happened and how to get in.
 exports.sendAccountExistsEmail = async (to) => {
   const loginLink = `${normalizeClientUrl(process.env.CLIENT_URL)}/login`
-  await transporter.sendMail({
-    from:    process.env.EMAIL_FROM,
+  await sendEmail({
     to,
     subject: 'You already have a Preparation Mate account',
     text: [

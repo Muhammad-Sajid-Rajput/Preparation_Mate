@@ -111,7 +111,7 @@ Open `backend/.env` and fill in the required credentials:
 *   `GROQ_MAIN_MODEL` / `GROQ_FALLBACK_MODEL` (Groq models; defaults `openai/gpt-oss-120b` and `llama-3.3-70b-versatile`)
 *   `GROQ_API_KEY_1`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3` (Rotated Groq API keys)
 *   `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` (Cloudinary file storage configurations)
-*   SMTP configs (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`)
+*   Email configs: `RESEND_API_KEY` + `EMAIL_FROM` (Resend over HTTPS), or SMTP (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`)
 *   `CLIENT_URL` (Frontend origin for CORS and email links, e.g., `http://localhost:5173`. Bare origin with no trailing slash or path; a trailing slash is normalized at startup with a warning)
 *   `GEMINI_EMBED_DIMENSIONS` (embedding output dimensions, default `3072`; must match the Atlas `vector_index`, see below)
 *   `COOKIE_SAMESITE` (optional refresh-cookie policy: `strict`, `lax`, or `none`. Defaults to `strict` in development and `none` with `secure` in production, which cross-site hosting needs. Set `strict` if frontend and backend share one site)

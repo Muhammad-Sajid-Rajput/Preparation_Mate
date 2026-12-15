@@ -135,8 +135,17 @@ const validateEnv = (env = process.env) => {
   }
   const serviceGroups = [
     ['Cloudinary (note and resume uploads)', ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']],
-    ['Email (OTP verification and password reset)', ['EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM']],
   ]
+  // Email: either Resend over HTTPS (RESEND_API_KEY + EMAIL_FROM,
+  // works where outbound SMTP ports are blocked) or full SMTP config.
+  const emailConfigured = (env.RESEND_API_KEY && env.EMAIL_FROM)
+    || (env.EMAIL_HOST && env.EMAIL_PORT && env.EMAIL_USER && env.EMAIL_PASS && env.EMAIL_FROM)
+  if (!emailConfigured) {
+    const msg = 'Email (OTP verification and password reset) is not configured '
+      + '(set RESEND_API_KEY + EMAIL_FROM, or EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, EMAIL_FROM)'
+    if (env.NODE_ENV === 'production') missing.push(`${msg} (required in production)`)
+    else warnings.push(`${msg}; related features will fail until it is set.`)
+  }
   for (const [label, names] of serviceGroups) {
     const absent = names.filter((name) => !env[name])
     if (absent.length === 0) continue

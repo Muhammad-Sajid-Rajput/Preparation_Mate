@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..', '..')
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
 
 const { createHealthHandler } = require('../utils/health')
-const { createEmailVerifier } = require('../utils/emailSender')
+const { createEmailVerifier, isEmailConfigured, isResendConfigured, verifyResend } = require('../utils/emailSender')
 const { createLogger, redactString } = require('../utils/logger')
 const { redactSensitiveUrl } = require('../utils/credentials')
 const { publicErrorMessage } = require('../utils/publicError')
@@ -337,4 +337,25 @@ test('frontend package has a real version and MIT license, lock in sync', () => 
   assert.strictEqual(lock.version, pkg.version)
   assert.strictEqual(lock.packages[''].version, pkg.version)
   assert.strictEqual(JSON.parse(read('backend/package.json')).license, 'MIT')
+})
+
+
+test('email config accepts Resend HTTPS or SMTP, rejects partial config', () => {
+  assert.strictEqual(isResendConfigured({ RESEND_API_KEY: 're_x', EMAIL_FROM: 'a@b.dev' }), true)
+  assert.strictEqual(isEmailConfigured({ RESEND_API_KEY: 're_x', EMAIL_FROM: 'a@b.dev' }), true)
+  assert.strictEqual(isEmailConfigured({ RESEND_API_KEY: 're_x' }), false)
+  assert.strictEqual(isEmailConfigured({
+    EMAIL_HOST: 'smtp.example.com', EMAIL_PORT: '587',
+    EMAIL_USER: 'u', EMAIL_PASS: 'p', EMAIL_FROM: 'a@b.dev',
+  }), true)
+  assert.strictEqual(isEmailConfigured({ EMAIL_HOST: 'smtp.example.com' }), false)
+})
+
+test('verifyResend treats restricted sending key as valid, invalid key as error', async () => {
+  const restricted = async () => ({ ok: false, status: 401, json: async () => ({ name: 'restricted_api_key' }) })
+  await verifyResend(restricted)
+  const invalid = async () => ({ ok: false, status: 401, json: async () => ({ name: 'invalid_api_key' }) })
+  await assert.rejects(() => verifyResend(invalid), /HTTP 401/)
+  const ok = async () => ({ ok: true, status: 200, json: async () => ({}) })
+  await verifyResend(ok)
 })
