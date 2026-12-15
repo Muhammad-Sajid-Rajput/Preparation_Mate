@@ -41,7 +41,7 @@ const PdfPreview = ({ url }) => {
  if (cancelled) return;
  loadingTask = pdfjs.getDocument({ data });
  const doc = await loadingTask.promise;
- if (cancelled) { doc.destroy(); return; }
+ if (cancelled) return; // teardown is loadingTask.destroy() in cleanup
  docRef.current = doc;
  setNumPages(doc.numPages);
  setStatus('ready');
@@ -51,7 +51,10 @@ const PdfPreview = ({ url }) => {
  })();
  return () => {
  cancelled = true;
- if (docRef.current) { docRef.current.destroy(); docRef.current = null; }
+ docRef.current = null;
+ // pdf.js 6 removed PDFDocumentProxy.destroy(); teardown moved to
+ // the loading task. Calling doc.destroy() here threw on unmount
+ // and crashed navigation away from the note page.
  if (loadingTask) loadingTask.destroy().catch(() => {});
  };
  }, [url, retryKey]);

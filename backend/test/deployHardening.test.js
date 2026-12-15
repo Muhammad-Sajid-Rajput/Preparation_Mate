@@ -359,3 +359,11 @@ test('verifyResend treats restricted sending key as valid, invalid key as error'
   const ok = async () => ({ ok: true, status: 200, json: async () => ({}) })
   await verifyResend(ok)
 })
+
+
+test('PdfPreview teardown uses loadingTask.destroy, never doc.destroy (pdf.js 6)', () => {
+  const src = read('frontend/src/components/notes/PdfPreview.jsx')
+  assert.ok(!/^\s*(if \(cancelled\) \{ )?doc(Ref\.current)?\.destroy\s*\(/m.test(src),
+    'pdf.js 6 removed PDFDocumentProxy.destroy(); calling it crashes unmount')
+  assert.match(src, /loadingTask\.destroy\(\)/)
+})
