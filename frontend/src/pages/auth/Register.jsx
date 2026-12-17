@@ -224,7 +224,7 @@ const Register = () => {
                     Step 1 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Personal Details</h2>
+                <h2 className="text-xl font-bold text-on-surface mb-4 tracking-tight text-center">Personal Details</h2>
 
                 <form className="space-y-3" onSubmit={handleStep1Submit}>
                   {/* Full name field */}
@@ -284,7 +284,7 @@ const Register = () => {
                       ].map(([value, label]) => (
                         <label
                           key={value}
-                          className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
+                          className={`flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
                             goal === value
                               ? 'border-on-surface bg-surface-container text-on-surface'
                               : 'border-outline text-on-surface hover:border-on-surface'
@@ -342,7 +342,7 @@ const Register = () => {
                     Step 2 of 3
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Secure your account</h2>
+                <h2 className="text-xl font-bold text-on-surface mb-4 tracking-tight text-center">Secure your account</h2>
 
                 <form className="space-y-3" onSubmit={handleStep2Submit}>
                   {/* Password field */}

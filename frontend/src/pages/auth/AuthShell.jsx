@@ -61,10 +61,10 @@ const AuthShell = ({ children }) => {
       <Logo size={32} className="text-on-surface" />
       <span className="text-[19px] font-extrabold tracking-tight">Preparation Mate</span>
     </Link>
-    <div className="relative mx-auto grid h-full w-full items-center gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-14 lg:pt-14">
+    <div className="relative mx-auto grid h-full w-full items-center gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-14 lg:pt-10">
       <Showcase />
-      <div className="flex max-h-full items-center justify-center overflow-y-auto py-2 lg:justify-end">
-        <main key={pathname} className="pm-auth-enter my-auto w-full w-full max-w-[520px] rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-[0_18px_44px_rgba(46,46,46,0.12)] sm:p-8">
+      <div className="flex max-h-full items-center justify-center overflow-hidden py-2 lg:justify-end">
+        <main key={pathname} className="pm-auth-enter my-auto w-full w-full max-w-[520px] rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-[0_18px_44px_rgba(46,46,46,0.12)] sm:p-7">
           {children}
         </main>
       </div>
