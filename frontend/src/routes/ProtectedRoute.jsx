@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 const FullScreenLoader = () => (
   <div style={{
     position: 'fixed', inset: 0,
-    background: '#fdfcfb',
+    background: 'rgb(var(--c-background))',
     display: 'flex', alignItems: 'center', justifyContent: 'center'
   }}>
     <div style={{

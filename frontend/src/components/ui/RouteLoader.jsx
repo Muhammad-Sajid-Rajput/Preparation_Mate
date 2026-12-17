@@ -14,7 +14,7 @@ const RouteLoader = ({ fullscreen = true }) => {
     <div style={{
       position: fullscreen ? 'fixed' : 'absolute',
       inset: 0,
-      background: '#fdfcfb',
+      background: 'rgb(var(--c-background))',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -25,7 +25,7 @@ const RouteLoader = ({ fullscreen = true }) => {
       <div style={{
         width: 36,
         height: 36,
-        border: '3px solid #e3e1d8',
+        border: '3px solid rgb(var(--c-outline-variant))',
         borderTop: '3px solid #1a6fd4', // primary theme color
         borderRadius: '50%',
         animation: 'route-spin 0.7s linear infinite',
@@ -33,7 +33,7 @@ const RouteLoader = ({ fullscreen = true }) => {
       <span style={{
         fontFamily: 'Inter, sans-serif',
         fontSize: 13,
-        color: '#6b6962',
+        color: 'rgb(var(--c-on-surface-variant))',
       }}>
         Loading...
       </span>

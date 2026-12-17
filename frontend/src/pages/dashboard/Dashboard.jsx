@@ -366,7 +366,7 @@ const Dashboard = () => {
             <div
               className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl"
               style={{
-                background: readinessScore === null ? '#6b6962'
+                background: readinessScore === null ? 'rgb(var(--c-on-surface-variant))'
                   : readinessScore >= 70 ? '#16A34A'
                     : readinessScore >= 40 ? '#D97706'
                       : '#DC2626',

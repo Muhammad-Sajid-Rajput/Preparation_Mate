@@ -436,7 +436,7 @@ const ActivePlan = () => {
         {/* Progress Bar in Header */}
         <div className="w-full">
           <div style={{
-            height: 6, background: '#f0f0ea', borderRadius: 3,
+            height: 6, background: 'rgb(var(--c-surface-container))', borderRadius: 3,
             overflow: 'hidden', marginTop: 8,
           }}>
             <div style={{
@@ -450,7 +450,7 @@ const ActivePlan = () => {
             }} />
           </div>
           <div className="mt-2">
-            <span style={{ fontSize: 12, color: '#6b6962', fontWeight: 600 }}>
+            <span style={{ fontSize: 12, color: 'rgb(var(--c-on-surface-variant))', fontWeight: 600 }}>
               {meta.completedTasks} of {meta.totalTasks} tasks complete · {expired ? `Plan ended ${formatDate(plan.examDate)}` : examToday ? 'Exam today' : `${meta.daysUntilExam} ${meta.daysUntilExam === 1 ? 'day' : 'days'} to exam`}
             </span>
           </div>
