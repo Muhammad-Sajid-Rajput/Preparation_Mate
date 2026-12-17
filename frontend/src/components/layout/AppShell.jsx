@@ -87,15 +87,15 @@ const AppShell = () => {
   return (
     <div className="relative h-dvh overflow-hidden bg-background text-on-surface flex flex-col font-sans">
       {/* Same soft paper shapes as the auth pages */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-56 h-[440px] w-[600px] rounded-full bg-surface-container" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-40 h-[340px] w-[460px] rounded-full bg-surface-container" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-56 h-[320px] w-[440px] rounded-full bg-surface-container/60" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-40 h-[260px] w-[360px] rounded-full bg-surface-container/60" />
       {/* Sidebar - Desktop Only */}
       <div className="hidden md:block">
         <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} notesCount={notesCount} dueTodayCount={dueTodayCount} />
       </div>
 
       {/* Main Content wrapper */}
-      <div className={`relative flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-150 ${
+      <div className={`relative z-10 flex-1 flex flex-col min-w-0 h-dvh overflow-hidden transition-all duration-150 ${
         sidebarCollapsed ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
       }`}>
         {/* Top Header */}
