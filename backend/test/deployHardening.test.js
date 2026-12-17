@@ -463,3 +463,11 @@ test('UI/UX Pro Max checklist basics stay in place', () => {
   assert.match(css, /:focus-visible \{\s*outline: 2px solid/, 'visible 2px keyboard focus')
   assert.match(css, /prefers-reduced-motion: reduce/, 'reduced motion respected')
 })
+
+test('deep UX pass: readable type, no iOS input zoom, themed selection', () => {
+  const css = read('frontend/src/index.css')
+  assert.match(css, /line-height: 1\.55/, 'body line height')
+  assert.match(css, /text-wrap: balance/, 'balanced headings')
+  assert.match(css, /::selection/, 'themed selection')
+  assert.match(css, /max-width: 767px[\s\S]*?font-size: 16px/, 'mobile inputs at 16px, no iOS zoom')
+})

@@ -124,7 +124,20 @@
 
 body {
   font-family: 'Inter', sans-serif;
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
   @apply bg-background text-on-surface antialiased;
+}
+/* Headings balance, paragraphs avoid orphan words */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Selection matches the graphite and paper theme */
+::selection { background: rgb(var(--c-action)); color: rgb(var(--c-on-action)); }
+/* Media never overflows its column */
+img, video, canvas, svg { max-width: 100%; }
+/* iOS zooms the page when a focused input is under 16px */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
 }
 
 .material-symbols-outlined {
