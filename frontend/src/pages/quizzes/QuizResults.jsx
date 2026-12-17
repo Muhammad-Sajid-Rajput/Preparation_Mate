@@ -224,8 +224,9 @@ const QuizResults = () => {
       )}
 
       <div className="mb-4 text-center">
-        <button onClick={() => navigate(ROUTES.QUIZZES)} className="text-[13px] font-bold text-primary hover:underline">
-          Back to quizzes
+        <button onClick={() => navigate(ROUTES.QUIZZES)} className="pm-back-link">
+          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
+          Back to Quizzes
         </button>
       </div>
 

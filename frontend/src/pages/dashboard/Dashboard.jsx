@@ -393,7 +393,7 @@ const Dashboard = () => {
             action={(
               <button
                 onClick={() => navigate(ROUTES.GAPS)}
-                className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5 min-h-[24px]"
+                className="pm-text-link min-h-[32px]"
               >
                 View All
                 <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">chevron_right</span>
@@ -488,7 +488,7 @@ const Dashboard = () => {
               action={recentQuizzes.length > 0 ? (
                 <button
                   onClick={() => navigate(ROUTES.QUIZZES)}
-                  className="text-primary text-[12px] font-bold hover:underline min-h-[24px]"
+                  className="pm-text-link min-h-[32px]"
                 >
                   All quizzes
                 </button>

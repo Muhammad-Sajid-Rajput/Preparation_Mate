@@ -124,7 +124,7 @@ const QuizGenerate = () => {
         subtitle="Create a custom assessment from your notes"
         action={
           <Link
-            className="text-on-surface hover:text-on-surface-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
+            className="pm-back-link"
             to={ROUTES.QUIZZES}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>

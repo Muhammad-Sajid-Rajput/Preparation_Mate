@@ -197,7 +197,7 @@ const InterviewHistory = () => {
       <div className="flex items-center justify-between pb-1 ">
         <Link
           to={ROUTES.INTERVIEW}
-          className="inline-flex items-center text-[13px] font-bold text-secondary hover:text-on-surface transition-colors"
+          className="pm-back-link"
         >
           <ArrowLeft size={14} className="mr-1" /> Back to Setup
         </Link>

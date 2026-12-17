@@ -8,7 +8,7 @@ import { ROUTES } from '../../constants/routes';
 const Shell = ({ title, children }) => (
   <div className="min-h-screen bg-background font-sans text-on-surface antialiased">
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-      <Link to={ROUTES.HOME} className="text-[13px] font-bold text-primary hover:underline">
+      <Link to={ROUTES.HOME} className="pm-back-link">
         Back to home
       </Link>
       <h1 className="mt-4 text-[28px] font-extrabold tracking-tight">{title}</h1>

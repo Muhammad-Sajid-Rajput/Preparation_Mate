@@ -132,7 +132,7 @@ const NoteDetail = () => {
  title={note.title}
  subtitle={
  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold text-secondary">
- <Link className="text-primary hover:underline flex items-center gap-1" to={ROUTES.NOTES}>
+ <Link className="pm-back-link" to={ROUTES.NOTES}>
  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_back</span>
  Back to My Notes
  </Link>

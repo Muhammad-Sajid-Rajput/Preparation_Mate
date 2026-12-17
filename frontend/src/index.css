@@ -329,6 +329,21 @@ button { transition: background-color 180ms ease, color 180ms ease, border-color
 }
 
 /* Section Label: 3px left accent + bold label */
+/* One link style everywhere: graphite, semibold, underline only on hover,
+   offset so it never strikes through descenders or the arrow icon */
+.pm-text-link {
+  @apply inline-flex items-center gap-1 text-[13px] font-bold text-on-surface;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.pm-text-link:hover { text-decoration: underline; }
+.pm-back-link {
+  @apply inline-flex items-center gap-1.5 text-[13px] font-bold text-secondary transition-colors;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.pm-back-link:hover { @apply text-on-surface; text-decoration: underline; }
+
 .pm-section-label {
   @apply flex items-center gap-2;
   padding-left: 10px;
