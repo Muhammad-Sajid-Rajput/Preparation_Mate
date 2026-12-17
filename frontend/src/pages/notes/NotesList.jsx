@@ -273,7 +273,7 @@ const NotesList = () => {
           disabled={status === 'pending'}
           title={status === 'pending' ? 'Wait for processing to finish' : `Ask AI about ${note.title}`}
           onClick={() => navigate(ROUTES.CHAT, { state: { noteId: note.id, noteTitle: note.title } })}
-          className="inline-flex h-10 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg border border-outline bg-surface px-3 text-[13px] font-bold text-on-primary-fixed-variant transition-all hover:border-on-surface hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3 text-[13px] font-bold text-white transition-all hover:bg-accent/85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Bot size={15} aria-hidden="true" />
           Ask AI

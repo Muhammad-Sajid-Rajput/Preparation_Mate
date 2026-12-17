@@ -15,7 +15,7 @@ const Button = ({
   
   const variants = {
     primary: 'bg-action text-on-action hover:bg-action/85 transition-colors',
-    secondary: 'bg-surface-container-lowest hover:bg-surface-container-low text-on-surface border border-outline-variant transition-colors',
+    secondary: 'bg-accent hover:bg-accent/85 text-white border border-accent transition-colors',
     ghost: 'bg-transparent hover:bg-surface-container-low text-on-surface transition-colors',
     danger: 'bg-danger hover:bg-danger/90 text-white transition-colors',
   };
