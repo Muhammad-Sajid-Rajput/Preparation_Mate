@@ -224,7 +224,7 @@ const NoteDetail = () => {
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">calendar_add_on</span>
  Add to Study Plan
  </Button>
- <button disabled={isDeleting} onClick={() => setShowConfirm(true)} className="h-9 px-3 border border-transparent text-danger font-semibold rounded-lg flex items-center gap-1.5 text-[13px] hover:bg-danger-light hover:border-danger/30 transition-colors disabled:opacity-50">
+ <button disabled={isDeleting} onClick={() => setShowConfirm(true)} className="h-9 px-3 border border-danger/30 bg-surface-container-lowest text-danger font-semibold rounded-lg flex items-center gap-1.5 text-[13px] hover:bg-danger-light hover:border-danger/30 transition-colors disabled:opacity-50">
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">delete</span>
  Delete Note
  </button>

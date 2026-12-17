@@ -363,7 +363,7 @@ button { transition: background-color 180ms ease, color 180ms ease, border-color
 }
 
 .premium-btn-primary {
-  @apply bg-action text-on-action rounded-full hover:bg-primary/90 transition-colors duration-200;
+  @apply bg-action text-on-action rounded-lg hover:bg-action/85 transition-colors duration-200;
 }
 
 .premium-btn-secondary {

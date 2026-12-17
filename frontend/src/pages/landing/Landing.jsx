@@ -652,7 +652,7 @@ const Landing = () => {
                 {primaryCta ? (
                   <Link
                     to={primaryCta.to}
-                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-action px-8 py-3.5 text-sm font-extrabold text-on-action transition hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="mt-9 inline-flex items-center gap-2 rounded-lg bg-action px-8 py-3.5 text-sm font-extrabold text-on-action transition hover:-translate-y-0.5 active:scale-[0.98]"
                   >
                     {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                   </Link>

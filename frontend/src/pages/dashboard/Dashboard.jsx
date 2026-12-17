@@ -356,7 +356,7 @@ const Dashboard = () => {
             <p className="text-[15px] font-bold text-on-surface leading-tight">Plan ended</p>
             <button
               onClick={() => navigate(ROUTES.PLANNER_CREATE)}
-              className="text-primary text-[12px] font-bold hover:underline text-left mt-1 min-h-[24px]"
+              className="pm-text-link mt-1 min-h-[32px]"
             >
               Create a new plan
             </button>

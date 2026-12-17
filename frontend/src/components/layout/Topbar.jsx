@@ -143,7 +143,7 @@ const Topbar = ({ notes }) => {
                 className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-danger hover:bg-danger/10 focus-visible:bg-danger/10 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">logout</span>
-                Log out
+                Sign out
               </button>
             </div>
           )}

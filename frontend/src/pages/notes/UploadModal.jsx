@@ -173,7 +173,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
       >
         {/* HEADER */}
         <div className="flex justify-between items-center pb-4 mb-4 border-b border-outline-variant select-none">
-          <h2 className="text-[16px] font-bold text-on-surface ">Upload Notes</h2>
+          <h2 className="text-[16px] font-bold text-on-surface ">Upload note</h2>
           {(uploadState !== 'uploading' && uploadState !== 'processing') && (
             <button
               type="button"

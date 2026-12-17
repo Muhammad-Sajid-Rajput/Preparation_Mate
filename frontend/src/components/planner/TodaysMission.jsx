@@ -122,7 +122,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </p>
  <button
  onClick={() => navigate(ROUTES.PLANNER_CREATE)}
- className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5"
+ className="pm-text-link min-h-[32px]"
  >
  Create New Plan
  </button>
@@ -153,7 +153,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </p>
  <button
  onClick={() => navigate(ROUTES.PLANNER_CREATE)}
- className="text-primary text-[12px] font-bold hover:underline flex items-center gap-0.5"
+ className="pm-text-link min-h-[32px]"
  >
  Create a study plan
  </button>

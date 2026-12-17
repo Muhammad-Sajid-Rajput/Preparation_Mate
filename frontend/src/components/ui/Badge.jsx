@@ -11,7 +11,7 @@ const Badge = ({ variant = 'brand', children, className = '', ...props }) => {
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wider ${styles[variant]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider ${styles[variant]} ${className}`}
       {...props}
     >
       {children}
