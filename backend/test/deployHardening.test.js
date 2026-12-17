@@ -435,8 +435,7 @@ test('logo is the open book with amber bolt everywhere, no bolt icon brand marks
   assert.match(logo, /#d97706/, 'amber bolt in logo')
   assert.match(read('frontend/public/favicon.svg'), /#d97706/, 'amber bolt in favicon')
   for (const f of ['frontend/src/components/layout/Sidebar.jsx', 'frontend/src/components/layout/Topbar.jsx',
-    'frontend/src/pages/landing/Landing.jsx', 'frontend/src/pages/auth/Login.jsx',
-    'frontend/src/pages/auth/Register.jsx']) {
+    'frontend/src/pages/landing/Landing.jsx', 'frontend/src/pages/auth/AuthShell.jsx']) {
     const s = read(f)
     assert.match(s, /<Logo /, `${f} uses the Logo component`)
     assert.ok(!/"bolt"|>bolt</.test(s), `${f} has no old bolt brand mark`)
