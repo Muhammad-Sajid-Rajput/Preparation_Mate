@@ -88,10 +88,7 @@ const AppShell = () => {
   }, [location.pathname]);
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-background text-on-surface font-sans">
-      {/* Same soft paper shapes as the auth pages */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-56 h-[320px] w-[440px] rounded-full bg-surface-container/60" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-40 h-[260px] w-[360px] rounded-full bg-surface-container/60" />
+    <div className="h-dvh overflow-hidden bg-background pm-app-bg text-on-surface font-sans">
       {/* Sidebar - Desktop Only */}
       <div className="hidden md:block">
         <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} notesCount={notesCount} dueTodayCount={dueTodayCount} />
