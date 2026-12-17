@@ -196,7 +196,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </p>
  <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-1">
  <div
- className="h-full bg-action rounded-full transition-all duration-300"
+ className="h-full bg-accent rounded-full transition-all duration-300"
  style={{ width: `${progressPercent}%` }}
  />
  </div>
@@ -256,7 +256,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1.5 mb-4">
  <div
- className="h-full bg-action rounded-full transition-all duration-300"
+ className="h-full bg-accent rounded-full transition-all duration-300"
  style={{ width: `${progressPercent}%` }}
  />
  </div>

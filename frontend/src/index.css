@@ -20,6 +20,7 @@
   --c-background: 253 252 251;
   --c-on-background: 46 46 46;
   --c-primary: 46 46 46;
+  --c-accent: 217 119 6;
   --c-action: 46 46 46;
   --c-on-action: 253 252 251;
   --c-primary-dark: 30 30 30;
@@ -80,6 +81,7 @@
   --c-background: 24 23 22;
   --c-on-background: 240 238 232;
   --c-primary: 240 238 232;
+  --c-accent: 245 158 11;
   --c-action: 240 238 232;
   --c-on-action: 36 35 33;
   --c-primary-dark: 184 181 172;
@@ -132,7 +134,7 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 /* Selection matches the graphite and paper theme */
-::selection { background: rgb(var(--c-action)); color: rgb(var(--c-on-action)); }
+::selection { background: rgb(var(--c-accent)); color: #fff; }
 /* Media never overflows its column */
 img, video, canvas, svg { max-width: 100%; }
 /* iOS zooms the page when a focused input is under 16px */
@@ -342,12 +344,12 @@ button { transition: background-color 180ms ease, color 180ms ease, border-color
   text-decoration: none;
   text-underline-offset: 3px;
 }
-.pm-back-link:hover { @apply text-on-surface; text-decoration: underline; }
+.pm-back-link:hover { color: rgb(var(--c-accent)); text-decoration: underline; }
 
 .pm-section-label {
   @apply flex items-center gap-2;
   padding-left: 10px;
-  border-left: 3px solid rgb(var(--c-action));
+  border-left: 3px solid rgb(var(--c-accent));
 }
 
 /* Premium Styling Systems (Landing Page Theme Compatibility) */
@@ -428,7 +430,7 @@ a:focus-visible,
 [role="button"]:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
+  box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.45);
 }
 
 /* Fields sit one step below the card they are on: tinted fill, visible
@@ -456,7 +458,7 @@ select:focus,
 
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible {
-  box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.35);
+  box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.45);
 }
 
 /* Forced-colors mode strips box-shadow rings; use a real outline. */

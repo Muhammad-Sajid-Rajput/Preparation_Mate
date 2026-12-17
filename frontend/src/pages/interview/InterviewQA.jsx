@@ -271,7 +271,7 @@ const InterviewQA = () => {
           aria-label="Questions answered"
         >
           <div
-            className="h-full bg-action rounded-full transition-all duration-300"
+            className="h-full bg-accent rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           ></div>
         </div>

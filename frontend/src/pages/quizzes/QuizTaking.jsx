@@ -194,7 +194,7 @@ const QuizTaking = () => {
           </div>
 
           <div className="w-full h-[4px] bg-surface-container flex" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0} aria-valuemax={totalQuestions} aria-label="Questions answered">
-            <div className="h-full bg-action rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-accent rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
           </div>
 
           {/* Question palette */}
