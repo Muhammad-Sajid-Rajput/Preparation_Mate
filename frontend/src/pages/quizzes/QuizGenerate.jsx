@@ -170,7 +170,7 @@ const QuizGenerate = () => {
                     {/* Note Selector Dropdown */}
                     <div className="space-y-2.5">
                       <div className="">
-                        <label className="text-sm font-semibold text-on-surface">Select Source Note</label>
+                        <label className="text-sm font-semibold text-on-surface">Source note</label>
                       </div>
                       {loadingNotes ? (
                         <div className="relative">

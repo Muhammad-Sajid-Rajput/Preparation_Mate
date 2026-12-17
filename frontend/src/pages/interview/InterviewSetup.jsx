@@ -112,7 +112,7 @@ const InterviewSetup = () => {
           <form onSubmit={handleGenerate} className="space-y-5">
             {/* Field 1: Role Selection */}
             <div className="space-y-2">
-              <label className="block text-[13px] font-bold text-on-surface ">Target Role</label>
+              <label className="block text-[13px] font-bold text-on-surface ">Target role</label>
               <input
                 type="text"
                 value={role}

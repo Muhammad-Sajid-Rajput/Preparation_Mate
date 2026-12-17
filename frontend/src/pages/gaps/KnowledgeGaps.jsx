@@ -397,7 +397,7 @@ const KnowledgeGaps = () => {
       </p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         <Button variant="primary" onClick={() => navigate(ROUTES.NOTES)}>
-          {zeroNotes ? 'Upload a note' : 'Go to my notes'}
+          {zeroNotes ? 'Upload a note' : 'Go to My Notes'}
         </Button>
         {!zeroNotes && (
           <Button variant="secondary" onClick={() => navigate(ROUTES.QUIZ_GENERATE)}>
