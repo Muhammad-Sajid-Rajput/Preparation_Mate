@@ -321,7 +321,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </div>
             </div>
             <div className="space-y-3">
-              <div className="w-full h-[8px] bg-surface-container rounded-full overflow-hidden">
+              <div className="w-full h-[8px] bg-surface-container rounded-full overflow-hidden" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
                 <div
                   className="h-full rounded-full transition-all duration-200"
                   style={{ width: `${progress}%`, background: 'rgb(var(--c-primary))' }}

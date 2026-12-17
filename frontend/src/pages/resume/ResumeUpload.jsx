@@ -236,7 +236,7 @@ const ResumeUpload = () => {
                   <span>Uploading {file?.name}...</span>
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </div>
-                <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
                   <div
                     className="h-full rounded-full transition-all duration-150"
                     style={{ width: `${progress}%`, background: 'rgb(var(--c-primary))' }}
