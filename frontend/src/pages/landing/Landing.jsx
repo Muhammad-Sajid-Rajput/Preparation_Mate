@@ -299,8 +299,6 @@ const Landing = () => {
       {/* Ambient background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-surface-container blur-[130px]" />
-        <div className="absolute right-[-180px] top-[900px] h-[420px] w-[420px] rounded-full bg-success/10 blur-[120px]" />
-        <div className="absolute left-[-180px] top-[2100px] h-[420px] w-[420px] rounded-full bg-primary-container/10 blur-[120px]" />
         <div
           className="absolute inset-x-0 top-0 h-[820px] opacity-[0.5]"
           style={{
@@ -654,7 +652,7 @@ const Landing = () => {
           <Reveal className="mx-auto max-w-7xl">
             <div className="relative overflow-hidden rounded-[2rem] bg-surface-container px-6 py-16 text-center text-on-surface border border-outline-variant sm:px-12">
               <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-surface-container-high/60 blur-3xl" />
-              <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-success/25 blur-3xl" />
+              <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-surface-container-high/60 blur-3xl" />
               <div className="relative">
                 <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-lowest border border-outline-variant">
                   <Icon name="bolt" className="text-[30px]" />
