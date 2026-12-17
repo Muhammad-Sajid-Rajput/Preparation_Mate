@@ -341,7 +341,7 @@ const NotesList = () => {
                 type="button"
                 onClick={() => navigate(`/app/notes/${note.id}`)}
                 title={note.title}
-                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface line-clamp-2 [overflow-wrap:anywhere] transition-colors group-hover:text-on-surface"
+                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface truncate transition-colors group-hover:text-on-surface"
               >
                 {note.title}
               </button>
@@ -515,7 +515,7 @@ const NotesList = () => {
     if (visibleNotes.length === 0) return renderNoResults();
 
     return (
-      <div className="animate-fade-up grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 min-[1600px]:grid-cols-4">
+      <div className="animate-fade-up grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visibleNotes.map(renderCard)}
         {!isFiltering && renderAddCard()}
       </div>

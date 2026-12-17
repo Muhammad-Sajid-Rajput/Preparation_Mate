@@ -85,6 +85,7 @@ const renderLines = (text, keyPrefix) => {
       blocks.push(
         <Tag
           key={`${keyPrefix}-l${blocks.length}`}
+          start={list.type === 'ol' && list.start > 1 ? list.start : undefined}
           className={`${list.type === 'ol' ? 'list-decimal' : 'list-disc'} pl-5 space-y-1.5 my-2.5`}
         >
           {list.items.map((item, i) => (
@@ -164,12 +165,17 @@ const renderLines = (text, keyPrefix) => {
     }
 
     const bullet = line.match(/^[-*+]\s+(.*)$/);
-    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    const numbered = line.match(/^(\d+)[.)]\s+(.*)$/);
     if (bullet || numbered) {
       flushParagraph();
       const type = numbered ? 'ol' : 'ul';
-      if (!list || list.type !== type) { flushList(); list = { type, items: [] }; }
-      list.items.push((bullet || numbered)[1]);
+      if (!list || list.type !== type) {
+        flushList();
+        // Preserve the source numbering when a list was split by blank
+        // lines or intervening text, so items never all render as 1.
+        list = { type, items: [], start: numbered ? parseInt(numbered[1], 10) : 1 };
+      }
+      list.items.push(bullet ? bullet[1] : numbered[2]);
       continue;
     }
 
