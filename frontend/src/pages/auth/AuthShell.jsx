@@ -51,7 +51,7 @@ const Showcase = () => (
         <img
           src="/images/preparation-mate-study-illustration.webp"
           alt=""
-          className="w-full max-w-[400px] object-contain mix-blend-multiply dark:mix-blend-normal dark:rounded-2xl"
+          className="w-full max-w-[400px] object-contain"
         />
       </div>
     </div>
