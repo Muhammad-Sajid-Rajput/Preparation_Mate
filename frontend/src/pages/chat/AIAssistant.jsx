@@ -770,7 +770,7 @@ const AIAssistant = () => {
                     type="submit"
                     disabled={!input.trim()}
                     aria-label="Send message"
-                    className="w-10 h-10 bg-action hover:bg-action-dark text-on-action rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="w-10 h-10 bg-action hover:bg-action-dark text-on-action rounded-xl flex items-center justify-center shrink-0 disabled:bg-accent/45 disabled:text-white disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">send</span>
                   </button>

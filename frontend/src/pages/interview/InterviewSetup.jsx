@@ -139,7 +139,7 @@ const InterviewSetup = () => {
                     className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       level === lvl
                         ? 'bg-action text-on-action  '
-                        : 'border border-outline bg-surface-container text-secondary hover:bg-surface-container '
+                        : 'border border-accent/50 bg-accent/10 text-accent hover:bg-accent/20 '
                     }`}
                   >
                     {EXPERIENCE_LEVEL_LABEL[lvl] || lvl}
@@ -191,7 +191,7 @@ const InterviewSetup = () => {
                     className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       count === c
                         ? 'bg-action text-on-action  '
-                        : 'border border-outline bg-surface-container text-secondary hover:bg-surface-container '
+                        : 'border border-accent/50 bg-accent/10 text-accent hover:bg-accent/20 '
                     }`}
                   >
                     {c}

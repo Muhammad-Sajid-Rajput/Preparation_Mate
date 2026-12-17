@@ -14,7 +14,7 @@ const Button = ({
   const baseStyle = 'inline-flex items-center justify-center font-semibold rounded-lg transition-all outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
-    primary: 'bg-action text-on-action hover:bg-action/85 transition-colors',
+    primary: 'bg-action text-on-action hover:bg-action/85 transition-colors disabled:bg-accent/45 disabled:text-white disabled:opacity-100',
     secondary: 'bg-accent hover:bg-accent/85 text-white border border-accent transition-colors',
     ghost: 'bg-transparent hover:bg-surface-container-low text-on-surface transition-colors',
     danger: 'bg-danger hover:bg-danger/90 text-white transition-colors',

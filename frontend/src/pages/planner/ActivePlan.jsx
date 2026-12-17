@@ -472,7 +472,7 @@ const ActivePlan = () => {
           <button
             onClick={() => setShowPastPlan((v) => !v)}
             aria-expanded={showPastPlan}
-            className="shrink-0 h-btn_height_default px-4 border border-outline rounded-lg font-bold text-[13px] text-secondary duration-200">
+            className="shrink-0 h-btn_height_default px-4 border border-accent bg-accent rounded-lg font-bold text-[13px] text-white hover:bg-accent/85 duration-200">
             {showPastPlan ? 'Hide past plan' : 'View past plan'}
           </button>
         </div>
