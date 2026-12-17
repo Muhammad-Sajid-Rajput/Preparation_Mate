@@ -385,7 +385,7 @@ test('Heptabase theme covers every page: no navy, gradients, or coloured shadows
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8')
     assert.ok(!/#000926|#0F52BA|#D6E6F3/i.test(src), `${path.relative(root, f)} still has old navy/blue`)
-    assert.ok(!src.includes('bg-gradient'), `${path.relative(root, f)} still has a gradient`)
+    assert.ok(!src.includes('bg-gradient') && !src.includes('linear-gradient(rgb(var(--c-primary)'), `${path.relative(root, f)} still has a gradient`)
     assert.ok(!src.includes('shadow-primary'), `${path.relative(root, f)} still has a coloured shadow`)
   }
 })

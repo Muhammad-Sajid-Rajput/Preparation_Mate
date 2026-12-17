@@ -296,19 +296,6 @@ const Landing = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background font-sans text-on-surface antialiased">
-      {/* Ambient background */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-surface-container blur-[130px]" />
-        <div
-          className="absolute inset-x-0 top-0 h-[820px] opacity-[0.5]"
-          style={{
-            backgroundImage: 'linear-gradient(rgb(var(--c-primary) / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c-primary) / 0.05) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            maskImage: 'linear-gradient(to bottom, black, transparent)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black, transparent)',
-          }}
-        />
-      </div>
 
       {/* NAV */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-outline-variant/70 bg-surface/80 backdrop-blur-xl">
