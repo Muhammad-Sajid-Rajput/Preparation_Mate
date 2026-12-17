@@ -21,7 +21,7 @@ export const EXPERIENCE_LEVEL_LABEL = {
 const MASTERY_LEVEL = {
   CRITICAL:    { label: 'Critical',    max: 40,  color: '#DC2626' },
   NEEDS_WORK:  { label: 'Needs work',  max: 60,  color: '#D97706' },
-  GOOD:        { label: 'Good',        max: 80,  color: '#1a6fd4' },
+  GOOD:        { label: 'Good',        max: 80,  color: '#2e2e2e' },
   MASTERED:    { label: 'Mastered',    max: 100, color: '#16A34A' },
 }
 

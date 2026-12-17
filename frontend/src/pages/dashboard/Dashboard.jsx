@@ -244,7 +244,7 @@ const Dashboard = () => {
                   className="flex flex-col items-center gap-1"
                   title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}
                 >
-                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-warning' : 'bg-surface-container'}`} />
+                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-on-surface ring-offset-1 ' : ''}${day.active ? 'bg-warning' : 'bg-surface-container'}`} />
                   <span className="text-[12px] font-bold text-secondary">{label}</span>
                 </div>
               );
@@ -324,7 +324,7 @@ const Dashboard = () => {
           onClick={() => navigate(ROUTES.NOTES)}
           value={notesCount}
           icon="description"
-          accentColor="#1a6fd4"
+          accentColor="rgb(var(--c-on-surface))"
         />
         <StatCard
           title="Quizzes taken (lifetime)"

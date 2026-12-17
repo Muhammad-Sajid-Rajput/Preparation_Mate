@@ -269,7 +269,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  : task.type === 'review' ? RefreshCw
  : CheckSquare;
  const colorClass = task.type === 'read' ? 'text-on-surface'
- : task.type === 'quiz' ? 'text-[#1a6fd4]'
+ : task.type === 'quiz' ? 'text-on-surface'
  : task.type === 'review' ? 'text-[#D97706]'
  : 'text-secondary';
  const isSelected = (task.id || task._id) === selectedTaskId;

@@ -443,7 +443,7 @@ const ActivePlan = () => {
               height: '100%',
               width: `${meta.progressPct}%`,
               background: meta.progressPct >= 80 ? '#16A34A'
-                        : meta.progressPct >= 40 ? '#1a6fd4'
+                        : meta.progressPct >= 40 ? 'rgb(var(--c-on-surface))'
                         : '#BA1A1A',
               borderRadius: 3,
               transition: 'width 0.5s ease',
@@ -662,7 +662,7 @@ const ActivePlan = () => {
                           if (status === 'none') return null;
                           const dotColor = status === 'complete' ? '#16A34A'
                                          : status === 'partial' ? '#D97706'
-                                         : status === 'pending' ? '#1a6fd4'
+                                         : status === 'pending' ? 'rgb(var(--c-on-surface))'
                                          : '#BA1A1A';
                           return (
                             <div
@@ -768,7 +768,7 @@ const ActivePlan = () => {
                                    : task.type === 'review' ? RefreshCw
                                    : CheckSquare;
                         const colorClass = task.type === 'read' ? 'text-on-surface'
-                                         : task.type === 'quiz' ? 'text-[#1a6fd4]'
+                                         : task.type === 'quiz' ? 'text-on-surface'
                                          : task.type === 'review' ? 'text-[#D97706]'
                                          : 'text-secondary';
                         return <Icon className={`w-4 h-4 shrink-0 ${colorClass}`} />;
@@ -811,7 +811,7 @@ const ActivePlan = () => {
                       <div className="flex flex-col items-end gap-1 select-none">
                         <span className={`px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${
                           task.type === 'read' ? 'bg-surface-container text-on-surface'
-                          : task.type === 'quiz' ? 'bg-[#1a6fd4]/10 text-[#1a6fd4]'
+                          : task.type === 'quiz' ? 'bg-surface-container text-on-surface'
                           : task.type === 'review' ? 'bg-[#D97706]/10 text-[#D97706]'
                           : 'bg-secondary/10 text-secondary'
                         }`}>

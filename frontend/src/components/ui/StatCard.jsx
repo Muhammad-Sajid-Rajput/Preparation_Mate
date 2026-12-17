@@ -17,7 +17,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
           {title}
         </span>
         {icon && (
-          <span aria-hidden="true" className="material-symbols-outlined !text-[18px]" style={{ color: accentColor || '#1a6fd4' }}>
+          <span aria-hidden="true" className="material-symbols-outlined !text-[18px]" style={{ color: accentColor || 'rgb(var(--c-on-surface))' }}>
             {typeof icon === 'string' ? icon : null}
           </span>
         )}
