@@ -61,7 +61,7 @@ const Bar = ({ label, detail, pct, tone }) => (
 const ProductPreview = () => (
   <div className="relative mx-auto w-full max-w-5xl">
     <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-gradient-to-r from-primary/25 via-primary-container/20 to-success/20 blur-2xl" />
-    <div className="relative overflow-hidden rounded-2xl border border-outline-variant bg-surface/95 shadow-[0_40px_100px_rgba(15,82,186,0.22)] backdrop-blur">
+    <div className="relative overflow-hidden rounded-2xl border border-outline-variant bg-surface/95 shadow-none backdrop-blur">
       <div className="flex h-11 items-center justify-between border-b border-outline-variant bg-surface-container-low px-4">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="h-3 w-3 rounded-full bg-danger/70" />
@@ -78,21 +78,21 @@ const ProductPreview = () => (
 
       <div className="grid grid-cols-1 text-left md:grid-cols-12">
         {/* Mini sidebar */}
-        <div className="hidden flex-col gap-1 bg-gradient-to-b from-[#000926] to-[#0F52BA] p-4 text-white md:col-span-3 md:flex" aria-hidden="true">
+        <div className="hidden flex-col gap-1 bg-surface-container p-4 text-on-surface border-r border-outline-variant md:col-span-3 md:flex" aria-hidden="true">
           <div className="mb-4 flex items-center gap-2">
             <Icon name="bolt" className="text-[20px]" />
             <span className="text-sm font-extrabold tracking-tight">Preparation Mate</span>
           </div>
           {[['dashboard', 'Dashboard', true], ['description', 'My Notes'], ['quiz', 'Quizzes'], ['psychology', 'Knowledge Gaps'], ['calendar_today', 'Study Planner'], ['smart_toy', 'AI Assistant']].map(([icon, label, active]) => (
-            <span key={label} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-bold ${active ? 'bg-white/20 shadow-inner' : 'text-white/75'}`}>
+            <span key={label} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-bold ${active ? 'bg-surface-container-lowest border border-outline-variant' : 'text-on-surface-variant'}`}>
               <Icon name={icon} className="text-[18px]" /> {label}
             </span>
           ))}
-          <div className="mt-auto rounded-xl bg-white/10 p-3">
+          <div className="mt-auto rounded-xl bg-surface-container-lowest border border-outline-variant p-3">
             <p className="flex items-center gap-1.5 text-[13px] font-extrabold">
               <Icon name="local_fire_department" className="text-[18px] text-warning" /> 6 day streak
             </p>
-            <p className="mt-1 text-[12px] font-medium text-white/70">From real study activity days only.</p>
+            <p className="mt-1 text-[12px] font-medium text-on-surface-variant">From real study activity days only.</p>
           </div>
         </div>
 
@@ -316,7 +316,7 @@ const Landing = () => {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-outline-variant/70 bg-surface/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Preparation Mate home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#000926] to-primary text-white shadow-lg shadow-primary/30">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-on-surface text-background">
               <Icon name="bolt" className="text-[20px]" />
             </span>
             <span className="text-[16px] font-extrabold tracking-tight">Preparation Mate</span>
@@ -457,7 +457,7 @@ const Landing = () => {
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
               {bento.map((f, i) => (
                 <Reveal key={f.title} delay={(i % 3) * 80} className={f.span}>
-                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-[0_14px_45px_rgba(15,82,186,0.06)] backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-[0_24px_60px_rgba(15,82,186,0.14)]">
+                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-none backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 ">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/30">
                       <Icon name={f.icon} className="text-[24px]" />
                     </div>
@@ -559,10 +559,10 @@ const Landing = () => {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Reveal>
                 <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
-                  <div className="bg-gradient-to-r from-[#000926] to-primary p-7 text-white">
+                  <div className="bg-surface-container p-7 text-on-surface border-b border-outline-variant">
                     <Icon name="record_voice_over" className="text-[32px]" />
                     <h3 className="mt-3 text-xl font-extrabold tracking-tight">Mock interviews that feel real</h3>
-                    <p className="mt-1.5 text-sm font-medium leading-relaxed text-white/80">
+                    <p className="mt-1.5 text-sm font-medium leading-relaxed text-on-surface-variant">
                       Pick any role in any field and a level, or paste a job description. Answer by voice or text.
                     </p>
                   </div>
@@ -581,10 +581,10 @@ const Landing = () => {
               </Reveal>
               <Reveal delay={120}>
                 <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
-                  <div className="bg-gradient-to-r from-primary to-success p-7 text-white">
+                  <div className="bg-surface-container p-7 text-on-surface border-b border-outline-variant">
                     <Icon name="description" className="text-[32px]" />
                     <h3 className="mt-3 text-xl font-extrabold tracking-tight">Resume review with a paper trail</h3>
-                    <p className="mt-1.5 text-sm font-medium leading-relaxed text-white/85">
+                    <p className="mt-1.5 text-sm font-medium leading-relaxed text-on-surface-variant">
                       ATS style scoring that shows its work instead of asking for blind trust.
                     </p>
                   </div>
@@ -652,28 +652,28 @@ const Landing = () => {
         {/* FINAL CTA */}
         <section className="px-4 pb-24 pt-4 sm:px-6 lg:px-8">
           <Reveal className="mx-auto max-w-7xl">
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#000926] via-primary to-primary-container px-6 py-16 text-center text-white shadow-[0_40px_100px_rgba(15,82,186,0.35)] sm:px-12">
+            <div className="relative overflow-hidden rounded-[2rem] bg-surface-container px-6 py-16 text-center text-on-surface border border-outline-variant sm:px-12">
               <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
               <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-success/25 blur-3xl" />
               <div className="relative">
-                <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-inner backdrop-blur">
+                <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-lowest border border-outline-variant">
                   <Icon name="bolt" className="text-[30px]" />
                 </span>
                 <h2 className="mx-auto mt-6 max-w-2xl text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
                   Your next study session can start with your weakest topic.
                 </h2>
-                <p className="mx-auto mt-4 max-w-xl text-base font-medium leading-relaxed text-white/85">
+                <p className="mx-auto mt-4 max-w-xl text-base font-medium leading-relaxed text-on-surface-variant">
                   Upload one PDF, take one honest quiz, and see exactly what to fix first.
                 </p>
                 {primaryCta ? (
                   <Link
                     to={primaryCta.to}
-                    className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-extrabold text-primary shadow-2xl transition hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 active:scale-[0.98]"
                   >
                     {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                   </Link>
                 ) : (
-                  <span aria-hidden="true" className="mt-9 inline-block h-[50px] w-[196px] animate-pulse rounded-xl bg-white/25" />
+                  <span aria-hidden="true" className="mt-9 inline-block h-[50px] w-[196px] animate-pulse rounded-xl bg-surface-container-high" />
                 )}
               </div>
             </div>
@@ -686,7 +686,7 @@ const Landing = () => {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
           <div className="md:col-span-2">
             <Link to="/" aria-label="Preparation Mate home" className="inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-80">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#000926] to-primary text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-on-surface text-background">
                 <Icon name="bolt" className="text-[20px]" />
               </span>
               <span className="text-[16px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
