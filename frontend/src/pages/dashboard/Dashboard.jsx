@@ -227,7 +227,7 @@ const Dashboard = () => {
         action={(
         <div className="flex items-center gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 self-start md:self-auto">
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-amber-600">
+            <div className="flex items-center gap-1 text-warning">
               <span aria-hidden="true" className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
               <span className="font-data-mono text-[22px] font-bold leading-none">{streak}</span>
             </div>
@@ -244,7 +244,7 @@ const Dashboard = () => {
                   className="flex flex-col items-center gap-1"
                   title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}
                 >
-                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-amber-500' : 'bg-primary-fixed'}`} />
+                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-warning' : 'bg-primary-fixed'}`} />
                   <span className="text-[12px] font-bold text-secondary">{label}</span>
                 </div>
               );
@@ -331,7 +331,7 @@ const Dashboard = () => {
           onClick={() => navigate(ROUTES.QUIZZES)}
           value={quizCount}
           icon="quiz"
-          accentColor="#7C3AED"
+          accentColor="#2e2e2e"
         />
         <StatCard
           title={scored.length ? `Avg score, lifetime (${scored.length} scored)` : 'Avg score (lifetime)'}
@@ -546,7 +546,7 @@ const Dashboard = () => {
           <div className="space-y-4">
             {activities.map((act) => (
               <div key={act.id} className="flex gap-4 items-center">
-                <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-primary' : 'bg-green-500'}`} />
+                <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-primary' : 'bg-success'}`} />
                 <div className="min-w-0">
                   <p className="text-body font-semibold text-on-surface truncate">{act.text}</p>
                   <p className="text-[12px] text-secondary">{act.meta} · {formatTime(act.timestamp, nowMs)}</p>

@@ -13,7 +13,7 @@ export const ToastProvider = ({ children }) => {
         position="top-right"
         toastOptions={{
           style: {
-            background: 'rgba(255, 255, 255, 0.92)',
+            background: 'rgba(253, 252, 251, 0.95)',
             backdropFilter: 'blur(12px)',
             border: '1px solid #e3e1d8',
             color: '#2e2e2e',
@@ -22,7 +22,7 @@ export const ToastProvider = ({ children }) => {
             fontFamily: 'Inter, sans-serif',
             borderRadius: '12px',
             padding: '10px 14px',
-            boxShadow: '0 10px 30px rgba(15,82,186,0.08)',
+            boxShadow: '0 10px 30px rgba(46,46,46,0.10)',
           },
           success: {
             iconTheme: {

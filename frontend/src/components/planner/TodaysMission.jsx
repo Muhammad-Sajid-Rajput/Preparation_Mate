@@ -132,7 +132,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  if (!planTasks && !mission && missionError) {
  return (
- <div className="p-5 border border-red-200 rounded-xl bg-red-50 text-left">
+ <div className="p-5 border border-danger/30 rounded-xl bg-danger-light text-left">
  <h4 className="text-[13px] font-bold uppercase tracking-wider text-danger mb-2">Today's Mission</h4>
  <p className="text-xs text-danger font-semibold mb-3">Could not load today's mission. This is a loading problem, not an empty plan.</p>
  <button onClick={() => { setMissionError(false); setLoading(true); setReloadKey((k) => k + 1); }} className="text-primary text-[12px] font-bold hover:underline">Retry</button>
@@ -163,12 +163,12 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  if (allDone && compact) {
  return (
- <div className="p-5 border border-outline rounded-xl bg-emerald-50 text-left">
- <div className="flex items-center gap-2 text-emerald-600 mb-2">
+ <div className="p-5 border border-outline rounded-xl bg-success-light text-left">
+ <div className="flex items-center gap-2 text-success mb-2">
  <Target className="w-5 h-5" />
  <h4 className="text-[13px] font-bold uppercase tracking-wider">Today's Mission</h4>
  </div>
- <p className="text-xs text-emerald-800 font-bold flex items-center gap-1.5">
+ <p className="text-xs text-success font-bold flex items-center gap-1.5">
  <span aria-hidden="true" className="material-symbols-outlined text-[16px] font-bold">check_circle</span>
  All done for today! Great work.
  </p>
@@ -223,7 +223,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </div>
  <div className="flex items-center gap-2">
  {potentialIncrease > 0 && (
- <span className="px-2 py-0.5 bg-emerald-100 border border-emerald-300 text-emerald-800 text-[12px] rounded font-bold">
+ <span className="px-2 py-0.5 bg-success-light border border-success/30 text-success text-[12px] rounded font-bold">
  Potential: +{potentialIncrease}% readiness
  </span>
  )}
@@ -269,7 +269,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  : task.type === 'review' ? RefreshCw
  : CheckSquare;
  const colorClass = task.type === 'read' ? 'text-primary'
- : task.type === 'quiz' ? 'text-[#7C3AED]'
+ : task.type === 'quiz' ? 'text-[#1a6fd4]'
  : task.type === 'review' ? 'text-[#D97706]'
  : 'text-secondary';
  const isSelected = (task.id || task._id) === selectedTaskId;
@@ -313,9 +313,9 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </span>
  <div className="flex items-center gap-1">
  <span className={`w-2 h-2 rounded-full ${
- selectedTask.priority === 'high' ? 'bg-red-500' 
- : selectedTask.priority === 'medium' ? 'bg-amber-500' 
- : 'bg-green-500'
+ selectedTask.priority === 'high' ? 'bg-danger' 
+ : selectedTask.priority === 'medium' ? 'bg-warning' 
+ : 'bg-success'
  }`} />
  <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">{selectedTask.priority}</span>
  </div>

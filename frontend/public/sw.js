@@ -7,7 +7,7 @@
    ever stored. A 404/500 navigation or asset must not become the
    offline shell or a cache-first "asset" that sticks after the
    deploy is fixed. */
-const VERSION = 'pm-shell-v3';
+const VERSION = 'pm-shell-v4';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {

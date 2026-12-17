@@ -388,9 +388,9 @@ const ActivePlan = () => {
             <div className="flex flex-col items-center justify-center p-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl min-w-[100px] text-center select-none ">
               <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">Readiness</span>
               <div className={`mt-1.5 w-10 h-10 rounded-full border-4 flex items-center justify-center font-bold text-[13px] ${
-                readinessScore >= 70 ? 'border-emerald-500 text-emerald-600 bg-emerald-50'
-                : readinessScore >= 40 ? 'border-amber-500 text-amber-600 bg-amber-50'
-                : 'border-red-500 text-red-600 bg-red-50'
+                readinessScore >= 70 ? 'border-success text-success bg-success-light'
+                : readinessScore >= 40 ? 'border-warning text-warning bg-warning-light'
+                : 'border-danger text-danger bg-danger-light'
               }`}>
                 {readinessScore === null ? 'Not yet' : `${readinessScore}%`}
               </div>
@@ -502,7 +502,7 @@ const ActivePlan = () => {
       {!expired && !plan.recoveryMode && meta.healthStatus === 'falling_behind' && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-light p-4">
           <span className="flex flex-1 items-center gap-2 text-[13px] font-semibold text-on-surface">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-amber-600 align-middle">warning</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-warning align-middle">warning</span>
             Falling behind. You have {meta.overdueTasks} overdue tasks. Recalculate to get back on track.
           </span>
           <button 
@@ -517,7 +517,7 @@ const ActivePlan = () => {
       {!expired && !plan.recoveryMode && meta.healthStatus === 'critical' && (
         <div className="mb-4 flex items-center gap-3 rounded-xl border border-danger/40 bg-danger-light p-4">
           <span className="flex flex-1 items-center gap-2 text-[13px] font-semibold text-on-surface">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-red-600 align-middle">error</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-danger align-middle">error</span>
             Plan needs recalculation. You have {meta.overdueTasks} overdue tasks.
           </span>
           <button 
@@ -531,17 +531,17 @@ const ActivePlan = () => {
 
       {/* Auto-recalculated toast-like banner */}
       {showAutoRecalcBanner && (
-        <div className="bg-emerald-50 border border-emerald-500 border-l-[4px] rounded-r-lg p-3.5 flex items-center justify-between transition-all animate-fade-in mb-4">
-          <span className="text-[13px] font-bold text-emerald-800 flex items-center gap-1.5">
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+        <div className="bg-success-light border border-success border-l-[4px] rounded-r-lg p-3.5 flex items-center justify-between transition-all animate-fade-in mb-4">
+          <span className="text-[13px] font-bold text-success flex items-center gap-1.5">
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-success">check_circle</span>
             We automatically adjusted your schedule to keep you on track.
           </span>
         </div>
       )}
 
       {!expired && overdueList.length > 0 && (
-        <section aria-label="Overdue tasks" className="premium-card p-4 text-left border-red-300">
-          <h3 className="text-[13px] font-bold text-red-700">Overdue tasks ({overdueList.length})</h3>
+        <section aria-label="Overdue tasks" className="premium-card p-4 text-left border-danger/30">
+          <h3 className="text-[13px] font-bold text-danger">Overdue tasks ({overdueList.length})</h3>
           <p className="text-[12px] text-secondary font-semibold mt-1">
             Move a task to today, or recalculate the whole plan. Nothing moves on its own.
           </p>
@@ -768,7 +768,7 @@ const ActivePlan = () => {
                                    : task.type === 'review' ? RefreshCw
                                    : CheckSquare;
                         const colorClass = task.type === 'read' ? 'text-primary'
-                                         : task.type === 'quiz' ? 'text-[#7C3AED]'
+                                         : task.type === 'quiz' ? 'text-[#1a6fd4]'
                                          : task.type === 'review' ? 'text-[#D97706]'
                                          : 'text-secondary';
                         return <Icon className={`w-4 h-4 shrink-0 ${colorClass}`} />;
@@ -811,7 +811,7 @@ const ActivePlan = () => {
                       <div className="flex flex-col items-end gap-1 select-none">
                         <span className={`px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${
                           task.type === 'read' ? 'bg-primary/10 text-primary'
-                          : task.type === 'quiz' ? 'bg-[#7C3AED]/10 text-[#7C3AED]'
+                          : task.type === 'quiz' ? 'bg-[#1a6fd4]/10 text-[#1a6fd4]'
                           : task.type === 'review' ? 'bg-[#D97706]/10 text-[#D97706]'
                           : 'bg-secondary/10 text-secondary'
                         }`}>
@@ -819,9 +819,9 @@ const ActivePlan = () => {
                         </span>
                         <div className="flex items-center gap-1">
                           <span className={`w-1.5 h-1.5 rounded-full ${
-                            task.priority === 'high' ? 'bg-red-500'
-                            : task.priority === 'medium' ? 'bg-amber-500'
-                            : 'bg-green-500'
+                            task.priority === 'high' ? 'bg-danger'
+                            : task.priority === 'medium' ? 'bg-warning'
+                            : 'bg-success'
                           }`} />
                           <span className="text-[12px] font-bold text-secondary uppercase tracking-wider">{task.priority}</span>
                         </div>

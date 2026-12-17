@@ -10,8 +10,8 @@ const FullScreenLoader = () => (
   }}>
     <div style={{
       width: 40, height: 40,
-      border: '3px solid rgba(165,192,224,0.15)',
-      borderTop: '3px solid #e3e1d8',
+      border: '3px solid rgba(227,225,216,0.6)',
+      borderTop: '3px solid #1a6fd4',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite'
     }} />

@@ -61,7 +61,7 @@ test('CSP script hash matches the inline theme script in index.html', () => {
 test('service worker only caches ok responses; update never reloads mid-quiz', () => {
   const sw = read('frontend/public/sw.js')
   assert.match(sw, /response\.ok && contentType\.includes\('text\/html'\)/)
-  assert.match(sw, /pm-shell-v3/)
+  assert.match(sw, /pm-shell-v4/)
   const register = read('frontend/src/utils/registerSW.js')
   assert.match(register, /if \(!updateRequested\) return/)
   assert.match(register, /QUIZ_TAKING_PATH/)
@@ -387,5 +387,19 @@ test('Heptabase theme covers every page: no navy, gradients, or coloured shadows
     assert.ok(!/#000926|#0F52BA|#D6E6F3/i.test(src), `${path.relative(root, f)} still has old navy/blue`)
     assert.ok(!src.includes('bg-gradient') && !src.includes('linear-gradient(rgb(var(--c-primary)'), `${path.relative(root, f)} still has a gradient`)
     assert.ok(!src.includes('shadow-primary'), `${path.relative(root, f)} still has a coloured shadow`)
+  }
+})
+
+test('no old brand colour or raw palette class anywhere in frontend, manifest, favicon', () => {
+  const targets = ['frontend/index.html', 'frontend/public/manifest.webmanifest', 'frontend/public/favicon.svg']
+  for (const t of targets) {
+    assert.ok(!/#000926|#0F52BA|#070D18/i.test(read(t)), `${t} still has old brand colour`)
+  }
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])
+  for (const f of walk(path.join(root, 'frontend/src')).filter((x) => x.endsWith('.jsx'))) {
+    const src = fs.readFileSync(f, 'utf8')
+    assert.ok(!/\b(bg|text|border|ring)-(red|emerald|amber|green|blue|indigo|violet|purple|sky|cyan|slate|gray)-\d/.test(src),
+      `${path.relative(root, f)} uses a raw palette class instead of theme tokens`)
   }
 })
