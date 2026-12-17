@@ -67,6 +67,9 @@ const AppShell = () => {
     return () => window.removeEventListener('pm:sw-update', onUpdate);
   }, []);
   const missionFetchedAt = useRef(0);
+  const mainRef = useRef(null);
+  // Chat is fixed-height; its scroll must never carry into other pages.
+  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [location.pathname]);
   useEffect(() => {
     // The due-today badge only changes when tasks change (dashboard or
     // planner) or with time. Refetching on every navigation was waste.
@@ -104,7 +107,7 @@ const AppShell = () => {
         {authNotice && <ErrorBanner message={authNotice} onRetry={retryAuthCheck} />}
 
       {/* Page Canvas */}
-        <main className={`flex-1 overflow-x-hidden pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 px-4 md:px-6 relative ${
+        <main ref={mainRef} className={`flex-1 overflow-x-hidden pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0 px-4 md:px-6 relative ${
           isFixedHeightPage ? 'overflow-y-hidden flex flex-col' : 'overflow-y-auto overscroll-contain'
         }`}>
           <div key={location.pathname} className={`mx-auto w-full max-w-6xl ${
