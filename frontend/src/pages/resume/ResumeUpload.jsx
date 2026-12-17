@@ -146,7 +146,7 @@ const ResumeUpload = () => {
               ) : (
                 <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">
-                    <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
+                    <span aria-hidden="true" className="material-symbols-outlined text-danger !text-[24px] font-fill-1 animate-pulse">
                       picture_as_pdf
                     </span>
                     <div className="text-left">
@@ -172,7 +172,7 @@ const ResumeUpload = () => {
             {/* Section 2: Target Role */}
             <section className="space-y-2">
               <label className="block text-[13px] font-bold text-primary ">
-                Target role <span className="text-red-500 font-bold">*</span>
+                Target role <span className="text-danger font-bold">*</span>
               </label>
               <input
                 type="text"
@@ -259,7 +259,7 @@ const ResumeUpload = () => {
 
             {uploadState === 'success' && (
               <div className="py-6 flex flex-col items-center justify-center text-center select-none">
-                <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[40px] font-fill-1 mb-2 animate-bounce">
+                <span aria-hidden="true" className="material-symbols-outlined text-success text-[40px] font-fill-1 mb-2 animate-bounce">
                   check_circle
                 </span>
                 <p className="text-sm font-bold text-secondary">Analysis Complete!</p>

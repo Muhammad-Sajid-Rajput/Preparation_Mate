@@ -85,7 +85,7 @@ const VoiceAnswer = ({ question, onTranscript, disabled = false }) => {
             aria-pressed={listening}
             className={`min-h-[40px] px-3 rounded-lg border text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               listening
-                ? 'bg-red-600 border-red-600 text-white'
+                ? 'bg-danger border-danger text-white'
                 : 'border-primary-fixed-dim text-primary hover:bg-primary-fixed/40'
             }`}
           >

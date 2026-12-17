@@ -35,7 +35,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
               <span className="relative">
                 <span aria-hidden="true" className={`material-symbols-outlined ${isActive ? 'font-fill-1' : ''}`}>{tab.icon}</span>
                 {tab.badgeKey === 'dueToday' && dueTodayCount > 0 && (
-                  <span aria-label={`${dueTodayCount} tasks due today`} className="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[12px] font-bold flex items-center justify-center">
+                  <span aria-label={`${dueTodayCount} tasks due today`} className="absolute -top-1.5 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[12px] font-bold flex items-center justify-center">
                     {dueTodayCount}
                   </span>
                 )}

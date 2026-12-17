@@ -295,7 +295,7 @@ const QuizHistory = () => {
  const total = saved.quiz.questions?.length || 0;
  const answered = Object.keys(saved.answers || {}).length;
  return (
- <div key={key} className="premium-card !p-4 flex items-center justify-between gap-3 flex-wrap text-left border-amber-300">
+ <div key={key} className="premium-card !p-4 flex items-center justify-between gap-3 flex-wrap text-left border-warning/30">
  <div>
  <p className="text-[13px] font-bold text-on-surface">Unfinished quiz: {saved.quiz.title || saved.quiz.subject || 'Quiz'}</p>
  <p className="text-[12px] text-secondary font-semibold">{answered} of {total} answered in this browser tab session.</p>

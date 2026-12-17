@@ -126,30 +126,30 @@ const CreatePlan = () => {
     if (days < 0) {
       return {
         text: 'Exam date must not be in the past',
-        className: 'text-red-500 font-bold'
+        className: 'text-danger font-bold'
       };
     }
     if (days === 0) {
       return {
         text: 'Exam today',
-        className: 'text-red-500 font-bold'
+        className: 'text-danger font-bold'
       };
     }
     if (days > 14) {
       return {
         text: `${days} days remaining, plenty of time`,
-        className: 'text-emerald-600 font-bold'
+        className: 'text-success font-bold'
       };
     }
     if (days >= 7) {
       return {
         text: `${days} days remaining, moderate schedule`,
-        className: 'text-amber-600 font-bold'
+        className: 'text-warning font-bold'
       };
     }
     return {
       text: `${days} ${days === 1 ? 'day' : 'days'} remaining, tight schedule`,
-      className: 'text-red-500 font-bold'
+      className: 'text-danger font-bold'
     };
   };
 
@@ -346,9 +346,9 @@ const CreatePlan = () => {
       </div>
 
             {handedOff.editPlan && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-left">
-          <p className="text-[13px] font-bold text-amber-900">Editing replaces your current plan.</p>
-          <p className="text-[13px] font-semibold text-amber-800 mt-0.5">
+        <div className="rounded-lg border border-warning/30 bg-warning-light p-3 text-left">
+          <p className="text-[13px] font-bold text-on-surface">Editing replaces your current plan.</p>
+          <p className="text-[13px] font-semibold text-warning mt-0.5">
             Your exam name, date, and hours are prefilled. Generating a new plan replaces the current schedule and its tasks. Completed task history in the old plan will not carry over.
           </p>
         </div>
@@ -650,7 +650,7 @@ const CreatePlan = () => {
                         <button
                           type="button"
                           onClick={() => handleRemoveTopic(t.topic)}
-                          className="text-secondary hover:text-red-500 transition-colors p-1"
+                          className="text-secondary hover:text-danger transition-colors p-1"
                         >
                           <span aria-hidden="true" className="material-symbols-outlined text-[16px] font-bold">close</span>
                         </button>
@@ -665,18 +665,18 @@ const CreatePlan = () => {
             {daysRemaining !== null && daysRemaining > 0 && (
               <div className={`mt-3 p-3 rounded-lg border text-[12px] font-bold ${
                 hoursDeficit <= 0 
-                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200' 
-                  : 'text-amber-700 bg-amber-50 border-amber-200'
+                  ? 'text-success bg-success-light border-success/30' 
+                  : 'text-warning bg-warning-light border-warning/30'
               }`}>
                 {hoursDeficit <= 0 ? (
                   <span>Total topics: {totalTopicHours}h across {daysRemaining} days, within your {totalAvailableHours}h available limit</span>
                 ) : (
                   <div>
-                    <span className="block text-red-600 mb-1">Short By: {hoursDeficit}h</span>
-                    <span className="block font-medium text-amber-800">
+                    <span className="block text-danger mb-1">Short By: {hoursDeficit}h</span>
+                    <span className="block font-medium text-warning">
                       Your requested study time exceeds your available capacity ({totalAvailableHours}h). To resolve this:
                     </span>
-                    <ul className="list-disc list-inside mt-1 font-semibold text-amber-800 space-y-0.5">
+                    <ul className="list-disc list-inside mt-1 font-semibold text-warning space-y-0.5">
                       <li>Increase your daily study hours in Step 1</li>
                       <li>Remove some low-priority topics</li>
                       <li>Select an exam date further in the future</li>
@@ -711,7 +711,7 @@ const CreatePlan = () => {
                   </div>
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Exam Target Date:</span>
-                    <span className="px-2 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded font-bold">
+                    <span className="px-2 py-0.5 bg-danger-light text-danger border border-danger/30 rounded font-bold">
                       {examDate} ({daysRemaining === 0 ? 'Exam today' : `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} away`})
                     </span>
                   </div>
@@ -736,8 +736,8 @@ const CreatePlan = () => {
                     <span>Schedule Feasibility:</span>
                     <span className={`px-2 py-0.5 rounded font-bold text-[12px] ${
                       hoursDeficit <= 0 
-                        ? 'bg-emerald-100 text-emerald-800' 
-                        : 'bg-amber-100 text-amber-800'
+                        ? 'bg-success-light text-success' 
+                        : 'bg-warning-light text-warning'
                     }`}>
                       {hoursDeficit <= 0 ? 'Enough time' : 'Tight schedule'}
                     </span>

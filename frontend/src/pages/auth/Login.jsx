@@ -115,11 +115,11 @@ const Login = () => {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => handleEmailChange(e.target.value)}
-                  className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                  className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.email ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                     }`}
                 />
                 {errors.email && (
-                  <p className="text-[13px] text-red-500 font-bold">{errors.email}</p>
+                  <p className="text-[13px] text-danger font-bold">{errors.email}</p>
                 )}
               </div>
 
@@ -142,7 +142,7 @@ const Login = () => {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => handlePasswordChange(e.target.value)}
-                    className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                    className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.password ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                       }`}
                   />
                   <button
@@ -157,7 +157,7 @@ const Login = () => {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-[13px] text-red-500 font-bold">{errors.password}</p>
+                  <p className="text-[13px] text-danger font-bold">{errors.password}</p>
                 )}
               </div>
 

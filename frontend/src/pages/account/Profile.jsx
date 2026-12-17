@@ -289,7 +289,7 @@ const Profile = () => {
                 <p className="text-[12px] text-secondary">{item.detail}</p>
               </div>
               {item.done && (
-                <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-emerald-500 shrink-0">
+                <span aria-hidden="true" className="material-symbols-outlined !text-[18px] text-success shrink-0">
                   check_circle
                 </span>
               )}

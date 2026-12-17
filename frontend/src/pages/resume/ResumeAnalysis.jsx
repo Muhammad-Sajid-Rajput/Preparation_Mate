@@ -233,7 +233,7 @@ const ResumeAnalysis = () => {
               <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                 {analysis.scoreBreakdown.formatting.checks.map((check) => (
                   <li key={check.label} className="flex items-center gap-2 text-[13px] font-semibold text-secondary">
-                    <span aria-hidden="true" className={`material-symbols-outlined text-[16px] ${check.passed ? 'text-emerald-600' : 'text-red-500'}`}>
+                    <span aria-hidden="true" className={`material-symbols-outlined text-[16px] ${check.passed ? 'text-success' : 'text-danger'}`}>
                       {check.passed ? 'check_circle' : 'cancel'}
                     </span>
                     {check.label}
@@ -270,7 +270,7 @@ const ResumeAnalysis = () => {
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {[['hasEmail', 'Email'], ['hasPhone', 'Phone'], ['hasLinkedIn', 'LinkedIn'], ['hasGitHub', 'GitHub']].map(([key, label]) => (
-                <span key={key} className={`px-2.5 py-1 rounded-full border text-[12px] font-bold ${analysis.parsedPreview[key] ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-surface-container text-secondary border-outline-variant'}`}>
+                <span key={key} className={`px-2.5 py-1 rounded-full border text-[12px] font-bold ${analysis.parsedPreview[key] ? 'bg-success-light text-success border-success/30' : 'bg-surface-container text-secondary border-outline-variant'}`}>
                   {label}: {analysis.parsedPreview[key] ? 'found' : 'not found'}
                 </span>
               ))}
@@ -287,10 +287,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span aria-hidden="true" className="material-symbols-outlined text-emerald-600 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-success text-sm font-bold">
                   thumb_up
                 </span>
-                <h3 className="text-emerald-600 text-[12px] font-bold ">
+                <h3 className="text-success text-[12px] font-bold ">
                   Strengths
                 </h3>
               </div>
@@ -301,7 +301,7 @@ const ResumeAnalysis = () => {
                       key={idx}
                       className="flex items-start gap-2.5 text-[13px] font-semibold text-secondary leading-relaxed"
                     >
-                      <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] shrink-0 font-fill-1">
+                      <span aria-hidden="true" className="material-symbols-outlined text-success text-[18px] shrink-0 font-fill-1">
                         check_circle
                       </span>
                       <MarkdownText text={str} className="[&>p]:m-0" />
@@ -318,10 +318,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-danger text-sm font-bold">
                   thumb_down
                 </span>
-                <h3 className="text-red-500 text-[12px] font-bold ">
+                <h3 className="text-danger text-[12px] font-bold ">
                   Weaknesses
                 </h3>
               </div>
@@ -332,7 +332,7 @@ const ResumeAnalysis = () => {
                       key={idx}
                       className="flex items-start gap-2.5 text-[13px] font-semibold text-secondary leading-relaxed"
                     >
-                      <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[18px] shrink-0 font-fill-1">
+                      <span aria-hidden="true" className="material-symbols-outlined text-danger text-[18px] shrink-0 font-fill-1">
                         cancel
                       </span>
                       <MarkdownText text={weak} className="[&>p]:m-0" />
@@ -349,10 +349,10 @@ const ResumeAnalysis = () => {
           <Card className="!p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-4 select-none">
-                <span aria-hidden="true" className="material-symbols-outlined text-amber-500 text-sm font-bold">
+                <span aria-hidden="true" className="material-symbols-outlined text-warning text-sm font-bold">
                   label
                 </span>
-                <h3 className="text-amber-500 text-[12px] font-bold ">
+                <h3 className="text-warning text-[12px] font-bold ">
                   Missing Keywords
                 </h3>
               </div>
@@ -398,11 +398,11 @@ const ResumeAnalysis = () => {
                   key={idx}
                   className="flex flex-col sm:flex-row items-stretch rounded-lg overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm"
                 >
-                  <div className="flex-1 p-4 bg-red-50/20 relative border-b sm:border-b-0 sm:border-r border-outline-variant text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-red-500 bg-red-100 px-1 py-0.5 rounded  select-none">
+                  <div className="flex-1 p-4 bg-danger-light/20 relative border-b sm:border-b-0 sm:border-r border-outline-variant text-left">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-danger bg-danger-light px-1 py-0.5 rounded  select-none">
                       Current
                     </span>
-                    <p className="text-[13px] text-red-950 font-semibold italic leading-relaxed pt-3">
+                    <p className="text-[13px] text-on-surface font-semibold italic leading-relaxed pt-3">
                      "<MarkdownText text={rec.before} className="[&>p]:inline" />"
                     </p>
                   </div>
@@ -411,11 +411,11 @@ const ResumeAnalysis = () => {
                       arrow_forward
                     </span>
                   </div>
-                  <div className="flex-1 p-4 bg-emerald-50/20 relative text-left">
-                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.5 rounded  select-none">
+                  <div className="flex-1 p-4 bg-success-light/20 relative text-left">
+                    <span className="absolute top-2.5 right-2.5 text-[12px] font-bold text-success bg-success-light px-1 py-0.5 rounded  select-none">
                       Suggested
                     </span>
-                    <p className="text-[13px] text-emerald-950 font-bold leading-relaxed pt-3">
+                    <p className="text-[13px] text-on-surface font-bold leading-relaxed pt-3">
                      "<MarkdownText text={rec.after} className="[&>p]:inline" />"
                     </p>
                   </div>

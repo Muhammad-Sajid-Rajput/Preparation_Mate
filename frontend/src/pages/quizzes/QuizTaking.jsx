@@ -164,7 +164,7 @@ const QuizTaking = () => {
         }`}
       >
         {i + 1}
-        {isFlagged && <span aria-hidden="true" className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" />}
+        {isFlagged && <span aria-hidden="true" className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-warning border border-white" />}
       </button>
     );
   };
@@ -220,7 +220,7 @@ const QuizTaking = () => {
                 {questions.map((q, i) => (
                   <li key={q.id}>
                     <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-outline hover:border-primary transition-all">
-                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-primary-fixed text-primary' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-primary-fixed text-primary' : 'bg-warning-light text-warning'}`}>
                         {i + 1}
                       </span>
                       <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-on-surface">{q.questionText}</span>
@@ -244,8 +244,8 @@ const QuizTaking = () => {
                     aria-pressed={Boolean(flagged[currentQuestion.id])}
                     className={`inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border text-[12px] font-bold transition-all ${
                       flagged[currentQuestion.id]
-                        ? 'bg-amber-100 border-amber-400 text-amber-800'
-                        : 'bg-surface-container-lowest border-outline text-secondary hover:border-amber-400 hover:text-amber-700'
+                        ? 'bg-warning-light border-warning text-warning'
+                        : 'bg-surface-container-lowest border-outline text-secondary hover:border-warning hover:text-warning'
                     }`}
                   >
                     <Flag size={14} /> {flagged[currentQuestion.id] ? 'Flagged' : 'Flag for review'}

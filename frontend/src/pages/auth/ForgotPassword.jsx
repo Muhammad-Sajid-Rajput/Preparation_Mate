@@ -73,7 +73,7 @@ const ForgotPassword = () => {
                     value={email}
                     onChange={(e) => handleEmailChange(e.target.value)}
                     className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${
-                      error ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      error ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                     }`}
                   />
                 </div>

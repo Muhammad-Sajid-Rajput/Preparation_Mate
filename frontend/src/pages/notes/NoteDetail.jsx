@@ -154,8 +154,8 @@ const NoteDetail = () => {
  />
 
  {citedExcerpt && (
- <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 mb-4 text-left">
- <p className="text-[13px] font-semibold text-amber-900">Cited in chat: excerpt {citedExcerpt} of this note, in document order. Exact page numbers are not stored, so use the summary and topics to locate it in the PDF.</p>
+ <div className="rounded-xl border border-warning/30 bg-warning-light px-4 py-2.5 mb-4 text-left">
+ <p className="text-[13px] font-semibold text-on-surface">Cited in chat: excerpt {citedExcerpt} of this note, in document order. Exact page numbers are not stored, so use the summary and topics to locate it in the PDF.</p>
  </div>
  )}
 
@@ -165,7 +165,7 @@ const NoteDetail = () => {
  <div className="h-[44px] shrink-0 bg-surface-container-low border-b border-outline-variant flex items-center gap-2 px-4 select-none">
  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">auto_awesome</span>
  <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">AI Summary</span>
- {note.processingStatus === 'pending' && <span className="ml-auto text-[12px] font-semibold text-amber-700">Processing, updates on its own</span>}
+ {note.processingStatus === 'pending' && <span className="ml-auto text-[12px] font-semibold text-warning">Processing, updates on its own</span>}
  </div>
  <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 text-left text-sm text-secondary leading-relaxed font-medium">
  {summaryText ? <MarkdownText text={summaryText} /> : (
@@ -224,7 +224,7 @@ const NoteDetail = () => {
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">calendar_add_on</span>
  Add to Study Plan
  </Button>
- <button disabled={isDeleting} onClick={() => setShowConfirm(true)} className="h-9 px-3 border border-transparent text-red-600 font-semibold rounded-lg flex items-center gap-1.5 text-[13px] hover:bg-red-50 hover:border-red-200 transition-colors disabled:opacity-50">
+ <button disabled={isDeleting} onClick={() => setShowConfirm(true)} className="h-9 px-3 border border-transparent text-danger font-semibold rounded-lg flex items-center gap-1.5 text-[13px] hover:bg-danger-light hover:border-danger/30 transition-colors disabled:opacity-50">
  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">delete</span>
  Delete Note
  </button>

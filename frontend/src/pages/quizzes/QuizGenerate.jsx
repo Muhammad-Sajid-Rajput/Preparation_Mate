@@ -180,7 +180,7 @@ const QuizGenerate = () => {
                           <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin text-[18px]">autorenew</span>
                         </div>
                       ) : notesError ? (
-                        <div className="text-red-500 text-[13px] font-bold p-3 bg-red-50 border border-red-200 rounded-lg">{notesError}</div>
+                        <div className="text-danger text-[13px] font-bold p-3 bg-danger-light border border-danger/30 rounded-lg">{notesError}</div>
                       ) : notes.length === 0 ? (
                         <div className="p-4 bg-primary-fixed/10 border border-primary-fixed-dim rounded-lg text-[13px] font-semibold text-secondary flex justify-between items-center">
                           <span>Please upload a note first</span>
@@ -211,7 +211,7 @@ const QuizGenerate = () => {
                         </div>
                       )}
                       {noteSelectError && (
-                        <p className="text-red-500 text-[13px] font-bold mt-1.5">{noteSelectError}</p>
+                        <p className="text-danger text-[13px] font-bold mt-1.5">{noteSelectError}</p>
                       )}
                     </div>
 

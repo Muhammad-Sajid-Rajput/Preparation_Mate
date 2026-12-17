@@ -161,7 +161,7 @@ const CommandPalette = ({ notes }) => {
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>
                   <span className="flex-1 truncate">{item.label}</span>
-                  {item.hint && <span className="text-[12px] font-bold text-amber-700 capitalize">{item.hint}</span>}
+                  {item.hint && <span className="text-[12px] font-bold text-warning capitalize">{item.hint}</span>}
                 </button>
               </React.Fragment>
             );

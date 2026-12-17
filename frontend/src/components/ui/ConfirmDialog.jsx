@@ -97,7 +97,7 @@ const ConfirmDialog = ({
             onClick={onConfirm}
             className={`min-h-[40px] px-4 text-white font-bold rounded-lg transition-all active:scale-[0.98] text-xs ${
               danger
-                ? 'bg-error hover:bg-red-700'
+                ? 'bg-error hover:bg-danger'
                 : 'bg-primary hover:bg-opacity-90'
             }`}
           >

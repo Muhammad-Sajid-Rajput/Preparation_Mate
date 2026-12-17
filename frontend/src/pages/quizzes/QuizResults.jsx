@@ -123,10 +123,10 @@ const QuizResults = () => {
             {correctCount} of {totalCount} correct{formatTimeTaken(results.timeTaken) ? ` · ${formatTimeTaken(results.timeTaken)}` : ''} · {cleanTitle(quiz.title || quiz.subject || 'Quiz')}
           </p>
           <div className="flex gap-2 justify-center sm:justify-start flex-wrap">
-            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
+            <span className="px-2.5 py-0.5 bg-success-light text-success border border-success/30 rounded-full text-[12px] font-bold flex items-center gap-1">
               {correctCount} correct
             </span>
-            <span className="px-2.5 py-0.5 bg-red-100 text-red-700 border border-red-200/50 rounded-full text-[12px] font-bold flex items-center gap-1">
+            <span className="px-2.5 py-0.5 bg-danger-light text-danger border border-danger/30 rounded-full text-[12px] font-bold flex items-center gap-1">
               {incorrectCount} incorrect
             </span>
             {skippedCount > 0 && (
@@ -250,7 +250,7 @@ const QuizResults = () => {
             </div>
           </div>
           {wrongOnly && results.questionReview.every((q) => q.isCorrect) && (
-            <p className="text-[13px] font-semibold text-emerald-700">No wrong or skipped answers in this quiz.</p>
+            <p className="text-[13px] font-semibold text-success">No wrong or skipped answers in this quiz.</p>
           )}
 
           {results.questionReview.map((item, idx) => { if (wrongOnly && item.isCorrect) return null;
@@ -305,9 +305,9 @@ const QuizResults = () => {
 
                         let style = 'border-primary-fixed-dim bg-surface-container-lowest text-secondary';
                         if (isCorrectOption) {
-                          style = 'border-emerald-500 bg-emerald-100 text-emerald-950 font-bold';
+                          style = 'border-success bg-success-light text-on-surface font-bold';
                         } else if (isUserOption && !item.isCorrect) {
-                          style = 'border-red-500 bg-red-100 text-red-950 font-bold';
+                          style = 'border-danger bg-danger-light text-on-surface font-bold';
                         }
 
                         return (
@@ -317,7 +317,7 @@ const QuizResults = () => {
                           >
                             <span>{optionText}</span>
                             {isCorrectOption && (
-                              <span aria-hidden="true" className="material-symbols-outlined text-emerald-500 text-[18px] font-fill-1">
+                              <span aria-hidden="true" className="material-symbols-outlined text-success text-[18px] font-fill-1">
                                 check_circle
                               </span>
                             )}

@@ -482,12 +482,12 @@ const AIAssistant = () => {
           <span className="flex shrink-0">
             <button type="button" aria-label="Confirm delete chat" title="Confirm delete"
               onClick={() => { performDeleteSession(conv.id); setDeletingSessionId(null); }}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-green-700 hover:bg-green-50 dark:hover:bg-green-950">
+              className="w-8 h-8 flex items-center justify-center rounded-md text-success hover:bg-success-light">
               <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">check</span>
             </button>
             <button type="button" aria-label="Cancel delete chat" title="Cancel delete"
               onClick={() => setDeletingSessionId(null)}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-red-600 hover:bg-red-50 dark:hover:bg-red-950">
+              className="w-8 h-8 flex items-center justify-center rounded-md text-danger hover:bg-danger-light">
               <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">close</span>
             </button>
           </span>
@@ -495,7 +495,7 @@ const AIAssistant = () => {
           <button type="button" aria-label={`Delete chat: ${title}`} title="Delete chat"
             disabled={isStreaming}
             onClick={() => handleDeleteSession(conv.id)}
-            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-red-600 disabled:opacity-30">
+            className="w-8 h-8 shrink-0 flex items-center justify-center rounded-md text-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-danger disabled:opacity-30">
             <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">delete</span>
           </button>
         )}
@@ -761,7 +761,7 @@ const AIAssistant = () => {
                     type="button"
                     onClick={() => abortRef.current?.abort()}
                     aria-label="Stop generating"
-                    className="h-10 px-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl flex items-center gap-1 text-[13px] font-bold shrink-0"
+                    className="h-10 px-3.5 bg-danger hover:bg-danger text-white rounded-xl flex items-center gap-1 text-[13px] font-bold shrink-0"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">stop</span> Stop
                   </button>

@@ -15,10 +15,10 @@ export const helperClass = 'text-[12px] text-secondary mt-1.5 leading-relaxed';
 export const SettingsSection = ({ title, description, danger = false, children }) => (
   <section
     aria-label={title}
-    className={`premium-card !p-0 overflow-hidden ${danger ? '!border-red-500/50' : ''}`}
+    className={`premium-card !p-0 overflow-hidden ${danger ? '!border-danger/50' : ''}`}
   >
-    <div className={`px-5 pt-5 pb-4 border-b ${danger ? 'border-red-500/30' : 'border-outline-variant'}`}>
-      <h2 className={`text-[15px] font-bold ${danger ? 'text-red-500' : 'text-on-surface'}`}>{title}</h2>
+    <div className={`px-5 pt-5 pb-4 border-b ${danger ? 'border-danger/30' : 'border-outline-variant'}`}>
+      <h2 className={`text-[15px] font-bold ${danger ? 'text-danger' : 'text-on-surface'}`}>{title}</h2>
       {description && <p className="text-[13px] text-secondary mt-0.5 leading-relaxed">{description}</p>}
     </div>
     <div className="px-5 py-5">{children}</div>

@@ -249,11 +249,11 @@ const Register = () => {
                       placeholder="Your full name"
                       value={fullName}
                       onChange={handleFieldChange(setFullName, 'name')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.name && (
-                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.name}</p>
+                      <p className="text-[13px] text-danger font-bold">{fieldErrors.name}</p>
                     )}
                   </div>
 
@@ -271,11 +271,11 @@ const Register = () => {
                       placeholder="you@example.com"
                       value={email}
                       onChange={handleFieldChange(setEmail, 'email')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.email && (
-                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.email}</p>
+                      <p className="text-[13px] text-danger font-bold">{fieldErrors.email}</p>
                     )}
                   </div>
 
@@ -318,7 +318,7 @@ const Register = () => {
                       ))}
                     </div>
                     {fieldErrors.goal && (
-                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.goal}</p>
+                      <p className="text-[13px] text-danger font-bold">{fieldErrors.goal}</p>
                     )}
                     <p className="text-[12px] text-secondary font-medium">
                       You can change this later in your profile.
@@ -367,7 +367,7 @@ const Register = () => {
                         placeholder="••••••••"
                         value={password}
                         onChange={handleFieldChange(setPassword, 'password')}
-                        className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                        className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                           }`}
                       />
                       <button
@@ -390,7 +390,7 @@ const Register = () => {
                             ? strength === 1
                               ? 'bg-error'
                               : strength === 2
-                                ? 'bg-amber-500'
+                                ? 'bg-warning'
                                 : 'bg-primary'
                             : 'bg-primary-fixed-dim/35'
                             }`}
@@ -398,7 +398,7 @@ const Register = () => {
                         <div
                           className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 2
                             ? strength === 2
-                              ? 'bg-amber-500'
+                              ? 'bg-warning'
                               : 'bg-primary'
                             : 'bg-primary-fixed-dim/35'
                             }`}
@@ -415,7 +415,7 @@ const Register = () => {
                       <span className="text-[12px] text-secondary font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.password}</p>
+                      <p className="text-[13px] text-danger font-bold">{fieldErrors.password}</p>
                     )}
                   </div>
 
@@ -432,11 +432,11 @@ const Register = () => {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={handleFieldChange(setConfirmPassword, 'confirmPassword')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.confirmPassword && (
-                      <p className="text-[13px] text-red-500 font-bold">{fieldErrors.confirmPassword}</p>
+                      <p className="text-[13px] text-danger font-bold">{fieldErrors.confirmPassword}</p>
                     )}
                   </div>
 
@@ -506,11 +506,11 @@ const Register = () => {
                           setTimeout(() => e.target.form?.requestSubmit(), 0);
                         }
                       }}
-                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface-container-lowest border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-red-500 focus:ring-red-500/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface-container-lowest border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
                         }`}
                     />
                     {fieldErrors.code && (
-                      <p className="text-[13px] text-red-500 font-bold text-center">{fieldErrors.code}</p>
+                      <p className="text-[13px] text-danger font-bold text-center">{fieldErrors.code}</p>
                     )}
                   </div>
 
@@ -535,7 +535,7 @@ const Register = () => {
                   </button>
                 </p>
                 {resendMsg && (
-                  <p className="text-center text-[13px] mt-2 text-green-600 font-bold">{resendMsg}</p>
+                  <p className="text-center text-[13px] mt-2 text-success font-bold">{resendMsg}</p>
                 )}
                 <p className="text-center text-[13px] text-secondary font-semibold mt-4 select-none">
                   Already have an account?{' '}

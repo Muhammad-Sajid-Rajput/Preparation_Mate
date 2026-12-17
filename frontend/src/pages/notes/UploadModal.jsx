@@ -233,7 +233,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               /* FILE SELECTED STATE */
               <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
-                  <span aria-hidden="true" className="material-symbols-outlined text-red-500 !text-[24px] font-fill-1 animate-pulse">
+                  <span aria-hidden="true" className="material-symbols-outlined text-danger !text-[24px] font-fill-1 animate-pulse">
                     description
                   </span>
                   <div className="text-left">
@@ -256,7 +256,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
             )}
 
             {error && (
-              <p className="text-red-500 text-[13px] text-left font-bold mt-1">{error}</p>
+              <p className="text-danger text-[13px] text-left font-bold mt-1">{error}</p>
             )}
 
             {/* FORM FIELDS */}

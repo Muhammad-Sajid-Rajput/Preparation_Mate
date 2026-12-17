@@ -432,8 +432,8 @@ const InterviewQA = () => {
                             {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
                           </p>
                         </div>
-                        <div className="rounded-lg border border-emerald-300 bg-emerald-50/60 p-4">
-                          <span className="block text-[12px] font-bold tracking-wider text-emerald-700 uppercase mb-2">Model answer</span>
+                        <div className="rounded-lg border border-success/30 bg-success-light/60 p-4">
+                          <span className="block text-[12px] font-bold tracking-wider text-success uppercase mb-2">Model answer</span>
                           <div className="text-[13px] font-semibold text-secondary leading-relaxed select-text">
                             <MarkdownText text={evaluations[qa.id].modelAnswer} />
                           </div>

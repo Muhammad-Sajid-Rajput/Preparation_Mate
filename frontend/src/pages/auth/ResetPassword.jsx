@@ -38,11 +38,11 @@ const ResetPassword = () => {
     if (hasSpecial) metCount++;
 
     if (password.length < 8 || metCount <= 3) {
-      return { label: 'Weak', color: 'bg-red-500', score: 1, textClass: 'text-red-500' };
+      return { label: 'Weak', color: 'bg-danger', score: 1, textClass: 'text-danger' };
     } else if (metCount === 4) {
-      return { label: 'Medium', color: 'bg-amber-500', score: 2, textClass: 'text-amber-500' };
+      return { label: 'Medium', color: 'bg-warning', score: 2, textClass: 'text-warning' };
     } else {
-      return { label: 'Strong', color: 'bg-green-500', score: 3, textClass: 'text-green-500' };
+      return { label: 'Strong', color: 'bg-success', score: 3, textClass: 'text-success' };
     }
   };
 
@@ -102,8 +102,8 @@ const ResetPassword = () => {
   const renderErrorState = (title, message) => {
     return (
       <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-6 sm:p-8 flex flex-col items-center relative overflow-hidden">
-        <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mb-4">
-          <span aria-hidden="true" className="material-symbols-outlined text-red-500 text-[24px]">link_off</span>
+        <div className="w-12 h-12 bg-danger-light rounded-full flex items-center justify-center mb-4">
+          <span aria-hidden="true" className="material-symbols-outlined text-danger text-[24px]">link_off</span>
         </div>
         <div className="text-center mb-6 w-full">
           <h2 className="text-lg font-bold text-on-surface mb-1.5 leading-tight">{title}</h2>
@@ -228,31 +228,31 @@ const ResetPassword = () => {
                   {/* Requirements checklist */}
                   <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px] text-outline">
                     <div className="flex items-center gap-1.5">
-                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasMinLength ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasMinLength ? 'text-success' : 'text-outline-variant'}`}>
                         {hasMinLength ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>8+ characters</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasUppercase ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasUppercase ? 'text-success' : 'text-outline-variant'}`}>
                         {hasUppercase ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 uppercase (A-Z)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasLowercase ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasLowercase ? 'text-success' : 'text-outline-variant'}`}>
                         {hasLowercase ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 lowercase (a-z)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasNumber ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasNumber ? 'text-success' : 'text-outline-variant'}`}>
                         {hasNumber ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 number (0-9)</span>
                     </div>
                     <div className="flex items-center gap-1.5 col-span-2">
-                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasSpecial ? 'text-green-600' : 'text-outline-variant'}`}>
+                      <span aria-hidden="true" className={`material-symbols-outlined text-[13px] font-bold ${hasSpecial ? 'text-success' : 'text-outline-variant'}`}>
                         {hasSpecial ? 'check' : 'radio_button_unchecked'}
                       </span>
                       <span>1 special char (!@#$%, etc.)</span>

@@ -139,7 +139,7 @@ const Topbar = ({ notes }) => {
                 type="button"
                 role="menuitem"
                 onClick={() => { setMenuOpen(false); logout(); }}
-                className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-red-500 hover:bg-red-500/10 focus-visible:bg-red-500/10 transition-colors"
+                className="flex w-full items-center gap-2.5 h-10 px-3 rounded-lg text-[13px] font-semibold text-danger hover:bg-danger/10 focus-visible:bg-danger/10 transition-colors"
               >
                 <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">logout</span>
                 Log out

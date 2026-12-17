@@ -183,7 +183,7 @@ const AccountSettings = () => {
                 <li
                   key={rule.label}
                   className={`flex items-center gap-1.5 text-[12px] font-medium ${
-                    newPassword && rule.ok ? 'text-emerald-600' : 'text-secondary'
+                    newPassword && rule.ok ? 'text-success' : 'text-secondary'
                   }`}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined !text-[14px]">
@@ -261,7 +261,7 @@ const AccountSettings = () => {
               autoComplete="current-password"
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
-              className={`${fieldClass} focus:!border-red-500 focus:!ring-red-500/20`}
+              className={`${fieldClass} focus:!border-danger focus:!ring-danger/20`}
             />
             <p className={helperClass}>You will be asked once more before anything is deleted.</p>
           </div>
