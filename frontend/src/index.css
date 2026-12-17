@@ -338,13 +338,13 @@ button { transition: background-color 180ms ease, color 180ms ease, border-color
   text-decoration: none;
   text-underline-offset: 3px;
 }
-.pm-text-link:hover { text-decoration: underline; }
+.pm-text-link:hover { color: rgb(var(--c-accent)); text-decoration: none; }
 .pm-back-link {
   @apply inline-flex items-center gap-1.5 text-[13px] font-bold text-secondary transition-colors;
   text-decoration: none;
   text-underline-offset: 3px;
 }
-.pm-back-link:hover { color: rgb(var(--c-accent)); text-decoration: underline; }
+.pm-back-link:hover { color: rgb(var(--c-accent)); text-decoration: none; }
 
 .pm-section-label {
   @apply flex items-center gap-2;

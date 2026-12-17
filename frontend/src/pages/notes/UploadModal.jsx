@@ -248,7 +248,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 </div>
                 <button
                   onClick={handleRemove}
-                  className="text-primary text-[12px] font-bold hover:underline"
+                  className="text-primary text-[12px] font-bold"
                 >
                   Remove
                 </button>
@@ -334,7 +334,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 </p>
                 <button
                   onClick={() => abortRef.current?.abort()}
-                  className="text-primary text-[13px] font-bold hover:underline"
+                  className="text-primary text-[13px] font-bold"
                 >
                   Cancel upload
                 </button>

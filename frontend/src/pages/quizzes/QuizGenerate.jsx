@@ -184,7 +184,7 @@ const QuizGenerate = () => {
                       ) : notes.length === 0 ? (
                         <div className="p-4 bg-surface-container border border-outline rounded-lg text-[13px] font-semibold text-secondary flex justify-between items-center">
                           <span>Please upload a note first</span>
-                          <Link to={ROUTES.NOTES} className="text-primary font-bold hover:underline flex items-center gap-1">
+                          <Link to={ROUTES.NOTES} className="text-primary font-bold flex items-center gap-1">
                             Go to My Notes
                             <span aria-hidden="true" className="material-symbols-outlined text-[14px]">arrow_forward</span>
                           </Link>

@@ -99,7 +99,7 @@ const ForgotPassword = () => {
 
               <button
                 onClick={() => { setSubmitted(false); setEmail(''); }}
-                className="text-[13px] font-bold text-primary hover:underline"
+                className="text-[13px] font-bold text-primary"
               >
                 Use a different email
               </button>

@@ -161,7 +161,7 @@ const ResumeUpload = () => {
                   <button
                     type="button"
                     onClick={handleRemove}
-                    className="text-primary text-[13px] font-bold hover:underline"
+                    className="text-primary text-[13px] font-bold"
                   >
                     Remove
                   </button>
@@ -192,7 +192,7 @@ const ResumeUpload = () => {
               <button
                 type="button"
                 onClick={() => setShowJD(!showJD)}
-                className="flex items-center text-primary font-bold text-[13px] hover:underline"
+                className="flex items-center text-primary font-bold text-[13px]"
               >
                 <span aria-hidden="true" className="material-symbols-outlined text-[18px] mr-1">
                   {showJD ? 'remove' : 'add'}

@@ -545,7 +545,7 @@ const AIAssistant = () => {
             ) : sessionsError && sessions.length === 0 ? (
               <div className="px-2 py-3 space-y-2">
                 <p className="text-[13px] text-danger font-semibold">Could not load chats. This is a loading problem, not an empty history.</p>
-                <button type="button" onClick={() => fetchSessions(contextNote?.id || null)} className="text-[13px] font-bold text-primary hover:underline">Retry</button>
+                <button type="button" onClick={() => fetchSessions(contextNote?.id || null)} className="text-[13px] font-bold text-primary">Retry</button>
               </div>
             ) : sessions.length === 0 ? (
               <p className="text-[13px] text-secondary px-2 py-3">No chats yet. Ask a question to start one.</p>
@@ -622,7 +622,7 @@ const AIAssistant = () => {
                 )}
                 {!contextNote && readyNotes.length === 0 && !loadingNotes && (
                   <p className="text-center mt-4">
-                    <Link to={ROUTES.NOTES} className="text-[13px] font-bold text-primary hover:underline">Upload a note</Link>
+                    <Link to={ROUTES.NOTES} className="text-[13px] font-bold text-primary">Upload a note</Link>
                   </p>
                 )}
 
@@ -675,7 +675,7 @@ const AIAssistant = () => {
                               setTimeout(() => setCopiedId(null), 1500);
                             } catch { toast.error('Copy failed. Select the text manually.'); }
                           }}
-                          className="mt-2 text-[12px] font-bold text-primary hover:underline"
+                          className="mt-2 text-[12px] font-bold text-primary"
                         >
                           {copiedId === msg.id ? 'Copied' : 'Copy answer'}
                         </button>
@@ -706,7 +706,7 @@ const AIAssistant = () => {
                                         <button
                                           type="button"
                                           onClick={() => navigate(`${ROUTES.NOTE_DETAIL.replace(':id', src.noteId)}${src.excerpt ? `?excerpt=${src.excerpt}` : ''}`)}
-                                          className="block mt-1 text-primary font-bold hover:underline"
+                                          className="block mt-1 text-primary font-bold"
                                         >
                                           Open note
                                         </button>

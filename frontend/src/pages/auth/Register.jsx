@@ -327,7 +327,7 @@ const Register = () => {
 
                 <p className="text-center text-[13px] text-secondary font-semibold mt-6 select-none">
                   Already have an account?{' '}
-                  <Link to="/login" className="font-bold text-primary hover:underline">
+                  <Link to="/login" className="font-bold text-primary">
                     Sign in
                   </Link>
                 </p>
@@ -521,7 +521,7 @@ const Register = () => {
                     type="button"
                     onClick={handleResend}
                     disabled={resending}
-                    className="font-bold text-primary hover:underline disabled:opacity-50"
+                    className="font-bold text-primary disabled:opacity-50"
                   >
                     {resending ? 'Sending...' : 'Resend'}
                   </button>
@@ -531,12 +531,12 @@ const Register = () => {
                 )}
                 <p className="text-center text-[13px] text-secondary font-semibold mt-4 select-none">
                   Already have an account?{' '}
-                  <Link to="/login" className="font-bold text-primary hover:underline">Sign in</Link>
+                  <Link to="/login" className="font-bold text-primary">Sign in</Link>
                   {' '}or{' '}
-                  <Link to={ROUTES.FORGOT_PASSWORD} className="font-bold text-primary hover:underline">reset your password</Link>
+                  <Link to={ROUTES.FORGOT_PASSWORD} className="font-bold text-primary">reset your password</Link>
                 </p>
                 <p className="text-center text-[13px] text-secondary font-semibold mt-2 select-none">
-                  <button type="button" onClick={handleStartOver} className="font-bold text-primary hover:underline">
+                  <button type="button" onClick={handleStartOver} className="font-bold text-primary">
                     Use a different email
                   </button>
                 </p>

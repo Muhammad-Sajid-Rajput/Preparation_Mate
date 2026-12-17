@@ -110,8 +110,8 @@ const NoteDetail = () => {
  <h2 className="text-base font-bold">Note could not be loaded</h2>
  <p className="text-[13px] font-semibold text-secondary">This is a loading problem. Retry, or go back to your notes.</p>
  <div className="flex gap-3">
- <button onClick={fetchNote} className="text-[13px] font-bold text-primary hover:underline">Retry</button>
- <button onClick={() => navigate(ROUTES.NOTES)} className="text-[13px] font-bold text-primary hover:underline">Back to notes</button>
+ <button onClick={fetchNote} className="text-[13px] font-bold text-primary">Retry</button>
+ <button onClick={() => navigate(ROUTES.NOTES)} className="text-[13px] font-bold text-primary">Back to notes</button>
  </div>
  </div>
  </div>
@@ -181,7 +181,7 @@ const NoteDetail = () => {
  <div className="h-[44px] shrink-0 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-4 select-none">
  <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">PDF Preview</span>
  {note.fileUrl && (
- <a className="text-primary flex items-center gap-1 hover:underline text-[13px] font-semibold" href={note.fileUrl} target="_blank" rel="noopener noreferrer">
+ <a className="text-primary flex items-center gap-1 text-[13px] font-semibold" href={note.fileUrl} target="_blank" rel="noopener noreferrer">
  <span>Open Original</span>
  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">open_in_new</span>
  </a>

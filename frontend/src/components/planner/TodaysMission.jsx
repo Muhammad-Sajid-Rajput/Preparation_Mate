@@ -135,7 +135,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  <div className="p-5 border border-danger/30 rounded-xl bg-danger-light text-left">
  <h4 className="text-[13px] font-bold uppercase tracking-wider text-danger mb-2">Today's Mission</h4>
  <p className="text-xs text-danger font-semibold mb-3">Could not load today's mission. This is a loading problem, not an empty plan.</p>
- <button onClick={() => { setMissionError(false); setLoading(true); setReloadKey((k) => k + 1); }} className="text-primary text-[12px] font-bold hover:underline">Retry</button>
+ <button onClick={() => { setMissionError(false); setLoading(true); setReloadKey((k) => k + 1); }} className="text-primary text-[12px] font-bold">Retry</button>
  </div>
  );
  }
@@ -186,7 +186,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </div>
  <button
  onClick={() => navigate(ROUTES.PLANNER)}
- className="text-primary text-[12px] font-bold hover:underline"
+ className="text-primary text-[12px] font-bold"
  >
  View tasks
  </button>

@@ -121,7 +121,7 @@ const Login = () => {
                   <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="password">
                     Password
                   </label>
-                  <Link to="/forgot-password" className="text-[13px] font-bold text-primary hover:underline">
+                  <Link to="/forgot-password" className="text-[13px] font-bold text-primary">
                     Forgot?
                   </Link>
                 </div>
@@ -166,7 +166,7 @@ const Login = () => {
             {/* Footer Text */}
             <p className="text-center text-[13px] text-secondary font-semibold mt-6 select-none">
               Don't have an account?{' '}
-              <Link to="/register" className="font-bold text-primary hover:underline">
+              <Link to="/register" className="font-bold text-primary">
                 Create one
               </Link>
             </p>

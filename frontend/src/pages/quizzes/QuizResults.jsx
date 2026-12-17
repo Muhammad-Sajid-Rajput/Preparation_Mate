@@ -239,12 +239,12 @@ const QuizResults = () => {
             </h3>
             <div className="flex gap-2">
               <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
-                className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-action text-on-action border-on-surface' : 'bg-surface-container-lowest border-outline text-secondary'}`}>
+                className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-action text-on-action border-on-surface' : 'bg-accent/10 border-accent/50 text-accent'}`}>
                 Wrong or skipped ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
               {noteExists && quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
-                  className="px-3 h-9 rounded-lg border border-outline bg-surface-container-lowest text-[13px] font-bold text-secondary">
+                  className="px-3 h-9 rounded-lg border border-accent bg-accent text-[13px] font-bold text-white hover:bg-accent/85">
                   Open source note
                 </button>
               )}

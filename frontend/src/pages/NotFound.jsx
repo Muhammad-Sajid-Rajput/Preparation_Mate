@@ -53,7 +53,7 @@ const NotFound = () => {
               <button
                 key={path}
                 onClick={() => navigate(path)}
-                className="text-[13px] font-bold text-primary hover:underline transition-all"
+                className="text-[13px] font-bold text-primary transition-all"
               >
                 {label}
               </button>

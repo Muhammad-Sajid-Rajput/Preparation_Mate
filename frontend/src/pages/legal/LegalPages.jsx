@@ -19,9 +19,9 @@ const Shell = ({ title, children }) => (
         {children}
       </div>
       <nav aria-label="Legal" className="mt-10 flex flex-wrap gap-4 border-t border-outline-variant pt-5 text-[13px] font-bold">
-        <Link to={ROUTES.PRIVACY} className="text-primary hover:underline">Privacy</Link>
-        <Link to={ROUTES.TERMS} className="text-primary hover:underline">Terms</Link>
-        <Link to={ROUTES.CONTACT} className="text-primary hover:underline">Contact</Link>
+        <Link to={ROUTES.PRIVACY} className="text-primary">Privacy</Link>
+        <Link to={ROUTES.TERMS} className="text-primary">Terms</Link>
+        <Link to={ROUTES.CONTACT} className="text-primary">Contact</Link>
       </nav>
     </div>
   </div>

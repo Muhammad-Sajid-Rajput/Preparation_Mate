@@ -228,7 +228,7 @@ const InterviewHistory = () => {
           <p className="text-[12px] font-semibold text-secondary">
             Showing the {history.length} most recent sessions.
           </p>
-          <button onClick={loadMore} disabled={loadingMore} className="text-[13px] font-bold text-primary hover:underline disabled:opacity-50">
+          <button onClick={loadMore} disabled={loadingMore} className="text-[13px] font-bold text-primary disabled:opacity-50">
             {loadingMore ? 'Loading...' : 'Load more sessions'}
           </button>
         </div>

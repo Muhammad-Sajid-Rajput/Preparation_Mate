@@ -120,8 +120,8 @@ const PdfPreview = ({ url }) => {
  <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[48px]">find_in_page</span>
  <p className="text-body font-medium text-secondary">PDF preview could not be loaded here.</p>
  <div className="flex items-center gap-4">
- <button type="button" onClick={() => { setStatus('loading'); setRetryKey((k) => k + 1); }} className="text-[13px] font-bold text-primary hover:underline">Retry</button>
- <a href={url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-bold text-primary hover:underline">Open Original</a>
+ <button type="button" onClick={() => { setStatus('loading'); setRetryKey((k) => k + 1); }} className="text-[13px] font-bold text-primary">Retry</button>
+ <a href={url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-bold text-primary">Open Original</a>
  </div>
  </div>
  )}
