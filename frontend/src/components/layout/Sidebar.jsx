@@ -27,7 +27,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
   if (collapsed) {
     return (
       <aside className="w-[60px] h-screen fixed left-0 top-0 glass-sidebar flex flex-col items-center py-6 gap-6 z-50 select-none">
-        <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-white flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
+        <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-on-surface flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
           <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
         </Link>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
@@ -39,8 +39,8 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
               onFocus={() => preloadMap[item.path]?.()}
               className={({ isActive }) =>
                 `w-10 h-10 flex items-center justify-center rounded-lg transition-all  hover:scale-105 duration-200 ${isActive
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-white/70 hover:bg-white/10 hover:text-white'
+                  ? 'bg-surface-container-lowest text-on-surface border border-outline-variant'
+                  : 'text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface'
                 }`
               }
               title={item.name}
@@ -58,8 +58,8 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
       <Link to="/" aria-label="Preparation Mate home" className="p-4 flex items-center gap-2 rounded-lg transition hover:opacity-85">
-        <span aria-hidden="true" className="material-symbols-outlined text-white font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
-        <span className="font-h1 text-[14px] font-bold text-white tracking-tight">Preparation Mate</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-primary font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
+        <span className="font-h1 text-[14px] font-bold text-on-surface tracking-tight">Preparation Mate</span>
       </Link>
 
 
@@ -77,8 +77,8 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                   onFocus={() => preloadMap[item.path]?.()}
                   className={({ isActive }) =>
                     `flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all   duration-200 ${isActive
-                      ? 'bg-primary text-white font-bold '
-                      : 'text-white/80 hover:bg-white/10 hover:text-white font-semibold'
+                      ? 'bg-surface-container-lowest text-on-surface border border-outline-variant font-bold '
+                      : 'text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface font-semibold'
                     }`
                   }
                 >
@@ -89,8 +89,8 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                   {item.badge != null && item.badge > 0 && (
                     <span className={`text-[12px] px-1.5 py-0.5 rounded-full font-bold transition-colors ${
                       location.pathname === item.path
-                        ? 'bg-white/20 text-white'
-                        : 'bg-white/15 text-primary-fixed'
+                        ? 'bg-surface-container text-on-surface'
+                        : 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant'
                     }`}>
                       {item.badge}
                     </span>

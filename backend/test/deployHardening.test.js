@@ -367,3 +367,12 @@ test('PdfPreview teardown uses loadingTask.destroy, never doc.destroy (pdf.js 6)
     'pdf.js 6 removed PDFDocumentProxy.destroy(); calling it crashes unmount')
   assert.match(src, /loadingTask\.destroy\(\)/)
 })
+
+test('Heptabase theme: warm paper light, warm charcoal dark, flat cards, paper sidebar', () => {
+  const css = read('frontend/src/index.css')
+  assert.match(css, /--c-background: 253 252 251;/, 'light background is eggshell paper')
+  assert.match(css, /--c-background: 24 23 22;/, 'dark background is warm charcoal, not navy')
+  assert.ok(!css.includes('#000926'), 'navy sidebar colour removed')
+  const sidebar = read('frontend/src/components/layout/Sidebar.jsx')
+  assert.ok(!sidebar.includes('text-white/'), 'sidebar text uses surface tokens, not white on paper')
+})
