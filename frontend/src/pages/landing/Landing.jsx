@@ -38,7 +38,7 @@ const Icon = ({ name, className = 'text-[22px]' }) => (
 
 const SectionHeading = ({ eyebrow, title, sub }) => (
   <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-    <span className="mb-3 inline-block rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
+    <span className="mb-3 inline-block rounded-full border border-accent bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
       {eyebrow}
     </span>
     <h2 className="text-[28px] font-extrabold leading-tight tracking-tight text-on-surface sm:text-[36px]">{title}</h2>
@@ -118,7 +118,7 @@ const ProductPreview = () => (
               </div>
               <p className="text-sm font-bold leading-relaxed text-on-surface">Which chamber pumps oxygenated blood to the body?</p>
               <div className="mt-3 space-y-2 text-[13px] font-semibold">
-                <p className="rounded-lg border-2 border-on-surface bg-surface-container px-3 py-2 text-on-surface">A · Right atrium</p>
+                <p className="rounded-lg border-2 border-accent bg-surface-container px-3 py-2 text-on-surface">A · Right atrium</p>
                 <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">B · Left ventricle</p>
                 <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">C · Right ventricle</p>
               </div>
@@ -209,7 +209,7 @@ const bento = [
     visual: (
       <div className="mt-5 flex flex-wrap gap-2" aria-hidden="true">
         {['Cardiac cycle', 'Contract law', 'Financial ratios', 'World history'].map((t) => (
-          <span key={t} className="rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-bold text-on-surface">{t}</span>
+          <span key={t} className="rounded-full border border-accent bg-surface-container px-3 py-1 text-[12px] font-bold text-on-surface">{t}</span>
         ))}
       </div>
     ),
@@ -483,7 +483,7 @@ const Landing = () => {
         <section id="study-loop" className="scroll-mt-24 px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <Reveal>
-              <span className="mb-3 inline-block rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
+              <span className="mb-3 inline-block rounded-full border border-accent bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
                 The study loop
               </span>
               <h2 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[36px]">
@@ -512,7 +512,7 @@ const Landing = () => {
                 <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Study loop: upload, quiz, find gaps, review when due, plan tomorrow">
                   {loop.map(([label, icon], i) => (
                     <React.Fragment key={label}>
-                      <span className="flex items-center gap-2 rounded-2xl border border-on-surface bg-surface-container px-3.5 py-2.5 text-[13px] font-extrabold text-on-surface">
+                      <span className="flex items-center gap-2 rounded-2xl border border-accent bg-surface-container px-3.5 py-2.5 text-[13px] font-extrabold text-on-surface">
                         <Icon name={icon} className="text-[18px]" /> {label}
                       </span>
                       {i < loop.length - 1 && <Icon name="arrow_forward" className="text-[18px] text-secondary" />}

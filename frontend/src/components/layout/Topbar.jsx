@@ -122,8 +122,8 @@ const Topbar = ({ notes }) => {
             aria-label="Account menu"
             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors"
           >
-            <span className="w-[30px] h-[30px] rounded-full bg-action flex items-center justify-center shadow-sm">
-              <span className="text-on-action text-[12px] font-bold leading-none">{initials}</span>
+            <span className="w-[30px] h-[30px] rounded-full bg-accent flex items-center justify-center shadow-sm">
+              <span className="text-white text-[12px] font-bold leading-none">{initials}</span>
             </span>
           </button>
           {menuOpen && (

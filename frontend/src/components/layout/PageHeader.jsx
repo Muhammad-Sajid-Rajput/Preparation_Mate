@@ -8,7 +8,7 @@ const PageHeader = ({ icon: Icon, title, subtitle, action, className = '' }) => 
     <div className={`pm-page-header ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         {Icon && (
-          <div className="flex w-11 h-11 rounded-xl bg-action text-on-action shadow-sm items-center justify-center shrink-0" aria-hidden="true">
+          <div className="flex w-11 h-11 rounded-xl bg-accent text-white shadow-sm items-center justify-center shrink-0" aria-hidden="true">
             <Icon size={20} strokeWidth={2.2} />
           </div>
         )}

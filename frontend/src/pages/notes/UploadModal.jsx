@@ -207,7 +207,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 onClick={() => document.getElementById('file-input').click()}
                 className={`w-full h-[200px] rounded-lg border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group ${
                   dragOver
-                    ? 'border-on-surface bg-surface-container'
+                    ? 'border-accent bg-surface-container'
                     : 'border-outline-variant bg-surface-container hover:border-on-surface hover:bg-surface-container'
                 }`}
               >

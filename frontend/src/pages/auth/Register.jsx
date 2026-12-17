@@ -286,7 +286,7 @@ const Register = () => {
                           key={value}
                           className={`flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
                             goal === value
-                              ? 'border-on-surface bg-surface-container text-on-surface'
+                              ? 'border-accent bg-surface-container text-on-surface'
                               : 'border-outline text-on-surface hover:border-on-surface'
                           }`}
                         >

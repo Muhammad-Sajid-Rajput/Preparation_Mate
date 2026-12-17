@@ -467,7 +467,7 @@ const AIAssistant = () => {
     return (
       <div
         key={conv.id}
-        className={`group flex items-center gap-1 rounded-lg border-l-2 px-2 ${isActive ? 'border-on-surface bg-surface-container' : 'border-transparent hover:bg-surface-container-low'}`}
+        className={`group flex items-center gap-1 rounded-lg border-l-2 px-2 ${isActive ? 'border-accent bg-surface-container' : 'border-transparent hover:bg-surface-container-low'}`}
       >
         <button
           type="button"

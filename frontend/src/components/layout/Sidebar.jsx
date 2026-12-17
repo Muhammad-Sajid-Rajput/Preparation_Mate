@@ -40,7 +40,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
               onFocus={() => preloadMap[item.path]?.()}
               className={({ isActive }) =>
                 `w-10 h-10 flex items-center justify-center rounded-lg transition-all  hover:scale-105 duration-200 ${isActive
-                  ? 'bg-surface-container-lowest text-on-surface border border-outline-variant'
+                  ? 'bg-surface-container-lowest text-accent border border-outline-variant'
                   : 'text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface'
                 }`
               }
@@ -78,7 +78,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
                   onFocus={() => preloadMap[item.path]?.()}
                   className={({ isActive }) =>
                     `flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-all   duration-200 ${isActive
-                      ? 'bg-surface-container-lowest text-on-surface border border-outline-variant font-bold '
+                      ? 'bg-surface-container-lowest text-on-surface border border-outline-variant font-bold [&_.material-symbols-outlined]:text-accent'
                       : 'text-on-surface-variant hover:bg-surface-container-lowest hover:text-on-surface font-semibold'
                     }`
                   }

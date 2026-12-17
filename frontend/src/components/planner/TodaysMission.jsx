@@ -281,7 +281,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  onClick={() => setSelectedTaskId(task.id || task._id)}
  className={`flex w-full items-center justify-between p-3 border rounded-xl cursor-pointer transition-all duration-200 text-left ${
  isSelected
- ? 'border-on-surface bg-surface-container shadow-sm ring-1 ring-primary/20'
+ ? 'border-accent bg-surface-container shadow-sm ring-1 ring-primary/20'
  : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-lowest'
  }`}
  >

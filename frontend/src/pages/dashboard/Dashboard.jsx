@@ -227,7 +227,7 @@ const Dashboard = () => {
         action={(
         <div className="flex items-center gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 self-start md:self-auto">
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-1 text-warning">
+            <div className="flex items-center gap-1 text-accent">
               <span aria-hidden="true" className="material-symbols-outlined font-fill-1 !text-[22px]">local_fire_department</span>
               <span className="font-data-mono text-[22px] font-bold leading-none">{streak}</span>
             </div>

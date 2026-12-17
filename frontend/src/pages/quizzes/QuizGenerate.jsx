@@ -321,7 +321,7 @@ const QuizGenerate = () => {
                               onClick={() => setQuizType(type.value)}
                               className={`flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer select-none transition-all duration-200 text-center ${
                                 isSelected
-                                  ? 'border-on-surface bg-surface-container text-on-surface shadow-sm font-bold'
+                                  ? 'border-accent bg-surface-container text-on-surface shadow-sm font-bold'
                                   : 'border-outline/50 bg-surface-container-lowest text-secondary hover:bg-surface-container hover:border-outline-variant font-semibold'
                               }`}
                             >

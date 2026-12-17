@@ -240,7 +240,7 @@ const Profile = () => {
                     disabled={saving}
                     className={`text-left rounded-lg border px-3.5 py-3 transition-colors ${
                       selected
-                        ? 'border-on-surface bg-surface-container'
+                        ? 'border-accent bg-surface-container'
                         : 'border-outline-variant bg-surface-container-low hover:border-on-surface'
                     }`}
                   >

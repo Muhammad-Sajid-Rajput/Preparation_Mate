@@ -652,7 +652,7 @@ const ActivePlan = () => {
                       <div
                         className={`w-8 h-8 rounded-full flex flex-col items-center justify-center text-[12px] transition-all relative ${
                           isSelected
-                            ? 'border border-on-surface bg-surface-container text-on-surface font-bold '
+                            ? 'border border-accent bg-surface-container text-on-surface font-bold '
                             : 'text-on-surface hover:bg-surface-container hover:text-on-surface'
                         }`}
                       >
