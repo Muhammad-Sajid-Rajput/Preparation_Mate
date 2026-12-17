@@ -95,7 +95,7 @@ const AppShell = () => {
       </div>
 
       {/* Main Content wrapper */}
-      <div className={`relative z-10 flex-1 flex flex-col min-w-0 h-dvh overflow-hidden transition-all duration-150 ${
+      <div className={`relative z-10 flex-1 flex flex-col min-w-0 h-full min-h-0 overflow-hidden transition-all duration-150 ${
         sidebarCollapsed ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
       }`}>
         {/* Top Header */}
