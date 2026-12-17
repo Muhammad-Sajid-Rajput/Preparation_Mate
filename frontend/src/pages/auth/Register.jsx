@@ -226,7 +226,7 @@ const Register = () => {
                 </div>
                 <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Personal Details</h2>
 
-                <form className="space-y-3.5" onSubmit={handleStep1Submit}>
+                <form className="space-y-3" onSubmit={handleStep1Submit}>
                   {/* Full name field */}
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="fullName">
@@ -319,7 +319,7 @@ const Register = () => {
 
                   <button
                     type="submit"
-                    className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
+                    className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-4 text-sm"
                   >
                     Continue
                   </button>
@@ -344,7 +344,7 @@ const Register = () => {
                 </div>
                 <h2 className="text-xl font-bold text-on-surface mb-5 tracking-tight text-center">Secure your account</h2>
 
-                <form className="space-y-3.5" onSubmit={handleStep2Submit}>
+                <form className="space-y-3" onSubmit={handleStep2Submit}>
                   {/* Password field */}
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-on-surface block select-none" htmlFor="password">

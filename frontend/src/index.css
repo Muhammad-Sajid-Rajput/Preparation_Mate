@@ -517,3 +517,7 @@ button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:ho
 }
 /* Overlay covers the whole viewport, sidebar included, so nothing
    behind a modal looks clickable */
+
+@keyframes pm-auth-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pm-auth-enter{animation:pm-auth-enter .35s ease both}
+@media (prefers-reduced-motion: reduce){.pm-auth-enter{animation:none}}

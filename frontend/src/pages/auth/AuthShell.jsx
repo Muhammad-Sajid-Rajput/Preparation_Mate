@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Logo from '../../components/ui/Logo';
 
 // Auth layout: showcase panel left (adapted from the supplied showcase
@@ -12,7 +12,7 @@ const FEATURES = [
 ];
 
 const Showcase = () => (
-  <section className="relative hidden min-w-0 flex-col items-center lg:flex">
+  <section className="relative hidden min-w-0 flex-col lg:flex">
     <div className="flex flex-1 items-center">
       <div className="min-w-0 max-w-[540px]">
         <h1 className="text-[48px] font-extrabold leading-[1.05] tracking-tight xl:text-[60px]">
@@ -51,7 +51,9 @@ const Showcase = () => (
   </section>
 );
 
-const AuthShell = ({ children }) => (
+const AuthShell = ({ children }) => {
+  const { pathname } = useLocation();
+  return (
   <div className="relative h-dvh w-full overflow-hidden bg-background font-sans text-on-surface antialiased">
     <div aria-hidden="true" className="absolute -right-40 -top-56 h-[440px] w-[600px] rounded-full bg-surface-container" />
     <div aria-hidden="true" className="absolute -bottom-64 -left-40 h-[340px] w-[460px] rounded-full bg-surface-container" />
@@ -59,15 +61,16 @@ const AuthShell = ({ children }) => (
       <Logo size={32} className="text-on-surface" />
       <span className="text-[19px] font-extrabold tracking-tight">Preparation Mate</span>
     </Link>
-    <div className="relative mx-auto grid h-full w-full max-w-[1280px] items-center gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-2 lg:px-10 lg:pt-14">
+    <div className="relative mx-auto grid h-full w-full max-w-[1440px] items-center gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:pt-14">
       <Showcase />
       <div className="flex max-h-full items-center justify-center overflow-y-auto py-2 lg:justify-end">
-        <main className="my-auto w-full w-full max-w-[520px] rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-[0_18px_44px_rgba(46,46,46,0.12)] sm:p-10">
+        <main key={pathname} className="pm-auth-enter my-auto w-full w-full max-w-[520px] rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-[0_18px_44px_rgba(46,46,46,0.12)] sm:p-8">
           {children}
         </main>
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default AuthShell;
