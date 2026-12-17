@@ -455,3 +455,11 @@ test('action buttons use on-action text, readable in dark mode', () => {
     }
   }
 })
+
+test('UI/UX Pro Max checklist basics stay in place', () => {
+  const css = read('frontend/src/index.css')
+  assert.match(css, /scroll-padding-top: 88px/, 'focus not obscured by sticky header')
+  assert.match(css, /button:not\(:disabled\)[^}]*cursor: pointer/, 'clickable elements show pointer')
+  assert.match(css, /:focus-visible \{\s*outline: 2px solid/, 'visible 2px keyboard focus')
+  assert.match(css, /prefers-reduced-motion: reduce/, 'reduced motion respected')
+})

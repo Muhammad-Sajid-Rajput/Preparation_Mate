@@ -180,7 +180,7 @@ const Profile = () => {
         <dl className="mt-5 pt-5 border-t border-outline-variant grid grid-cols-2 md:grid-cols-4 gap-4">
           {statItems.map((item) => (
             <div key={item.label} className="flex flex-col">
-              <dt className="min-h-8 text-[11px] font-bold uppercase tracking-wide leading-tight text-secondary">{item.label}</dt>
+              <dt className="min-h-8 text-[12px] font-bold uppercase tracking-wide leading-tight text-secondary">{item.label}</dt>
               <dd className="mt-auto text-[20px] font-bold leading-tight text-on-surface">
                 {statsLoading ? <Skeleton className="h-7 w-16 rounded-md" /> : item.value}
               </dd>

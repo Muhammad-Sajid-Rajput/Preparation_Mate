@@ -233,7 +233,7 @@ const QuizGenerate = () => {
                             className="bg-surface-container text-on-surface border border-outline-variant px-2.5 py-0.5 rounded-full text-[12px] font-bold flex items-center gap-1 select-none"
                           >
                             {t}
-                            <button type="button" onClick={() => removeTopic(t)} aria-label={`Remove topic ${t}`} className="flex h-6 w-6 items-center justify-center rounded-full hover:text-danger">
+                            <button type="button" onClick={() => removeTopic(t)} aria-label={`Remove topic ${t}`} className="flex h-9 w-9 -my-1.5 items-center justify-center rounded-full hover:text-danger">
                               <span aria-hidden="true" className="material-symbols-outlined text-[14px]">close</span>
                             </button>
                           </span>

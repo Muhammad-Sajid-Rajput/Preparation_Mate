@@ -171,6 +171,18 @@ html, body {
   overscroll-behavior-y: none;
   overflow-x: clip;
 }
+/* UI/UX Pro Max checklist: focus not obscured by sticky headers */
+html { scroll-padding-top: 88px; }
+/* Clickable elements show a pointer and ease colour changes */
+button:not(:disabled), [role='button']:not([aria-disabled='true']), summary, label[for] {
+  cursor: pointer;
+}
+button { transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease; }
+/* Visible keyboard focus on every control, 2px with offset */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-on-surface));
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
