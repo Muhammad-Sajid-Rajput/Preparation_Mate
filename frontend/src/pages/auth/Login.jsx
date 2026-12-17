@@ -120,7 +120,7 @@ const Login = () => {
                     }`}
                 />
                 {errors.email && (
-                  <p className="text-[13px] text-danger font-bold">{errors.email}</p>
+                  <p role="alert" className="text-[13px] text-danger font-bold">{errors.email}</p>
                 )}
               </div>
 
@@ -158,7 +158,7 @@ const Login = () => {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-[13px] text-danger font-bold">{errors.password}</p>
+                  <p role="alert" className="text-[13px] text-danger font-bold">{errors.password}</p>
                 )}
               </div>
 

@@ -598,7 +598,7 @@ const KnowledgeGaps = () => {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search topics or notes"
+                  aria-label="Search topics or notes" placeholder="Search topics or notes"
                   className="min-h-[40px] w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-[14px] text-on-surface placeholder:text-secondary"
                 />
               </label>

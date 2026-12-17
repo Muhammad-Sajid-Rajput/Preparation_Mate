@@ -123,7 +123,7 @@ const CommandPalette = ({ notes }) => {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
             onKeyDown={onInputKey}
-            placeholder="Search notes, pages, and actions"
+            aria-label="Search notes, pages, and actions" placeholder="Search notes, pages, and actions"
             aria-label="Search notes, pages, and actions"
             className="flex-1 h-14 bg-transparent border-none outline-none focus:ring-0 text-[15px] font-semibold text-on-surface"
           />

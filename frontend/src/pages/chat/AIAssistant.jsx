@@ -533,7 +533,7 @@ const AIAssistant = () => {
               <input
                 value={sessionSearch}
                 onChange={(e) => setSessionSearch(e.target.value)}
-                placeholder="Search chats"
+                aria-label="Search chats" placeholder="Search chats"
                 aria-label="Search chats"
                 className="mt-2 w-full h-9 px-3 rounded-lg border border-outline bg-surface text-[13px] outline-none focus:border-on-surface focus:ring-2 focus:ring-primary/20"
               />

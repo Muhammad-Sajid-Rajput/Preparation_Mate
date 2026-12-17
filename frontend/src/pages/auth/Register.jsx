@@ -254,7 +254,7 @@ const Register = () => {
                         }`}
                     />
                     {fieldErrors.name && (
-                      <p className="text-[13px] text-danger font-bold">{fieldErrors.name}</p>
+                      <p role="alert" className="text-[13px] text-danger font-bold">{fieldErrors.name}</p>
                     )}
                   </div>
 
@@ -276,7 +276,7 @@ const Register = () => {
                         }`}
                     />
                     {fieldErrors.email && (
-                      <p className="text-[13px] text-danger font-bold">{fieldErrors.email}</p>
+                      <p role="alert" className="text-[13px] text-danger font-bold">{fieldErrors.email}</p>
                     )}
                   </div>
 
@@ -319,7 +319,7 @@ const Register = () => {
                       ))}
                     </div>
                     {fieldErrors.goal && (
-                      <p className="text-[13px] text-danger font-bold">{fieldErrors.goal}</p>
+                      <p role="alert" className="text-[13px] text-danger font-bold">{fieldErrors.goal}</p>
                     )}
                     <p className="text-[12px] text-secondary font-medium">
                       You can change this later in your profile.
@@ -416,7 +416,7 @@ const Register = () => {
                       <span className="text-[12px] text-secondary font-semibold">8+ characters with uppercase, lowercase, a number, and a special character</span>
                     </div>
                     {fieldErrors.password && (
-                      <p className="text-[13px] text-danger font-bold">{fieldErrors.password}</p>
+                      <p role="alert" className="text-[13px] text-danger font-bold">{fieldErrors.password}</p>
                     )}
                   </div>
 
@@ -437,7 +437,7 @@ const Register = () => {
                         }`}
                     />
                     {fieldErrors.confirmPassword && (
-                      <p className="text-[13px] text-danger font-bold">{fieldErrors.confirmPassword}</p>
+                      <p role="alert" className="text-[13px] text-danger font-bold">{fieldErrors.confirmPassword}</p>
                     )}
                   </div>
 
