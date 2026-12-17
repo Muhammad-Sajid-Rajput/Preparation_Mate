@@ -7,6 +7,7 @@ import ErrorBanner from '../../components/ui/ErrorBanner';
 import * as authApi from '../../api/authApi';
 import { handleApiError } from '../../utils/handleApiError';
 import Logo from '../../components/ui/Logo';
+import AuthShell from './AuthShell';
 
 // A refresh on the OTP step used to lose the whole registration flow:
 // step and email lived only in component state. Persist just the
@@ -205,23 +206,13 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
-      {/* BRAND ABOVE THE CARD */}
-      <Link to="/" aria-label="Preparation Mate home" className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none transition hover:opacity-80">
-        <Logo size={36} className="text-on-surface" />
-        <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
-      </Link>
+    <AuthShell>
 
-      <div className="w-full max-w-md flex bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden relative border border-outline-variant">
+      <div className="w-full">
         {/* Form */}
-        <div className="w-full bg-surface-container-lowest flex flex-col justify-center items-center p-6 sm:p-10 relative">
-          {/* Back link - absolutely positioned top-right inside the column */}
-          <Link to="/" className="absolute top-6 right-6 inline-flex items-center gap-1.5 text-secondary hover:text-on-surface transition-colors text-[13px] font-bold z-50">
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
-            Back to home
-          </Link>
+        <div className="w-full relative">
 
-          <div className="w-full max-w-[380px] flex flex-col">
+          <div className="w-full flex flex-col">
             {/* Error Banner */}
             <ErrorBanner message={apiError} onDismiss={() => setApiError(null)} />
 
@@ -555,7 +546,7 @@ const Register = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AuthShell>
   );
 };
 

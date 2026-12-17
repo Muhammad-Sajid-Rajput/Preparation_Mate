@@ -5,6 +5,7 @@ import { handleApiError } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Logo from '../../components/ui/Logo';
+import AuthShell from './AuthShell';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -129,13 +130,8 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4">
-      <main className="w-full max-w-[400px] flex flex-col items-center select-none">
-        {/* Logo */}
-        <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
-          <Logo size={36} className="text-on-surface" />
-          <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
-        </Link>
+    <AuthShell>
+      <div className="w-full flex flex-col items-center">
 
         {/* Loading State */}
         {tokenStatus === 'loading' && (
@@ -165,7 +161,7 @@ const ResetPassword = () => {
 
         {/* Form State */}
         {tokenStatus === 'valid' && (
-          <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
+          <div className="w-full flex flex-col items-center relative text-left">
             <ErrorBanner message={error} onDismiss={() => setError(null)} />
 
             <div className="w-12 h-12 bg-surface-container rounded-full flex items-center justify-center mb-4">
@@ -310,8 +306,8 @@ const ResetPassword = () => {
             </Link>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AuthShell>
   );
 };
 

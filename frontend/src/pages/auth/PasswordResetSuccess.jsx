@@ -2,16 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import Logo from '../../components/ui/Logo';
+import AuthShell from './AuthShell';
 
 const PasswordResetSuccess = () => {
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4">
-      <main className="w-full max-w-[400px] flex flex-col items-center select-none">
-        {/* Logo */}
-        <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
-          <Logo size={36} className="text-on-surface" />
-          <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
-        </Link>
+    <AuthShell>
+      <div className="w-full flex flex-col items-center">
 
         {/* Card */}
         <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
@@ -35,8 +31,8 @@ const PasswordResetSuccess = () => {
             </button>
           </Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </AuthShell>
   );
 };
 
