@@ -528,7 +528,8 @@ select, input[type="checkbox"], input[type="radio"] { accent-color: rgb(var(--c-
 
 /* Auth paper background without extra DOM shapes */
 .pm-app-bg {
+  background-color: rgb(var(--c-background));
   background-image:
-    radial-gradient(600px 440px at calc(100% + 160px) -224px, rgb(var(--c-surface-container)), rgb(var(--c-surface-container)) 62%, transparent 63%),
-    radial-gradient(460px 340px at -160px calc(100% + 256px), rgb(var(--c-surface-container)), rgb(var(--c-surface-container)) 62%, transparent 63%);
+    radial-gradient(circle 300px at 105% -10%, rgb(var(--c-surface-container)) 98%, transparent),
+    radial-gradient(circle 230px at -5% 110%, rgb(var(--c-surface-container)) 98%, transparent);
 }
