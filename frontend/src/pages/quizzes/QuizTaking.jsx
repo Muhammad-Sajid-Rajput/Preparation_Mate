@@ -301,7 +301,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-primary/90 disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {submitting ? 'Submitting...' : 'Submit Quiz'} <ArrowRight size={16} />
                 </button>
@@ -309,7 +309,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleNext}
                   disabled={submitting}
-                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-[#1565C0] disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-primary/90 disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {currentIndex === totalQuestions - 1 ? 'Review answers' : 'Next'} <ArrowRight size={16} />
                 </button>

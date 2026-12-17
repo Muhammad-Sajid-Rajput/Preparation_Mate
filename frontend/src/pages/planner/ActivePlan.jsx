@@ -436,21 +436,21 @@ const ActivePlan = () => {
         {/* Progress Bar in Header */}
         <div className="w-full">
           <div style={{
-            height: 6, background: '#E8F0F6', borderRadius: 3,
+            height: 6, background: '#f0f0ea', borderRadius: 3,
             overflow: 'hidden', marginTop: 8,
           }}>
             <div style={{
               height: '100%',
               width: `${meta.progressPct}%`,
               background: meta.progressPct >= 80 ? '#16A34A'
-                        : meta.progressPct >= 40 ? '#0F52BA'
+                        : meta.progressPct >= 40 ? '#1a6fd4'
                         : '#BA1A1A',
               borderRadius: 3,
               transition: 'width 0.5s ease',
             }} />
           </div>
           <div className="mt-2">
-            <span style={{ fontSize: 12, color: '#5B6775', fontWeight: 600 }}>
+            <span style={{ fontSize: 12, color: '#6b6962', fontWeight: 600 }}>
               {meta.completedTasks} of {meta.totalTasks} tasks complete · {expired ? `Plan ended ${formatDate(plan.examDate)}` : examToday ? 'Exam today' : `${meta.daysUntilExam} ${meta.daysUntilExam === 1 ? 'day' : 'days'} to exam`}
             </span>
           </div>
@@ -662,7 +662,7 @@ const ActivePlan = () => {
                           if (status === 'none') return null;
                           const dotColor = status === 'complete' ? '#16A34A'
                                          : status === 'partial' ? '#D97706'
-                                         : status === 'pending' ? '#0F52BA'
+                                         : status === 'pending' ? '#1a6fd4'
                                          : '#BA1A1A';
                           return (
                             <div

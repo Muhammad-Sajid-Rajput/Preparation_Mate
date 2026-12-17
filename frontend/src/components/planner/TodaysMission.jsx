@@ -212,7 +212,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  <div
  className="p-5 rounded-xl border select-none transition-all"
  style={{
- background: 'linear-gradient(135deg, #D6E6F3 0%, white 60%)',
+ background: 'linear-gradient(135deg, #f0f0ea 0%, white 60%)',
  borderColor: '#A6C5D7',
  }}
  >

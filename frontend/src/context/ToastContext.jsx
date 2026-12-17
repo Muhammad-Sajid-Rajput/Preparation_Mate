@@ -15,8 +15,8 @@ export const ToastProvider = ({ children }) => {
           style: {
             background: 'rgba(255, 255, 255, 0.92)',
             backdropFilter: 'blur(12px)',
-            border: '1px solid #D6E6F3',
-            color: '#000926',
+            border: '1px solid #e3e1d8',
+            color: '#2e2e2e',
             fontSize: '12px',
             fontWeight: '700',
             fontFamily: 'Inter, sans-serif',

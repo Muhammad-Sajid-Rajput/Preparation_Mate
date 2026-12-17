@@ -5,13 +5,13 @@ import { useAuth } from '../hooks/useAuth'
 const FullScreenLoader = () => (
   <div style={{
     position: 'fixed', inset: 0,
-    background: '#0A1929',
+    background: '#fdfcfb',
     display: 'flex', alignItems: 'center', justifyContent: 'center'
   }}>
     <div style={{
       width: 40, height: 40,
       border: '3px solid rgba(165,192,224,0.15)',
-      borderTop: '3px solid #A5C0E0',
+      borderTop: '3px solid #e3e1d8',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite'
     }} />
