@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { getTheme, setTheme } from '../../utils/theme';
+import Logo from '../../components/ui/Logo';
 
 /* Scroll reveal that never hides content when motion is reduced or
    IntersectionObserver is unavailable. */
@@ -80,7 +81,7 @@ const ProductPreview = () => (
         {/* Mini sidebar */}
         <div className="hidden flex-col gap-1 bg-surface-container p-4 text-on-surface border-r border-outline-variant md:col-span-3 md:flex" aria-hidden="true">
           <div className="mb-4 flex items-center gap-2">
-            <Icon name="bolt" className="text-[20px]" />
+            <Logo size={24} />
             <span className="text-sm font-extrabold tracking-tight">Preparation Mate</span>
           </div>
           {[['dashboard', 'Dashboard', true], ['description', 'My Notes'], ['quiz', 'Quizzes'], ['psychology', 'Knowledge Gaps'], ['calendar_today', 'Study Planner'], ['smart_toy', 'AI Assistant']].map(([icon, label, active]) => (
@@ -301,9 +302,7 @@ const Landing = () => {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-outline-variant/70 bg-surface/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Preparation Mate home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-on-surface text-background">
-              <Icon name="bolt" className="text-[20px]" />
-            </span>
+            <Logo size={34} className="text-on-surface" />
             <span className="text-[16px] font-extrabold tracking-tight">Preparation Mate</span>
           </Link>
           <nav className="hidden items-center gap-7 text-[13px] font-bold text-secondary lg:flex" aria-label="Landing">
@@ -642,7 +641,7 @@ const Landing = () => {
               <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-surface-container-high/60 blur-3xl" />
               <div className="relative">
                 <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-lowest border border-outline-variant">
-                  <Icon name="bolt" className="text-[30px]" />
+                  <Logo size={34} className="text-on-surface" />
                 </span>
                 <h2 className="mx-auto mt-6 max-w-2xl text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
                   Your next study session can start with your weakest topic.
@@ -671,9 +670,7 @@ const Landing = () => {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
           <div className="md:col-span-2">
             <Link to="/" aria-label="Preparation Mate home" className="inline-flex items-center gap-2.5 rounded-lg transition hover:opacity-80">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-on-surface text-background">
-                <Icon name="bolt" className="text-[20px]" />
-              </span>
+              <Logo size={34} className="text-on-surface" />
               <span className="text-[16px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm font-medium leading-relaxed text-secondary">

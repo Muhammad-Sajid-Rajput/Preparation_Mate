@@ -3,6 +3,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { breadcrumbsForPath } from '../../constants/nav';
 import { getTheme, setTheme } from '../../utils/theme';
+import Logo from '../ui/Logo';
 
 
 const Topbar = ({ notes }) => {
@@ -51,7 +52,7 @@ const Topbar = ({ notes }) => {
       <div className="flex items-center gap-3">
 
         <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-1.5 rounded-lg transition hover:opacity-80 md:hidden">
-          <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-on-surface">bolt</span>
+          <Logo size={22} className="text-on-surface" />
           <span className="text-[13px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
         {/* Mobile: parent back link only, to avoid crowding */}

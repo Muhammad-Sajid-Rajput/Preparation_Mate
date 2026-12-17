@@ -6,6 +6,7 @@ import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import * as authApi from '../../api/authApi';
 import { handleApiError } from '../../utils/handleApiError';
+import Logo from '../../components/ui/Logo';
 
 // A refresh on the OTP step used to lose the whole registration flow:
 // step and email lived only in component state. Persist just the
@@ -207,7 +208,7 @@ const Register = () => {
     <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
       <Link to="/" aria-label="Preparation Mate home" className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none transition hover:opacity-80">
-        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
+        <Logo size={36} className="text-on-surface" />
         <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
       </Link>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_SECTIONS, NAV_ITEMS } from '../../constants/nav';
+import Logo from '../ui/Logo';
 
 const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
   const location = useLocation();
@@ -28,7 +29,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     return (
       <aside className="w-[60px] h-screen fixed left-0 top-0 glass-sidebar flex flex-col items-center py-6 gap-6 z-50 select-none">
         <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-on-surface flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
-          <span aria-hidden="true" className="material-symbols-outlined text-2xl font-bold font-fill-1">bolt</span>
+          <Logo size={28} />
         </Link>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
           {NAV_ITEMS.map((item) => (
@@ -58,7 +59,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
       <Link to="/" aria-label="Preparation Mate home" className="p-4 flex items-center gap-2 rounded-lg transition hover:opacity-85">
-        <span aria-hidden="true" className="material-symbols-outlined text-on-surface font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
+        <Logo size={26} className="text-on-surface" />
         <span className="font-h1 text-[14px] font-bold text-on-surface tracking-tight">Preparation Mate</span>
       </Link>
 

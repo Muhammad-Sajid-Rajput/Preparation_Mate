@@ -429,3 +429,16 @@ test('no blue anywhere: primary token is graphite, no blue hex in frontend or em
       `${path.relative(root, f)} still contains blue`)
   }
 })
+
+test('logo is the open book with amber bolt everywhere, no bolt icon brand marks', () => {
+  const logo = read('frontend/src/components/ui/Logo.jsx')
+  assert.match(logo, /#d97706/, 'amber bolt in logo')
+  assert.match(read('frontend/public/favicon.svg'), /#d97706/, 'amber bolt in favicon')
+  for (const f of ['frontend/src/components/layout/Sidebar.jsx', 'frontend/src/components/layout/Topbar.jsx',
+    'frontend/src/pages/landing/Landing.jsx', 'frontend/src/pages/auth/Login.jsx',
+    'frontend/src/pages/auth/Register.jsx']) {
+    const s = read(f)
+    assert.match(s, /<Logo /, `${f} uses the Logo component`)
+    assert.ok(!/"bolt"|>bolt</.test(s), `${f} has no old bolt brand mark`)
+  }
+})
