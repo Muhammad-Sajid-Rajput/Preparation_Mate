@@ -415,3 +415,17 @@ test('Heptabase blue is links only: no solid blue buttons or tiles', () => {
   assert.match(css, /--c-action: 46 46 46;/, 'light action colour is graphite')
   assert.match(css, /--c-action: 240 238 232;/, 'dark action colour is paper')
 })
+
+test('no blue anywhere: primary token is graphite, no blue hex in frontend or email', () => {
+  const css = read('frontend/src/index.css')
+  assert.match(css, /--c-primary: 46 46 46;/, 'light primary is graphite, not blue')
+  assert.match(css, /--c-primary: 240 238 232;/, 'dark primary is paper, not blue')
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])
+  const files = [...walk(path.join(root, 'frontend/src')), path.join(root, 'frontend/public/favicon.svg'),
+    path.join(root, 'backend/utils/emailSender.js')].filter((f) => /\.(jsx|js|css|svg)$/.test(f))
+  for (const f of files) {
+    assert.ok(!/#1a6fd4|#207dff|26 111 212|88 156 255/i.test(fs.readFileSync(f, 'utf8')),
+      `${path.relative(root, f)} still contains blue`)
+  }
+})

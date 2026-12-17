@@ -158,7 +158,7 @@ exports.sendResetLinkEmail = async (to, resetLink) => {
         This link expires in <strong>30 minutes</strong> and can only be used once.
       </p>
       <a href="${resetLink}"
-         style="display:inline-block;background:#1a6fd4;color:#fff;font-size:14px;font-weight:600;
+         style="display:inline-block;background:#2e2e2e;color:#fff;font-size:14px;font-weight:600;
                 padding:12px 24px;border-radius:999px;text-decoration:none">
         Reset Password
       </a>

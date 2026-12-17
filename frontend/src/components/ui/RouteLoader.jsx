@@ -26,7 +26,7 @@ const RouteLoader = ({ fullscreen = true }) => {
         width: 36,
         height: 36,
         border: '3px solid rgb(var(--c-outline-variant))',
-        borderTop: '3px solid #1a6fd4', // primary theme color
+        borderTop: '3px solid #2e2e2e', // primary theme color
         borderRadius: '50%',
         animation: 'route-spin 0.7s linear infinite',
       }} />
