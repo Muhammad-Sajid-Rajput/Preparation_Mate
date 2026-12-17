@@ -173,13 +173,13 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
       >
         {/* HEADER */}
         <div className="flex justify-between items-center pb-4 mb-4 border-b border-outline-variant select-none">
-          <h2 className="text-[16px] font-bold text-primary ">Upload Notes</h2>
+          <h2 className="text-[16px] font-bold text-on-surface ">Upload Notes</h2>
           {(uploadState !== 'uploading' && uploadState !== 'processing') && (
             <button
               type="button"
               aria-label="Close upload dialog"
               onClick={handleModalClose}
-              className="text-secondary hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-primary-fixed-dim/30"
+              className="text-secondary hover:text-on-surface transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container-high/30"
             >
               <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">close</span>
             </button>
@@ -207,8 +207,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                 onClick={() => document.getElementById('file-input').click()}
                 className={`w-full h-[200px] rounded-lg border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-all cursor-pointer group ${
                   dragOver
-                    ? 'border-primary bg-primary-fixed/40'
-                    : 'border-outline-variant bg-primary-fixed/20 hover:border-primary/50 hover:bg-primary-fixed/40'
+                    ? 'border-on-surface bg-surface-container'
+                    : 'border-outline-variant bg-surface-container hover:border-on-surface hover:bg-surface-container'
                 }`}
               >
                 <input
@@ -218,7 +218,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
                   className="hidden"
                   onChange={handleFileChange}
                 />
-                <span aria-hidden="true" className="material-symbols-outlined !text-[40px] text-secondary group-hover:text-primary transition-colors">
+                <span aria-hidden="true" className="material-symbols-outlined !text-[40px] text-secondary group-hover:text-on-surface transition-colors">
                   cloud_upload
                 </span>
                 <p className="text-sm font-semibold text-secondary">
@@ -231,7 +231,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </button>
             ) : (
               /* FILE SELECTED STATE */
-              <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
+              <div className="w-full p-4 rounded-lg border border-outline bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="material-symbols-outlined text-danger !text-[24px] font-fill-1 animate-pulse">
                     description
@@ -262,23 +262,23 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
             {/* FORM FIELDS */}
             <div className="space-y-4 text-left">
               <div className="space-y-1.5">
-                <label htmlFor="upload-title" className="text-[13px] font-bold text-primary ">Title (optional)</label>
+                <label htmlFor="upload-title" className="text-[13px] font-bold text-on-surface ">Title (optional)</label>
                 <input
                   id="upload-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
+                  className="w-full h-input_height px-3 rounded-lg border border-outline bg-surface-container-lowest focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
                   placeholder="e.g. Anatomy Week 4, Contract Law Chapter 2"
                   type="text"
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="upload-subject" className="text-[13px] font-bold text-primary ">Subject tag</label>
+                <label htmlFor="upload-subject" className="text-[13px] font-bold text-on-surface ">Subject tag</label>
                 <input
                   id="upload-subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full h-input_height px-3 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
+                  className="w-full h-input_height px-3 rounded-lg border border-outline bg-surface-container-lowest focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none text-sm font-semibold transition-all"
                   placeholder="e.g. Biology, Law, Accounting, History"
                   type="text"
                 />
@@ -321,7 +321,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               </div>
             </div>
             <div className="space-y-3">
-              <div className="w-full h-[8px] bg-primary-fixed rounded-full overflow-hidden">
+              <div className="w-full h-[8px] bg-surface-container rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-200"
                   style={{ width: `${progress}%`, background: 'rgb(var(--c-primary))' }}
@@ -346,8 +346,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         {/* PROCESSING STATE */}
         {uploadState === 'processing' && (
           <div className="py-12 flex flex-col items-center justify-center text-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4 ">
-              <span aria-hidden="true" className="material-symbols-outlined text-primary animate-spin !text-[24px]">
+            <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-4 ">
+              <span aria-hidden="true" className="material-symbols-outlined text-on-surface animate-spin !text-[24px]">
                 autorenew
               </span>
             </div>
@@ -394,8 +394,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         {/* DUPLICATE STATE */}
         {uploadState === 'duplicate' && (
           <div className="py-10 flex flex-col items-center justify-center text-center">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <span aria-hidden="true" className="material-symbols-outlined text-primary !text-[24px]">content_copy</span>
+            <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-4">
+              <span aria-hidden="true" className="material-symbols-outlined text-on-surface !text-[24px]">content_copy</span>
             </div>
             <p className="text-sm font-bold text-secondary mb-1">You already uploaded this file</p>
             <p className="text-[13px] text-secondary font-semibold mb-1">

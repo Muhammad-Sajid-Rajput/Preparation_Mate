@@ -71,7 +71,7 @@ const ConfirmDialog = ({
           <button
             onClick={onCancel}
             aria-label="Close dialog"
-            className="w-10 h-10 flex items-center justify-center text-secondary/70 hover:text-primary transition-colors p-1 rounded-lg hover:bg-primary-fixed/30"
+            className="w-10 h-10 flex items-center justify-center text-secondary/70 hover:text-on-surface transition-colors p-1 rounded-lg hover:bg-surface-container"
           >
             <X size={18} />
           </button>
@@ -89,16 +89,16 @@ const ConfirmDialog = ({
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="min-h-[40px] px-4 border border-primary-fixed-dim/80 text-secondary font-bold rounded-lg hover:bg-primary-fixed/20 transition-all text-xs"
+            className="min-h-[40px] px-4 border border-outline/80 text-secondary font-bold rounded-lg hover:bg-surface-container transition-all text-xs"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
-            className={`min-h-[40px] px-4 text-white font-bold rounded-lg transition-all active:scale-[0.98] text-xs ${
+            className={`min-h-[40px] px-4 font-bold rounded-lg transition-all active:scale-[0.98] text-xs ${
               danger
-                ? 'bg-error hover:bg-danger'
-                : 'bg-primary hover:bg-opacity-90'
+                ? 'bg-error text-white hover:bg-danger'
+                : 'bg-action text-on-action hover:bg-action/85'
             }`}
           >
             {confirmLabel}

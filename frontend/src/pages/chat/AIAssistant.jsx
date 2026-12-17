@@ -443,7 +443,7 @@ const AIAssistant = () => {
           const note = readyNotes.find((n) => String(n.id) === e.target.value);
           changeContextNote(note ? { id: note.id, title: note.title } : null);
         }}
-        className="h-10 max-w-[220px] sm:max-w-[300px] rounded-lg border border-outline bg-surface px-3 text-[13px] font-semibold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+        className="h-10 max-w-[220px] sm:max-w-[300px] rounded-lg border border-outline bg-surface px-3 text-[13px] font-semibold text-on-surface outline-none focus:border-on-surface focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
       >
         <option value="">{readyNotes.length ? 'All notes' : 'No notes'}</option>
         {readyNotes.map((n) => (
@@ -467,7 +467,7 @@ const AIAssistant = () => {
     return (
       <div
         key={conv.id}
-        className={`group flex items-center gap-1 rounded-lg border-l-2 px-2 ${isActive ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-surface-container-low'}`}
+        className={`group flex items-center gap-1 rounded-lg border-l-2 px-2 ${isActive ? 'border-on-surface bg-surface-container' : 'border-transparent hover:bg-surface-container-low'}`}
       >
         <button
           type="button"
@@ -476,7 +476,7 @@ const AIAssistant = () => {
           title={title}
           className="flex-1 min-w-0 text-left rounded-md px-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
         >
-          <span className={`block truncate text-[13px] font-medium ${isActive ? 'text-primary' : 'text-on-surface'}`}>{title}</span>
+          <span className={`block truncate text-[13px] font-medium ${isActive ? 'text-on-surface' : 'text-on-surface'}`}>{title}</span>
         </button>
         {deletingSessionId === conv.id ? (
           <span className="flex shrink-0">
@@ -524,7 +524,7 @@ const AIAssistant = () => {
               type="button"
               onClick={handleNewChat}
               disabled={isStreaming}
-              className="w-full h-10 rounded-lg bg-primary hover:bg-primary-dark text-white text-[13px] font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="w-full h-10 rounded-lg bg-action hover:bg-action-dark text-white text-[13px] font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <span aria-hidden="true" className="material-symbols-outlined !text-[16px]">add</span>
               New chat
@@ -535,7 +535,7 @@ const AIAssistant = () => {
                 onChange={(e) => setSessionSearch(e.target.value)}
                 placeholder="Search chats"
                 aria-label="Search chats"
-                className="mt-2 w-full h-9 px-3 rounded-lg border border-outline bg-surface text-[13px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="mt-2 w-full h-9 px-3 rounded-lg border border-outline bg-surface text-[13px] outline-none focus:border-on-surface focus:ring-2 focus:ring-primary/20"
               />
             )}
           </div>
@@ -561,7 +561,7 @@ const AIAssistant = () => {
               type="button"
               onClick={handleNewChat}
               disabled={isStreaming}
-              className="h-9 px-3 rounded-lg bg-primary text-white text-[13px] font-bold flex items-center gap-1 disabled:opacity-50 shrink-0"
+              className="h-9 px-3 rounded-lg bg-action text-on-action text-[13px] font-bold flex items-center gap-1 disabled:opacity-50 shrink-0"
             >
               <span aria-hidden="true" className="material-symbols-outlined !text-[15px]">add</span>
               New chat
@@ -577,7 +577,7 @@ const AIAssistant = () => {
                     title={stripMarkdown(conv.title && conv.title !== 'New Conversation' ? conv.title : conv.noteTitle || 'New conversation')}
                     className={`h-9 px-3 rounded-full border text-[12px] font-semibold whitespace-nowrap max-w-[160px] truncate ${
                       activeSession?.id === conv.id
-                        ? 'bg-primary text-white border-primary'
+                        ? 'bg-action text-on-action border-on-surface'
                         : 'border-outline text-on-surface-variant'
                     }`}
                   >
@@ -613,7 +613,7 @@ const AIAssistant = () => {
                         key={n.id}
                         type="button"
                         onClick={() => changeContextNote({ id: n.id, title: n.title })}
-                        className="min-h-[40px] px-3.5 rounded-full border border-outline hover:border-primary hover:text-primary text-[13px] font-semibold text-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="min-h-[40px] px-3.5 rounded-full border border-outline hover:border-on-surface hover:text-on-surface text-[13px] font-semibold text-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       >
                         {n.title}{n.pageCount ? ` · ${n.pageCount} ${n.pageCount === 1 ? 'page' : 'pages'}` : ''}
                       </button>
@@ -632,7 +632,7 @@ const AIAssistant = () => {
                       key={prompt}
                       type="button"
                       onClick={() => handleSend(prompt)}
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-outline hover:border-primary/50 hover:bg-primary/5 text-left text-[14px] font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-between gap-3"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-outline hover:border-on-surface hover:bg-surface-container text-left text-[14px] font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex items-center justify-between gap-3"
                     >
                       <span>{prompt}</span>
                       <span aria-hidden="true" className="material-symbols-outlined !text-[16px] text-secondary shrink-0">arrow_forward</span>
@@ -648,7 +648,7 @@ const AIAssistant = () => {
                   if (isUser) {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-br-md bg-primary text-white text-[14px] leading-relaxed">
+                        <div className="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-br-md bg-action text-on-action text-[14px] leading-relaxed">
                           <MarkdownText text={msg.text} />
                         </div>
                       </div>
@@ -659,9 +659,9 @@ const AIAssistant = () => {
                       <div className={`text-[14px] leading-relaxed text-on-surface ${msg.isError ? 'text-danger' : ''}`}>
                         {isLoading ? (
                           <div className="flex gap-1.5 items-center h-6" aria-label="Assistant is thinking">
-                            <div className="w-2 h-2 rounded-full bg-primary typing-dot" style={{ animationDelay: '0s' }} />
-                            <div className="w-2 h-2 rounded-full bg-primary typing-dot" style={{ animationDelay: '0.2s' }} />
-                            <div className="w-2 h-2 rounded-full bg-primary typing-dot" style={{ animationDelay: '0.4s' }} />
+                            <div className="w-2 h-2 rounded-full bg-action typing-dot" style={{ animationDelay: '0s' }} />
+                            <div className="w-2 h-2 rounded-full bg-action typing-dot" style={{ animationDelay: '0.2s' }} />
+                            <div className="w-2 h-2 rounded-full bg-action typing-dot" style={{ animationDelay: '0.4s' }} />
                           </div>
                         ) : <MarkdownText text={msg.text} />}
                       </div>
@@ -693,7 +693,7 @@ const AIAssistant = () => {
                                     type="button"
                                     onClick={() => setExpandedSource(open ? null : key)}
                                     aria-expanded={open}
-                                    className="min-h-[32px] px-2.5 rounded-full border border-outline hover:border-primary/50 text-primary text-[12px] font-semibold"
+                                    className="min-h-[32px] px-2.5 rounded-full border border-outline hover:border-on-surface text-on-surface text-[12px] font-semibold"
                                   >
                                     [{sIdx + 1}] {src.title}{src.isSummary ? ' · summary' : src.excerpt ? ` · excerpt ${src.excerpt}` : ''}
                                   </button>
@@ -744,7 +744,7 @@ const AIAssistant = () => {
             className="shrink-0 px-4 sm:px-6 pb-4 pt-2"
           >
             <div className="max-w-3xl mx-auto">
-              <div className="flex items-end gap-2 border border-outline rounded-2xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary bg-surface p-1.5">
+              <div className="flex items-end gap-2 border border-outline rounded-2xl focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-on-surface bg-surface p-1.5">
                 <textarea
                   ref={textareaRef}
                   value={input}
@@ -770,7 +770,7 @@ const AIAssistant = () => {
                     type="submit"
                     disabled={!input.trim()}
                     aria-label="Send message"
-                    className="w-10 h-10 bg-primary hover:bg-primary-dark text-white rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="w-10 h-10 bg-action hover:bg-action-dark text-white rounded-xl flex items-center justify-center shrink-0 disabled:opacity-40 disabled:pointer-events-none outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">send</span>
                   </button>

@@ -124,7 +124,7 @@ const QuizGenerate = () => {
         subtitle="Create a custom assessment from your notes"
         action={
           <Link
-            className="text-primary hover:text-primary-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
+            className="text-on-surface hover:text-on-surface-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.QUIZZES}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -148,7 +148,7 @@ const QuizGenerate = () => {
               <div className="relative">
                 <div className="w-12 h-12 rounded-full border-4 border-outline-variant border-t-primary animate-spin" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px] animate-pulse">
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[24px] animate-pulse">
                     psychology
                   </span>
                 </div>
@@ -174,15 +174,15 @@ const QuizGenerate = () => {
                       </div>
                       {loadingNotes ? (
                         <div className="relative">
-                          <select disabled className="w-full h-11 pl-10 pr-3 bg-primary-fixed/10 border border-outline-variant rounded-lg text-sm outline-none appearance-none cursor-not-allowed">
+                          <select disabled className="w-full h-11 pl-10 pr-3 bg-surface-container border border-outline-variant rounded-lg text-sm outline-none appearance-none cursor-not-allowed">
                             <option>Loading your notes...</option>
                           </select>
-                          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin text-[18px]">autorenew</span>
+                          <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface animate-spin text-[18px]">autorenew</span>
                         </div>
                       ) : notesError ? (
                         <div className="text-danger text-[13px] font-bold p-3 bg-danger-light border border-danger/30 rounded-lg">{notesError}</div>
                       ) : notes.length === 0 ? (
-                        <div className="p-4 bg-primary-fixed/10 border border-primary-fixed-dim rounded-lg text-[13px] font-semibold text-secondary flex justify-between items-center">
+                        <div className="p-4 bg-surface-container border border-outline rounded-lg text-[13px] font-semibold text-secondary flex justify-between items-center">
                           <span>Please upload a note first</span>
                           <Link to={ROUTES.NOTES} className="text-primary font-bold hover:underline flex items-center gap-1">
                             Go to My Notes
@@ -197,7 +197,7 @@ const QuizGenerate = () => {
                               setSelectedNoteId(e.target.value);
                               setNoteSelectError(null);
                             }}
-                            className="w-full h-11 pl-10 pr-10 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
+                            className="w-full h-11 pl-10 pr-10 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold outline-none focus:border-on-surface focus:ring-2 focus:ring-primary/20 appearance-none transition-all duration-200 text-on-surface"
                           >
                             <option value="">Select a note...</option>
                             {notes.map((n) => (
@@ -226,11 +226,11 @@ const QuizGenerate = () => {
                         </span>
                       </div>
 
-                      <div className="w-full min-h-[44px] p-2 bg-surface-container-lowest border border-outline rounded-lg flex flex-wrap gap-2 items-center focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
+                      <div className="w-full min-h-[44px] p-2 bg-surface-container-lowest border border-outline rounded-lg flex flex-wrap gap-2 items-center focus-within:border-on-surface focus-within:ring-2 focus-within:ring-primary/20 transition-all duration-200">
                         {topics.map((t, i) => (
                           <span
                             key={i}
-                            className="bg-primary/10 text-primary border border-outline-variant px-2.5 py-0.5 rounded-full text-[12px] font-bold flex items-center gap-1 select-none"
+                            className="bg-surface-container text-on-surface border border-outline-variant px-2.5 py-0.5 rounded-full text-[12px] font-bold flex items-center gap-1 select-none"
                           >
                             {t}
                             <button type="button" onClick={() => removeTopic(t)} aria-label={`Remove topic ${t}`} className="flex h-6 w-6 items-center justify-center rounded-full hover:text-danger">
@@ -268,8 +268,8 @@ const QuizGenerate = () => {
                             onClick={() => setCount(num)}
                             className={`flex-1 h-11 rounded-lg text-sm font-bold transition-all duration-200  ${
                               count === num
-                                ? 'bg-primary text-white  '
-                                : 'border border-outline bg-surface-container-lowest text-secondary hover:bg-primary-fixed/20 '
+                                ? 'bg-action text-on-action  '
+                                : 'border border-outline bg-surface-container-lowest text-secondary hover:bg-surface-container '
                             }`}
                           >
                             {num} Questions
@@ -291,8 +291,8 @@ const QuizGenerate = () => {
                             onClick={() => setDifficulty(diff)}
                             className={`flex-1 rounded-md text-sm font-bold transition-all duration-200 ${
                               difficulty === diff
-                                ? 'text-white bg-primary shadow-sm'
-                                : 'text-secondary hover:bg-primary-fixed/30 hover:text-on-surface'
+                                ? 'text-on-action bg-action shadow-sm'
+                                : 'text-secondary hover:bg-surface-container hover:text-on-surface'
                             }`}
                           >
                             {diff}
@@ -321,8 +321,8 @@ const QuizGenerate = () => {
                               onClick={() => setQuizType(type.value)}
                               className={`flex flex-col items-center justify-center p-3 rounded-lg border cursor-pointer select-none transition-all duration-200 text-center ${
                                 isSelected
-                                  ? 'border-primary bg-primary/5 text-primary shadow-sm font-bold'
-                                  : 'border-outline/50 bg-surface-container-lowest text-secondary hover:bg-primary-fixed/20 hover:border-outline-variant font-semibold'
+                                  ? 'border-on-surface bg-surface-container text-on-surface shadow-sm font-bold'
+                                  : 'border-outline/50 bg-surface-container-lowest text-secondary hover:bg-surface-container hover:border-outline-variant font-semibold'
                               }`}
                             >
                               <span aria-hidden="true" className="material-symbols-outlined text-[20px] mb-1.5">{type.icon}</span>

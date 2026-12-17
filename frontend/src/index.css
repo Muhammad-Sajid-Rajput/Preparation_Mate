@@ -20,6 +20,8 @@
   --c-background: 253 252 251;
   --c-on-background: 46 46 46;
   --c-primary: 26 111 212;
+  --c-action: 46 46 46;
+  --c-on-action: 253 252 251;
   --c-primary-dark: 18 84 168;
   --c-on-primary: 255 255 255;
   --c-primary-container: 32 125 255;
@@ -78,6 +80,8 @@
   --c-background: 24 23 22;
   --c-on-background: 240 238 232;
   --c-primary: 88 156 255;
+  --c-action: 240 238 232;
+  --c-on-action: 36 35 33;
   --c-primary-dark: 32 105 205;
   --c-on-primary: 255 255 255;
   --c-primary-container: 24 74 140;
@@ -319,7 +323,7 @@ html, body {
 }
 
 .premium-btn-primary {
-  @apply bg-primary text-white rounded-full hover:bg-primary/90 transition-colors duration-200;
+  @apply bg-action text-on-action rounded-full hover:bg-primary/90 transition-colors duration-200;
 }
 
 .premium-btn-secondary {

@@ -157,10 +157,10 @@ const QuizTaking = () => {
         aria-current={isCurrent ? 'true' : undefined}
         className={`relative w-10 h-10 rounded-lg border text-[13px] font-bold transition-all ${
           isCurrent
-            ? 'bg-primary text-white border-primary'
+            ? 'bg-action text-on-action border-on-surface'
             : answered
-              ? 'bg-primary-fixed text-primary border-primary/50'
-              : 'bg-surface-container-lowest text-secondary border-outline hover:border-primary'
+              ? 'bg-surface-container text-on-surface border-on-surface'
+              : 'bg-surface-container-lowest text-secondary border-outline hover:border-on-surface'
         }`}
       >
         {i + 1}
@@ -194,7 +194,7 @@ const QuizTaking = () => {
           </div>
 
           <div className="w-full h-[4px] bg-surface-container flex" role="progressbar" aria-valuenow={answeredCount} aria-valuemin={0} aria-valuemax={totalQuestions} aria-label="Questions answered">
-            <div className="h-full bg-primary rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-action rounded-r-[2px] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
           </div>
 
           {/* Question palette */}
@@ -219,8 +219,8 @@ const QuizTaking = () => {
               <ul className="mt-4 space-y-2">
                 {questions.map((q, i) => (
                   <li key={q.id}>
-                    <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-outline hover:border-primary transition-all">
-                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-primary-fixed text-primary' : 'bg-warning-light text-warning'}`}>
+                    <button onClick={() => goTo(i)} className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-outline hover:border-on-surface transition-all">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${answers[q.id] !== undefined ? 'bg-surface-container text-on-surface' : 'bg-warning-light text-warning'}`}>
                         {i + 1}
                       </span>
                       <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-on-surface">{q.questionText}</span>
@@ -236,7 +236,7 @@ const QuizTaking = () => {
             <div className="bg-surface-container-lowest">
               <div className="px-5 pt-6 pb-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <span className="inline-block bg-surface-container text-primary border border-outline rounded-[6px] px-2.5 py-[3px] text-[12px] font-medium">
+                  <span className="inline-block bg-surface-container text-on-surface border border-outline rounded-[6px] px-2.5 py-[3px] text-[12px] font-medium">
                     {currentQuestion.topic || 'General Topic'}
                   </span>
                   <button
@@ -268,10 +268,10 @@ const QuizTaking = () => {
                       onClick={() => selectOption(option.id)}
                       disabled={submitting}
                       className={`w-full text-left flex items-center gap-3 p-3 px-4 border rounded-lg transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[44px] ${
-                        userSelected ? 'bg-primary-fixed border-primary' : 'bg-background border-outline hover:bg-surface-container'
+                        userSelected ? 'bg-surface-container border-on-surface' : 'bg-background border-outline hover:bg-surface-container'
                       }`}
                     >
-                      <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-primary text-white' : 'bg-surface-container text-secondary'}`}>
+                      <span className={`w-[24px] h-[24px] rounded-full flex items-center justify-center text-[12px] font-semibold flex-shrink-0 ${userSelected ? 'bg-action text-on-action' : 'bg-surface-container text-secondary'}`}>
                         {letter}
                       </span>
                       <span className="text-[15px] leading-relaxed text-on-surface select-text">{option.text}</span>
@@ -286,14 +286,14 @@ const QuizTaking = () => {
             <button
               onClick={reviewing ? () => setReviewing(false) : handlePrev}
               disabled={(!reviewing && currentIndex === 0) || submitting}
-              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-secondary transition-colors hover:text-primary disabled:opacity-35 disabled:pointer-events-none cursor-pointer min-h-[44px]"
+              className="bg-transparent border-none flex items-center gap-1.5 text-[14px] font-semibold text-secondary transition-colors hover:text-on-surface disabled:opacity-35 disabled:pointer-events-none cursor-pointer min-h-[44px]"
             >
               <ArrowLeft size={16} /> {reviewing ? 'Back to questions' : 'Previous'}
             </button>
 
             <div className="flex items-center gap-2">
               {!reviewing && currentQuestion && answers[currentQuestion.id] === undefined && (
-                <button onClick={handleNext} disabled={submitting} className="px-4 py-2.5 text-[14px] font-semibold text-secondary hover:text-primary min-h-[44px]">
+                <button onClick={handleNext} disabled={submitting} className="px-4 py-2.5 text-[14px] font-semibold text-secondary hover:text-on-surface min-h-[44px]">
                   Skip
                 </button>
               )}
@@ -301,7 +301,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-primary/90 disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-action text-on-action rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-action/85 disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {submitting ? 'Submitting...' : 'Submit Quiz'} <ArrowRight size={16} />
                 </button>
@@ -309,7 +309,7 @@ const QuizTaking = () => {
                 <button
                   onClick={handleNext}
                   disabled={submitting}
-                  className="bg-primary text-white rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-primary/90 disabled:opacity-50 cursor-pointer min-h-[44px]"
+                  className="bg-action text-on-action rounded-[8px] px-6 py-2.5 text-[14px] font-semibold flex items-center gap-1.5 transition-colors hover:bg-action/85 disabled:opacity-50 cursor-pointer min-h-[44px]"
                 >
                   {currentIndex === totalQuestions - 1 ? 'Review answers' : 'Next'} <ArrowRight size={16} />
                 </button>

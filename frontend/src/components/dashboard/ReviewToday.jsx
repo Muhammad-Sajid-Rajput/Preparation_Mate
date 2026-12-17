@@ -30,9 +30,9 @@ const ReviewToday = () => {
  return (
  <section className="premium-card" aria-label="Review today">
  <div className="flex items-center gap-2 mb-1">
- <span aria-hidden="true" className="material-symbols-outlined text-primary">replay</span>
+ <span aria-hidden="true" className="material-symbols-outlined text-on-surface">replay</span>
  <h3 className="text-[15px] font-bold text-on-surface">Review today</h3>
- <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-primary-fixed/60 text-primary">
+ <span className="text-[12px] font-bold px-2 py-0.5 rounded-full bg-surface-container text-on-surface">
  {data.queue.length} {data.queue.length === 1 ? 'topic' : 'topics'} due
  </span>
  </div>
@@ -48,7 +48,7 @@ const ReviewToday = () => {
  </div>
  <button
  onClick={() => practice(item)}
- className="min-h-[40px] px-4 rounded-lg bg-primary text-white text-[12px] font-bold shrink-0"
+ className="min-h-[40px] px-4 rounded-lg bg-action text-on-action text-[12px] font-bold shrink-0"
  >
  Practice this topic
  </button>

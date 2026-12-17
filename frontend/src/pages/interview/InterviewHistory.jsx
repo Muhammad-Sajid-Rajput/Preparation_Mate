@@ -68,10 +68,10 @@ const InterviewHistory = () => {
   const SessionRowSkeleton = () => (
     <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant last:border-0 animate-pulse">
       <div className="space-y-2 flex-1">
-        <div className="h-4 bg-primary-fixed/40 rounded w-1/3" />
-        <div className="h-3 bg-primary-fixed/20 rounded w-1/2" />
+        <div className="h-4 bg-surface-container rounded w-1/3" />
+        <div className="h-3 bg-surface-container rounded w-1/2" />
       </div>
-      <div className="h-8 bg-primary-fixed/30 rounded w-24 shrink-0" />
+      <div className="h-8 bg-surface-container rounded w-24 shrink-0" />
     </div>
   );
 
@@ -80,7 +80,7 @@ const InterviewHistory = () => {
       return (
         <Card className="space-y-4">
           <div className="pb-2 border-b border-outline-variant  text-left">
-            <h3 className="text-[13px] font-bold text-primary ">Session Logs</h3>
+            <h3 className="text-[13px] font-bold text-on-surface ">Session Logs</h3>
           </div>
           {Array.from({ length: 4 }).map((_, idx) => (
             <SessionRowSkeleton key={idx} />
@@ -118,7 +118,7 @@ const InterviewHistory = () => {
     return (
       <Card className="space-y-4">
         <div className="pb-2 border-b border-outline-variant text-left ">
-          <h3 className="text-[13px] font-bold text-primary ">Session Logs</h3>
+          <h3 className="text-[13px] font-bold text-on-surface ">Session Logs</h3>
           <p className="text-[13px] text-secondary font-bold mt-1">Review generated questions, categorize, and critique histories.</p>
         </div>
 
@@ -142,7 +142,7 @@ const InterviewHistory = () => {
             <div
               key={item.id}
               onClick={() => handleRowClick(item)}
-              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-primary-fixed/30 rounded-lg p-2.5 transition-colors"
+              className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-surface-container rounded-lg p-2.5 transition-colors"
             >
               <div className="space-y-1 min-w-0">
                 <h4 className="text-sm font-bold text-secondary truncate">
@@ -197,7 +197,7 @@ const InterviewHistory = () => {
       <div className="flex items-center justify-between pb-1 ">
         <Link
           to={ROUTES.INTERVIEW}
-          className="inline-flex items-center text-[13px] font-bold text-secondary hover:text-primary transition-colors"
+          className="inline-flex items-center text-[13px] font-bold text-secondary hover:text-on-surface transition-colors"
         >
           <ArrowLeft size={14} className="mr-1" /> Back to Setup
         </Link>

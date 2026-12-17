@@ -117,7 +117,7 @@ const CommandPalette = ({ notes }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 border-b border-outline-variant">
-          <span aria-hidden="true" className="material-symbols-outlined text-primary">search</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-on-surface">search</span>
           <input
             ref={inputRef}
             value={query}
@@ -146,7 +146,7 @@ const CommandPalette = ({ notes }) => {
             return (
               <React.Fragment key={item.id}>
                 {showGroup && (
-                  <p className="px-3 pt-3 pb-1 text-[12px] font-bold uppercase tracking-wider text-primary">
+                  <p className="px-3 pt-3 pb-1 text-[12px] font-bold uppercase tracking-wider text-on-surface">
                     {item.group}
                   </p>
                 )}
@@ -156,7 +156,7 @@ const CommandPalette = ({ notes }) => {
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(item)}
                   className={`w-full flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-left text-[14px] font-semibold ${
-                    index === activeIndex ? 'bg-primary-fixed/60 text-primary' : 'text-on-surface hover:bg-surface-container'
+                    index === activeIndex ? 'bg-surface-container text-on-surface' : 'text-on-surface hover:bg-surface-container'
                   }`}
                 >
                   <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{item.icon}</span>

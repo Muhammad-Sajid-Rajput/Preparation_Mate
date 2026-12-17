@@ -8,7 +8,7 @@ const PasswordResetSuccess = () => {
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
         <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
-          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
           <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
 
@@ -28,7 +28,7 @@ const PasswordResetSuccess = () => {
           </p>
 
           <Link to={ROUTES.LOGIN} className="w-full">
-            <button className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
+            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
               Sign In
               <span aria-hidden="true" className="material-symbols-outlined text-base">login</span>
             </button>

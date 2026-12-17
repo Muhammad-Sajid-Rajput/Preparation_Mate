@@ -86,7 +86,7 @@ const VoiceAnswer = ({ question, onTranscript, disabled = false }) => {
             className={`min-h-[40px] px-3 rounded-lg border text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
               listening
                 ? 'bg-danger border-danger text-white'
-                : 'border-primary-fixed-dim text-primary hover:bg-primary-fixed/40'
+                : 'border-outline text-on-surface hover:bg-surface-container'
             }`}
           >
             <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">{listening ? 'stop_circle' : 'mic'}</span>
@@ -98,7 +98,7 @@ const VoiceAnswer = ({ question, onTranscript, disabled = false }) => {
             type="button"
             onClick={speakQuestion}
             disabled={disabled}
-            className="min-h-[40px] px-3 rounded-lg border border-primary-fixed-dim text-primary hover:bg-primary-fixed/40 text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="min-h-[40px] px-3 rounded-lg border border-outline text-on-surface hover:bg-surface-container text-[12px] font-bold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">volume_up</span>
             Hear the question

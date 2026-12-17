@@ -112,7 +112,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  if (expired) {
  return (
  <div className="p-5 border border-outline-variant rounded-xl bg-surface-container-lowest text-left">
- <div className="flex items-center gap-2 text-primary mb-2">
+ <div className="flex items-center gap-2 text-on-surface mb-2">
  <Target className="w-5 h-5" />
  <h4 className="text-[13px] font-bold uppercase tracking-wider">Plan ended</h4>
  </div>
@@ -144,7 +144,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  if (!planTasks && !mission) {
  return (
  <div className="p-5 border border-outline-variant rounded-xl bg-surface-container-lowest text-left">
- <div className="flex items-center gap-2 text-primary mb-2">
+ <div className="flex items-center gap-2 text-on-surface mb-2">
  <Target className="w-5 h-5 animate-pulse" />
  <h4 className="text-[13px] font-bold uppercase tracking-wider">Today's Mission</h4>
  </div>
@@ -178,9 +178,9 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  if (compact) {
  return (
- <div className="p-5 border border-outline rounded-xl bg-primary-fixed/30 text-left">
+ <div className="p-5 border border-outline rounded-xl bg-surface-container text-left">
  <div className="flex justify-between items-center mb-2">
- <div className="flex items-center gap-2 text-primary">
+ <div className="flex items-center gap-2 text-on-surface">
  <Target className="w-5 h-5" />
  <h4 className="text-[13px] font-bold uppercase tracking-wider">Today's Mission</h4>
  </div>
@@ -196,11 +196,11 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </p>
  <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden mb-1">
  <div
- className="h-full bg-primary rounded-full transition-all duration-300"
+ className="h-full bg-action rounded-full transition-all duration-300"
  style={{ width: `${progressPercent}%` }}
  />
  </div>
- <span className="text-[12px] text-primary font-bold">{progressPercent}% complete</span>
+ <span className="text-[12px] text-on-surface font-bold">{progressPercent}% complete</span>
  </div>
  );
  }
@@ -217,7 +217,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  }}
  >
  <div className="flex justify-between items-start">
- <div className="flex items-center gap-2 text-primary">
+ <div className="flex items-center gap-2 text-on-surface">
  <Target className="w-5 h-5" />
  <h4 className="text-[13px] font-bold uppercase tracking-wider">Today's Mission</h4>
  </div>
@@ -228,11 +228,11 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </span>
  )}
  {examToday ? (
- <span className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[12px] rounded font-bold">
+ <span className="px-2 py-0.5 bg-surface-container border border-on-surface text-on-surface text-[12px] rounded font-bold">
  Exam today
  </span>
  ) : daysLeft > 0 && (
- <span className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[12px] rounded font-bold">
+ <span className="px-2 py-0.5 bg-surface-container border border-on-surface text-on-surface text-[12px] rounded font-bold">
  {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left
  </span>
  )}
@@ -256,7 +256,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  <div className="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1.5 mb-4">
  <div
- className="h-full bg-primary rounded-full transition-all duration-300"
+ className="h-full bg-action rounded-full transition-all duration-300"
  style={{ width: `${progressPercent}%` }}
  />
  </div>
@@ -268,7 +268,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  : task.type === 'quiz' ? ClipboardList
  : task.type === 'review' ? RefreshCw
  : CheckSquare;
- const colorClass = task.type === 'read' ? 'text-primary'
+ const colorClass = task.type === 'read' ? 'text-on-surface'
  : task.type === 'quiz' ? 'text-[#1a6fd4]'
  : task.type === 'review' ? 'text-[#D97706]'
  : 'text-secondary';
@@ -281,7 +281,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  onClick={() => setSelectedTaskId(task.id || task._id)}
  className={`flex w-full items-center justify-between p-3 border rounded-xl cursor-pointer transition-all duration-200 text-left ${
  isSelected
- ? 'border-primary bg-primary-fixed/20 shadow-sm ring-1 ring-primary/20'
+ ? 'border-on-surface bg-surface-container shadow-sm ring-1 ring-primary/20'
  : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-lowest'
  }`}
  >
@@ -306,9 +306,9 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
 
  {/* Selected Task Detailed Panel */}
  {selectedTask && (
- <div className="mt-4 p-4 rounded-xl border border-primary-fixed-dim/20 bg-surface-container-lowest shadow-sm text-left animate-fade-in">
+ <div className="mt-4 p-4 rounded-xl border border-outline/20 bg-surface-container-lowest shadow-sm text-left animate-fade-in">
  <div className="flex justify-between items-start gap-2 mb-2.5">
- <span className="px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+ <span className="px-2 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-surface-container text-on-surface">
  {selectedTask.type}
  </span>
  <div className="flex items-center gap-1">
@@ -337,11 +337,11 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  </div>
  )}
 
- <div className="flex gap-2 pt-2 border-t border-primary-fixed-dim/10">
+ <div className="flex gap-2 pt-2 border-t border-outline/10">
  {selectedTask.type === 'read' && selectedTask.sourceNoteId && (
  <button
  onClick={() => navigate(buildRoute(ROUTES.NOTE_DETAIL, { id: selectedTask.sourceNoteId }))}
- className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-all shadow-sm"
+ className="px-4 py-2 bg-action text-on-action text-xs font-bold rounded-lg hover:bg-action-dark transition-all shadow-sm"
  >
  Open Note
  </button>
@@ -349,7 +349,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  {selectedTask.type === 'quiz' && (
  <button
  onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: selectedTask.sourceNoteId, topic: selectedTask.topic } })}
- className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-all shadow-sm"
+ className="px-4 py-2 bg-action text-on-action text-xs font-bold rounded-lg hover:bg-action-dark transition-all shadow-sm"
  >
  Start Quiz
  </button>
@@ -357,7 +357,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  {selectedTask.type === 'review' && (
  <button
  onClick={() => navigate(ROUTES.GAPS)}
- className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-all shadow-sm"
+ className="px-4 py-2 bg-action text-on-action text-xs font-bold rounded-lg hover:bg-action-dark transition-all shadow-sm"
  >
  Review Gaps
  </button>

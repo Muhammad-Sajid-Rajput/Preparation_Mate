@@ -207,7 +207,7 @@ const Register = () => {
     <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
       <Link to="/" aria-label="Preparation Mate home" className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none transition hover:opacity-80">
-        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
         <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
       </Link>
 
@@ -228,7 +228,7 @@ const Register = () => {
             {step === 1 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-surface-container text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 1 of 3
                   </span>
                 </div>
@@ -249,7 +249,7 @@ const Register = () => {
                       placeholder="Your full name"
                       value={fullName}
                       onChange={handleFieldChange(setFullName, 'name')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.name ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                         }`}
                     />
                     {fieldErrors.name && (
@@ -271,7 +271,7 @@ const Register = () => {
                       placeholder="you@example.com"
                       value={email}
                       onChange={handleFieldChange(setEmail, 'email')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.email ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                         }`}
                     />
                     {fieldErrors.email && (
@@ -294,8 +294,8 @@ const Register = () => {
                           key={value}
                           className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors ${
                             goal === value
-                              ? 'border-primary bg-primary/10 text-primary'
-                              : 'border-primary-fixed-dim text-on-surface hover:border-primary'
+                              ? 'border-on-surface bg-surface-container text-on-surface'
+                              : 'border-outline text-on-surface hover:border-on-surface'
                           }`}
                         >
                           <input
@@ -327,7 +327,7 @@ const Register = () => {
 
                   <button
                     type="submit"
-                    className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
+                    className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
                   >
                     Continue
                   </button>
@@ -346,7 +346,7 @@ const Register = () => {
             {step === 2 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-surface-container text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 2 of 3
                   </span>
                 </div>
@@ -367,7 +367,7 @@ const Register = () => {
                         placeholder="••••••••"
                         value={password}
                         onChange={handleFieldChange(setPassword, 'password')}
-                        className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                        className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.password ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                           }`}
                       />
                       <button
@@ -391,24 +391,24 @@ const Register = () => {
                               ? 'bg-error'
                               : strength === 2
                                 ? 'bg-warning'
-                                : 'bg-primary'
-                            : 'bg-primary-fixed-dim/35'
+                                : 'bg-action'
+                            : 'bg-surface-container-high/35'
                             }`}
                         ></div>
                         <div
                           className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 2
                             ? strength === 2
                               ? 'bg-warning'
-                              : 'bg-primary'
-                            : 'bg-primary-fixed-dim/35'
+                              : 'bg-action'
+                            : 'bg-surface-container-high/35'
                             }`}
                         ></div>
                         <div
-                          className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 3 ? 'bg-primary' : 'bg-primary-fixed-dim/35'
+                          className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 3 ? 'bg-action' : 'bg-surface-container-high/35'
                             }`}
                         ></div>
                         <div
-                          className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 4 ? 'bg-primary' : 'bg-primary-fixed-dim/35'
+                          className={`flex-1 rounded-full transition-colors duration-300 ${strength >= 4 ? 'bg-action' : 'bg-surface-container-high/35'
                             }`}
                         ></div>
                       </div>
@@ -432,7 +432,7 @@ const Register = () => {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={handleFieldChange(setConfirmPassword, 'confirmPassword')}
-                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${fieldErrors.confirmPassword ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                         }`}
                     />
                     {fieldErrors.confirmPassword && (
@@ -444,14 +444,14 @@ const Register = () => {
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="w-[90px] h-[42px] border border-primary-fixed-dim/80 text-secondary font-bold rounded-lg hover:bg-primary-fixed/20 transition-all text-sm"
+                      className="w-[90px] h-[42px] border border-outline/80 text-secondary font-bold rounded-lg hover:bg-surface-container transition-all text-sm"
                     >
                       Back
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex-1 h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                      className="flex-1 h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       {loading ? 'Creating...' : 'Create Account'}
                     </button>
@@ -464,7 +464,7 @@ const Register = () => {
             {step === 3 && (
               <>
                 <div className="mb-2 text-center">
-                  <span className="px-2 py-0.5 bg-primary-fixed text-secondary rounded text-[12px] font-bold tracking-wide select-none">
+                  <span className="px-2 py-0.5 bg-surface-container text-secondary rounded text-[12px] font-bold tracking-wide select-none">
                     Step 3 of 3
                   </span>
                 </div>
@@ -506,7 +506,7 @@ const Register = () => {
                           setTimeout(() => e.target.form?.requestSubmit(), 0);
                         }
                       }}
-                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface-container-lowest border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                      className={`w-full h-11 text-center tracking-[0.5em] text-lg bg-surface-container-lowest border rounded-lg px-3 outline-none transition-all duration-200 focus:ring-2 focus:ring-primary/20 font-bold ${fieldErrors.code ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                         }`}
                     />
                     {fieldErrors.code && (
@@ -517,7 +517,7 @@ const Register = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  text-sm mt-4 disabled:opacity-50"
+                    className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  text-sm mt-4 disabled:opacity-50"
                   >
                     {loading ? 'Verifying...' : 'Verify and continue'}
                   </button>

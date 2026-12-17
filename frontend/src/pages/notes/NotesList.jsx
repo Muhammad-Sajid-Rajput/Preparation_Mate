@@ -223,7 +223,7 @@ const NotesList = () => {
             disabled={!ready}
             title={ready ? `Generate a quiz on ${topic}` : 'Wait for processing to finish'}
             onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title, topic } })}
-            className="max-w-full truncate rounded-full border border-primary-fixed-dim/70 bg-primary-fixed/30 px-2.5 py-1 text-[12px] font-semibold text-on-primary-fixed-variant transition-colors hover:border-primary hover:bg-primary-fixed/60 disabled:cursor-not-allowed disabled:opacity-50"
+            className="max-w-full truncate rounded-full border border-outline/70 bg-surface-container px-2.5 py-1 text-[12px] font-semibold text-on-primary-fixed-variant transition-colors hover:border-on-surface hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50"
           >
             {topic}
           </button>
@@ -233,7 +233,7 @@ const NotesList = () => {
             type="button"
             onClick={() => navigate(`/app/notes/${note.id}`)}
             title="See all topics"
-            className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1 text-[12px] font-bold text-secondary transition-colors hover:border-primary hover:text-primary"
+            className="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-1 text-[12px] font-bold text-secondary transition-colors hover:border-on-surface hover:text-on-surface"
           >
             +{topics.length - 3} more
           </button>
@@ -251,7 +251,7 @@ const NotesList = () => {
             type="button"
             disabled={retryingId === note.id}
             onClick={() => handleRetry(note)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={15} aria-hidden="true" className={retryingId === note.id ? 'motion-safe:animate-spin' : ''} />
             {retryingId === note.id ? 'Restarting...' : 'Retry processing'}
@@ -262,7 +262,7 @@ const NotesList = () => {
             disabled={status === 'pending'}
             title={status === 'pending' ? 'Wait for processing to finish' : undefined}
             onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title } })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles size={15} aria-hidden="true" />
             {status === 'pending' ? 'Processing...' : 'Generate Quiz'}
@@ -273,7 +273,7 @@ const NotesList = () => {
           disabled={status === 'pending'}
           title={status === 'pending' ? 'Wait for processing to finish' : `Ask AI about ${note.title}`}
           onClick={() => navigate(ROUTES.CHAT, { state: { noteId: note.id, noteTitle: note.title } })}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-primary-fixed-dim bg-surface px-3 text-[13px] font-bold text-on-primary-fixed-variant transition-all hover:border-primary hover:bg-primary-fixed/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-outline bg-surface px-3 text-[13px] font-bold text-on-primary-fixed-variant transition-all hover:border-on-surface hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Bot size={15} aria-hidden="true" />
           Ask AI
@@ -283,7 +283,7 @@ const NotesList = () => {
           onClick={() => navigate(`/app/notes/${note.id}`)}
           aria-label={`View ${note.title}`}
           title="View note"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-primary hover:text-primary active:scale-[0.98]"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-on-surface hover:text-on-surface active:scale-[0.98]"
         >
           <Eye size={16} aria-hidden="true" />
         </button>
@@ -329,7 +329,7 @@ const NotesList = () => {
     return (
       <article
         key={note.id}
-        className={`flex flex-col rounded-xl border border-outline-variant bg-surface-container-lowest transition-colors hover:border-primary/40 ${deletingId === note.id ? 'pointer-events-none opacity-50' : ''}`}
+        className={`flex flex-col rounded-xl border border-outline-variant bg-surface-container-lowest transition-colors hover:border-on-surface ${deletingId === note.id ? 'pointer-events-none opacity-50' : ''}`}
       >
         <div className="flex flex-1 flex-col gap-3 p-5">
           <div className="flex items-start gap-3">
@@ -341,7 +341,7 @@ const NotesList = () => {
                 type="button"
                 onClick={() => navigate(`/app/notes/${note.id}`)}
                 title={note.title}
-                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface line-clamp-2 transition-colors group-hover:text-primary"
+                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface line-clamp-2 transition-colors group-hover:text-on-surface"
               >
                 {note.title}
               </button>
@@ -373,7 +373,7 @@ const NotesList = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search notes by title, subject, or topic"
-            className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-10 pr-10 text-[14px] text-on-surface transition-all placeholder:text-secondary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-10 pr-10 text-[14px] text-on-surface transition-all placeholder:text-secondary focus:border-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
             placeholder="Search title, subject, or topic..."
             type="search"
           />
@@ -391,11 +391,11 @@ const NotesList = () => {
 
         <div className="flex items-center gap-2 xl:ml-auto">
           <label className="sr-only" htmlFor="notes-status">Filter by status</label>
-          <select id="notes-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-[13px] font-semibold text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25">
+          <select id="notes-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-[13px] font-semibold text-on-surface focus:border-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
             {STATUS_FILTERS.map((filter) => <option key={filter.value} value={filter.value}>{filter.label} ({filter.value === 'all' ? stats.total : stats[filter.value]})</option>)}
           </select>
           <label className="sr-only" htmlFor="notes-sort">Sort notes</label>
-          <select id="notes-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-[13px] font-semibold text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25">
+          <select id="notes-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-[13px] font-semibold text-on-surface focus:border-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25">
             <option value="Latest">Latest first</option><option value="Oldest">Oldest first</option><option value="Name A-Z">Name A-Z</option><option value="Most pages">Most pages</option><option value="Most topics">Most topics</option>
           </select>
         </div>
@@ -412,7 +412,7 @@ const NotesList = () => {
   const renderEmptyLibrary = () => (
     <section className="animate-fade-up rounded-xl border border-outline-variant bg-surface-container-lowest p-6 md:p-8">
       <div className="mx-auto max-w-2xl text-center">
-        <div aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-fixed/50 text-primary ring-1 ring-primary-fixed-dim/40">
+        <div aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container text-on-surface ring-1 ring-primary-fixed-dim/40">
           <FileText size={28} />
         </div>
         <h2 className="mt-4 text-[20px] font-extrabold text-on-surface">No notes yet</h2>
@@ -424,7 +424,7 @@ const NotesList = () => {
         <button
           type="button"
           onClick={() => openUpload()}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-extrabold text-white shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-extrabold text-white shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <Upload size={17} aria-hidden="true" />
           Upload your first note
@@ -434,8 +434,8 @@ const NotesList = () => {
   );
 
   const renderNoResults = () => (
-    <section className="animate-fade-up rounded-xl border border-dashed border-primary-fixed-dim/70 bg-surface-container-lowest p-8 text-center">
-      <div aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-fixed/50 text-primary">
+    <section className="animate-fade-up rounded-xl border border-dashed border-outline/70 bg-surface-container-lowest p-8 text-center">
+      <div aria-hidden="true" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-container text-on-surface">
         <Search size={24} />
       </div>
       <h2 className="mt-4 text-[18px] font-extrabold text-on-surface">No notes match</h2>
@@ -447,7 +447,7 @@ const NotesList = () => {
       <button
         type="button"
         onClick={clearFilters}
-        className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg border border-primary-fixed-dim bg-surface px-4 text-[13px] font-extrabold text-on-primary-fixed-variant transition-all hover:border-primary hover:bg-primary-fixed/30 active:scale-[0.98]"
+        className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg border border-outline bg-surface px-4 text-[13px] font-extrabold text-on-primary-fixed-variant transition-all hover:border-on-surface hover:bg-surface-container active:scale-[0.98]"
       >
         <X size={15} aria-hidden="true" />
         Clear search and filters
@@ -459,13 +459,13 @@ const NotesList = () => {
     <button
       type="button"
       onClick={() => openUpload()}
-      className="group flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-outline bg-transparent p-6 text-center transition-colors hover:border-primary hover:bg-primary-fixed/20"
+      className="group flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-outline bg-transparent p-6 text-center transition-colors hover:border-on-surface hover:bg-surface-container"
     >
-      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface transition-colors group-hover:bg-action group-hover:text-white">
         <span className="material-symbols-outlined !text-[24px]">add</span>
       </span>
       <span>
-        <span className="block text-[14px] font-extrabold text-on-surface-variant transition-colors group-hover:text-primary">
+        <span className="block text-[14px] font-extrabold text-on-surface-variant transition-colors group-hover:text-on-surface">
           Add more notes
         </span>
         <span className="mt-0.5 block text-[12px] font-semibold text-secondary">
@@ -493,7 +493,7 @@ const NotesList = () => {
       return (
         <div className="space-y-4">
           <ErrorBanner message={notesError} onRetry={fetchNotes} />
-          <section className="rounded-xl border border-dashed border-primary-fixed-dim/70 bg-surface-container-lowest p-8 text-center">
+          <section className="rounded-xl border border-dashed border-outline/70 bg-surface-container-lowest p-8 text-center">
             <h2 className="text-[18px] font-extrabold text-on-surface">Notes could not be loaded</h2>
             <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-on-surface-variant">
               This is a loading problem, not an empty library. Retry to see your notes.
@@ -501,7 +501,7 @@ const NotesList = () => {
             <button
               type="button"
               onClick={fetchNotes}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-extrabold text-white shadow-none transition-all active:scale-[0.98]"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-action px-4 text-[13px] font-extrabold text-white shadow-none transition-all active:scale-[0.98]"
             >
               <RefreshCw size={15} aria-hidden="true" />
               Retry
@@ -530,7 +530,7 @@ const NotesList = () => {
         subtitle="Upload PDFs, then study from summaries, topics, and quizzes."
         className="!mb-0"
         action={(
-          <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-bold text-white transition-colors hover:bg-primary/90">
+          <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-bold text-white transition-colors hover:bg-action/85">
             <Upload size={17} aria-hidden="true" /> Upload note
           </button>
         )}

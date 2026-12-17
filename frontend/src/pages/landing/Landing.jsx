@@ -37,7 +37,7 @@ const Icon = ({ name, className = 'text-[22px]' }) => (
 
 const SectionHeading = ({ eyebrow, title, sub }) => (
   <Reveal className="mx-auto mb-12 max-w-2xl text-center">
-    <span className="mb-3 inline-block rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-primary">
+    <span className="mb-3 inline-block rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
       {eyebrow}
     </span>
     <h2 className="text-[28px] font-extrabold leading-tight tracking-tight text-on-surface sm:text-[36px]">{title}</h2>
@@ -100,24 +100,24 @@ const ProductPreview = () => (
         <div className="space-y-4 bg-surface-container-low p-4 sm:p-5 md:col-span-9">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
             <div>
-              <p className="text-[12px] font-extrabold uppercase tracking-widest text-primary">Today&apos;s mission</p>
+              <p className="text-[12px] font-extrabold uppercase tracking-widest text-on-surface">Today&apos;s mission</p>
               <p className="mt-0.5 text-base font-extrabold text-on-surface">Review the cardiac cycle, then a 10 question quiz</p>
               <p className="text-[12px] font-semibold text-secondary">Exam in 10 days · 2 of 5 tasks done today</p>
             </div>
-            <span className="rounded-lg bg-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-none">Start</span>
+            <span className="rounded-lg bg-action px-4 py-2 text-[13px] font-extrabold text-white shadow-none">Start</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-wide text-on-surface">
-                  <Icon name="quiz" className="text-[18px] text-primary" /> Quiz in progress
+                  <Icon name="quiz" className="text-[18px] text-on-surface" /> Quiz in progress
                 </h3>
                 <span className="text-[12px] font-bold text-secondary">7 of 10 answered</span>
               </div>
               <p className="text-sm font-bold leading-relaxed text-on-surface">Which chamber pumps oxygenated blood to the body?</p>
               <div className="mt-3 space-y-2 text-[13px] font-semibold">
-                <p className="rounded-lg border-2 border-primary bg-primary/10 px-3 py-2 text-on-surface">A · Right atrium</p>
+                <p className="rounded-lg border-2 border-on-surface bg-surface-container px-3 py-2 text-on-surface">A · Right atrium</p>
                 <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">B · Left ventricle</p>
                 <p className="rounded-lg border border-outline-variant px-3 py-2 text-secondary">C · Right ventricle</p>
               </div>
@@ -129,7 +129,7 @@ const ProductPreview = () => (
             <div className="space-y-4">
               <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
                 <h3 className="mb-3 flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-wide text-on-surface">
-                  <Icon name="psychology" className="text-[18px] text-primary" /> Knowledge gaps
+                  <Icon name="psychology" className="text-[18px] text-on-surface" /> Knowledge gaps
                 </h3>
                 <div className="space-y-3">
                   <Bar label="Human anatomy" detail="3/10 · 30%" pct={30} tone="text-danger" />
@@ -139,7 +139,7 @@ const ProductPreview = () => (
               </div>
               <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
                 <h3 className="mb-2 flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-wide text-on-surface">
-                  <Icon name="replay" className="text-[18px] text-primary" /> Review today
+                  <Icon name="replay" className="text-[18px] text-on-surface" /> Review today
                 </h3>
                 <p className="text-[13px] font-semibold text-secondary">
                   Human anatomy is due: last attempted 4 days ago, scored 3/10.
@@ -151,19 +151,19 @@ const ProductPreview = () => (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
               <h3 className="mb-2 flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-wide text-on-surface">
-                <Icon name="smart_toy" className="text-[18px] text-primary" /> Ask your notes
+                <Icon name="smart_toy" className="text-[18px] text-on-surface" /> Ask your notes
               </h3>
               <p className="text-[13px] font-medium leading-relaxed text-secondary">
                 The left ventricle pumps oxygenated blood into the aorta, which carries it to the rest of the body.
-                <span className="ml-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[12px] font-extrabold text-primary">[1]</span>
+                <span className="ml-1.5 rounded bg-surface-container px-1.5 py-0.5 text-[12px] font-extrabold text-on-surface">[1]</span>
               </p>
-              <p className="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-primary">
+              <p className="mt-2 flex items-center gap-1.5 text-[12px] font-bold text-on-surface">
                 <Icon name="description" className="text-[15px]" /> [1] Anatomy notes, Cardiac cycle section
               </p>
             </div>
             <div className="rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
               <h3 className="mb-3 flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-wide text-on-surface">
-                <Icon name="calendar_today" className="text-[18px] text-primary" /> Planner
+                <Icon name="calendar_today" className="text-[18px] text-on-surface" /> Planner
               </h3>
               <ul className="space-y-2 text-[13px] font-semibold">
                 <li className="flex items-center gap-2 text-secondary">
@@ -188,13 +188,13 @@ const ProductPreview = () => (
     {/* Floating proof cards, desktop only */}
     <div aria-hidden="true" className="absolute -left-8 top-24 hidden rotate-[-4deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-none backdrop-blur lg:block">
       <p className="flex items-center gap-2 text-[13px] font-extrabold text-on-surface">
-        <Icon name="record_voice_over" className="text-[20px] text-primary" /> Voice interview
+        <Icon name="record_voice_over" className="text-[20px] text-on-surface" /> Voice interview
       </p>
       <p className="mt-0.5 text-[12px] font-semibold text-secondary">Speak your answer, edit the transcript.</p>
     </div>
     <div aria-hidden="true" className="absolute -right-8 bottom-20 hidden rotate-[3deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-none backdrop-blur lg:block">
       <p className="flex items-center gap-2 text-[13px] font-extrabold text-on-surface">
-        <Icon name="dark_mode" className="text-[20px] text-primary" /> Dark mode, mobile ready
+        <Icon name="dark_mode" className="text-[20px] text-on-surface" /> Dark mode, mobile ready
       </p>
       <p className="mt-0.5 text-[12px] font-semibold text-secondary">Mobile friendly, easy on late night eyes.</p>
     </div>
@@ -208,7 +208,7 @@ const bento = [
     visual: (
       <div className="mt-5 flex flex-wrap gap-2" aria-hidden="true">
         {['Cardiac cycle', 'Contract law', 'Financial ratios', 'World history'].map((t) => (
-          <span key={t} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[12px] font-bold text-primary">{t}</span>
+          <span key={t} className="rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-bold text-on-surface">{t}</span>
         ))}
       </div>
     ),
@@ -308,7 +308,7 @@ const Landing = () => {
           </Link>
           <nav className="hidden items-center gap-7 text-[13px] font-bold text-secondary lg:flex" aria-label="Landing">
             {navLinks.map(([label, href]) => (
-              <a key={href} href={href} className="transition-colors hover:text-primary">{label}</a>
+              <a key={href} href={href} className="transition-colors hover:text-on-surface">{label}</a>
             ))}
           </nav>
           <div className="flex items-center gap-2">
@@ -317,22 +317,22 @@ const Landing = () => {
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={theme === 'dark'}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface text-secondary transition hover:border-primary/50 hover:text-primary"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-outline-variant bg-surface text-secondary transition hover:border-on-surface hover:text-on-surface"
             >
               <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} className="text-[20px]" />
             </button>
             {authVerifying ? (
               <span aria-hidden="true" className="h-10 w-[132px] animate-pulse rounded-lg bg-surface-container" />
             ) : isAuthenticated ? (
-              <Link to="/app/dashboard" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
+              <Link to="/app/dashboard" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
                 Open dashboard
               </Link>
             ) : (
               <>
-                <Link to="/login" className="hidden px-3 py-2.5 text-[13px] font-extrabold text-secondary transition hover:text-primary sm:block">
+                <Link to="/login" className="hidden px-3 py-2.5 text-[13px] font-extrabold text-secondary transition hover:text-on-surface sm:block">
                   Sign in
                 </Link>
-                <Link to="/register" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
+                <Link to="/register" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
                   Get started
                 </Link>
               </>
@@ -352,18 +352,18 @@ const Landing = () => {
           <nav className="border-t border-outline-variant bg-surface/95 px-4 py-3 backdrop-blur-xl lg:hidden" aria-label="Landing mobile">
             <div className="grid grid-cols-2 gap-1">
               {navLinks.map(([label, href]) => (
-                <a key={href} href={href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-primary">
+                <a key={href} href={href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-on-surface">
                   {label}
                 </a>
               ))}
               {authVerifying ? (
                 <span aria-hidden="true" className="h-10 animate-pulse rounded-lg bg-surface-container" />
               ) : isAuthenticated ? (
-                <Link to="/app/dashboard" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-primary">
+                <Link to="/app/dashboard" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-on-surface">
                   Open dashboard
                 </Link>
               ) : (
-                <Link to="/login" className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-primary">
+                <Link to="/login" className="rounded-lg px-3 py-2.5 text-sm font-bold text-secondary transition hover:bg-surface-container-low hover:text-on-surface">
                   Sign in
                 </Link>
               )}
@@ -376,7 +376,7 @@ const Landing = () => {
         {/* HERO */}
         <section className="mx-auto max-w-7xl px-4 pb-20 pt-32 text-center sm:px-6 sm:pt-40 lg:px-8">
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-surface/80 px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-widest text-primary shadow-sm backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-on-surface bg-surface/80 px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-widest text-on-surface shadow-sm backdrop-blur">
               <Icon name="auto_awesome" className="text-[16px]" />
               Quizzes, gaps, and review from your own notes
             </span>
@@ -384,7 +384,7 @@ const Landing = () => {
           <Reveal delay={80}>
             <h1 className="mx-auto mt-7 max-w-4xl text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-[64px]">
               Stop rereading notes.
-              <span className="block text-primary">
+              <span className="block text-on-surface">
                 Start fixing what you actually get wrong.
               </span>
             </h1>
@@ -400,7 +400,7 @@ const Landing = () => {
               {primaryCta ? (
                 <Link
                   to={primaryCta.to}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-extrabold text-white shadow-none transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-action px-8 py-3.5 text-sm font-extrabold text-white shadow-none transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
                 >
                   {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                 </Link>
@@ -409,9 +409,9 @@ const Landing = () => {
               )}
               <a
                 href="#how-it-works"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface/85 px-8 py-3.5 text-sm font-extrabold text-on-surface shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary sm:w-auto"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface/85 px-8 py-3.5 text-sm font-extrabold text-on-surface shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-on-surface hover:text-on-surface sm:w-auto"
               >
-                <Icon name="play_circle" className="text-[18px] text-primary" /> See how it works
+                <Icon name="play_circle" className="text-[18px] text-on-surface" /> See how it works
               </a>
             </div>
             <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-bold text-secondary">
@@ -442,8 +442,8 @@ const Landing = () => {
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
               {bento.map((f, i) => (
                 <Reveal key={f.title} delay={(i % 3) * 80} className={f.span}>
-                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-none backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 ">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white group-">
+                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-none backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-on-surface ">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-container text-on-surface transition duration-300 group-hover:bg-action group-hover:text-white group-">
                       <Icon name={f.icon} className="text-[24px]" />
                     </div>
                     <h3 className="mt-5 text-lg font-extrabold tracking-tight text-on-surface">{f.title}</h3>
@@ -461,13 +461,13 @@ const Landing = () => {
           <div className="mx-auto max-w-7xl">
             <SectionHeading eyebrow="How it works" title="From PDF to plan in three steps" />
             <div className="relative grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div aria-hidden="true" className="absolute left-[16%] right-[16%] top-10 hidden border-t-2 border-dashed border-primary/30 md:block" />
+              <div aria-hidden="true" className="absolute left-[16%] right-[16%] top-10 hidden border-t-2 border-dashed border-on-surface md:block" />
               {steps.map((s, i) => (
                 <Reveal key={s.title} delay={i * 100}>
                   <article className="relative h-full rounded-3xl border border-outline-variant bg-surface p-8 text-center shadow-sm transition duration-300 hover:-translate-y-1">
-                    <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary">
+                    <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-surface-container text-on-surface">
                       <Icon name={s.icon} className="text-[36px]" />
-                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[13px] font-extrabold text-white shadow-none">
+                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-action text-[13px] font-extrabold text-white shadow-none">
                         {i + 1}
                       </span>
                     </div>
@@ -484,7 +484,7 @@ const Landing = () => {
         <section id="study-loop" className="scroll-mt-24 px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <Reveal>
-              <span className="mb-3 inline-block rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-primary">
+              <span className="mb-3 inline-block rounded-full border border-on-surface bg-surface-container px-3 py-1 text-[12px] font-extrabold uppercase tracking-widest text-on-surface">
                 The study loop
               </span>
               <h2 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[36px]">
@@ -513,7 +513,7 @@ const Landing = () => {
                 <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Study loop: upload, quiz, find gaps, review when due, plan tomorrow">
                   {loop.map(([label, icon], i) => (
                     <React.Fragment key={label}>
-                      <span className="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-3.5 py-2.5 text-[13px] font-extrabold text-primary">
+                      <span className="flex items-center gap-2 rounded-2xl border border-on-surface bg-surface-container px-3.5 py-2.5 text-[13px] font-extrabold text-on-surface">
                         <Icon name={icon} className="text-[18px]" /> {label}
                       </span>
                       {i < loop.length - 1 && <Icon name="arrow_forward" className="text-[18px] text-secondary" />}
@@ -621,10 +621,10 @@ const Landing = () => {
             <div className="space-y-3">
               {faqs.map((f, i) => (
                 <Reveal key={f.q} delay={i * 50}>
-                  <details className="group rounded-2xl border border-outline-variant bg-surface shadow-sm transition hover:border-primary/40">
+                  <details className="group rounded-2xl border border-outline-variant bg-surface shadow-sm transition hover:border-on-surface">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-extrabold text-on-surface [&::-webkit-details-marker]:hidden">
                       {f.q}
-                      <Icon name="expand_more" className="shrink-0 text-[22px] text-primary transition-transform duration-300 group-open:rotate-180" />
+                      <Icon name="expand_more" className="shrink-0 text-[22px] text-on-surface transition-transform duration-300 group-open:rotate-180" />
                     </summary>
                     <p className="px-6 pb-6 text-sm font-medium leading-relaxed text-secondary">{f.a}</p>
                   </details>
@@ -653,7 +653,7 @@ const Landing = () => {
                 {primaryCta ? (
                   <Link
                     to={primaryCta.to}
-                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-action px-8 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 active:scale-[0.98]"
                   >
                     {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                   </Link>
@@ -685,26 +685,26 @@ const Landing = () => {
             <h3 className="text-[13px] font-extrabold uppercase tracking-widest text-on-surface">Product</h3>
             <ul className="mt-4 space-y-2.5 text-sm font-bold text-secondary">
               {navLinks.slice(0, 4).map(([label, href]) => (
-                <li key={href}><a href={href} className="transition hover:text-primary">{label}</a></li>
+                <li key={href}><a href={href} className="transition hover:text-on-surface">{label}</a></li>
               ))}
             </ul>
           </nav>
           <nav aria-label="Account">
             <h3 className="text-[13px] font-extrabold uppercase tracking-widest text-on-surface">Account</h3>
             <ul className="mt-4 space-y-2.5 text-sm font-bold text-secondary">
-              <li><a href="#honesty" className="transition hover:text-primary">Built honestly</a></li>
-              <li><a href="#faq" className="transition hover:text-primary">FAQ</a></li>
-              <li><Link to="/privacy" className="transition hover:text-primary">Privacy</Link></li>
-              <li><Link to="/terms" className="transition hover:text-primary">Terms</Link></li>
-              <li><Link to="/contact" className="transition hover:text-primary">Contact</Link></li>
+              <li><a href="#honesty" className="transition hover:text-on-surface">Built honestly</a></li>
+              <li><a href="#faq" className="transition hover:text-on-surface">FAQ</a></li>
+              <li><Link to="/privacy" className="transition hover:text-on-surface">Privacy</Link></li>
+              <li><Link to="/terms" className="transition hover:text-on-surface">Terms</Link></li>
+              <li><Link to="/contact" className="transition hover:text-on-surface">Contact</Link></li>
               {authVerifying ? (
                 <li aria-hidden="true"><span className="block h-5 w-28 animate-pulse rounded bg-surface-container" /></li>
               ) : isAuthenticated ? (
-                <li><Link to="/app/dashboard" className="transition hover:text-primary">Open dashboard</Link></li>
+                <li><Link to="/app/dashboard" className="transition hover:text-on-surface">Open dashboard</Link></li>
               ) : (
                 <>
-                  <li><Link to="/login" className="transition hover:text-primary">Sign in</Link></li>
-                  <li><Link to="/register" className="transition hover:text-primary">Get started</Link></li>
+                  <li><Link to="/login" className="transition hover:text-on-surface">Sign in</Link></li>
+                  <li><Link to="/register" className="transition hover:text-on-surface">Get started</Link></li>
                 </>
               )}
             </ul>

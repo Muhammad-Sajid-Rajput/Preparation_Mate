@@ -403,3 +403,15 @@ test('no old brand colour or raw palette class anywhere in frontend, manifest, f
       `${path.relative(root, f)} uses a raw palette class instead of theme tokens`)
   }
 })
+
+test('Heptabase blue is links only: no solid blue buttons or tiles', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])
+  for (const f of walk(path.join(root, 'frontend/src')).filter((x) => x.endsWith('.jsx'))) {
+    const src = fs.readFileSync(f, 'utf8')
+    assert.ok(!src.includes('bg-primary'), `${path.relative(root, f)} has a solid blue surface; use bg-action`)
+  }
+  const css = read('frontend/src/index.css')
+  assert.match(css, /--c-action: 46 46 46;/, 'light action colour is graphite')
+  assert.match(css, /--c-action: 240 238 232;/, 'dark action colour is paper')
+})

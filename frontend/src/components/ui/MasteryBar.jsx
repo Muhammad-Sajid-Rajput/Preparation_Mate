@@ -18,7 +18,7 @@ const MasteryBar = ({ value = 0, className = '' }) => {
         <span>Mastery Level</span>
         <span className="text-on-surface">{percent}%</span>
       </div>
-      <div className="w-full h-1.5 bg-primary-fixed/30 rounded-full overflow-hidden">
+      <div className="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${percent}%` }}

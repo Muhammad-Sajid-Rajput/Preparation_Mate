@@ -9,7 +9,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-label={onClick ? `${title}: ${value}. Open.` : undefined}
-      className={`premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 text-left w-full ${onClick ? 'cursor-pointer hover:border-primary/50 transition-all' : ''} ${className || ''}`}
+      className={`premium-card flex flex-col justify-between overflow-hidden relative !pt-[14px] !pb-3 !px-4 text-left w-full ${onClick ? 'cursor-pointer hover:border-on-surface transition-all' : ''} ${className || ''}`}
     >
 
       <div className="flex items-center justify-between mb-1 select-none">

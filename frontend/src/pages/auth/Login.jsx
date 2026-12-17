@@ -79,7 +79,7 @@ const Login = () => {
     <div className="min-h-screen w-full relative flex flex-col items-center justify-center font-sans antialiased text-on-surface bg-background p-4 sm:p-8">
       {/* BRAND ABOVE THE CARD */}
       <Link to="/" aria-label="Preparation Mate home" className="w-full max-w-md flex items-center justify-center gap-2 mb-6 px-4 sm:px-0 select-none transition hover:opacity-80">
-        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
         <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
       </Link>
 
@@ -115,7 +115,7 @@ const Login = () => {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => handleEmailChange(e.target.value)}
-                  className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.email ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                  className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.email ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                     }`}
                 />
                 {errors.email && (
@@ -142,7 +142,7 @@ const Login = () => {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => handlePasswordChange(e.target.value)}
-                    className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.password ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                    className={`w-full h-10 px-3 pr-10 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${errors.password ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                       }`}
                   />
                   <button
@@ -165,7 +165,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>

@@ -410,7 +410,7 @@ const ActivePlan = () => {
                     <button
                       onClick={handleRecalculate}
                       disabled={recalculating}
-                      className="px-3 h-btn_height_default text-secondary border border-primary-fixed-dim bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg font-bold text-[13px] hover: transition-all duration-200 disabled:opacity-70"
+                      className="px-3 h-btn_height_default text-secondary border border-outline bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg font-bold text-[13px] hover: transition-all duration-200 disabled:opacity-70"
                     >
                       {recalculating ? 'Recalculating...' : 'Recalculate'}
                     </button>
@@ -472,7 +472,7 @@ const ActivePlan = () => {
           <button
             onClick={() => setShowPastPlan((v) => !v)}
             aria-expanded={showPastPlan}
-            className="shrink-0 h-btn_height_default px-4 border border-primary-fixed-dim rounded-lg font-bold text-[13px] text-secondary duration-200">
+            className="shrink-0 h-btn_height_default px-4 border border-outline rounded-lg font-bold text-[13px] text-secondary duration-200">
             {showPastPlan ? 'Hide past plan' : 'View past plan'}
           </button>
         </div>
@@ -489,7 +489,7 @@ const ActivePlan = () => {
             <button 
               onClick={handleRecalculate}
               disabled={recalculating}
-              className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
+              className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
               {recalculating ? 'Recalculating...' : 'Recalculate Schedule'}
             </button>
           </div>
@@ -508,7 +508,7 @@ const ActivePlan = () => {
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
+            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate'}
           </button>
         </div>
@@ -523,7 +523,7 @@ const ActivePlan = () => {
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            className="min-h-[40px] shrink-0 rounded-lg bg-primary px-4 text-[13px] font-bold text-white disabled:opacity-70">
+            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate Now'}
           </button>
         </div>
@@ -555,7 +555,7 @@ const ActivePlan = () => {
                   </p>
                 </div>
                 <button onClick={() => handleMoveToToday(task)}
-                  className="px-4 h-10 bg-primary text-white rounded-lg text-[12px] font-bold shrink-0">
+                  className="px-4 h-10 bg-action text-on-action rounded-lg text-[12px] font-bold shrink-0">
                   Move to today
                 </button>
               </li>
@@ -580,7 +580,7 @@ const ActivePlan = () => {
             <div className="flex items-center justify-between mb-4 px-1">
               <button
                 onClick={() => changeMonth(-1)}
-                className="material-symbols-outlined text-secondary hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
+                className="material-symbols-outlined text-secondary hover:bg-surface-container p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
               >
                 chevron_left
               </button>
@@ -589,7 +589,7 @@ const ActivePlan = () => {
               </span>
               <button
                 onClick={() => changeMonth(1)}
-                className="material-symbols-outlined text-secondary hover:bg-primary-fixed/50 p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
+                className="material-symbols-outlined text-secondary hover:bg-surface-container p-1 rounded-full flex items-center justify-center transition-all active:scale-90"
               >
                 chevron_right
               </button>
@@ -642,7 +642,7 @@ const ActivePlan = () => {
                       </div>
                     ) : isToday ? (
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[12px] font-bold transition-all bg-primary ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[12px] font-bold transition-all bg-action ${
                           isSelected ? 'ring-4 ring-primary/20' : ''
                         }`}
                       >
@@ -652,8 +652,8 @@ const ActivePlan = () => {
                       <div
                         className={`w-8 h-8 rounded-full flex flex-col items-center justify-center text-[12px] transition-all relative ${
                           isSelected
-                            ? 'border border-primary bg-primary/10 text-primary font-bold '
-                            : 'text-on-surface hover:bg-primary-fixed/50 hover:text-primary'
+                            ? 'border border-on-surface bg-surface-container text-on-surface font-bold '
+                            : 'text-on-surface hover:bg-surface-container hover:text-on-surface'
                         }`}
                       >
                         <span>{cell.dayNum}</span>
@@ -683,17 +683,17 @@ const ActivePlan = () => {
                 );
               })}
             </div>
-            <div className="mt-8 border-t border-primary-fixed-dim/50 pt-4 space-y-3">
+            <div className="mt-8 border-t border-outline/50 pt-4 space-y-3">
               <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center text-[12px] font-semibold text-secondary">
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" /> All done</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" /> Partly done</span>
-                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary" /> Upcoming</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-action" /> Upcoming</span>
                 <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-error" /> Overdue</span>
               </div>
               <div className="text-center">
                 <button
                   onClick={() => { setSelectedDate(todayStr); setCurrentMonthDate(new Date()); }}
-                  className="px-4 h-10 rounded-lg border border-primary-fixed-dim text-[12px] font-bold text-primary hover:border-primary transition-all"
+                  className="px-4 h-10 rounded-lg border border-outline text-[12px] font-bold text-on-surface hover:border-on-surface transition-all"
                 >
                   Jump to today
                 </button>
@@ -732,7 +732,7 @@ const ActivePlan = () => {
                     key={task.id || task._id}
                     id={`task-card-${task.id || task._id}`}
                     className={`p-3 border rounded-xl flex items-center justify-between gap-3 bg-surface-container-lowest transition-all ${
-                      task.completed ? 'opacity-60 border-primary-fixed-dim/20 bg-surface-container-low/50' : 'border-outline-variant hover:'
+                      task.completed ? 'opacity-60 border-outline/20 bg-surface-container-low/50' : 'border-outline-variant hover:'
                     }`}
                   >
                     <div className="flex items-center gap-3 truncate flex-grow">
@@ -745,8 +745,8 @@ const ActivePlan = () => {
                         disabled={expired}
                         onClick={() => handleToggleTask(task)}
                         title={expired ? 'This plan has ended' : undefined}
-                        className={`w-[16px] h-[16px] border border-primary-fixed-dim rounded-[4px] flex items-center justify-center transition-colors shrink-0 ${
-                          expired ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'
+                        className={`w-[16px] h-[16px] border border-outline rounded-[4px] flex items-center justify-center transition-colors shrink-0 ${
+                          expired ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-on-surface'
                         } ${
                           task.completed ? 'bg-success border-success text-white' : 'bg-surface-container-lowest'
                         }`}
@@ -767,7 +767,7 @@ const ActivePlan = () => {
                                    : task.type === 'quiz' ? ClipboardList
                                    : task.type === 'review' ? RefreshCw
                                    : CheckSquare;
-                        const colorClass = task.type === 'read' ? 'text-primary'
+                        const colorClass = task.type === 'read' ? 'text-on-surface'
                                          : task.type === 'quiz' ? 'text-[#1a6fd4]'
                                          : task.type === 'review' ? 'text-[#D97706]'
                                          : 'text-secondary';
@@ -781,7 +781,7 @@ const ActivePlan = () => {
                         </span>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                           {task.sourceNoteTitle && (
-                            <span className="px-1.5 py-0.5 bg-primary/10 border border-primary-fixed-dim/20 text-primary text-[12px] rounded font-bold truncate max-w-[120px]" title={task.sourceNoteTitle}>
+                            <span className="px-1.5 py-0.5 bg-surface-container border border-outline/20 text-on-surface text-[12px] rounded font-bold truncate max-w-[120px]" title={task.sourceNoteTitle}>
                               {task.sourceNoteTitle}
                             </span>
                           )}
@@ -798,7 +798,7 @@ const ActivePlan = () => {
                             </span>
                           )}
                           {typeof task.confidenceGain === 'number' && (
-                            <span className="text-[12px] font-bold text-primary">
+                            <span className="text-[12px] font-bold text-on-surface">
                               Confidence {task.confidenceBefore} to {task.confidenceAfter} ({task.confidenceGain > 0 ? '+' : ''}{task.confidenceGain})
                             </span>
                           )}
@@ -810,7 +810,7 @@ const ActivePlan = () => {
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="flex flex-col items-end gap-1 select-none">
                         <span className={`px-2 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${
-                          task.type === 'read' ? 'bg-primary/10 text-primary'
+                          task.type === 'read' ? 'bg-surface-container text-on-surface'
                           : task.type === 'quiz' ? 'bg-[#1a6fd4]/10 text-[#1a6fd4]'
                           : task.type === 'review' ? 'bg-[#D97706]/10 text-[#D97706]'
                           : 'bg-secondary/10 text-secondary'
@@ -833,7 +833,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: task.sourceNoteId, topic: task.topic } })}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
+                              className="px-2.5 py-1.5 bg-action text-on-action text-[12px] font-bold rounded-lg hover:bg-action-dark transition-all  "
                             >
                               Start Quiz
                             </button>
@@ -843,7 +843,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(buildRoute(ROUTES.NOTE_DETAIL, { id: task.sourceNoteId }))}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
+                              className="px-2.5 py-1.5 bg-action text-on-action text-[12px] font-bold rounded-lg hover:bg-action-dark transition-all  "
                             >
                               Open Note
                             </button>
@@ -853,7 +853,7 @@ const ActivePlan = () => {
                           return (
                             <button
                               onClick={() => navigate(ROUTES.GAPS)}
-                              className="px-2.5 py-1.5 bg-primary text-white text-[12px] font-bold rounded-lg hover:bg-primary-dark transition-all  "
+                              className="px-2.5 py-1.5 bg-action text-on-action text-[12px] font-bold rounded-lg hover:bg-action-dark transition-all  "
                             >
                               Review Gaps
                             </button>
@@ -870,13 +870,13 @@ const ActivePlan = () => {
 
           {/* Upcoming Schedule Previews */}
           {!expired && selectedDate === todayStr && (
-            <div className="border-t border-primary-fixed-dim/20 pt-4 text-left">
-              <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Upcoming Schedule</h4>
+            <div className="border-t border-outline/20 pt-4 text-left">
+              <h4 className="text-[12px] font-bold text-on-surface uppercase tracking-wider mb-2">Upcoming Schedule</h4>
               <div className="space-y-2">
                 <button
                   type="button"
                   onClick={() => setSelectedDate(tomorrowStr)}
-                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
+                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-outline/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
                 >
                   <span className="text-on-surface">Tomorrow</span>
                   <span className="text-secondary font-bold">{tomorrowTasks.length} tasks ({formatMins(tomorrowMins)})</span>
@@ -884,7 +884,7 @@ const ActivePlan = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(dayAfterStr)}
-                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-primary-fixed-dim/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
+                  className="w-full p-3 bg-surface-container-lowest hover:bg-surface-container-low border border-outline/25 rounded-lg flex justify-between items-center text-[13px] font-semibold cursor-pointer transition-all text-left"
                 >
                   <span className="text-on-surface">Day after tomorrow</span>
                   <span className="text-secondary font-bold">{dayAfterTasks.length} tasks ({formatMins(dayAfterMins)})</span>
@@ -907,10 +907,10 @@ const ActivePlan = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Rate your confidence"
-            className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-primary-fixed-dim/20"
+            className="bg-surface-container-lowest rounded-xl shadow-lg p-6 max-w-[400px] w-full mx-4 text-left border border-outline/20"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">How confident do you feel?</h3>
+            <h3 className="text-sm font-bold text-on-surface uppercase tracking-wider mb-2">How confident do you feel?</h3>
             <p className="text-[13px] text-secondary font-bold mb-4">
               Optional: rate confidence for "{confidenceTask.title}" before and after. Skip rating to just complete it, or cancel to leave it incomplete. No rating is recorded unless you pick numbers.
             </p>
@@ -926,7 +926,7 @@ const ActivePlan = () => {
                     onClick={() => setConfidenceBefore(val)}
                     className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200 ${
                       confidenceBefore === val
-                        ? 'bg-primary text-white border-primary '
+                        ? 'bg-action text-on-action border-on-surface '
                         : 'border-outline-variant bg-surface-container-low text-secondary hover:bg-surface-container-low'
                     }`}
                   >
@@ -947,7 +947,7 @@ const ActivePlan = () => {
                     onClick={() => setConfidenceAfter(val)}
                     className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200 ${
                       confidenceAfter === val
-                        ? 'bg-primary text-white border-primary '
+                        ? 'bg-action text-on-action border-on-surface '
                         : 'border-outline-variant bg-surface-container-low text-secondary hover:bg-surface-container-low'
                     }`}
                   >
@@ -957,7 +957,7 @@ const ActivePlan = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-3 border-t border-primary-fixed-dim/20 pt-3">
+            <div className="flex flex-wrap justify-end gap-3 border-t border-outline/20 pt-3">
               <button
                 type="button"
                 onClick={closeConfidenceModal}
@@ -970,7 +970,7 @@ const ActivePlan = () => {
                   performToggleTask(confidenceTask, true, null, null);
                   closeConfidenceModal();
                 }}
-                className="px-4 h-btn_height_default text-[12px] font-bold border border-primary-fixed-dim text-secondary bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg transition-all"
+                className="px-4 h-btn_height_default text-[12px] font-bold border border-outline text-secondary bg-surface-container-lowest hover:bg-surface-container-lowest rounded-lg transition-all"
               >
                 Skip rating, complete
               </button>

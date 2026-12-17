@@ -113,7 +113,7 @@ const AppShell = () => {
       {swUpdate && !isQuizTaking && (
         <div role="status" className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-3 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-2xl max-w-[calc(100vw-2rem)]">
           <p className="text-[13px] font-semibold">A new version is ready.</p>
-          <button onClick={() => swUpdate.apply()} className="min-h-[40px] px-3 rounded-lg bg-primary text-white text-[13px] font-bold">
+          <button onClick={() => swUpdate.apply()} className="min-h-[40px] px-3 rounded-lg bg-action text-on-action text-[13px] font-bold">
             Update now
           </button>
           <button onClick={() => setSwUpdate(null)} aria-label="Dismiss update prompt" className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-inverse-on-surface/10">

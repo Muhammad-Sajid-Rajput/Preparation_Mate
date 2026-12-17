@@ -92,7 +92,7 @@ const NoteDetail = () => {
  if (loading) {
  return (
  <div className="font-sans antialiased text-on-surface">
- <div className="h-11 w-72 bg-primary-fixed/40 rounded-xl animate-pulse mb-4" />
+ <div className="h-11 w-72 bg-surface-container rounded-xl animate-pulse mb-4" />
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
  <div className="premium-card h-[420px] lg:h-[calc(100dvh-260px)] lg:min-h-[480px] animate-pulse" />
  <div className="premium-card h-[420px] lg:h-[calc(100dvh-260px)] lg:min-h-[480px] animate-pulse" />
@@ -163,7 +163,7 @@ const NoteDetail = () => {
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
  <section className="premium-card !p-0 flex flex-col overflow-hidden min-w-0 h-[480px] lg:h-[calc(100dvh-264px)] lg:min-h-[500px]" aria-label="AI summary">
  <div className="h-[44px] shrink-0 bg-surface-container-low border-b border-outline-variant flex items-center gap-2 px-4 select-none">
- <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px]">auto_awesome</span>
+ <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[18px]">auto_awesome</span>
  <span className="text-[12px] text-secondary uppercase font-bold tracking-wider">AI Summary</span>
  {note.processingStatus === 'pending' && <span className="ml-auto text-[12px] font-semibold text-warning">Processing, updates on its own</span>}
  </div>
@@ -172,7 +172,7 @@ const NoteDetail = () => {
  <p className="italic text-[13px]">{note.processingStatus === 'pending' ? 'Summary is still being generated.' : note.processingStatus === 'failed' ? 'Summary could not be generated for this note.' : 'No summary available for this note.'}</p>
  )}
  {note.processingStatus === 'failed' && (
- <button onClick={handleRetryProcessing} className="mt-3 px-3 py-1.5 bg-primary text-white rounded-lg text-[13px] font-bold">Retry processing</button>
+ <button onClick={handleRetryProcessing} className="mt-3 px-3 py-1.5 bg-action text-on-action rounded-lg text-[13px] font-bold">Retry processing</button>
  )}
  </div>
  </section>
@@ -205,13 +205,13 @@ const NoteDetail = () => {
  {/* Bottom slim row: topics + secondary actions, necessary space only */}
  <div className="premium-card !px-4 !py-3 mt-4 flex flex-col xl:flex-row xl:items-center gap-3 text-left">
  <div className="flex items-start gap-2 min-w-0 flex-1">
- <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">push_pin</span>
+ <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[18px] mt-0.5 shrink-0">push_pin</span>
  <div className="min-w-0">
- <span className="text-[12px] font-bold text-primary uppercase tracking-wider">Topics{topics.length > 0 ? ` (${topics.length})` : ''}</span>
+ <span className="text-[12px] font-bold text-on-surface uppercase tracking-wider">Topics{topics.length > 0 ? ` (${topics.length})` : ''}</span>
  {topics.length > 0 ? (
  <div className="flex flex-wrap gap-1.5 mt-1.5">
  {topics.map((topic, i) => (
- <button key={i} onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title, topic } })} title={`Generate a quiz on ${topic}`} className="px-2.5 py-1 bg-primary-fixed/40 hover:bg-primary-fixed text-secondary rounded-full text-[12px] border border-outline-variant hover:border-primary/30 transition-colors select-none font-semibold">
+ <button key={i} onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title, topic } })} title={`Generate a quiz on ${topic}`} className="px-2.5 py-1 bg-surface-container hover:bg-surface-container text-secondary rounded-full text-[12px] border border-outline-variant hover:border-on-surface transition-colors select-none font-semibold">
  {topic}
  </button>
  ))}

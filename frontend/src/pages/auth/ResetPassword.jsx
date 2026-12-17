@@ -111,13 +111,13 @@ const ResetPassword = () => {
         </div>
         <div className="w-full space-y-3">
           <Link to={ROUTES.FORGOT_PASSWORD} className="block w-full">
-            <button className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
+            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
               Request New Reset Link
               <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
           </Link>
           <Link to={ROUTES.LOGIN} className="block w-full text-center">
-            <button className="w-full h-[42px] border border-primary-fixed-dim/80 text-secondary font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm hover:bg-primary-fixed/20">
+            <button className="w-full h-[42px] border border-outline/80 text-secondary font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm hover:bg-surface-container">
               <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_back</span>
               Back to Login
             </button>
@@ -132,14 +132,14 @@ const ResetPassword = () => {
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
         <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
-          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
           <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
 
         {/* Loading State */}
         {tokenStatus === 'loading' && (
           <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-8 flex flex-col items-center justify-center min-h-[250px]">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-4 border-on-surface border-t-transparent mb-4"></div>
             <p className="text-[13px] font-semibold text-secondary">Verifying security token...</p>
           </div>
         )}
@@ -167,8 +167,8 @@ const ResetPassword = () => {
           <div className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-6 sm:p-8 flex flex-col items-center relative overflow-hidden text-left">
             <ErrorBanner message={error} onDismiss={() => setError(null)} />
 
-            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px]">key</span>
+            <div className="w-12 h-12 bg-surface-container rounded-full flex items-center justify-center mb-4">
+              <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[24px]">key</span>
             </div>
 
             <div className="text-center mb-6 w-full text-center">
@@ -192,7 +192,7 @@ const ResetPassword = () => {
                     value={password}
                     aria-describedby="password-rules"
                     onChange={(e) => { setPassword(e.target.value); if (error) setError(null); }}
-                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
@@ -275,7 +275,7 @@ const ResetPassword = () => {
                     placeholder="••••••••"
                     value={confirm}
                     onChange={(e) => { setConfirm(e.target.value); if (error) setError(null); }}
-                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none"
                   />
                   <button
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
@@ -291,7 +291,7 @@ const ResetPassword = () => {
               </div>
 
               <button
-                className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-6"
+                className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-6"
                 type="submit"
                 disabled={loading}
               >

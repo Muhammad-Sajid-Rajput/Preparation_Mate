@@ -26,7 +26,7 @@ const parseInline = (text) =>
       }
       if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
         return (
-          <code key={index} className="px-1 py-0.5 rounded bg-primary-fixed/60 font-mono text-[12px]">
+          <code key={index} className="px-1 py-0.5 rounded bg-surface-container font-mono text-[12px]">
             {part.slice(1, -1)}
           </code>
         );
@@ -55,12 +55,12 @@ const normalize = (text) =>
     .replace(/:\s+\*\s+/g, ':\n- ');
 
 const HEADING_CLASSES = {
-  1: 'text-base font-bold text-primary mt-4 mb-2 first:mt-0',
-  2: 'text-sm font-bold text-primary mt-4 mb-2 first:mt-0',
-  3: 'text-[13px] font-bold text-primary mt-3.5 mb-1.5 first:mt-0',
-  4: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
-  5: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
-  6: 'text-[13px] font-bold text-primary mt-3 mb-1.5 first:mt-0',
+  1: 'text-base font-bold text-on-surface mt-4 mb-2 first:mt-0',
+  2: 'text-sm font-bold text-on-surface mt-4 mb-2 first:mt-0',
+  3: 'text-[13px] font-bold text-on-surface mt-3.5 mb-1.5 first:mt-0',
+  4: 'text-[13px] font-bold text-on-surface mt-3 mb-1.5 first:mt-0',
+  5: 'text-[13px] font-bold text-on-surface mt-3 mb-1.5 first:mt-0',
+  6: 'text-[13px] font-bold text-on-surface mt-3 mb-1.5 first:mt-0',
 };
 
 const renderLines = (text, keyPrefix) => {
@@ -138,7 +138,7 @@ const renderLines = (text, keyPrefix) => {
         <div key={`${keyPrefix}-t${blocks.length}`} className="overflow-x-auto my-2.5">
           <table className="w-full text-left border-collapse text-[12px]">
             <thead>
-              <tr>{head.map((h, j) => <th key={j} className="border border-outline px-2 py-1 bg-primary-fixed/40 font-bold">{parseInline(h)}</th>)}</tr>
+              <tr>{head.map((h, j) => <th key={j} className="border border-outline px-2 py-1 bg-surface-container font-bold">{parseInline(h)}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((row, r) => (
@@ -164,7 +164,7 @@ const renderLines = (text, keyPrefix) => {
     if (line.startsWith('> ')) {
       flushAll();
       blocks.push(
-        <blockquote key={`${keyPrefix}-q${blocks.length}`} className="border-l-2 border-primary pl-3 my-2.5 italic">
+        <blockquote key={`${keyPrefix}-q${blocks.length}`} className="border-l-2 border-on-surface pl-3 my-2.5 italic">
           {parseInline(line.slice(2))}
         </blockquote>
       );

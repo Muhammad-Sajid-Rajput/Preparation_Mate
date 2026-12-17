@@ -8,7 +8,7 @@ import PageHeader from '../../components/layout/PageHeader';
 // There is no settings sub-navigation; the sidebar ACCOUNT section and the
 // topbar avatar menu are how users move between these pages.
 export const fieldClass =
-  'w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-low text-[14px] text-on-surface placeholder:text-secondary/70 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60';
+  'w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-low text-[14px] text-on-surface placeholder:text-secondary/70 outline-none transition-colors focus:border-on-surface focus:ring-2 focus:ring-primary/20 disabled:opacity-60';
 export const labelClass = 'block text-[13px] font-semibold text-on-surface mb-1.5';
 export const helperClass = 'text-[12px] text-secondary mt-1.5 leading-relaxed';
 

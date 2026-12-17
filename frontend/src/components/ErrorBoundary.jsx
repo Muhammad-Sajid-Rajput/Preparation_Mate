@@ -60,7 +60,7 @@ class ErrorBoundary extends React.Component {
               </button>
               <button
                 onClick={this.handleReset}
-                className="px-6 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+                className="px-6 py-2.5 bg-action text-on-primary rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 Go to Home
               </button>

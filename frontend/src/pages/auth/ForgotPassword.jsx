@@ -36,7 +36,7 @@ const ForgotPassword = () => {
       <main className="w-full max-w-[400px] flex flex-col items-center select-none">
         {/* Logo */}
         <Link to="/" aria-label="Preparation Mate home" className="w-full flex items-center justify-center gap-2 mb-6 transition hover:opacity-80">
-          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-primary">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined text-[32px] font-fill-1 text-on-surface">bolt</span>
           <span className="text-[24px] font-bold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
 
@@ -47,8 +47,8 @@ const ForgotPassword = () => {
           {!submitted ? (
             <>
               {/* Icon */}
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <span aria-hidden="true" className="material-symbols-outlined text-primary text-[24px]">lock_reset</span>
+              <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-4">
+                <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[24px]">lock_reset</span>
               </div>
 
               {/* Heading */}
@@ -73,7 +73,7 @@ const ForgotPassword = () => {
                     value={email}
                     onChange={(e) => handleEmailChange(e.target.value)}
                     className={`w-full h-10 px-3 bg-surface-container-lowest border rounded-lg text-sm font-semibold transition-all duration-200 focus:ring-2 focus:ring-primary/20 outline-none ${
-                      error ? 'border-danger focus:ring-danger/20' : 'border-primary-fixed-dim focus:border-primary'
+                      error ? 'border-danger focus:ring-danger/20' : 'border-outline focus:border-on-surface'
                     }`}
                   />
                 </div>
@@ -81,7 +81,7 @@ const ForgotPassword = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-[42px] bg-primary hover:bg-primary/90   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-2"
+                  className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-2"
                 >
                   {loading ? 'Sending...' : 'Send reset link'}
                   {!loading && <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>}

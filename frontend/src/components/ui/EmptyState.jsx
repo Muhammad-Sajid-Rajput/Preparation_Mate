@@ -12,7 +12,7 @@ const EmptyState = ({
   return (
     <div className={`flex flex-col items-center justify-center text-center p-8 border border-dashed border-outline-variant rounded-xl bg-surface-container-lowest ${className}`}>
       {Icon && (
-        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary-fixed/40 text-primary mb-4 border border-outline-variant">
+        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-surface-container text-on-surface mb-4 border border-outline-variant">
           <Icon size={28} />
         </div>
       )}

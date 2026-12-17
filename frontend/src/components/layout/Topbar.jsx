@@ -51,14 +51,14 @@ const Topbar = ({ notes }) => {
       <div className="flex items-center gap-3">
 
         <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-1.5 rounded-lg transition hover:opacity-80 md:hidden">
-          <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-primary">bolt</span>
+          <span aria-hidden="true" className="material-symbols-outlined !text-[20px] font-fill-1 text-on-surface">bolt</span>
           <span className="text-[13px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
         {/* Mobile: parent back link only, to avoid crowding */}
         {parentCrumb?.to && parentCrumb.to !== location.pathname && (
           <Link
             to={parentCrumb.to}
-            className="flex sm:hidden items-center gap-1 rounded-lg text-[13px] font-semibold text-secondary hover:text-primary transition-colors"
+            className="flex sm:hidden items-center gap-1 rounded-lg text-[13px] font-semibold text-secondary hover:text-on-surface transition-colors"
           >
             <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">arrow_back</span>
             {parentCrumb.label}
@@ -74,7 +74,7 @@ const Topbar = ({ notes }) => {
                 {item.to ? (
                   <Link
                     to={item.to}
-                    className="text-[13px] font-semibold text-secondary hover:text-primary transition-colors whitespace-nowrap rounded"
+                    className="text-[13px] font-semibold text-secondary hover:text-on-surface transition-colors whitespace-nowrap rounded"
                   >
                     {item.label}
                   </Link>
@@ -94,7 +94,7 @@ const Topbar = ({ notes }) => {
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-pressed={theme === 'dark'}
-          className="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary transition-all"
+          className="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-all"
         >
           <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">
             {theme === 'dark' ? 'light_mode' : 'dark_mode'}
@@ -103,13 +103,13 @@ const Topbar = ({ notes }) => {
         <button
           onClick={() => window.dispatchEvent(new Event('pm:open-command-palette'))}
           aria-label="Search notes, pages, and actions"
-          className="flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary transition-all"
+          className="flex items-center gap-2 h-10 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:border-on-surface hover:text-on-surface transition-all"
         >
           <span aria-hidden="true" className="material-symbols-outlined !text-[20px]">search</span>
           <span className="hidden lg:inline text-xs font-bold">Search</span>
           <kbd className="hidden lg:inline text-[12px] font-bold border border-outline-variant rounded px-1 py-0.5">Ctrl K</kbd>
         </button>
-        <div className="w-px h-5 bg-primary-fixed" />
+        <div className="w-px h-5 bg-surface-container" />
 
         {/* Avatar menu: identity + sign out only. Profile/Settings live in the sidebar. */}
         <div className="relative" ref={menuRef}>
@@ -121,8 +121,8 @@ const Topbar = ({ notes }) => {
             aria-label="Account menu"
             className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors"
           >
-            <span className="w-[30px] h-[30px] rounded-full bg-primary flex items-center justify-center shadow-sm">
-              <span className="text-white text-[12px] font-bold leading-none">{initials}</span>
+            <span className="w-[30px] h-[30px] rounded-full bg-action flex items-center justify-center shadow-sm">
+              <span className="text-on-action text-[12px] font-bold leading-none">{initials}</span>
             </span>
           </button>
           {menuOpen && (

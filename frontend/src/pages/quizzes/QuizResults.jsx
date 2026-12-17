@@ -130,7 +130,7 @@ const QuizResults = () => {
               {incorrectCount} incorrect
             </span>
             {skippedCount > 0 && (
-              <span className="px-2.5 py-0.5 bg-primary-fixed text-secondary border border-primary-fixed-dim/20 rounded-full text-[12px] font-bold flex items-center gap-1">
+              <span className="px-2.5 py-0.5 bg-surface-container text-secondary border border-outline/20 rounded-full text-[12px] font-bold flex items-center gap-1">
                 {skippedCount} skipped
               </span>
             )}
@@ -233,17 +233,17 @@ const QuizResults = () => {
       {results.questionReview && results.questionReview.length > 0 && (
         <div className="mt-8 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h3 className="text-[15px] font-bold text-on-surface pl-2 border-l-2 border-primary">
+            <h3 className="text-[15px] font-bold text-on-surface pl-2 border-l-2 border-on-surface">
               Detailed Answers Review
             </h3>
             <div className="flex gap-2">
               <button onClick={() => setWrongOnly((v) => !v)} aria-pressed={wrongOnly}
-                className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-primary text-white border-primary' : 'bg-surface-container-lowest border-primary-fixed-dim text-secondary'}`}>
+                className={`px-3 h-9 rounded-lg border text-[13px] font-bold ${wrongOnly ? 'bg-action text-on-action border-on-surface' : 'bg-surface-container-lowest border-outline text-secondary'}`}>
                 Wrong or skipped ({results.questionReview.filter((q) => !q.isCorrect).length})
               </button>
               {noteExists && quiz.noteId && (
                 <button onClick={() => navigate(`/app/notes/${quiz.noteId}`)}
-                  className="px-3 h-9 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold text-secondary">
+                  className="px-3 h-9 rounded-lg border border-outline bg-surface-container-lowest text-[13px] font-bold text-secondary">
                   Open source note
                 </button>
               )}
@@ -287,7 +287,7 @@ const QuizResults = () => {
                       <Badge variant="danger">Incorrect</Badge>
                     )}
                   </span>
-                  <span aria-hidden="true" className="material-symbols-outlined text-primary">
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-surface">
                     {isExpanded ? 'expand_less' : 'expand_more'}
                   </span>
                 </button>
@@ -303,7 +303,7 @@ const QuizResults = () => {
                         const isUserOption = item.userAnswer === optId;
                         const optionText = typeof opt === 'string' ? opt : opt.text || '';
 
-                        let style = 'border-primary-fixed-dim bg-surface-container-lowest text-secondary';
+                        let style = 'border-outline bg-surface-container-lowest text-secondary';
                         if (isCorrectOption) {
                           style = 'border-success bg-success-light text-on-surface font-bold';
                         } else if (isUserOption && !item.isCorrect) {
@@ -328,14 +328,14 @@ const QuizResults = () => {
 
                     <button
                       onClick={() => navigate(ROUTES.CHAT, { state: { noteId: noteExists ? quiz.noteId : null, noteTitle: noteExists ? (quiz.title || quiz.subject) : null, draft: `Explain this quiz question to me: ${item.question}` } })}
-                      className="mt-3 px-3 h-9 rounded-lg bg-primary text-white text-[13px] font-bold"
+                      className="mt-3 px-3 h-9 rounded-lg bg-action text-on-action text-[13px] font-bold"
                     >
                       Ask AI about this question
                     </button>
                     {item.explanation && (
-                      <div className="p-3.5 rounded-lg bg-primary-fixed/40 border-l-2 border-primary flex gap-2 mt-3 text-[13px] font-semibold">
+                      <div className="p-3.5 rounded-lg bg-surface-container border-l-2 border-on-surface flex gap-2 mt-3 text-[13px] font-semibold">
                         <div className="text-secondary leading-relaxed">
-                          <span className="font-bold text-primary">Explanation: </span>
+                          <span className="font-bold text-on-surface">Explanation: </span>
                           <MarkdownText text={item.explanation} className="inline [&>p]:inline" />
                         </div>
                       </div>

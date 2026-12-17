@@ -32,7 +32,7 @@ const PasswordField = ({ id, label, value, onChange, show, onToggle, disabled, a
         disabled={disabled}
         aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
         aria-pressed={show}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-secondary hover:text-primary transition-colors"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-secondary hover:text-on-surface transition-colors"
       >
         <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">
           {show ? 'visibility_off' : 'visibility'}

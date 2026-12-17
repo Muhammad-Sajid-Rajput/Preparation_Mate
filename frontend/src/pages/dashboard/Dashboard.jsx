@@ -34,10 +34,10 @@ const formatTime = (iso, nowMs) => {
 const GapSkeleton = () => (
   <div className="space-y-2" aria-hidden="true">
     <div className="flex justify-between items-center">
-      <div className="h-3.5 w-32 bg-primary-fixed-dim/60 rounded animate-shimmer" />
-      <div className="h-3.5 w-12 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+      <div className="h-3.5 w-32 bg-surface-container-high/60 rounded animate-shimmer" />
+      <div className="h-3.5 w-12 bg-surface-container-high/60 rounded animate-shimmer" />
     </div>
-    <div className="h-1.5 w-full bg-primary-fixed-dim/40 rounded-full animate-shimmer" />
+    <div className="h-1.5 w-full bg-surface-container-high/40 rounded-full animate-shimmer" />
   </div>
 );
 
@@ -244,7 +244,7 @@ const Dashboard = () => {
                   className="flex flex-col items-center gap-1"
                   title={day.date ? `${day.date}: ${day.active ? 'active' : 'no recorded activity'}` : undefined}
                 >
-                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-warning' : 'bg-primary-fixed'}`} />
+                  <div className={`w-3 h-3 rounded-full ${i === 6 ? 'ring-2 ring-primary ring-offset-1 ' : ''}${day.active ? 'bg-warning' : 'bg-surface-container'}`} />
                   <span className="text-[12px] font-bold text-secondary">{label}</span>
                 </div>
               );
@@ -258,7 +258,7 @@ const Dashboard = () => {
       {noNotes && (
         <section className="premium-card text-left" aria-label="Upload your first note">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <span aria-hidden="true" className="material-symbols-outlined text-primary !text-[36px] shrink-0">upload_file</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-on-surface !text-[36px] shrink-0">upload_file</span>
             <div className="flex-1 min-w-0">
               <h3 className="text-[16px] font-bold text-on-surface">Upload your first note</h3>
               <p className="text-[13px] text-secondary mt-0.5">
@@ -269,7 +269,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={() => navigate(ROUTES.NOTES)}
-              className="min-h-[44px] px-5 rounded-lg bg-primary text-white text-[13px] font-bold shrink-0 hover:bg-primary/90 transition-colors"
+              className="min-h-[44px] px-5 rounded-lg bg-action text-on-action text-[13px] font-bold shrink-0 hover:bg-action/85 transition-colors"
             >
               Upload Notes
             </button>
@@ -287,9 +287,9 @@ const Dashboard = () => {
           {latestNote && (
             <button
               onClick={() => navigate(`/app/notes/${latestNote.id || latestNote._id}`)}
-              className="premium-card text-left hover:border-primary/50 transition-all"
+              className="premium-card text-left hover:border-on-surface transition-all"
             >
-              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Continue with your latest note</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface">Continue with your latest note</p>
               <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{latestNote.title}</p>
               <p className="text-[12px] text-secondary font-semibold mt-0.5">
                 {(latestNote.processingStatus || 'ready') === 'pending'
@@ -303,9 +303,9 @@ const Dashboard = () => {
           {latestQuiz && (
             <button
               onClick={() => navigate(ROUTES.QUIZZES)}
-              className="premium-card text-left hover:border-primary/50 transition-all"
+              className="premium-card text-left hover:border-on-surface transition-all"
             >
-              <p className="text-[12px] font-bold uppercase tracking-wider text-primary">Your latest quiz</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface">Your latest quiz</p>
               <p className="text-[15px] font-bold text-on-surface mt-1 truncate">{latestQuiz.title || 'Quiz'}</p>
               <p className="text-[12px] text-secondary font-semibold mt-0.5">
                 {scoreOf(latestQuiz) != null
@@ -449,7 +449,7 @@ const Dashboard = () => {
                           onClick={() => navigate(ROUTES.QUIZ_GENERATE, {
                             state: { noteId: topic.noteId, topic: topic.name },
                           })}
-                          className="px-3 min-h-[32px] bg-primary text-white rounded-full text-[12px] font-bold hover:bg-primary/90 transition-colors"
+                          className="px-3 min-h-[32px] bg-action text-on-action rounded-full text-[12px] font-bold hover:bg-action/85 transition-colors"
                         >
                           Practice
                         </button>
@@ -473,9 +473,9 @@ const Dashboard = () => {
                 <button
                   key={action.label}
                   onClick={() => navigate(action.to)}
-                  className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary text-left w-full transition-colors"
+                  className="flex flex-col items-start p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-on-surface text-left w-full transition-colors"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-primary mb-2">{action.icon}</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-surface mb-2">{action.icon}</span>
                   <span className="text-[13px] font-bold text-on-surface">{action.label}</span>
                   <span className="text-[12px] text-secondary">{action.sub}</span>
                 </button>
@@ -498,8 +498,8 @@ const Dashboard = () => {
             </SectionTitle>
             {quizzesLoading ? (
               <div className="space-y-3" aria-hidden="true">
-                <div className="h-3.5 w-40 bg-primary-fixed-dim/60 rounded animate-shimmer" />
-                <div className="h-3.5 w-32 bg-primary-fixed-dim/40 rounded animate-shimmer" />
+                <div className="h-3.5 w-40 bg-surface-container-high/60 rounded animate-shimmer" />
+                <div className="h-3.5 w-32 bg-surface-container-high/40 rounded animate-shimmer" />
               </div>
             ) : recentQuizzes.length === 0 ? (
               <p className="text-body text-secondary">
@@ -533,8 +533,8 @@ const Dashboard = () => {
           <div className="space-y-4" aria-hidden="true">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="flex gap-4 items-center">
-                <div className="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim/60 animate-shimmer shrink-0" />
-                <div className="h-3 w-48 bg-primary-fixed-dim/60 rounded animate-shimmer" />
+                <div className="w-2.5 h-2.5 rounded-full bg-surface-container-high/60 animate-shimmer shrink-0" />
+                <div className="h-3 w-48 bg-surface-container-high/60 rounded animate-shimmer" />
               </div>
             ))}
           </div>
@@ -546,7 +546,7 @@ const Dashboard = () => {
           <div className="space-y-4">
             {activities.map((act) => (
               <div key={act.id} className="flex gap-4 items-center">
-                <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-primary' : 'bg-success'}`} />
+                <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${act.type === 'quiz' ? 'bg-action' : 'bg-success'}`} />
                 <div className="min-w-0">
                   <p className="text-body font-semibold text-on-surface truncate">{act.text}</p>
                   <p className="text-[12px] text-secondary">{act.meta} · {formatTime(act.timestamp, nowMs)}</p>

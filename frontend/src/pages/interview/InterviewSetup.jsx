@@ -83,8 +83,8 @@ const InterviewSetup = () => {
       <Card className="!p-7">
         {generating ? (
           <div className="p-12 flex flex-col items-center justify-center text-center space-y-5 min-h-[350px]">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2 animate-bounce">
-              <span aria-hidden="true" className="material-symbols-outlined text-primary animate-spin !text-[28px]">
+            <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-2 animate-bounce">
+              <span aria-hidden="true" className="material-symbols-outlined text-on-surface animate-spin !text-[28px]">
                 autorenew
               </span>
             </div>
@@ -100,7 +100,7 @@ const InterviewSetup = () => {
               </p>
             </div>
             {/* Progress dots animation */}
-            <div className="flex gap-2 justify-center text-[22px]  text-primary tracking-widest font-mono">
+            <div className="flex gap-2 justify-center text-[22px]  text-on-surface tracking-widest font-mono">
               {Array.from({ length: 10 }).map((_, i) => (
                 <span key={i} className={`transition-all duration-300 ${i < dotsCount ? 'opacity-100 scale-125' : 'opacity-25 scale-100'}`}>
                   ●
@@ -112,14 +112,14 @@ const InterviewSetup = () => {
           <form onSubmit={handleGenerate} className="space-y-5">
             {/* Field 1: Role Selection */}
             <div className="space-y-2">
-              <label className="block text-[13px] font-bold text-primary ">Target Role</label>
+              <label className="block text-[13px] font-bold text-on-surface ">Target Role</label>
               <input
                 type="text"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 maxLength={200}
                 required
-                className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
+                className="w-full h-10 px-4 bg-surface-container-lowest border border-outline rounded-lg focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
                 placeholder="e.g. Nurse, Sales Executive, Civil Engineer, Teacher"
               />
               <p className="text-secondary text-[12px] font-bold">
@@ -129,7 +129,7 @@ const InterviewSetup = () => {
 
             {/* Field 2: Experience Level */}
             <div>
-              <label className="block text-[13px] font-bold text-primary  mb-2.5">Experience level</label>
+              <label className="block text-[13px] font-bold text-on-surface  mb-2.5">Experience level</label>
               <div className="grid grid-cols-3 gap-3 ">
                 {Object.values(EXPERIENCE_LEVEL).map((lvl) => (
                   <button
@@ -138,8 +138,8 @@ const InterviewSetup = () => {
                     onClick={() => setLevel(lvl)}
                     className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       level === lvl
-                        ? 'bg-primary text-white  '
-                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-secondary hover:bg-primary-fixed/40 '
+                        ? 'bg-action text-on-action  '
+                        : 'border border-outline bg-surface-container text-secondary hover:bg-surface-container '
                     }`}
                   >
                     {EXPERIENCE_LEVEL_LABEL[lvl] || lvl}
@@ -150,12 +150,12 @@ const InterviewSetup = () => {
 
             {/* Field 3: Focus areas */}
             <div>
-              <label className="block text-[13px] font-bold text-primary  mb-2">Focus areas (optional)</label>
+              <label className="block text-[13px] font-bold text-on-surface  mb-2">Focus areas (optional)</label>
               <input
                 type="text"
                 value={specialization}
                 onChange={(e) => setSpecialization(e.target.value)}
-                className="w-full h-10 px-4 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
+                className="w-full h-10 px-4 bg-surface-container-lowest border border-outline rounded-lg focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-bold transition-all"
                 placeholder="e.g. patient care, sales targets, site supervision, lesson planning"
               />
               <p className="text-secondary text-[12px] font-bold mt-2 flex items-center gap-1">
@@ -165,7 +165,7 @@ const InterviewSetup = () => {
             </div>
 
             <div>
-              <label className="block text-[13px] font-bold text-primary  mb-2" htmlFor="interview-jd">
+              <label className="block text-[13px] font-bold text-on-surface  mb-2" htmlFor="interview-jd">
                 Job description (optional)
               </label>
               <textarea
@@ -174,14 +174,14 @@ const InterviewSetup = () => {
                 onChange={(e) => setJobDescription(e.target.value)}
                 rows={4}
                 maxLength={10000}
-                className="w-full px-4 py-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-semibold transition-all"
+                className="w-full px-4 py-3 bg-surface-container-lowest border border-outline rounded-lg focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none text-[13px] font-semibold transition-all"
                 placeholder="Paste the job description and questions will be tailored to it."
               />
             </div>
 
             {/* Field 4: Number of Questions */}
             <div>
-              <label className="block text-[13px] font-bold text-primary  mb-2.5">Number of questions</label>
+              <label className="block text-[13px] font-bold text-on-surface  mb-2.5">Number of questions</label>
               <div className="grid grid-cols-3 gap-3 ">
                 {[5, 10, 15].map((c) => (
                   <button
@@ -190,8 +190,8 @@ const InterviewSetup = () => {
                     onClick={() => setCount(c)}
                     className={`h-10 rounded-lg text-[13px] font-bold transition-all duration-200  ${
                       count === c
-                        ? 'bg-primary text-white  '
-                        : 'border border-primary-fixed-dim bg-primary-fixed/20 text-secondary hover:bg-primary-fixed/40 '
+                        ? 'bg-action text-on-action  '
+                        : 'border border-outline bg-surface-container text-secondary hover:bg-surface-container '
                     }`}
                   >
                     {c}

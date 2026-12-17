@@ -84,7 +84,7 @@ const QuizHistory = () => {
  const d = (diff || 'medium').toLowerCase();
  if (d === 'easy') {
  return (
- <span className="px-2 py-0.5 bg-primary-fixed text-primary rounded text-[12px] font-bold">
+ <span className="px-2 py-0.5 bg-surface-container text-on-surface rounded text-[12px] font-bold">
  Easy
  </span>
  );
@@ -111,7 +111,7 @@ const QuizHistory = () => {
  };
 
  const RowSkeleton = () => (
- <div className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-primary-fixed-dim/50 animate-pulse">
+ <div className="grid grid-cols-12 min-h-[56px] items-center gap-3 px-4 border-b last:border-0 border-outline/50 animate-pulse">
  {/* Quiz info */}
  <div className="col-span-7 sm:col-span-5 flex min-w-0 flex-col gap-2 py-2 text-left">
  <div className="h-[12px] bg-surface-container rounded-md w-[220px]" />
@@ -256,7 +256,7 @@ const QuizHistory = () => {
  </span>
  <ChevronRight
  aria-hidden="true"
- className="w-4 h-4 text-outline-variant group-hover:text-primary transition-all duration-150 shrink-0"
+ className="w-4 h-4 text-outline-variant group-hover:text-on-surface transition-all duration-150 shrink-0"
  strokeWidth={2}
  />
  </div>
@@ -302,9 +302,9 @@ const QuizHistory = () => {
  </div>
  <div className="flex gap-2">
  <button onClick={() => navigate(`/app/quizzes/${id}`)}
- className="px-4 h-10 bg-primary text-white rounded-lg text-[13px] font-bold">Resume</button>
+ className="px-4 h-10 bg-action text-on-action rounded-lg text-[13px] font-bold">Resume</button>
  <button onClick={() => { clearSessionState(key); setUnfinished((prev) => prev.filter((x) => x.key !== key)); }}
- className="px-4 h-10 border border-primary-fixed-dim rounded-lg text-[13px] font-bold text-secondary">Discard</button>
+ className="px-4 h-10 border border-outline rounded-lg text-[13px] font-bold text-secondary">Discard</button>
  </div>
  </div>
  );

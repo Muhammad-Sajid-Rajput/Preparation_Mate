@@ -143,7 +143,7 @@ const Profile = () => {
       {/* Identity */}
       <section aria-label="Your account" className="premium-card !p-5 sm:!p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-14 h-14 shrink-0 rounded-full bg-primary flex items-center justify-center text-white text-lg font-bold">
+          <div className="w-14 h-14 shrink-0 rounded-full bg-action flex items-center justify-center text-white text-lg font-bold">
             {getInitials(user?.name, user?.email)}
           </div>
           <div className="min-w-0 flex-1">
@@ -240,11 +240,11 @@ const Profile = () => {
                     disabled={saving}
                     className={`text-left rounded-lg border px-3.5 py-3 transition-colors ${
                       selected
-                        ? 'border-primary bg-primary/10'
-                        : 'border-outline-variant bg-surface-container-low hover:border-primary/50'
+                        ? 'border-on-surface bg-surface-container'
+                        : 'border-outline-variant bg-surface-container-low hover:border-on-surface'
                     }`}
                   >
-                    <span className={`block text-[13px] font-bold ${selected ? 'text-primary' : 'text-on-surface'}`}>
+                    <span className={`block text-[13px] font-bold ${selected ? 'text-on-surface' : 'text-on-surface'}`}>
                       {opt.label}
                     </span>
                     <span className="block text-[12px] text-secondary mt-0.5 leading-snug">{opt.hint}</span>
@@ -279,7 +279,7 @@ const Profile = () => {
             <li key={item.title} className={`flex items-center gap-3 py-3 first:pt-0 last:pb-0 ${item.done ? '' : 'opacity-60'}`}>
               <span
                 aria-hidden="true"
-                className="material-symbols-outlined !text-[20px] text-primary shrink-0"
+                className="material-symbols-outlined !text-[20px] text-on-surface shrink-0"
                 style={{ fontVariationSettings: item.done ? "'FILL' 1" : "'FILL' 0" }}
               >
                 {item.icon}

@@ -116,7 +116,7 @@ const ResumeUpload = () => {
           <form onSubmit={handleAnalyze} className="space-y-4">
             {/* Section 1: Upload */}
             <section className="space-y-2">
-              <label className="block text-[13px] font-bold text-primary ">
+              <label className="block text-[13px] font-bold text-on-surface ">
                 Upload your resume
               </label>
               {!file ? (
@@ -126,7 +126,7 @@ const ResumeUpload = () => {
                   onClick={() => document.getElementById('resume-file-input').click()}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); const dropped = e.dataTransfer.files?.[0]; if (dropped) handleFileSelect(dropped); }}
-                  className="w-full h-[124px] border-2 border-dashed rounded-lg bg-primary-fixed/20 border-outline-variant flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-primary-fixed/40 hover:border-primary/50 transition-all"
+                  className="w-full h-[124px] border-2 border-dashed rounded-lg bg-surface-container border-outline-variant flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-surface-container hover:border-on-surface transition-all"
                 >
                   <input
                     id="resume-file-input"
@@ -144,7 +144,7 @@ const ResumeUpload = () => {
                   <p className="text-[12px] text-secondary font-semibold">Max 5 MB · PDF only</p>
                 </button>
               ) : (
-                <div className="w-full p-4 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
+                <div className="w-full p-4 rounded-lg border border-outline bg-surface-container-lowest backdrop-blur-sm flex items-center justify-between shadow-sm">
                   <div className="flex items-center gap-3">
                     <span aria-hidden="true" className="material-symbols-outlined text-danger !text-[24px] font-fill-1 animate-pulse">
                       picture_as_pdf
@@ -171,14 +171,14 @@ const ResumeUpload = () => {
 
             {/* Section 2: Target Role */}
             <section className="space-y-2">
-              <label className="block text-[13px] font-bold text-primary ">
+              <label className="block text-[13px] font-bold text-on-surface ">
                 Target role <span className="text-danger font-bold">*</span>
               </label>
               <input
                 type="text"
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-[13px] font-bold focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 placeholder="e.g. Nurse, Sales Executive, Civil Engineer, Teacher"
                 required
               />
@@ -204,7 +204,7 @@ const ResumeUpload = () => {
                   <textarea
                     value={jobDescription}
                     onChange={(e) => setJobDescription(e.target.value)}
-                    className="w-full h-[90px] border border-primary-fixed-dim bg-surface-container-lowest rounded-lg p-3 text-[13px] font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
+                    className="w-full h-[90px] border border-outline bg-surface-container-lowest rounded-lg p-3 text-[13px] font-bold focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all"
                     placeholder="Paste the full job posting here..."
                   ></textarea>
                   <p className="text-[12px] text-secondary font-semibold">
@@ -236,7 +236,7 @@ const ResumeUpload = () => {
                   <span>Uploading {file?.name}...</span>
                   <span className="font-semibold font-data-mono">{progress}%</span>
                 </div>
-                <div className="w-full h-2 bg-primary-fixed rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-150"
                     style={{ width: `${progress}%`, background: 'rgb(var(--c-primary))' }}
@@ -248,7 +248,7 @@ const ResumeUpload = () => {
             {uploadState === 'processing' && (
               <div className="space-y-5 text-left select-none">
                 <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 border-2 border-primary-fixed-dim border-t-primary rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-outline border-t-primary rounded-full animate-spin"></div>
                   <span className="text-[13px] font-bold text-secondary">
                     Analyzing your resume...
                   </span>

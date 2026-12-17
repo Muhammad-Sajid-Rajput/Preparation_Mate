@@ -64,9 +64,9 @@ const getStatus = (topic) => {
     return {
       id: 'developing',
       label: 'Developing',
-      textClass: 'text-primary',
-      dotClass: 'bg-primary',
-      barClass: 'bg-primary',
+      textClass: 'text-on-surface',
+      dotClass: 'bg-action',
+      barClass: 'bg-action',
     };
   }
   return {
@@ -169,7 +169,7 @@ const TrendChart = ({ topic }) => {
           <div key={`${point.date}-${index}`} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1 self-stretch">
             <span className="text-[12px] font-semibold text-secondary">{point.score}%</span>
             <div
-              className={`w-full max-w-10 rounded-t ${index === points.length - 1 ? 'bg-primary' : 'bg-primary/35'}`}
+              className={`w-full max-w-10 rounded-t ${index === points.length - 1 ? 'bg-action' : 'bg-surface-container'}`}
               style={{ height: `${Math.max(4, point.score * 0.62)}px` }}
               title={`${formatDate(point.date) || point.date}: ${point.score}%`}
             />
@@ -455,7 +455,7 @@ const KnowledgeGaps = () => {
       <li
         key={topicKey(topic)}
         className={`min-w-0 rounded-xl border bg-surface-container-lowest transition-colors ${
-          selected ? 'border-primary/60' : 'border-outline-variant hover:border-primary/40'
+          selected ? 'border-on-surface' : 'border-outline-variant hover:border-on-surface'
         }`}
       >
         <div className="flex min-w-0 items-stretch gap-2 p-4">
@@ -581,11 +581,11 @@ const KnowledgeGaps = () => {
                   onClick={() => chooseFilter(item.id)}
                   className={`min-h-[40px] rounded-lg border px-3.5 text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 ${
                     filter === item.id
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-primary/50'
+                      ? 'border-on-surface bg-action text-on-action'
+                      : 'border-outline-variant bg-surface-container-lowest text-on-surface hover:border-on-surface'
                   }`}
                 >
-                  {item.label} <span className={filter === item.id ? 'text-white/80' : 'text-secondary'}>({item.count})</span>
+                  {item.label} <span className={filter === item.id ? 'text-on-action/80' : 'text-secondary'}>({item.count})</span>
                 </button>
               ))}
             </div>

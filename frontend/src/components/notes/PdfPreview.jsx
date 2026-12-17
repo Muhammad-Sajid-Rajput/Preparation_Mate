@@ -89,7 +89,7 @@ const PdfPreview = ({ url }) => {
  setZoom((z) => Math.min(3, Math.max(0.5, Math.round((z + delta) * 100) / 100)));
  }, []);
 
- const btn = 'px-2.5 py-1 rounded-md text-[13px] font-semibold text-secondary hover:bg-primary-fixed/50 disabled:opacity-40 disabled:pointer-events-none transition-colors';
+ const btn = 'px-2.5 py-1 rounded-md text-[13px] font-semibold text-secondary hover:bg-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors';
 
  return (
  <div className="flex flex-col h-full">

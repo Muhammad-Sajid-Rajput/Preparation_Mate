@@ -29,7 +29,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
               key={tab.path}
               to={tab.path}
               className={`flex flex-col items-center justify-center h-full flex-1 transition-all ${
-                isActive ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'
+                isActive ? 'text-on-surface font-semibold' : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               <span className="relative">
@@ -49,7 +49,7 @@ const BottomTabBar = ({ dueTodayCount }) => {
           aria-label="More menu" aria-expanded={drawerOpen}
           onClick={toggleDrawer}
           className={`flex flex-col items-center justify-center h-full flex-1 transition-all ${
-            drawerOpen ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary'
+            drawerOpen ? 'text-on-surface font-semibold' : 'text-on-surface-variant hover:text-on-surface'
           }`}
         >
           <span aria-hidden="true" className="material-symbols-outlined">more_horiz</span>
@@ -90,11 +90,11 @@ const BottomTabBar = ({ dueTodayCount }) => {
                     closeDrawer();
                   }}
                   className={`w-full flex items-center justify-between p-4 rounded-xl transition-colors ${
-                    isActive ? 'bg-surface-container text-primary' : 'bg-surface-container-low hover:bg-surface-container text-on-surface'
+                    isActive ? 'bg-surface-container text-on-surface' : 'bg-surface-container-low hover:bg-surface-container text-on-surface'
                   }`}
                 >
                   <div className="flex items-center gap-4">
-                    <span aria-hidden="true" className="material-symbols-outlined text-primary">{link.icon}</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-on-surface">{link.icon}</span>
                     <span className="font-body text-body font-medium">{link.name}</span>
                   </div>
                   <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant">chevron_right</span>

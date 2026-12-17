@@ -301,7 +301,7 @@ const CreatePlan = () => {
         subtitle="Your day-by-day revision schedule"
         action={
           <Link
-            className="text-primary hover:text-primary-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
+            className="text-on-surface hover:text-on-surface-dark text-[13px] flex items-center gap-1 font-semibold transition-colors"
             to={ROUTES.PLANNER}
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -315,32 +315,32 @@ const CreatePlan = () => {
       {/* Step Indicator */}
       <div className="mt-5 mb-7 select-none flex justify-center">
         <div className="flex items-center gap-0 w-[300px] justify-between relative">
-          <div className="absolute top-4 left-0 right-0 h-[2px] bg-primary-fixed-dim/30 z-0"></div>
+          <div className="absolute top-4 left-0 right-0 h-[2px] bg-surface-container-high/30 z-0"></div>
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 1 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
+              step >= 1 ? 'bg-action text-on-action' : 'bg-surface-container text-secondary'
             }`}>
               1
             </div>
-            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Exam</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface mt-1">Exam</span>
           </div>
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 2 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
+              step >= 2 ? 'bg-action text-on-action' : 'bg-surface-container text-secondary'
             }`}>
               2
             </div>
-            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Sources</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface mt-1">Sources</span>
           </div>
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 3 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
+              step >= 3 ? 'bg-action text-on-action' : 'bg-surface-container text-secondary'
             }`}>
               3
             </div>
-            <span className="text-[12px] font-bold uppercase tracking-wider text-primary mt-1">Generate</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-on-surface mt-1">Generate</span>
           </div>
         </div>
       </div>
@@ -376,7 +376,7 @@ const CreatePlan = () => {
                 maxLength={100}
                 value={examName}
                 onChange={(e) => setExamName(e.target.value)}
-                className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 placeholder="e.g. Nursing licensing exam, History final, Accounting certification"
               />
             </div>
@@ -388,7 +388,7 @@ const CreatePlan = () => {
                   min={todayDateStr}
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
-                  className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
+                  className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold focus:border-on-surface focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-10"
                 />
                 <span aria-hidden="true" className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none text-[20px]">calendar_month</span>
               </div>
@@ -412,8 +412,8 @@ const CreatePlan = () => {
                     onClick={() => setDailyHours(h)}
                     className={`w-[44px] h-[34px] rounded-lg border font-bold text-[13px] transition-all duration-200  ${
                       dailyHours === h
-                        ? 'bg-primary text-white border-primary  '
-                        : 'border-primary-fixed-dim bg-surface-container-low text-secondary hover:bg-primary-fixed/40 '
+                        ? 'bg-action text-on-action border-on-surface  '
+                        : 'border-outline bg-surface-container-low text-secondary hover:bg-surface-container '
                     }`}
                   >
                     {h}h
@@ -422,13 +422,13 @@ const CreatePlan = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-primary-fixed-dim/20">
+            <div className="flex items-center gap-2 pt-2 border-t border-outline/20">
               <input
                 type="checkbox"
                 id="weekendSplit"
                 checked={differentWeekendHours}
                 onChange={(e) => setDifferentWeekendHours(e.target.checked)}
-                className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary cursor-pointer"
+                className="w-4 h-4 rounded border-outline text-on-surface focus:ring-primary cursor-pointer"
               />
               <label htmlFor="weekendSplit" className="text-sm font-semibold text-on-surface cursor-pointer">
                 Different hours on weekends?
@@ -445,7 +445,7 @@ const CreatePlan = () => {
                     max="24"
                     value={weekdayHours}
                     onChange={(e) => setWeekdayHours(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold focus:border-on-surface outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -456,7 +456,7 @@ const CreatePlan = () => {
                     max="24"
                     value={weekendHours}
                     onChange={(e) => setWeekendHours(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full h-10 px-3 bg-surface-container-lowest border border-primary-fixed-dim rounded-lg text-sm font-semibold focus:border-primary outline-none"
+                    className="w-full h-10 px-3 bg-surface-container-lowest border border-outline rounded-lg text-sm font-semibold focus:border-on-surface outline-none"
                   />
                 </div>
               </div>
@@ -470,13 +470,13 @@ const CreatePlan = () => {
             <p className="text-[13px] text-secondary font-semibold">Choose where to extract your revision content from.</p>
             
             {/* Study Sources Selector Checkboxes */}
-            <div className="flex flex-wrap gap-4 p-3 bg-surface-container-low rounded-lg border border-primary-fixed-dim/20 animate-fade-in">
+            <div className="flex flex-wrap gap-4 p-3 bg-surface-container-low rounded-lg border border-outline/20 animate-fade-in">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={sourceUploadedNotes}
                   onChange={(e) => setSourceUploadedNotes(e.target.checked)}
-                  className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
+                  className="w-4 h-4 rounded border-outline text-on-surface focus:ring-primary"
                 />
                 <span className="text-sm font-semibold text-on-surface">Uploaded Notes</span>
               </label>
@@ -485,7 +485,7 @@ const CreatePlan = () => {
                   type="checkbox"
                   checked={sourceKnowledgeGaps}
                   onChange={(e) => handleToggleKnowledgeGaps(e.target.checked)}
-                  className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
+                  className="w-4 h-4 rounded border-outline text-on-surface focus:ring-primary"
                 />
                 <span className="text-sm font-semibold text-on-surface">Knowledge Gaps</span>
               </label>
@@ -494,7 +494,7 @@ const CreatePlan = () => {
                   type="checkbox"
                   checked={sourceManualTopics}
                   onChange={(e) => setSourceManualTopics(e.target.checked)}
-                  className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary"
+                  className="w-4 h-4 rounded border-outline text-on-surface focus:ring-primary"
                 />
                 <span className="text-sm font-semibold text-on-surface">Manual Topics</span>
               </label>
@@ -506,7 +506,7 @@ const CreatePlan = () => {
                 <button
                   type="button"
                   onClick={() => setNotesCollapsed(!notesCollapsed)}
-                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-primary"
+                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-on-surface"
                 >
                   <div className="flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4" />
@@ -527,7 +527,7 @@ const CreatePlan = () => {
                             type="checkbox"
                             checked={selectedNotes.has(note._id)}
                             onChange={() => handleNoteToggle(note)}
-                            className="w-4 h-4 rounded border-primary-fixed-dim text-primary focus:ring-primary mt-0.5"
+                            className="w-4 h-4 rounded border-outline text-on-surface focus:ring-primary mt-0.5"
                           />
                           <div className="flex flex-col">
                             <span className="text-[13px] font-bold text-on-surface leading-tight">{note.title}</span>
@@ -545,7 +545,7 @@ const CreatePlan = () => {
 
             {sourceKnowledgeGaps && (
               <div className="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
-                <div className="px-4 py-2.5 bg-surface-container-low text-[13px] font-bold text-primary">
+                <div className="px-4 py-2.5 bg-surface-container-low text-[13px] font-bold text-on-surface">
                   Weak topics from Knowledge Gaps (review and add)
                 </div>
                 <div className="p-3 space-y-2">
@@ -563,7 +563,7 @@ const CreatePlan = () => {
                         </div>
                         <button type="button" disabled={added}
                           onClick={() => setTopics((prev) => [...prev, { topic: s.topic, source: 'Knowledge Gaps', sourceId: null, priority: 'High', hours: 2 }])}
-                          className="px-3 h-9 rounded-lg bg-primary text-white text-[13px] font-bold disabled:opacity-50 shrink-0">
+                          className="px-3 h-9 rounded-lg bg-action text-on-action text-[13px] font-bold disabled:opacity-50 shrink-0">
                           {added ? 'Added' : 'Add'}
                         </button>
                       </div>
@@ -579,7 +579,7 @@ const CreatePlan = () => {
                 <button
                   type="button"
                   onClick={() => setManualCollapsed(!manualCollapsed)}
-                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-primary"
+                  className="w-full px-4 py-2.5 bg-surface-container-low flex justify-between items-center text-[13px] font-bold text-on-surface"
                 >
                   <div className="flex items-center gap-1.5">
                     <Edit3 className="w-4 h-4" />
@@ -595,7 +595,7 @@ const CreatePlan = () => {
                         value={newTopicName}
                         onChange={(e) => setNewTopicName(e.target.value)}
                         placeholder="Enter study topic..."
-                        className="flex-1 h-[36px] rounded-lg border border-primary-fixed-dim bg-surface-container-lowest px-3 text-[13px] font-semibold focus:border-primary outline-none"
+                        className="flex-1 h-[36px] rounded-lg border border-outline bg-surface-container-lowest px-3 text-[13px] font-semibold focus:border-on-surface outline-none"
                       />
                       <Button
                         type="submit"
@@ -612,17 +612,17 @@ const CreatePlan = () => {
 
             {/* COMBINED TOPICS LIST AT BOTTOM */}
             {topics.length > 0 && (
-              <div className="pt-3 border-t border-primary-fixed-dim/20">
-                <h4 className="text-[12px] font-bold text-primary uppercase tracking-wider mb-2">Combined Topics ({topics.length})</h4>
+              <div className="pt-3 border-t border-outline/20">
+                <h4 className="text-[12px] font-bold text-on-surface uppercase tracking-wider mb-2">Combined Topics ({topics.length})</h4>
                 <div className="space-y-1.5">
                   {topics.map((t, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between p-2 rounded-lg border border-primary-fixed-dim/20 bg-surface-container-low "
+                      className="flex items-center justify-between p-2 rounded-lg border border-outline/20 bg-surface-container-low "
                     >
                       <div className="flex flex-col text-left truncate flex-1 min-w-0 pr-2">
                         <span className="text-[13px] font-bold text-secondary truncate">{t.topic}</span>
-                        <span className="text-[12px] font-bold text-primary/70 truncate">
+                        <span className="text-[12px] font-bold text-on-surface/70 truncate">
                           Source: {t.source}
                         </span>
                       </div>
@@ -633,14 +633,14 @@ const CreatePlan = () => {
                             type="number" min="1" max="40" value={t.hours}
                             aria-label={`Hours for ${t.topic}`}
                             onChange={(e) => handleHoursChange(t.topic, e.target.value)}
-                            className="w-14 h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold"
+                            className="w-14 h-9 px-2 rounded-lg border border-outline bg-surface-container-lowest text-[13px] font-bold"
                           />
                         </label>
                         <select
                           value={t.priority}
                           aria-label={`Priority for ${t.topic}`}
                           onChange={(e) => handlePriorityChange(t.topic, e.target.value)}
-                          className="h-9 px-2 rounded-lg border border-primary-fixed-dim bg-surface-container-lowest text-[13px] font-bold"
+                          className="h-9 px-2 rounded-lg border border-outline bg-surface-container-lowest text-[13px] font-bold"
                         >
                           <option>High</option>
                           <option>Medium</option>
@@ -693,8 +693,8 @@ const CreatePlan = () => {
             <h3 className="text-sm font-semibold text-on-surface">Review & Generate</h3>
             {creating ? (
               <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center animate-spin">
-                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">autorenew</span>
+                <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center animate-spin">
+                  <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[20px]">autorenew</span>
                 </div>
                 <p className="text-[13px] font-bold text-secondary animate-pulse">
                   {loadingMessage}
@@ -704,10 +704,10 @@ const CreatePlan = () => {
             ) : (
               <>
                 <p className="text-[13px] text-secondary font-semibold">We will structure your tasks day-by-day until your exam date.</p>
-                <div className="bg-primary-fixed/30 p-4 rounded-xl border border-primary-fixed-dim/50 space-y-3">
+                <div className="bg-surface-container p-4 rounded-xl border border-outline/50 space-y-3">
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Exam Prep Title:</span>
-                    <span className="font-bold text-primary">{examName}</span>
+                    <span className="font-bold text-on-surface">{examName}</span>
                   </div>
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Exam Target Date:</span>
@@ -717,7 +717,7 @@ const CreatePlan = () => {
                   </div>
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Daily Study Target:</span>
-                    <span className="font-bold text-primary">
+                    <span className="font-bold text-on-surface">
                       {differentWeekendHours 
                         ? `Weekdays: ${weekdayHours}h · Weekends: ${weekendHours}h` 
                         : `${dailyHours} hours`
@@ -726,13 +726,13 @@ const CreatePlan = () => {
                   </div>
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Selected Topics:</span>
-                    <span className="font-bold text-primary">{topics.length} topics ({totalTopicHours}h total)</span>
+                    <span className="font-bold text-on-surface">{topics.length} topics ({totalTopicHours}h total)</span>
                   </div>
                   <div className="flex justify-between items-center text-[13px] text-secondary font-semibold">
                     <span>Available Capacity:</span>
-                    <span className="font-bold text-primary">{totalAvailableHours}h total</span>
+                    <span className="font-bold text-on-surface">{totalAvailableHours}h total</span>
                   </div>
-                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold pt-2 border-t border-primary-fixed-dim/20">
+                  <div className="flex justify-between items-center text-[13px] text-secondary font-semibold pt-2 border-t border-outline/20">
                     <span>Schedule Feasibility:</span>
                     <span className={`px-2 py-0.5 rounded font-bold text-[12px] ${
                       hoursDeficit <= 0 

@@ -26,6 +26,8 @@ export default {
         "on-background": "rgb(var(--c-on-background) / <alpha-value>)",
         // Primary
         "primary": "rgb(var(--c-primary) / <alpha-value>)",
+        "action": "rgb(var(--c-action) / <alpha-value>)",
+        "on-action": "rgb(var(--c-on-action) / <alpha-value>)",
         "primary-dark": "rgb(var(--c-primary-dark) / <alpha-value>)",
         "on-primary": "rgb(var(--c-on-primary) / <alpha-value>)",
         "primary-container": "rgb(var(--c-primary-container) / <alpha-value>)",

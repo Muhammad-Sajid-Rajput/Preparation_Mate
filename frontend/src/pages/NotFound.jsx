@@ -12,7 +12,7 @@ const NotFound = () => {
 
         {/* Copy */}
         <div className="space-y-3">
-          <p className="text-6xl font-bold text-primary select-none leading-none tracking-tight">404</p>
+          <p className="text-6xl font-bold text-on-surface select-none leading-none tracking-tight">404</p>
           <h1 className="text-xl font-bold text-on-surface tracking-tight">Page Not Found</h1>
           <p className="text-secondary text-[13px] font-semibold leading-relaxed max-w-xs mx-auto">
             The page you're looking for doesn't exist or has been moved.

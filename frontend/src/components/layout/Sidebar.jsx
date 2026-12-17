@@ -58,7 +58,7 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
       <Link to="/" aria-label="Preparation Mate home" className="p-4 flex items-center gap-2 rounded-lg transition hover:opacity-85">
-        <span aria-hidden="true" className="material-symbols-outlined text-primary font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
+        <span aria-hidden="true" className="material-symbols-outlined text-on-surface font-fill-1 hover:rotate-12 transition-transform duration-200">bolt</span>
         <span className="font-h1 text-[14px] font-bold text-on-surface tracking-tight">Preparation Mate</span>
       </Link>
 

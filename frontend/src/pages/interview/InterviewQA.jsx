@@ -259,11 +259,11 @@ const InterviewQA = () => {
 
       {/* Progress Tracker */}
       <div className="flex items-center gap-4 mb-2">
-        <span className="text-[13px] font-bold text-primary whitespace-nowrap">
+        <span className="text-[13px] font-bold text-on-surface whitespace-nowrap">
           {answeredCount} of {qas.length} answered
         </span>
         <div
-          className="flex-1 max-w-[300px] h-[6px] bg-primary-fixed rounded-full overflow-hidden"
+          className="flex-1 max-w-[300px] h-[6px] bg-surface-container rounded-full overflow-hidden"
           role="progressbar"
           aria-valuenow={answeredCount}
           aria-valuemin={0}
@@ -271,7 +271,7 @@ const InterviewQA = () => {
           aria-label="Questions answered"
         >
           <div
-            className="h-full bg-primary rounded-full transition-all duration-300"
+            className="h-full bg-action rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           ></div>
         </div>
@@ -320,13 +320,13 @@ const InterviewQA = () => {
               className={`premium-card !p-0 border shadow-sm overflow-hidden bg-surface-container-lowest transition-all duration-200 ${
                 highlightId === qa.id && !answered
                   ? 'border-error ring-2 ring-error/40'
-                  : 'border-outline-variant hover:border-primary/30'
+                  : 'border-outline-variant hover:border-on-surface'
               }`}
             >
               {/* Accordion Trigger Header */}
               <button
                 type="button"
-                className="w-full flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-primary-fixed/20 transition-colors justify-between gap-3 text-left"
+                className="w-full flex items-center min-h-[56px] py-2 px-4 cursor-pointer hover:bg-surface-container transition-colors justify-between gap-3 text-left"
                 onClick={() => toggleExpanded(qa.id)}
                 aria-expanded={isExpanded}
               >
@@ -342,15 +342,15 @@ const InterviewQA = () => {
 
                 <div className="flex items-center gap-3 shrink-0">
                   {qa.difficulty && (
-                    <span className="text-[12px] font-bold px-2 py-0.5 bg-primary-fixed/40 text-primary border border-outline-variant rounded">
+                    <span className="text-[12px] font-bold px-2 py-0.5 bg-surface-container text-on-surface border border-outline-variant rounded">
                       {qa.difficulty}
                     </span>
                   )}
                   <span
                     className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                       answered
-                        ? 'border-primary bg-primary text-white shadow-sm'
-                        : 'border-primary-fixed-dim bg-surface-container-lowest'
+                        ? 'border-on-surface bg-action text-on-action shadow-sm'
+                        : 'border-outline bg-surface-container-lowest'
                     }`}
                     aria-label={evaluated ? 'Evaluated' : answered ? 'Answered' : 'Not answered yet'}
                     title={evaluated ? 'Evaluated' : answered ? 'Answered' : 'Not answered yet'}
@@ -362,7 +362,7 @@ const InterviewQA = () => {
                     )}
                   </span>
                   <span aria-hidden="true"
-                    className={`material-symbols-outlined text-primary transition-transform duration-300 ${
+                    className={`material-symbols-outlined text-on-surface transition-transform duration-300 ${
                       isExpanded ? 'rotate-180' : ''
                     }`}
                   >
@@ -373,7 +373,7 @@ const InterviewQA = () => {
 
               {/* Accordion Content Panel */}
               {isExpanded && (
-                <div className="p-5 bg-primary-fixed/20 border-t border-outline-variant">
+                <div className="p-5 bg-surface-container border-t border-outline-variant">
                   <p className="text-[13px] font-bold text-secondary mb-4 leading-relaxed">
                     {qa.question}
                   </p>
@@ -381,14 +381,14 @@ const InterviewQA = () => {
                   {evaluations[qa.id] ? (
                     evaluations[qa.id].alreadyEvaluated ? (
                     <>
-                      <p className="text-[13px] font-bold text-primary mb-2">
+                      <p className="text-[13px] font-bold text-on-surface mb-2">
                         This question was already evaluated, so it cannot be scored again.
                       </p>
                       <p className="text-[13px] font-semibold text-secondary leading-relaxed max-w-3xl mb-4">
                         Its saved score and feedback are in your interview history. It will not be sent for evaluation again.
                       </p>
-                      <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface-container-lowest p-4 mb-4">
-                        <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
+                      <div className="rounded-lg border border-outline/50 bg-surface-container-lowest p-4 mb-4">
+                        <span className="block text-[12px] font-bold tracking-wider text-on-surface uppercase mb-2">Your answer</span>
                         <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
                           {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this session.'}
                         </p>
@@ -404,7 +404,7 @@ const InterviewQA = () => {
                     ) : (
                     <>
                       {evaluations[qa.id].score != null && (
-                        <p className="text-[13px] font-bold text-primary mb-2">
+                        <p className="text-[13px] font-bold text-on-surface mb-2">
                           Score: {evaluations[qa.id].score} / 10
                           <span className="text-secondary font-semibold"> (overall match to the model answer)</span>
                         </p>
@@ -413,7 +413,7 @@ const InterviewQA = () => {
                         <div className="flex flex-wrap gap-2 mb-3" aria-label="Score breakdown">
                           {[['coverage', 'Coverage'], ['clarity', 'Clarity'], ['depth', 'Depth']].map(([key, label]) => (
                             evaluations[qa.id].rubric[key] != null && (
-                              <span key={key} className="px-2.5 py-1 rounded-full bg-primary-fixed/60 border border-outline-variant text-[12px] font-bold text-primary">
+                              <span key={key} className="px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant text-[12px] font-bold text-on-surface">
                                 {label}: {evaluations[qa.id].rubric[key]} / 10
                               </span>
                             )
@@ -426,8 +426,8 @@ const InterviewQA = () => {
                         </div>
                       )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="rounded-lg border border-primary-fixed-dim/50 bg-surface-container-lowest p-4">
-                          <span className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2">Your answer</span>
+                        <div className="rounded-lg border border-outline/50 bg-surface-container-lowest p-4">
+                          <span className="block text-[12px] font-bold tracking-wider text-on-surface uppercase mb-2">Your answer</span>
                           <p className="text-[13px] font-semibold text-secondary leading-relaxed whitespace-pre-wrap select-text">
                             {evaluations[qa.id].userAnswer || answers[qa.id] || 'Your submitted answer was not stored for this older session.'}
                           </p>
@@ -446,7 +446,7 @@ const InterviewQA = () => {
                     )
                   ) : (
                     <>
-                      <label className="block text-[12px] font-bold tracking-wider text-primary uppercase mb-2" htmlFor={`answer-${qa.id}`}>
+                      <label className="block text-[12px] font-bold tracking-wider text-on-surface uppercase mb-2" htmlFor={`answer-${qa.id}`}>
                         YOUR ANSWER
                       </label>
                       <VoiceAnswer

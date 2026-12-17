@@ -113,14 +113,14 @@ const ResumeAnalysis = () => {
           {/* Score Circle */}
           <div className="flex flex-col items-center shrink-0 border-b md:border-b-0 md:border-r border-outline-variant pb-4 md:pb-0 md:pr-8">
             <div className="flex items-baseline">
-              <span className="text-[48px] font-bold text-primary font-data-mono leading-none">
+              <span className="text-[48px] font-bold text-on-surface font-data-mono leading-none">
                 {scorePercent === null ? '--' : scorePercent}
               </span>
               {scorePercent !== null && (
                 <span className="text-[18px] font-bold text-secondary">/100</span>
               )}
             </div>
-            <span className="text-[12px] font-bold  text-primary mt-1 whitespace-nowrap">
+            <span className="text-[12px] font-bold  text-on-surface mt-1 whitespace-nowrap">
               ATS Match Score
             </span>
           </div>
@@ -147,7 +147,7 @@ const ResumeAnalysis = () => {
                   ? 'Moderate match'
                   : 'Needs work'}
               </Badge>
-              <div className="flex-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden">
+              <div className="flex-1 h-[6px] bg-surface-container rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-1000"
                   style={{ width: `${scorePercent ?? 0}%`, background: 'rgb(var(--c-primary))' }}
@@ -175,7 +175,7 @@ const ResumeAnalysis = () => {
 
         {analysis.scoreBreakdown && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[12px] font-bold text-primary mb-1">How this score is calculated</h3>
+            <h3 className="text-[12px] font-bold text-on-surface mb-1">How this score is calculated</h3>
             <p className="text-[13px] font-semibold text-secondary mb-4">
               {analysis.scoreBreakdown.basis === 'job-description'
                 ? 'Keyword match, employment history, and formatting are computed directly from your resume text and the job description. AI judgement covers relevance and wording only.'
@@ -191,9 +191,9 @@ const ResumeAnalysis = () => {
                 <div key={label}>
                   <div className="flex items-center justify-between text-[13px] font-bold">
                     <span>{label} <span className="text-secondary font-semibold">({weight}% of score)</span></span>
-                    <span className="text-primary">{typeof part?.score === 'number' ? `${part.score} / 100` : 'Unknown'}</span>
+                    <span className="text-on-surface">{typeof part?.score === 'number' ? `${part.score} / 100` : 'Unknown'}</span>
                   </div>
-                  <div className="mt-1 h-[6px] bg-primary-fixed rounded-full overflow-hidden" role="progressbar" aria-label={label} aria-valuenow={part?.score ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="mt-1 h-[6px] bg-surface-container rounded-full overflow-hidden" role="progressbar" aria-label={label} aria-valuenow={part?.score ?? 0} aria-valuemin={0} aria-valuemax={100}>
                     <div className="h-full rounded-full" style={{ width: `${part?.score ?? 0}%`, background: 'rgb(var(--c-primary))' }} />
                   </div>
                 </div>
@@ -246,7 +246,7 @@ const ResumeAnalysis = () => {
 
         {analysis.previous && typeof analysis.previous.atsScore === 'number' && scorePercent !== null && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[12px] font-bold text-primary  mb-2">Compared with your previous review</h3>
+            <h3 className="text-[12px] font-bold text-on-surface  mb-2">Compared with your previous review</h3>
             <p className="text-[13px] font-semibold text-secondary">
               Previous score {analysis.previous.atsScore} / 100 for {analysis.previous.targetRole}
               {analysis.previous.createdAt ? ` on ${formatDate(analysis.previous.createdAt)}` : ''}.
@@ -260,7 +260,7 @@ const ResumeAnalysis = () => {
 
         {analysis.parsedPreview && (
           <Card className="!p-5 text-left">
-            <h3 className="text-[12px] font-bold text-primary  mb-2">What the parser extracted</h3>
+            <h3 className="text-[12px] font-bold text-on-surface  mb-2">What the parser extracted</h3>
             <p className="text-[13px] font-semibold text-secondary">
               {analysis.parsedPreview.pageCount ? `${analysis.parsedPreview.pageCount} page${analysis.parsedPreview.pageCount === 1 ? '' : 's'}, ` : ''}
               {analysis.parsedPreview.extractedChars?.toLocaleString()} characters of text.
@@ -387,8 +387,8 @@ const ResumeAnalysis = () => {
         {/* Recommendations Card */}
         {analysis.recommendations && analysis.recommendations.length > 0 && (
           <Card className="!p-0 overflow-hidden mb-4 border border-outline-variant shadow-sm">
-            <div className="px-4 py-3 border-b border-outline-variant bg-primary-fixed/30 select-none">
-              <h3 className="text-[13px] font-bold text-primary ">
+            <div className="px-4 py-3 border-b border-outline-variant bg-surface-container select-none">
+              <h3 className="text-[13px] font-bold text-on-surface ">
                 Before / After improvements
               </h3>
             </div>
@@ -406,8 +406,8 @@ const ResumeAnalysis = () => {
                      "<MarkdownText text={rec.before} className="[&>p]:inline" />"
                     </p>
                   </div>
-                  <div className="flex items-center justify-center bg-primary-fixed/20 w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-outline-variant">
-                    <span aria-hidden="true" className="material-symbols-outlined text-primary text-[18px] select-none">
+                  <div className="flex items-center justify-center bg-surface-container w-full sm:w-10 py-1 sm:py-0 border-b sm:border-b-0 sm:border-r border-outline-variant">
+                    <span aria-hidden="true" className="material-symbols-outlined text-on-surface text-[18px] select-none">
                       arrow_forward
                     </span>
                   </div>
@@ -427,7 +427,7 @@ const ResumeAnalysis = () => {
 
         {(history.length > 0 || historyError) && (
           <Card className="!p-5 text-left print:hidden">
-            <h3 className="text-[12px] font-bold text-primary  mb-3">Your past reviews</h3>
+            <h3 className="text-[12px] font-bold text-on-surface  mb-3">Your past reviews</h3>
             {historyError && history.length === 0 ? (
               <p className="text-[13px] font-semibold text-secondary">
                 Past reviews could not be loaded. This does not mean you have none.
@@ -448,7 +448,7 @@ const ResumeAnalysis = () => {
                         className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-[13px] font-semibold text-secondary transition-colors hover:bg-surface-container-low disabled:cursor-default disabled:opacity-70"
                       >
                         <span>{formatDate(h.createdAt)} · {h.targetRole}{isCurrent ? ' · current' : ''}</span>
-                        <span className="font-bold text-primary">
+                        <span className="font-bold text-on-surface">
                           {openingId === h.id ? 'Opening...' : typeof h.atsScore === 'number' ? `${h.atsScore} / 100` : 'No score'}
                         </span>
                       </button>
