@@ -101,7 +101,19 @@ const renderLines = (text, keyPrefix) => {
     const raw = lines[i];
     const line = raw.trim();
 
-    if (!line) { flushAll(); continue; }
+    if (!line) {
+      flushParagraph();
+      // Keep a list open across blank lines when the next content line
+      // continues it, otherwise each numbered item restarts at 1.
+      if (list) {
+        const next = lines.slice(i + 1).find((l) => l.trim());
+        const continues = next && (list.type === 'ol'
+          ? /^\d+[.)]\s+/.test(next.trim())
+          : /^[-*+]\s+/.test(next.trim()));
+        if (!continues) flushList();
+      }
+      continue;
+    }
 
     const heading = line.match(/^(#{1,6})\s+(.*)$/);
     if (heading) {

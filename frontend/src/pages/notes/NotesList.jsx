@@ -245,13 +245,13 @@ const NotesList = () => {
   const renderActions = (note) => {
     const status = statusOf(note);
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         {status === 'failed' ? (
           <button
             type="button"
             disabled={retryingId === note.id}
             onClick={() => handleRetry(note)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 flex-1 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={15} aria-hidden="true" className={retryingId === note.id ? 'motion-safe:animate-spin' : ''} />
             {retryingId === note.id ? 'Restarting...' : 'Retry processing'}
@@ -262,7 +262,7 @@ const NotesList = () => {
             disabled={status === 'pending'}
             title={status === 'pending' ? 'Wait for processing to finish' : undefined}
             onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title } })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 flex-1 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles size={15} aria-hidden="true" />
             {status === 'pending' ? 'Processing...' : 'Generate Quiz'}
@@ -273,7 +273,7 @@ const NotesList = () => {
           disabled={status === 'pending'}
           title={status === 'pending' ? 'Wait for processing to finish' : `Ask AI about ${note.title}`}
           onClick={() => navigate(ROUTES.CHAT, { state: { noteId: note.id, noteTitle: note.title } })}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-outline bg-surface px-3 text-[13px] font-bold text-on-primary-fixed-variant transition-all hover:border-on-surface hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg border border-outline bg-surface px-3 text-[13px] font-bold text-on-primary-fixed-variant transition-all hover:border-on-surface hover:bg-surface-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Bot size={15} aria-hidden="true" />
           Ask AI
@@ -283,7 +283,7 @@ const NotesList = () => {
           onClick={() => navigate(`/app/notes/${note.id}`)}
           aria-label={`View ${note.title}`}
           title="View note"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-on-surface hover:text-on-surface active:scale-[0.98]"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-on-surface hover:text-on-surface active:scale-[0.98]"
         >
           <Eye size={16} aria-hidden="true" />
         </button>
@@ -292,7 +292,7 @@ const NotesList = () => {
           onClick={() => handleDeleteClick(note)}
           aria-label={`Delete ${note.title}`}
           title="Delete note"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-danger/50 hover:bg-danger-light hover:text-danger active:scale-[0.98]"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-outline-variant bg-surface text-secondary transition-all hover:border-danger/50 hover:bg-danger-light hover:text-danger active:scale-[0.98]"
         >
           <span aria-hidden="true" className="material-symbols-outlined !text-[18px]">delete</span>
         </button>
@@ -304,7 +304,7 @@ const NotesList = () => {
     const topicsCount = Array.isArray(note.extractedTopics) ? note.extractedTopics.length : 0;
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold text-secondary">
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
           <Clock size={13} aria-hidden="true" />
           Uploaded {formatRelativeTime(note.createdAt)}
         </span>
@@ -341,7 +341,7 @@ const NotesList = () => {
                 type="button"
                 onClick={() => navigate(`/app/notes/${note.id}`)}
                 title={note.title}
-                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface line-clamp-2 transition-colors group-hover:text-on-surface"
+                className="block w-full text-left text-[15px] font-extrabold leading-snug text-on-surface line-clamp-2 [overflow-wrap:anywhere] transition-colors group-hover:text-on-surface"
               >
                 {note.title}
               </button>

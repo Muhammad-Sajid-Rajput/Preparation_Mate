@@ -515,6 +515,5 @@ button.premium-card:hover, a.premium-card:hover, .premium-card.pm-interactive:ho
   bottom: 0;
   left: 0;
 }
-@media (min-width: 768px) {
-  .app-overlay { left: var(--app-sidebar-w, 0px); }
-}
+/* Overlay covers the whole viewport, sidebar included, so nothing
+   behind a modal looks clickable */

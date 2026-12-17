@@ -160,7 +160,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
 
   return createPortal(
     <div
-      className="app-overlay bg-black/50 z-50 flex items-center justify-center backdrop-blur-sm font-sans transition-all duration-300 p-4"
+      className="app-overlay bg-black/50 z-[100] flex items-center justify-center backdrop-blur-sm font-sans transition-all duration-300 p-4"
       onClick={handleModalClose}
     >
       <div
