@@ -49,7 +49,7 @@ const Showcase = () => (
       </div>
       <div className="hidden min-w-0 flex-1 justify-center min-[1450px]:flex">
         <img
-          src="/images/preparation-mate-study-illustration.webp"
+          src="/images/preparation-mate-study-illustration.webp?v=2"
           alt=""
           className="w-full max-w-[400px] object-contain"
         />
