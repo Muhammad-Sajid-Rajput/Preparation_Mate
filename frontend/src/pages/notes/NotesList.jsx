@@ -251,7 +251,7 @@ const NotesList = () => {
             type="button"
             disabled={retryingId === note.id}
             onClick={() => handleRetry(note)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={15} aria-hidden="true" className={retryingId === note.id ? 'motion-safe:animate-spin' : ''} />
             {retryingId === note.id ? 'Restarting...' : 'Retry processing'}
@@ -262,7 +262,7 @@ const NotesList = () => {
             disabled={status === 'pending'}
             title={status === 'pending' ? 'Wait for processing to finish' : undefined}
             onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title } })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-action px-3 text-[13px] font-bold text-on-action shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles size={15} aria-hidden="true" />
             {status === 'pending' ? 'Processing...' : 'Generate Quiz'}
@@ -424,7 +424,7 @@ const NotesList = () => {
         <button
           type="button"
           onClick={() => openUpload()}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-extrabold text-white shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-extrabold text-on-action shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <Upload size={17} aria-hidden="true" />
           Upload your first note
@@ -461,7 +461,7 @@ const NotesList = () => {
       onClick={() => openUpload()}
       className="group flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-outline bg-transparent p-6 text-center transition-colors hover:border-on-surface hover:bg-surface-container"
     >
-      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface transition-colors group-hover:bg-action group-hover:text-white">
+      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface transition-colors group-hover:bg-action group-hover:text-on-action">
         <span className="material-symbols-outlined !text-[24px]">add</span>
       </span>
       <span>
@@ -501,7 +501,7 @@ const NotesList = () => {
             <button
               type="button"
               onClick={fetchNotes}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-action px-4 text-[13px] font-extrabold text-white shadow-none transition-all active:scale-[0.98]"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-action px-4 text-[13px] font-extrabold text-on-action shadow-none transition-all active:scale-[0.98]"
             >
               <RefreshCw size={15} aria-hidden="true" />
               Retry
@@ -530,7 +530,7 @@ const NotesList = () => {
         subtitle="Upload PDFs, then study from summaries, topics, and quizzes."
         className="!mb-0"
         action={(
-          <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-bold text-white transition-colors hover:bg-action/85">
+          <button type="button" onClick={() => openUpload()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-action px-5 text-[14px] font-bold text-on-action transition-colors hover:bg-action/85">
             <Upload size={17} aria-hidden="true" /> Upload note
           </button>
         )}

@@ -29,7 +29,7 @@ const PasswordResetSuccess = () => {
           </p>
 
           <Link to={ROUTES.LOGIN} className="w-full">
-            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
+            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
               Sign In
               <span aria-hidden="true" className="material-symbols-outlined text-base">login</span>
             </button>

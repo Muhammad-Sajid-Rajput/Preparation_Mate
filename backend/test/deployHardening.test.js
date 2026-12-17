@@ -442,3 +442,16 @@ test('logo is the open book with amber bolt everywhere, no bolt icon brand marks
     assert.ok(!/"bolt"|>bolt</.test(s), `${f} has no old bolt brand mark`)
   }
 })
+
+test('action buttons use on-action text, readable in dark mode', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])
+  for (const f of walk(path.join(root, 'frontend/src')).filter((x) => x.endsWith('.jsx'))) {
+    for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+      if (line.includes('bg-action')) {
+        assert.ok(!/text-white|text-on-primary(?![-\w])/.test(line),
+          `${path.relative(root, f)}: action button with unreadable text: ${line.trim().slice(0, 90)}`)
+      }
+    }
+  }
+})

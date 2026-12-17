@@ -489,7 +489,7 @@ const ActivePlan = () => {
             <button 
               onClick={handleRecalculate}
               disabled={recalculating}
-              className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
+              className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-on-action disabled:opacity-70">
               {recalculating ? 'Recalculating...' : 'Recalculate Schedule'}
             </button>
           </div>
@@ -508,7 +508,7 @@ const ActivePlan = () => {
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
+            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-on-action disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate'}
           </button>
         </div>
@@ -523,7 +523,7 @@ const ActivePlan = () => {
           <button 
             onClick={handleRecalculate}
             disabled={recalculating}
-            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-white disabled:opacity-70">
+            className="min-h-[40px] shrink-0 rounded-lg bg-action px-4 text-[13px] font-bold text-on-action disabled:opacity-70">
             {recalculating ? 'Recalculating...' : 'Recalculate Now'}
           </button>
         </div>
@@ -642,7 +642,7 @@ const ActivePlan = () => {
                       </div>
                     ) : isToday ? (
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[12px] font-bold transition-all bg-action ${
+                        className={`w-8 h-8 rounded-full flex items-center justify-center text-on-action text-[12px] font-bold transition-all bg-action ${
                           isSelected ? 'ring-4 ring-primary/20' : ''
                         }`}
                       >

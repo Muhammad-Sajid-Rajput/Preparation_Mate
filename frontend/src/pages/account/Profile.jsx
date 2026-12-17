@@ -143,7 +143,7 @@ const Profile = () => {
       {/* Identity */}
       <section aria-label="Your account" className="premium-card !p-5 sm:!p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-14 h-14 shrink-0 rounded-full bg-action flex items-center justify-center text-white text-lg font-bold">
+          <div className="w-14 h-14 shrink-0 rounded-full bg-action flex items-center justify-center text-on-action text-lg font-bold">
             {getInitials(user?.name, user?.email)}
           </div>
           <div className="min-w-0 flex-1">

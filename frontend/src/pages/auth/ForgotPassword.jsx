@@ -82,7 +82,7 @@ const ForgotPassword = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-2"
+                  className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-2"
                 >
                   {loading ? 'Sending...' : 'Send reset link'}
                   {!loading && <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>}

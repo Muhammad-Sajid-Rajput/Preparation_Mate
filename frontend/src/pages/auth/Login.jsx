@@ -166,7 +166,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>

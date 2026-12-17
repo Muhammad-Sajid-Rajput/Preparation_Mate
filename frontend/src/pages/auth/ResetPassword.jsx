@@ -112,7 +112,7 @@ const ResetPassword = () => {
         </div>
         <div className="w-full space-y-3">
           <Link to={ROUTES.FORGOT_PASSWORD} className="block w-full">
-            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
+            <button className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  text-sm">
               Request New Reset Link
               <span aria-hidden="true" className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
@@ -292,7 +292,7 @@ const ResetPassword = () => {
               </div>
 
               <button
-                className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-6"
+                className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  disabled:opacity-50 text-sm mt-6"
                 type="submit"
                 disabled={loading}
               >

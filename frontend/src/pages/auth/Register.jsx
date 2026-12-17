@@ -328,7 +328,7 @@ const Register = () => {
 
                   <button
                     type="submit"
-                    className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
+                    className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center gap-2 transition-all duration-300  mt-6 text-sm"
                   >
                     Continue
                   </button>
@@ -452,7 +452,7 @@ const Register = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="flex-1 h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                      className="flex-1 h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center transition-all duration-300  disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       {loading ? 'Creating...' : 'Create Account'}
                     </button>
@@ -518,7 +518,7 @@ const Register = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-[42px] bg-action hover:bg-action/85   text-white font-bold rounded-lg flex items-center justify-center transition-all duration-300  text-sm mt-4 disabled:opacity-50"
+                    className="w-full h-[42px] bg-action hover:bg-action/85   text-on-action font-bold rounded-lg flex items-center justify-center transition-all duration-300  text-sm mt-4 disabled:opacity-50"
                   >
                     {loading ? 'Verifying...' : 'Verify and continue'}
                   </button>

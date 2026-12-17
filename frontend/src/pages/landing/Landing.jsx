@@ -105,7 +105,7 @@ const ProductPreview = () => (
               <p className="mt-0.5 text-base font-extrabold text-on-surface">Review the cardiac cycle, then a 10 question quiz</p>
               <p className="text-[12px] font-semibold text-secondary">Exam in 10 days · 2 of 5 tasks done today</p>
             </div>
-            <span className="rounded-lg bg-action px-4 py-2 text-[13px] font-extrabold text-white shadow-none">Start</span>
+            <span className="rounded-lg bg-action px-4 py-2 text-[13px] font-extrabold text-on-action shadow-none">Start</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -323,7 +323,7 @@ const Landing = () => {
             {authVerifying ? (
               <span aria-hidden="true" className="h-10 w-[132px] animate-pulse rounded-lg bg-surface-container" />
             ) : isAuthenticated ? (
-              <Link to="/app/dashboard" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
+              <Link to="/app/dashboard" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-on-action shadow-none transition hover:-translate-y-0.5">
                 Open dashboard
               </Link>
             ) : (
@@ -331,7 +331,7 @@ const Landing = () => {
                 <Link to="/login" className="hidden px-3 py-2.5 text-[13px] font-extrabold text-secondary transition hover:text-on-surface sm:block">
                   Sign in
                 </Link>
-                <Link to="/register" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
+                <Link to="/register" className="rounded-lg bg-action px-4 py-2.5 text-[13px] font-extrabold text-on-action shadow-none transition hover:-translate-y-0.5">
                   Get started
                 </Link>
               </>
@@ -399,7 +399,7 @@ const Landing = () => {
               {primaryCta ? (
                 <Link
                   to={primaryCta.to}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-action px-8 py-3.5 text-sm font-extrabold text-white shadow-none transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-action px-8 py-3.5 text-sm font-extrabold text-on-action shadow-none transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
                 >
                   {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                 </Link>
@@ -442,7 +442,7 @@ const Landing = () => {
               {bento.map((f, i) => (
                 <Reveal key={f.title} delay={(i % 3) * 80} className={f.span}>
                   <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-none backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-on-surface ">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-container text-on-surface transition duration-300 group-hover:bg-action group-hover:text-white group-">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-container text-on-surface transition duration-300 group-hover:bg-action group-hover:text-on-action group-">
                       <Icon name={f.icon} className="text-[24px]" />
                     </div>
                     <h3 className="mt-5 text-lg font-extrabold tracking-tight text-on-surface">{f.title}</h3>
@@ -466,7 +466,7 @@ const Landing = () => {
                   <article className="relative h-full rounded-3xl border border-outline-variant bg-surface p-8 text-center shadow-sm transition duration-300 hover:-translate-y-1">
                     <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-surface-container text-on-surface">
                       <Icon name={s.icon} className="text-[36px]" />
-                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-action text-[13px] font-extrabold text-white shadow-none">
+                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-action text-[13px] font-extrabold text-on-action shadow-none">
                         {i + 1}
                       </span>
                     </div>
@@ -652,7 +652,7 @@ const Landing = () => {
                 {primaryCta ? (
                   <Link
                     to={primaryCta.to}
-                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-action px-8 py-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="mt-9 inline-flex items-center gap-2 rounded-full bg-action px-8 py-3.5 text-sm font-extrabold text-on-action transition hover:-translate-y-0.5 active:scale-[0.98]"
                   >
                     {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                   </Link>
