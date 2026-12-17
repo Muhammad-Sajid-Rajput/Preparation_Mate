@@ -256,7 +256,7 @@ const QuizHistory = () => {
  </span>
  <ChevronRight
  aria-hidden="true"
- className="w-4 h-4 text-gray-300 group-hover:text-primary transition-all duration-150 shrink-0"
+ className="w-4 h-4 text-outline-variant group-hover:text-primary transition-all duration-150 shrink-0"
  strokeWidth={2}
  />
  </div>

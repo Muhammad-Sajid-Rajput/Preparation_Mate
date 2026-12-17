@@ -213,7 +213,7 @@ const TodaysMission = ({ compact = false, planTasks = null, examNameProp = null,
  className="p-5 rounded-xl border select-none transition-all"
  style={{
  background: 'linear-gradient(135deg, #f0f0ea 0%, white 60%)',
- borderColor: '#A6C5D7',
+ borderColor: '#e3e1d8',
  }}
  >
  <div className="flex justify-between items-start">

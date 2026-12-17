@@ -318,7 +318,7 @@ const CreatePlan = () => {
           <div className="absolute top-4 left-0 right-0 h-[2px] bg-primary-fixed-dim/30 z-0"></div>
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 1 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
+              step >= 1 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
             }`}>
               1
             </div>
@@ -327,7 +327,7 @@ const CreatePlan = () => {
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 2 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
+              step >= 2 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
             }`}>
               2
             </div>
@@ -336,7 +336,7 @@ const CreatePlan = () => {
 
           <div className="flex flex-col items-center z-10">
             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-              step >= 3 ? 'bg-primary text-white  shadow-primary/20' : 'bg-primary-fixed text-secondary'
+              step >= 3 ? 'bg-primary text-white' : 'bg-primary-fixed text-secondary'
             }`}>
               3
             </div>

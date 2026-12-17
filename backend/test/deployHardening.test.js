@@ -376,3 +376,16 @@ test('Heptabase theme: warm paper light, warm charcoal dark, flat cards, paper s
   const sidebar = read('frontend/src/components/layout/Sidebar.jsx')
   assert.ok(!sidebar.includes('text-white/'), 'sidebar text uses surface tokens, not white on paper')
 })
+
+test('Heptabase theme covers every page: no navy, gradients, or coloured shadows in frontend src', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])
+  const files = walk(path.join(root, 'frontend/src')).filter((f) => /\.(jsx|js|css)$/.test(f))
+  assert.ok(files.length > 50, 'sweep actually covers the frontend')
+  for (const f of files) {
+    const src = fs.readFileSync(f, 'utf8')
+    assert.ok(!/#000926|#0F52BA|#D6E6F3/i.test(src), `${path.relative(root, f)} still has old navy/blue`)
+    assert.ok(!src.includes('bg-gradient'), `${path.relative(root, f)} still has a gradient`)
+    assert.ok(!src.includes('shadow-primary'), `${path.relative(root, f)} still has a coloured shadow`)
+  }
+})

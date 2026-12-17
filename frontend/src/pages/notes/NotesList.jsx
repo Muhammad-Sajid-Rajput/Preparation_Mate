@@ -251,7 +251,7 @@ const NotesList = () => {
             type="button"
             disabled={retryingId === note.id}
             onClick={() => handleRetry(note)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={15} aria-hidden="true" className={retryingId === note.id ? 'motion-safe:animate-spin' : ''} />
             {retryingId === note.id ? 'Restarting...' : 'Retry processing'}
@@ -262,7 +262,7 @@ const NotesList = () => {
             disabled={status === 'pending'}
             title={status === 'pending' ? 'Wait for processing to finish' : undefined}
             onClick={() => navigate(ROUTES.QUIZ_GENERATE, { state: { noteId: note.id, noteTitle: note.title } })}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all hover:shadow-md hover:shadow-primary/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-bold text-white shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles size={15} aria-hidden="true" />
             {status === 'pending' ? 'Processing...' : 'Generate Quiz'}
@@ -424,7 +424,7 @@ const NotesList = () => {
         <button
           type="button"
           onClick={() => openUpload()}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-extrabold text-white shadow-md shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[14px] font-extrabold text-white shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <Upload size={17} aria-hidden="true" />
           Upload your first note
@@ -501,7 +501,7 @@ const NotesList = () => {
             <button
               type="button"
               onClick={fetchNotes}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-extrabold text-white shadow-md shadow-primary/25 transition-all hover:shadow-lg active:scale-[0.98]"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-extrabold text-white shadow-none transition-all active:scale-[0.98]"
             >
               <RefreshCw size={15} aria-hidden="true" />
               Retry

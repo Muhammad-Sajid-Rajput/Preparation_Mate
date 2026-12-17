@@ -196,9 +196,9 @@ const MarkdownText = ({ text, className = '' }) => {
           const language = match ? match[1] : '';
           const code = match ? content.slice(match[0].length) : content;
           return (
-            <div key={index} className="my-3 rounded-lg overflow-hidden border border-outline bg-slate-950 shadow-inner font-mono text-[12px] text-slate-200">
+            <div key={index} className="my-3 rounded-lg overflow-hidden border border-outline bg-[#242321] shadow-inner font-mono text-[12px] text-[#f0eee8]">
               {language && (
-                <div className="bg-slate-900 px-4 py-1.5 text-[12px] text-slate-400 font-sans border-b border-slate-800 select-none">
+                <div className="bg-[#2e2d2a] px-4 py-1.5 text-[12px] text-[#b8b5ac] font-sans border-b border-[#42403b] select-none">
                   {language}
                 </div>
               )}

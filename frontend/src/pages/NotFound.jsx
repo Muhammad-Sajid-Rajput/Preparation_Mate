@@ -33,7 +33,7 @@ const NotFound = () => {
           <Button
             onClick={() => navigate(ROUTES.HOME)}
             variant="primary"
-            className="flex items-center gap-2 h-10 px-5 text-[13px] font-bold shadow-md shadow-primary/15"
+            className="flex items-center gap-2 h-10 px-5 text-[13px] font-bold shadow-none"
           >
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">home</span>
             Go Home

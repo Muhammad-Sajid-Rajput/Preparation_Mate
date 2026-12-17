@@ -116,7 +116,7 @@ const AppShell = () => {
           <button onClick={() => swUpdate.apply()} className="min-h-[40px] px-3 rounded-lg bg-primary text-white text-[13px] font-bold">
             Update now
           </button>
-          <button onClick={() => setSwUpdate(null)} aria-label="Dismiss update prompt" className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10">
+          <button onClick={() => setSwUpdate(null)} aria-label="Dismiss update prompt" className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-inverse-on-surface/10">
             <span aria-hidden="true" className="material-symbols-outlined">close</span>
           </button>
         </div>

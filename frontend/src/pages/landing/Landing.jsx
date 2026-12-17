@@ -60,7 +60,7 @@ const Bar = ({ label, detail, pct, tone }) => (
 /* Rich product preview built in JSX. Every number is labelled example data. */
 const ProductPreview = () => (
   <div className="relative mx-auto w-full max-w-5xl">
-    <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-gradient-to-r from-primary/25 via-primary-container/20 to-success/20 blur-2xl" />
+    <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-surface-container blur-2xl" />
     <div className="relative overflow-hidden rounded-2xl border border-outline-variant bg-surface/95 shadow-none backdrop-blur">
       <div className="flex h-11 items-center justify-between border-b border-outline-variant bg-surface-container-low px-4">
         <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -97,14 +97,14 @@ const ProductPreview = () => (
         </div>
 
         {/* Main preview column */}
-        <div className="space-y-4 bg-gradient-to-br from-surface-container-low to-surface p-4 sm:p-5 md:col-span-9">
+        <div className="space-y-4 bg-surface-container-low p-4 sm:p-5 md:col-span-9">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-outline-variant bg-surface p-4 shadow-sm">
             <div>
               <p className="text-[12px] font-extrabold uppercase tracking-widest text-primary">Today&apos;s mission</p>
               <p className="mt-0.5 text-base font-extrabold text-on-surface">Review the cardiac cycle, then a 10 question quiz</p>
               <p className="text-[12px] font-semibold text-secondary">Exam in 10 days · 2 of 5 tasks done today</p>
             </div>
-            <span className="rounded-lg bg-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-lg shadow-primary/25">Start</span>
+            <span className="rounded-lg bg-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-none">Start</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -186,13 +186,13 @@ const ProductPreview = () => (
     </div>
 
     {/* Floating proof cards, desktop only */}
-    <div aria-hidden="true" className="absolute -left-8 top-24 hidden rotate-[-4deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-xl backdrop-blur lg:block">
+    <div aria-hidden="true" className="absolute -left-8 top-24 hidden rotate-[-4deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-none backdrop-blur lg:block">
       <p className="flex items-center gap-2 text-[13px] font-extrabold text-on-surface">
         <Icon name="record_voice_over" className="text-[20px] text-primary" /> Voice interview
       </p>
       <p className="mt-0.5 text-[12px] font-semibold text-secondary">Speak your answer, edit the transcript.</p>
     </div>
-    <div aria-hidden="true" className="absolute -right-8 bottom-20 hidden rotate-[3deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-xl backdrop-blur lg:block">
+    <div aria-hidden="true" className="absolute -right-8 bottom-20 hidden rotate-[3deg] rounded-2xl border border-outline-variant bg-surface/95 p-3.5 shadow-none backdrop-blur lg:block">
       <p className="flex items-center gap-2 text-[13px] font-extrabold text-on-surface">
         <Icon name="dark_mode" className="text-[20px] text-primary" /> Dark mode, mobile ready
       </p>
@@ -298,7 +298,7 @@ const Landing = () => {
     <div className="relative min-h-screen overflow-x-hidden bg-background font-sans text-on-surface antialiased">
       {/* Ambient background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-primary/15 blur-[130px]" />
+        <div className="absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-surface-container blur-[130px]" />
         <div className="absolute right-[-180px] top-[900px] h-[420px] w-[420px] rounded-full bg-success/10 blur-[120px]" />
         <div className="absolute left-[-180px] top-[2100px] h-[420px] w-[420px] rounded-full bg-primary-container/10 blur-[120px]" />
         <div
@@ -339,7 +339,7 @@ const Landing = () => {
             {authVerifying ? (
               <span aria-hidden="true" className="h-10 w-[132px] animate-pulse rounded-lg bg-surface-container" />
             ) : isAuthenticated ? (
-              <Link to="/app/dashboard" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5">
+              <Link to="/app/dashboard" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
                 Open dashboard
               </Link>
             ) : (
@@ -347,7 +347,7 @@ const Landing = () => {
                 <Link to="/login" className="hidden px-3 py-2.5 text-[13px] font-extrabold text-secondary transition hover:text-primary sm:block">
                   Sign in
                 </Link>
-                <Link to="/register" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5">
+                <Link to="/register" className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-none transition hover:-translate-y-0.5">
                   Get started
                 </Link>
               </>
@@ -399,7 +399,7 @@ const Landing = () => {
           <Reveal delay={80}>
             <h1 className="mx-auto mt-7 max-w-4xl text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-[64px]">
               Stop rereading notes.
-              <span className="block bg-gradient-to-r from-primary via-primary-container to-success bg-clip-text text-transparent">
+              <span className="block text-primary">
                 Start fixing what you actually get wrong.
               </span>
             </h1>
@@ -415,7 +415,7 @@ const Landing = () => {
               {primaryCta ? (
                 <Link
                   to={primaryCta.to}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/35 active:scale-[0.98] sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-sm font-extrabold text-white shadow-none transition hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
                 >
                   {primaryCta.label} <Icon name="arrow_forward" className="text-[18px]" />
                 </Link>
@@ -458,7 +458,7 @@ const Landing = () => {
               {bento.map((f, i) => (
                 <Reveal key={f.title} delay={(i % 3) * 80} className={f.span}>
                   <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-none backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 ">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/30">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white group-">
                       <Icon name={f.icon} className="text-[24px]" />
                     </div>
                     <h3 className="mt-5 text-lg font-extrabold tracking-tight text-on-surface">{f.title}</h3>
@@ -479,10 +479,10 @@ const Landing = () => {
               <div aria-hidden="true" className="absolute left-[16%] right-[16%] top-10 hidden border-t-2 border-dashed border-primary/30 md:block" />
               {steps.map((s, i) => (
                 <Reveal key={s.title} delay={i * 100}>
-                  <article className="relative h-full rounded-3xl border border-outline-variant bg-surface p-8 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
-                    <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary/15 to-success/15 text-primary">
+                  <article className="relative h-full rounded-3xl border border-outline-variant bg-surface p-8 text-center shadow-sm transition duration-300 hover:-translate-y-1">
+                    <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary">
                       <Icon name={s.icon} className="text-[36px]" />
-                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[13px] font-extrabold text-white shadow-lg shadow-primary/40">
+                      <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[13px] font-extrabold text-white shadow-none">
                         {i + 1}
                       </span>
                     </div>
@@ -524,7 +524,7 @@ const Landing = () => {
               </ul>
             </Reveal>
             <Reveal delay={120}>
-              <div className="rounded-3xl border border-outline-variant bg-surface/90 p-6 shadow-[0_24px_70px_rgba(15,82,186,0.12)] backdrop-blur sm:p-8">
+              <div className="rounded-3xl border border-outline-variant bg-surface/90 p-6 shadow-none backdrop-blur sm:p-8">
                 <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Study loop: upload, quiz, find gaps, review when due, plan tomorrow">
                   {loop.map(([label, icon], i) => (
                     <React.Fragment key={label}>
@@ -549,7 +549,7 @@ const Landing = () => {
         </section>
 
         {/* CAREER */}
-        <section id="career" className="scroll-mt-24 border-y border-outline-variant/70 bg-gradient-to-b from-surface-container-low/80 to-surface px-4 py-24 sm:px-6 lg:px-8">
+        <section id="career" className="scroll-mt-24 border-y border-outline-variant/70 bg-surface-container-low/60 px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow="Career"
@@ -558,7 +558,7 @@ const Landing = () => {
             />
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Reveal>
-                <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+                <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1">
                   <div className="bg-surface-container p-7 text-on-surface border-b border-outline-variant">
                     <Icon name="record_voice_over" className="text-[32px]" />
                     <h3 className="mt-3 text-xl font-extrabold tracking-tight">Mock interviews that feel real</h3>
@@ -580,7 +580,7 @@ const Landing = () => {
                 </article>
               </Reveal>
               <Reveal delay={120}>
-                <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
+                <article className="h-full overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-sm transition duration-300 hover:-translate-y-1">
                   <div className="bg-surface-container p-7 text-on-surface border-b border-outline-variant">
                     <Icon name="description" className="text-[32px]" />
                     <h3 className="mt-3 text-xl font-extrabold tracking-tight">Resume review with a paper trail</h3>
@@ -616,7 +616,7 @@ const Landing = () => {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {honesty.map((h, i) => (
                 <Reveal key={h.title} delay={i * 80}>
-                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-success/50 hover:shadow-xl hover:shadow-success/10">
+                  <article className="group h-full rounded-3xl border border-outline-variant bg-surface/90 p-7 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1.5 hover:border-success/50">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10 text-success transition duration-300 group-hover:bg-success group-hover:text-white">
                       <Icon name={h.icon} className="text-[24px]" />
                     </div>
@@ -653,7 +653,7 @@ const Landing = () => {
         <section className="px-4 pb-24 pt-4 sm:px-6 lg:px-8">
           <Reveal className="mx-auto max-w-7xl">
             <div className="relative overflow-hidden rounded-[2rem] bg-surface-container px-6 py-16 text-center text-on-surface border border-outline-variant sm:px-12">
-              <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+              <div aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-surface-container-high/60 blur-3xl" />
               <div aria-hidden="true" className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-success/25 blur-3xl" />
               <div className="relative">
                 <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-lowest border border-outline-variant">

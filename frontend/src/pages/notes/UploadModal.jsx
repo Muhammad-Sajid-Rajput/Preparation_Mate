@@ -168,7 +168,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Upload notes"
-        className="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col relative shadow-[0_20px_50px_rgba(91,106,248,0.15)] transition-all"
+        className="w-full max-w-[600px] bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col relative shadow-xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* HEADER */}
