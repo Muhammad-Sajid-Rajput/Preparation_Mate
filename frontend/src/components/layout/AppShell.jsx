@@ -19,13 +19,21 @@ const AppShell = () => {
   // Only chat is a fixed-height surface with its own message scroll.
   // Every other page flows with the single main page scroll.
   const isFixedHeightPage = isChat;
+  const [userCollapsed, setUserCollapsed] = useState(() => {
+    try { return localStorage.getItem('pm-sidebar-collapsed') === '1'; } catch { return false; }
+  });
+  const sidebarCollapsed = isQuizTaking || userCollapsed;
+  const toggleSidebar = () => setUserCollapsed((v) => {
+    try { localStorage.setItem('pm-sidebar-collapsed', v ? '0' : '1'); } catch { /* private mode */ }
+    return !v;
+  });
   
   // Publish sidebar width for portalled modal overlays (.app-overlay),
   // which must cover the content area but not the sidebar.
   useEffect(() => {
-    document.documentElement.style.setProperty('--app-sidebar-w', isQuizTaking ? '60px' : '240px');
+    document.documentElement.style.setProperty('--app-sidebar-w', sidebarCollapsed ? '60px' : '240px');
     return () => document.documentElement.style.removeProperty('--app-sidebar-w');
-  }, [isQuizTaking]);
+  }, [sidebarCollapsed]);
 
   const [notes, setNotes] = useState(null);
   const [notesLoading, setNotesLoading] = useState(true);
@@ -83,12 +91,12 @@ const AppShell = () => {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-40 h-[340px] w-[460px] rounded-full bg-surface-container" />
       {/* Sidebar - Desktop Only */}
       <div className="hidden md:block">
-        <Sidebar collapsed={isQuizTaking} notesCount={notesCount} dueTodayCount={dueTodayCount} />
+        <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} notesCount={notesCount} dueTodayCount={dueTodayCount} />
       </div>
 
       {/* Main Content wrapper */}
       <div className={`relative flex-1 flex flex-col h-dvh overflow-hidden transition-all duration-150 ${
-        isQuizTaking ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
+        sidebarCollapsed ? 'md:ml-[60px]' : 'md:ml-sidebar_width'
       }`}>
         {/* Top Header */}
         {!isQuizTaking && <Topbar notes={notes} />}

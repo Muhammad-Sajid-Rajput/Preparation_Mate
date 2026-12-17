@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_SECTIONS, NAV_ITEMS } from '../../constants/nav';
 import Logo from '../ui/Logo';
 
-const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
+const Sidebar = ({ collapsed, onToggle, notesCount, dueTodayCount }) => {
   const location = useLocation();
 
   const preloadMap = {
@@ -31,6 +31,9 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
         <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-on-surface flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
           <Logo size={28} />
         </Link>
+        <button type="button" onClick={onToggle} aria-label="Expand sidebar" title="Expand sidebar" className="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-accent transition-colors">
+          <span aria-hidden="true" className="material-symbols-outlined">left_panel_open</span>
+        </button>
         <div className="flex flex-col gap-4 flex-grow w-full px-2">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -58,10 +61,15 @@ const Sidebar = ({ collapsed, notesCount, dueTodayCount }) => {
   return (
     <aside className="w-sidebar_width h-screen fixed left-0 top-0 glass-sidebar flex flex-col z-50 select-none">
       {/* Brand Header */}
-      <Link to="/" aria-label="Preparation Mate home" className="p-4 flex items-center gap-2 rounded-lg transition hover:opacity-85">
-        <Logo size={26} className="text-on-surface" />
-        <span className="font-h1 text-[14px] font-bold text-on-surface tracking-tight">Preparation Mate</span>
-      </Link>
+      <div className="p-4 flex items-center justify-between gap-2">
+        <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-2 rounded-lg transition hover:opacity-85">
+          <Logo size={26} className="text-on-surface" />
+          <span className="font-h1 text-[14px] font-bold text-on-surface tracking-tight">Preparation Mate</span>
+        </Link>
+        <button type="button" onClick={onToggle} aria-label="Collapse sidebar" title="Collapse sidebar" className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-accent transition-colors">
+          <span aria-hidden="true" className="material-symbols-outlined">left_panel_close</span>
+        </button>
+      </div>
 
 
       {/* Navigation List */}
