@@ -61,7 +61,7 @@ test('CSP script hash matches the inline theme script in index.html', () => {
 test('service worker only caches ok responses; update never reloads mid-quiz', () => {
   const sw = read('frontend/public/sw.js')
   assert.match(sw, /response\.ok && contentType\.includes\('text\/html'\)/)
-  assert.match(sw, /pm-shell-v4/)
+  assert.match(sw, /pm-shell-v5/)
   const register = read('frontend/src/utils/registerSW.js')
   assert.match(register, /if \(!updateRequested\) return/)
   assert.match(register, /QUIZ_TAKING_PATH/)
