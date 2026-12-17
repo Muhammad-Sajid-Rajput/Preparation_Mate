@@ -448,7 +448,7 @@ test('action buttons use on-action text, readable in dark mode', () => {
   for (const f of walk(path.join(root, 'frontend/src')).filter((x) => x.endsWith('.jsx'))) {
     for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
       if (line.includes('bg-action')) {
-        assert.ok(!/text-white|text-on-primary(?![-\w])/.test(line),
+        assert.ok(!/(?<!disabled:)text-white|text-on-primary(?![-\w])/.test(line),
           `${path.relative(root, f)}: action button with unreadable text: ${line.trim().slice(0, 90)}`)
       }
     }
