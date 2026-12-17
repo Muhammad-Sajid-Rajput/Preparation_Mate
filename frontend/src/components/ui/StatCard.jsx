@@ -13,7 +13,7 @@ const StatCard = ({ title, value, trend = 'none', trendLabel, icon, accentColor,
     >
 
       <div className="flex items-center justify-between mb-1 select-none">
-        <span className="text-[13px] text-secondary font-semibold">
+        <span className="text-[13px] text-secondary font-semibold leading-tight min-h-[34px] flex items-start">
           {title}
         </span>
         {icon && (

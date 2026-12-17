@@ -204,7 +204,7 @@ const AccountSettings = () => {
             disabled={pwLoading}
             autoComplete="new-password"
           />
-          <Button type="submit" variant="primary" disabled={pwLoading} className="h-10 px-5 text-[13px]">
+          <Button type="submit" variant="primary" disabled={pwLoading || !currentPassword || !newPassword || !confirmPassword} className="h-10 px-5 text-[13px]">
             {pwLoading ? 'Updating...' : 'Update password'}
           </Button>
         </form>
