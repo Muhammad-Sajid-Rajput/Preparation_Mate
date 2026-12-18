@@ -535,4 +535,4 @@ select, input[type="checkbox"], input[type="radio"] { accent-color: rgb(var(--c-
 }
 
 .pm-arc{border-color:rgb(0 0 0/.05)}
-.dark .pm-arc{border-color:rgb(255 255 255/.12)}
+.dark .pm-arc{border-color:rgb(0 0 0/.08)}
