@@ -32,7 +32,7 @@ const Sidebar = ({ collapsed, onToggle, notesCount, dueTodayCount }) => {
           <span className="transition-opacity group-hover:opacity-0"><Logo size={28} /></span>
           <span aria-hidden="true" className="material-symbols-outlined absolute opacity-0 transition-opacity group-hover:opacity-100">left_panel_open</span>
         </button>
-        <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide w-full px-2">
+        <div className="flex flex-col gap-1.5 flex-1 min-h-0 w-full px-2">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.path}
@@ -71,7 +71,7 @@ const Sidebar = ({ collapsed, onToggle, notesCount, dueTodayCount }) => {
 
 
       {/* Navigation List */}
-      <nav className="flex-grow px-3 pb-6 overflow-y-auto overscroll-contain scrollbar-hide space-y-6 mt-4">
+      <nav className="flex-grow px-3 pb-4 space-y-4 mt-2">
         {sections.map((section, idx) => (
           <div key={idx}>
             <p className="px-3 text-overline text-secondary/80 uppercase mb-2 text-left">{section.title}</p>
