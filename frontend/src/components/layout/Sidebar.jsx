@@ -28,11 +28,9 @@ const Sidebar = ({ collapsed, onToggle, notesCount, dueTodayCount }) => {
   if (collapsed) {
     return (
       <aside className="w-[60px] h-screen fixed left-0 top-0 glass-sidebar flex flex-col items-center py-4 gap-3 z-50 select-none">
-        <Link to="/" aria-label="Preparation Mate home" title="Preparation Mate home" className="text-on-surface flex items-center justify-center rounded-lg hover:scale-110 transition-transform duration-200">
-          <Logo size={28} />
-        </Link>
-        <button type="button" onClick={onToggle} aria-label="Expand sidebar" title="Expand sidebar" className="w-10 h-10 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-lowest hover:text-accent transition-colors">
-          <span aria-hidden="true" className="material-symbols-outlined">left_panel_open</span>
+        <button type="button" onClick={onToggle} aria-label="Expand sidebar" title="Expand sidebar" className="group relative grid h-10 w-10 place-items-center rounded-lg text-on-surface transition-colors hover:bg-surface-container-lowest">
+          <span className="transition-opacity group-hover:opacity-0"><Logo size={28} /></span>
+          <span aria-hidden="true" className="material-symbols-outlined absolute opacity-0 transition-opacity group-hover:opacity-100">left_panel_open</span>
         </button>
         <div className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide w-full px-2">
           {NAV_ITEMS.map((item) => (
