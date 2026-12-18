@@ -187,7 +187,7 @@ html, body {
   overflow-x: clip;
 }
 /* UI/UX Pro Max checklist: focus not obscured by sticky headers */
-html { scroll-padding-top: 72px; }
+html { scroll-padding-top: 0px; }
 /* Clickable elements show a pointer and ease colour changes */
 button:not(:disabled), [role='button']:not([aria-disabled='true']), summary, label[for] {
   cursor: pointer;
