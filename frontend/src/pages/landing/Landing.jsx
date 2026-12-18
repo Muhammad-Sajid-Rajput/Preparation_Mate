@@ -28,7 +28,7 @@ const Landing=()=>{
 const{user}=useContext(AuthContext);const[theme,setThemeState]=useState(getTheme());const[menu,setMenu]=useState(false);
 const toggleTheme=()=>{const n=theme==='dark'?'light':'dark';setTheme(n);setThemeState(n)};
 const primary=user?'/app/dashboard':'/register';
-return(<div className="pm-app-bg min-h-dvh overflow-x-hidden bg-background font-sans text-on-surface">
+return(<div className="pm-app-bg min-h-dvh overflow-x-clip bg-background font-sans text-on-surface">
 <header className="sticky top-0 z-50 border-b border-outline-variant/70 bg-background/85 backdrop-blur-xl"><nav className="mx-auto flex min-h-[72px] max-w-6xl items-center gap-6 px-4 sm:px-6" aria-label="Main navigation">
 <Link to="/" className="flex items-center gap-2 font-extrabold tracking-tight"><Logo size={30}/>Preparation Mate</Link>
 <div className={`${menu?'absolute left-4 right-4 top-[76px] grid rounded-2xl border border-outline-variant bg-surface-container-lowest p-2 shadow-xl':'hidden'} gap-1 text-sm font-semibold text-secondary md:static md:ml-auto md:flex md:gap-7 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
