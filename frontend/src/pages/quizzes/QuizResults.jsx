@@ -110,7 +110,7 @@ const QuizResults = () => {
               strokeWidth="8"
             ></circle>
           </svg>
-          <span className="text-2xl font-bold" style={{ color: gradeColor }}>
+          <span className="text-xl font-bold" style={{ color: gradeColor }}>
             {scorePercent === null ? '--' : `${scorePercent}%`}
           </span>
         </div>

@@ -536,3 +536,5 @@ select, input[type="checkbox"], input[type="radio"] { accent-color: rgb(var(--c-
 
 .pm-arc{border-color:rgb(0 0 0/.05)}
 .dark .pm-arc{border-color:rgb(0 0 0/.08)}
+
+input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;width:2.5rem;height:100%;cursor:pointer}

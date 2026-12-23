@@ -638,7 +638,7 @@ const ActivePlan = () => {
                         title="Exam Target"
                       >
                         {cell.dayNum}
-                        <span className="absolute -bottom-2.5 text-[12px] font-bold text-danger uppercase tracking-tighter">Exam</span>
+                        <span className="absolute -bottom-1 text-[8px] leading-none font-bold text-danger uppercase tracking-tighter">Exam</span>
                       </div>
                     ) : isToday ? (
                       <div
