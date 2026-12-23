@@ -327,7 +327,7 @@ button { transition: background-color 180ms ease, color 180ms ease, border-color
 
 /* Page header: one clear title, no strip */
 .pm-page-header {
-  @apply flex flex-wrap items-start justify-between gap-4 mb-5 text-left;
+  @apply flex flex-col sm:flex-row sm:flex-wrap items-start justify-between gap-4 mb-5 text-left;
 }
 
 /* Section Label: 3px left accent + bold label */

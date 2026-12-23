@@ -125,7 +125,7 @@ const QuizHistory = () => {
  </div>
 
  {/* Score */}
- <div className="col-span-3 flex items-center gap-3">
+ <div className="col-span-3 flex items-center gap-2">
  <div className="flex-1 bg-surface-container h-[6px] rounded-full" />
  <div className="h-[18px] w-12 bg-surface-container rounded-full shrink-0" />
  </div>
@@ -230,8 +230,8 @@ const QuizHistory = () => {
  {getTypeLabel(item.quizType)}
  </span>
  </div>
- <div className="col-span-3 flex items-center gap-3">
- <div className="flex-1 bg-surface-container-lowest border border-outline-variant h-1.5 rounded-full overflow-hidden">
+ <div className="col-span-3 flex items-center gap-2">
+ <div className="hidden flex-1 bg-surface-container-lowest sm:block border border-outline-variant h-1.5 rounded-full overflow-hidden">
  <div
  className="h-full rounded-full"
  style={{

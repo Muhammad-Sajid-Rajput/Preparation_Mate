@@ -23,7 +23,7 @@ const PageHeader = ({ icon: Icon, title, subtitle, action, className = '' }) => 
           )}
         </div>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="w-full shrink-0 sm:w-auto">{action}</div>}
     </div>
   );
 };
