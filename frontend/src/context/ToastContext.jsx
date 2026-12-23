@@ -13,10 +13,10 @@ export const ToastProvider = ({ children }) => {
         position="top-right"
         toastOptions={{
           style: {
-            background: 'rgba(253, 252, 251, 0.95)',
+            background: 'rgb(var(--c-surface-container-lowest) / 0.97)',
             backdropFilter: 'blur(12px)',
-            border: '1px solid #e3e1d8',
-            color: '#2e2e2e',
+            border: '1px solid rgb(var(--c-outline-variant))',
+            color: 'rgb(var(--c-on-surface))',
             fontSize: '12px',
             fontWeight: '700',
             fontFamily: 'Inter, sans-serif',
