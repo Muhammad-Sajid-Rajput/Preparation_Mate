@@ -53,7 +53,6 @@ const Topbar = ({ notes }) => {
 
         <Link to="/" aria-label="Preparation Mate home" className="flex items-center gap-1.5 rounded-lg transition hover:opacity-80 md:hidden">
           <Logo size={22} className="text-on-surface" />
-          <span className="text-[13px] font-extrabold tracking-tight text-on-surface">Preparation Mate</span>
         </Link>
         {/* Mobile: parent back link only, to avoid crowding */}
         {parentCrumb?.to && parentCrumb.to !== location.pathname && (
