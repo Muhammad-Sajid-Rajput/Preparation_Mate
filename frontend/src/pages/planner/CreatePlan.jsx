@@ -7,6 +7,7 @@ import { operationErrorMessage } from '../../utils/handleApiError';
 import { ROUTES } from '../../constants/routes';
 import ErrorBanner from '../../components/ui/ErrorBanner';
 import Button from '../../components/ui/Button';
+import { SkeletonRows } from '../../components/ui/Skeleton';
 import Card from '../../components/ui/Card';
 import PageHeader from '../../components/layout/PageHeader';
 
@@ -517,7 +518,7 @@ const CreatePlan = () => {
                 {!notesCollapsed && (
                   <div className="p-3 space-y-2">
                     {notesLoading ? (
-                      <p className="text-[12px] text-secondary">Loading notes...</p>
+                      <SkeletonRows rows={3} />
                     ) : notesList.length === 0 ? (
                       <p className="text-[12px] text-secondary italic">No notes uploaded yet.</p>
                     ) : (

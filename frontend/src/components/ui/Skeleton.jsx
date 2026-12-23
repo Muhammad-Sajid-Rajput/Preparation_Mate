@@ -47,3 +47,5 @@ const Skeleton = ({ className = '', variant = 'text', width, height }) => {
 };
 
 export default Skeleton;
+
+export const SkeletonRows=({rows=4})=>(<div aria-busy="true" className="space-y-2 px-1 py-2">{Array.from({length:rows}).map((_,i)=>(<div key={i} aria-hidden="true" className="h-9 animate-pulse rounded-lg bg-surface-container"/>))}<span className="sr-only" role="status">Loading</span></div>);

@@ -7,6 +7,7 @@ import { handleApiError } from '../../utils/handleApiError';
 import { saveSessionState, loadSessionState, clearSessionState } from '../../utils/sessionState';
 import { ROUTES } from '../../constants/routes';
 import PageHeader from '../../components/layout/PageHeader';
+import { SkeletonRows } from '../../components/ui/Skeleton';
 import MarkdownText from '../../components/ui/MarkdownText';
 import { Bot } from 'lucide-react';
 
@@ -541,7 +542,7 @@ const AIAssistant = () => {
           </div>
           <div className="flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
             {sessionsLoading ? (
-              <p className="text-[13px] text-secondary px-2 py-3">Loading chats...</p>
+              <SkeletonRows rows={5} />
             ) : sessionsError && sessions.length === 0 ? (
               <div className="px-2 py-3 space-y-2">
                 <p className="text-[13px] text-danger font-semibold">Could not load chats. This is a loading problem, not an empty history.</p>
