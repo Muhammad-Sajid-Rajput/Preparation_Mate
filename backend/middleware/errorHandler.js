@@ -1,5 +1,6 @@
 const { logger } = require('../utils/logger')
 const { publicErrorMessage } = require('../utils/publicError')
+const { alertError } = require('../utils/errorAlerts')
 
 // Central error handler. Two rules beyond status mapping:
 // - If headers are already sent (an SSE stream that failed midway,
@@ -38,6 +39,19 @@ const errorHandler = (err, req, res, _next) => {
     path: req.path,
     error: err,
   })
+
+  // Owner alert for server errors only. Fire and forget: alerting
+  // is throttled and capped in utils/errorAlerts and never throws,
+  // so it cannot delay or break the error response.
+  if (status >= 500) {
+    alertError({
+      source: 'backend',
+      error: err,
+      method: req.method,
+      path: req.path,
+      status,
+    }).catch(() => {})
+  }
 
   if (res.headersSent) {
     if (!res.writableEnded) res.end()

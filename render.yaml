@@ -108,6 +108,9 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # Owner error alert recipient. Unset disables alerting.
+      - key: ALERT_EMAIL_TO
+        sync: false
 
       # Daily AI spend ceiling: set BOTH or it is not enforced
       # (startup warns loudly while either is missing; 0 is rejected).

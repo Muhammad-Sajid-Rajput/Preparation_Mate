@@ -1,4 +1,5 @@
 import React from 'react';
+import { APP_CONFIG } from '../config/app.config';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -11,8 +12,23 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
-    // Log the error in production you would send to a logging service
     console.error('[ErrorBoundary] Caught error:', error, info);
+    // Report the crash to the backend, which emails the owner.
+    // Fire and forget with keepalive so the report survives the
+    // reload the user is about to click. A failed report changes
+    // nothing on screen.
+    try {
+      fetch(`${APP_CONFIG.apiBaseUrl}/client-errors`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: error?.message || 'Unknown frontend error',
+          stack: error?.stack || info?.componentStack || '',
+          path: window.location.pathname,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    } catch { /* reporting must never break the fallback UI */ }
   }
 
   handleReset = () => {
@@ -34,7 +50,7 @@ class ErrorBoundary extends React.Component {
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-on-surface">Something went wrong</h1>
               <p className="text-on-surface-variant text-sm">
-                An unexpected error occurred in this browser tab. Nothing was sent anywhere automatically, so reloading is the fastest way back.
+                An unexpected error occurred in this browser tab. The error has been reported, and reloading is the fastest way back.
               </p>
             </div>
 
